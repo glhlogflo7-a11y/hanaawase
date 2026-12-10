@@ -39,9 +39,9 @@ header h1{font-size:1.35rem;letter-spacing:.2em;margin-right:auto}
 .btn.primary{background:var(--shu);border-color:var(--shu);font-weight:700;font-size:1rem;padding:11px 28px;color:#fff}
 
 /* 開始画面 */
-#menu{max-width:620px;margin:0 auto;padding-block:min(20px,2vh);display:grid;gap:clamp(6px,1.9vh,18px);text-align:center}
-#menu .title{font-size:clamp(1.3rem,min(7vw,5vh),2.6rem);font-weight:800;letter-spacing:.18em;padding-left:.18em;line-height:1.2}
-.fan{display:flex;justify-content:center;height:min(150px,19vh);padding:0 4vw;align-items:flex-end}
+#menu{max-width:620px;margin:0 auto;padding-block:min(10px,1.2vh);display:grid;gap:clamp(4px,1.1vh,10px);text-align:center}
+#menu .title{font-size:clamp(1.3rem,min(6.6vw,4.5vh),2.4rem);font-weight:800;letter-spacing:.18em;padding-left:.18em;line-height:1.15}
+.fan{display:flex;justify-content:center;height:min(126px,17vh);padding:0 4vw;align-items:flex-end}
 .fan .card{width:min(82px,15vw,10.5vh);margin:0 min(-9px,-1.6vw);transform-origin:50% 130%}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 legend{width:100%;font-size:.8rem;color:var(--kin);margin-bottom:6px;letter-spacing:.15em}
@@ -78,6 +78,7 @@ body.playing #hand{padding-top:4px;min-height:calc(var(--hw)*1.6 + 4px)}
 #myTaken.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a,0 0 12px rgba(255,227,138,.45)}
 body.playing header h1{display:none}
 body.playing header #roundInfo{margin-right:auto;font-size:min(.74rem,3vw)}
+#rushBadge{background:linear-gradient(135deg,#b31818,#ff3b3b);color:#fff6d6;border:1px solid #ffe38a;border-radius:999px;padding:2px 8px;font-weight:800;font-size:min(.72rem,2.9vw);line-height:1.2;white-space:nowrap;box-shadow:0 0 8px rgba(255,60,60,.55)}
 body.playing header .btn{padding:4px 7px;font-size:min(.76rem,3.1vw);line-height:1.2;white-space:nowrap}
 #styleBtn{display:none}
 body.playing #styleBtn{display:inline-block}
@@ -92,10 +93,14 @@ body.playing.mode3d #styleBtn{background:var(--kin);color:var(--sumi);border-col
 .setp{display:grid;gap:12px;width:100%}
 .setp .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .setp h3{margin:4px 0 0;font-size:min(1rem,4.4vw);color:var(--gold,#f2c14e)}
-.setp .fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.setp .fb button{padding:8px 2px;font-size:min(.9rem,3.8vw)}
+.setp details.bonusDet{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.04)}
+.setp details.bonusDet summary{cursor:pointer;font-weight:700;color:var(--gold,#f2c14e);font-size:min(.95rem,4vw);list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0}
+.setp details.bonusDet summary::before{content:"▶";font-size:.75em;transition:transform .2s}
+.setp details.bonusDet[open] summary::before{transform:rotate(90deg)}
+.setp .fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+.setp .fb button{padding:7px 2px;font-size:min(.8rem,3.2vw);white-space:nowrap}
 .setp .fb button.on{background:#f2c14e;color:#14110f;border-color:#f2c14e;font-weight:800}
-.setp .fbnow{font-size:min(.85rem,3.6vw);opacity:.85;min-height:1.2em}
+.setp .fbnow{font-size:min(.82rem,3.4vw);opacity:.85;min-height:1.1em;margin-top:6px}
 #lot{position:fixed;inset:0;z-index:90;background:rgba(3,6,14,.88);display:grid;place-items:center;grid-template-rows:1fr auto 1fr;animation:lotin .25s ease-out}
 @keyframes lotin{from{opacity:0}}
 #lot .lot-stage{grid-row:2;display:grid;place-items:center;gap:14px;position:relative}
@@ -165,6 +170,7 @@ body.net #say{right:8px}body.net #say::before,body.net #say::after{display:none}
 #myRow{position:relative}
 #mySay{position:absolute;right:8px;bottom:6px;background:#d9f0ff;color:#14110f;border:2px solid #14110f;border-radius:10px;padding:3px 9px;font-weight:700;font-size:min(.85rem,3.8vw);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;pointer-events:none;z-index:6}
 #mySay.on{opacity:1;transform:none}
+#reachHint{position:absolute;right:6px;bottom:4px;background:rgba(20,17,15,.86);color:#ffe38a;border:1px solid rgba(242,193,78,.7);border-radius:8px;padding:2px 8px;font-weight:700;font-size:min(.74rem,3vw);line-height:1.3;pointer-events:none;z-index:5;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #stampBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--hw,50px)*1.6 + 24px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(94vw,420px);background:rgba(7,12,23,.94);border:1px solid var(--line);border-radius:12px;padding:8px}
 #stampBar button{font-size:min(.9rem,3.9vw);padding:6px 10px}
 .opt span img,.opt span svg.face,.opt span .face{display:block;width:min(44px,6vh*.92);height:min(48px,6vh);margin:0 auto 2px;border-radius:3px}
@@ -174,25 +180,27 @@ body:not(.playing) header{display:none}
 .opt input:checked+span em.stars{color:#b5651d}
 .opt span em.stars{display:block;font-style:normal;font-size:min(.6rem,2.2vw);color:#f2c14e;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
 .opt span small{display:block;font-size:.62rem;font-weight:400;opacity:.75;line-height:1.2}
-#charSet{gap:4px}#charSet .opt span{padding:6px 4px;min-width:60px}
+#charSet{gap:4px}#charSet .opt span{padding:4px 2px 3px;min-width:60px}
 /* 文字を大きくする設定でも、キャラは1列5人・ボタンは画面の幅に合わせる */
-#charSet:not([hidden]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:420px;margin-inline:auto}
+#charSet:not([hidden]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:min(96vw,440px);margin-inline:auto}
 #charSet legend{grid-column:1/-1}
-#charSet .opt{min-width:0}#charSet .opt span{min-width:0!important;width:100%;font-size:min(.95rem,3.7vw)!important;padding-inline:1px!important;white-space:nowrap;overflow:hidden}
+#charSet .opt{min-width:0}#charSet .opt span{min-width:0!important;width:100%;font-size:min(.9rem,3.5vw)!important;padding:4px 2px 3px!important;white-space:nowrap;overflow:hidden}
+#charSet .opt span .face,#charSet .opt span svg.face{width:min(100%,66px);height:auto;aspect-ratio:10/11;margin:0 auto 2px;border-radius:4px}
+#menu .btn{padding-block:9px}#menu .opt span{padding-block:5px}
 #charSet .opt span small{font-size:min(.62rem,2.5vw)!important}
 #charSet .nm{display:block;width:100%;height:auto;max-height:1.6em;margin:2px 0;overflow:visible}
 #charSet .nm text{font-family:inherit;font-weight:700}#charSet .opt span em.stars{font-size:min(.6rem,2.6vw)!important}
 #menu .opt span{font-size:min(1rem,4.2vw)}
 body.playing header .btn{font-size:min(.68rem,3vw)}body.playing header.tight .btn{font-size:min(.56rem,2.6vw)}
 .sheet h2{font-size:min(1.6rem,7vw)}.bigscore strong{font-size:min(2.4rem,10vw)}
-.setp .fbacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.setp .fbacts .btn{font-size:min(.88rem,3.6vw);padding:8px 10px}
+.setp .fbacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.setp .fbacts .btn{font-size:min(.84rem,3.4vw);padding:7px 10px}
 #menu details{padding-block:min(8px,1vh)}
 @media (max-height:640px){.fan{height:min(110px,15vh)}.fan .card{width:min(60px,15vw,8vh)}#menu .title{font-size:clamp(1.2rem,4.5vh,2rem)}.opt span{padding-block:4px!important}.opt span small{display:none}}
 @media (max-width:340px){#charSet{gap:3px}#charSet .opt span{min-width:54px;padding-inline:2px;font-size:.8rem}}
 body:not(.playing) .wrap{padding-block:6px 8px}
-body.t1 .fan{height:90px}body.t1 .fan .card{width:50px}body.t1 .opt span small{display:none}
-body.t2 .fan{height:72px}body.t2 .fan .card{width:40px;margin:0 -4px}body.t2 #menu{gap:6px}body.t2 .opt span{padding-block:4px!important}
-body.t3 .fan{height:60px}body.t3 .fan .card{width:34px;margin:0 -3px}body.t3 .opt span svg.face,body.t3 .opt span .face{width:28px;height:30px}body.t3 #menu .title{font-size:1.2rem}body.t3 .opt span{padding:3px 8px!important;font-size:.82rem}
+body.t1 .fan{height:108px}body.t1 .fan .card{width:56px}body.t1 .opt span small{display:none}
+body.t2 .fan{height:92px}body.t2 .fan .card{width:50px;margin:0 -4px}body.t2 #menu{gap:4px}body.t2 .opt span{padding-block:3px!important}
+body.t3 .fan{height:78px}body.t3 .fan .card{width:42px;margin:0 -4px}body.t3 #charSet .opt span svg.face,body.t3 #charSet .opt span .face{width:min(100%,52px)}body.t3 #menu .title{font-size:1.15rem}body.t3 .opt span{padding:3px 6px!important;font-size:.8rem}
 @media (max-height:560px){.fan{height:72px}.fan .card{width:40px;margin:0 -4px}.opt span svg.face,.opt span .face{width:30px;height:32px}}
 #menu fieldset legend{margin-bottom:min(6px,.6vh)}
 .nolabel #field .card.hint::after{display:none}
@@ -261,17 +269,18 @@ aside>*{width:100%;max-width:560px;margin-inline:auto}
 /* 開始時に右から流れる役名 */
 #flow{position:fixed;inset:0;z-index:40;width:100%;border:0;padding:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #flow strong{display:block;width:100%;padding:14px 0;background:var(--shu);border-block:5px solid var(--kin);font-family:var(--mincho);font-weight:800;font-size:clamp(3.4rem,19vw,8rem);line-height:1.15;letter-spacing:.08em;white-space:nowrap;color:#fff7df;text-shadow:4px 4px 0 var(--sumi);animation:flow 3s linear both}
+#flow.plain strong{background:none;border-block:0;text-shadow:0 4px 18px rgba(0,0,0,.92),3px 3px 0 var(--sumi)}
 #flow small{display:block;font-size:1.3rem;letter-spacing:.2em;text-shadow:2px 2px 0 var(--sumi)}
 @keyframes flow{0%{transform:translateX(100%)}35%,70%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 #chanceFlow{position:fixed;inset:0;z-index:42;width:100%;border:0;padding:0;background:rgba(4,8,18,.58);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-#chanceFlow .cf-band{width:100%;padding:12px 10px;background:linear-gradient(90deg,rgba(18,28,50,.94),rgba(36,24,18,.96),rgba(18,28,50,.94));border-block:4px solid var(--kin);box-shadow:0 0 28px rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(100%);transition:transform .48s cubic-bezier(.16,1,.3,1),background .25s,border-color .25s,opacity .35s}
+#chanceFlow .cf-band{width:100%;padding:16px 12px;background:linear-gradient(90deg,rgba(18,28,50,.88),rgba(36,24,18,.92),rgba(18,28,50,.88));border-block:4px solid var(--kin);box-shadow:0 0 28px rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(100%);transition:transform 1.25s cubic-bezier(.22,1,.36,1),background .3s,border-color .3s,opacity .4s}
 #chanceFlow.in .cf-band{transform:translateX(0)}
-#chanceFlow.out .cf-band{transform:translateX(-105%);transition:transform .42s cubic-bezier(.5,0,.85,.4)}
-#chanceFlow.hit .cf-band{background:linear-gradient(90deg,#6e140e,#b92a1b 50%,#6e140e);border-color:#ffe38a;box-shadow:0 0 36px rgba(255,215,90,.75)}
-#chanceFlow.goko.hit .cf-band{background:linear-gradient(90deg,#4a1a6b,#c8402c 50%,#9c6d12);border-color:#fff}
+#chanceFlow.out .cf-band{transform:translateX(-105%);transition:transform 1.15s cubic-bezier(.4,0,.85,.45)}
+#chanceFlow.hit .cf-band{background:linear-gradient(90deg,rgba(110,20,14,.92),rgba(185,42,27,.94) 50%,rgba(110,20,14,.92));border-color:#ffe38a;box-shadow:0 0 36px rgba(255,215,90,.8)}
+#chanceFlow.goko.hit .cf-band{background:linear-gradient(90deg,rgba(74,26,107,.92),rgba(200,64,44,.94) 50%,rgba(156,109,18,.92));border-color:#fff}
 #chanceFlow.miss .cf-band{background:rgba(20,26,40,.9);border-color:#5a6680;opacity:.82}
-#chanceFlow .cf-cards{display:flex;justify-content:center;gap:6px}
-#chanceFlow .cf-card{width:min(54px,13vw);aspect-ratio:100/160;border-radius:4px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.6);transform:translateY(4px) scale(.92);transition:transform .28s ease,filter .28s ease}
+#chanceFlow .cf-cards{display:flex;justify-content:center;gap:7px}
+#chanceFlow .cf-card{width:min(64px,15.5vw);aspect-ratio:100/160;border-radius:4px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.65);transform:translateY(2px) scale(.94);transition:transform .32s ease,filter .32s ease}
 #chanceFlow.pulse .cf-card{animation:cfPulse .42s ease-in-out infinite alternate}
 #chanceFlow.hit .cf-card{transform:translateY(0) scale(1.06);filter:drop-shadow(0 0 10px rgba(255,230,120,.9))}
 #chanceFlow.miss .cf-card{filter:grayscale(.75) brightness(.65);transform:scale(.88)}
@@ -301,6 +310,8 @@ body.rush .strip{background:#a5161c}
 body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a}
 #rushFlash{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0}
 #rushFlash.red{animation:rushBlinkRed .28s ease-in-out 4}
+@keyframes rushPrecursor{0%,100%{opacity:0}35%,65%{opacity:.34}50%{opacity:.46}}
+#rushFlash.precursor{background:radial-gradient(circle at 50% 50%,rgba(255,40,40,.08),rgba(210,0,0,.58));animation:rushPrecursor .85s ease-in-out 2}
 @keyframes rushBlinkRed{0%,100%{opacity:0}45%{opacity:.82;background:radial-gradient(circle,rgba(255,55,40,.92),rgba(160,10,16,.95))}}
 
 /* 出た札の大写し */
@@ -331,6 +342,10 @@ body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38
 #cutin strong{font-family:var(--mincho);font-weight:800;font-size:clamp(3rem,15vw,7rem);line-height:1.1;letter-spacing:.12em;color:#fff7df;text-shadow:4px 4px 0 var(--sumi);animation:stamp .5s .15s both}
 #cutin .card{width:clamp(48px,12vw,76px)}
 .petal{position:absolute;top:-20px;width:12px;height:16px;border-radius:80% 0 80% 0;background:#f7c4cf;animation:fall 2.2s linear forwards;pointer-events:none}
+#cutin.big{background:radial-gradient(circle,rgba(255,215,90,.28),rgba(0,0,0,.62) 70%)}
+#cutin.big .band{border-color:#ffe38a;box-shadow:0 0 42px rgba(255,215,90,.85)}
+.confetti{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:cfall 2.3s linear forwards;pointer-events:none}
+@keyframes cfall{to{transform:translate(var(--dx,40px),105vh) rotate(720deg)}}
 @keyframes slide{from{transform:translateX(-100%) skewX(-12deg)}}
 @keyframes stamp{from{transform:scale(2.2);opacity:0}}
 @keyframes fall{to{transform:translate(60px,105vh) rotate(540deg)}}
@@ -375,7 +390,7 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 <div class="wrap">
   <header>
     <h1>花合わせ2026 オンライン</h1>
-    <span id="roundInfo"></span>
+    <span id="roundInfo"></span><span id="rushBadge" hidden></span>
     <button class="btn" id="pileBtn" hidden>獲得札</button>
     <button class="btn" id="labelBtn"></button>
     <button class="btn" id="muteBtn"></button>
@@ -413,13 +428,13 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     <div><button class="btn primary" id="startBtn">親決めへ</button></div>
     <div><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <details><summary>遊び方と点数</summary>
+    <details><summary>遊び方と文数</summary>
       <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山20枚で始めます。残りは1人4枚の控えで、1枚出すごとに手札へ1枚補充します。手札がなくなれば1回の終わりです。</p>
-      <p>各回の開始時に、役のチャンスが出ることがあります（五光120分の1、四光70分の1、雨四光50分の1、三光30分の1。これとは別に、約22分の1の特別確率で三光50分の1・雨四光80分の1・四光120分の1・五光200分の1の札が右から左へ流れて確定することもあります）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（60分の1）はどちらかに光札が1枚、「？？？？」（60分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？？」が出ると、67%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
-      <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の点を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
+      <p>各回の開始時に、役のチャンスが出ることがあります（五光150分の1、四光85分の1、雨四光60分の1、三光35分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（70分の1）はどちらかに光札が1枚、「？？？？」（70分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？？」が出ると、67%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
+      <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の文を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
       <p>同じ月が場に2枚あれば1枚を選び、3枚あれば4枚すべて取ります。手札の丸印は、場に同じ月がある札です。</p>
-      <p>札の点は、光20点、タネ10点、短冊5点、カス1点（合計264点）。1回の得点は「取った札の点 − 132 ＋ 自分の役 − 相手の役」です。</p>
-      <p>花合わせ2026の役と点数は地域や家庭で違います。このゲームでは次の表を使います。</p>
+      <p>札の文数は、光20文、タネ10文、短冊5文、カス1文（合計264文）。1回の勝負は「取った札の文 − 132 ＋ 自分の役 − 相手の役」です。</p>
+      <p>花合わせ2026の役と文数は地域や家庭で違います。このゲームでは次の表を使います。</p>
       <table id="yakuTable"></table>
       <p>対局は番の始まりごとに、この端末のブラウザに保存されます。閉じても「続きから遊ぶ」で再開できます（番の途中なら、その番の始めから）。</p>
     </details>
@@ -433,7 +448,7 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
         <div id="field" aria-label="場札"></div>
       </div>
       <div id="msg" role="status" aria-live="polite"></div>
-      <div id="myRow"><div id="myTaken"></div><div id="mySay"></div></div>
+      <div id="myRow"><div id="myTaken"></div><div id="reachHint" hidden></div><div id="mySay"></div></div>
       <div id="stampBar" hidden></div>
       <div id="hand" aria-label="手札"></div>
     </section>
@@ -475,15 +490,13 @@ const idOf=(m,key)=>CARDS.find(c=>c.m===m&&c.key===key).id;
 /* ===== 役 ===== */
 const HIKARI=CARDS.filter(c=>c.type==="H").map(c=>c.id), RAIN=idOf(11,"rain"), SAKE=idOf(9,"cup");
 const SETS=[
- {key:"akatan",name:"赤短",pt:40,ids:[1,2,3].map(m=>idOf(m,"akaji")),desc:"松・梅・桜の字入り短冊"},
- {key:"aotan",name:"青短",pt:40,ids:[6,9,10].map(m=>idOf(m,"ao")),desc:"牡丹・菊・紅葉の青短冊"},
- {key:"kusa",name:"草短",pt:40,ids:[4,5,7].map(m=>idOf(m,"aka")),desc:"藤・菖蒲・萩の短冊"},
- {key:"ino",name:"猪鹿蝶",pt:40,ids:[idOf(7,"boar"),idOf(10,"deer"),idOf(6,"butterfly")],desc:"猪・鹿・蝶"},
- {key:"hanami",name:"花見酒",pt:20,ids:[idOf(3,"curtain"),SAKE],desc:"桜の幕と盃"},
- {key:"tsukimi",name:"月見酒",pt:20,ids:[idOf(8,"moon"),SAKE],desc:"芒の月と盃"}];
-const LIGHT={goko:{name:"五光",pt:200,desc:"光5枚"},shiko:{name:"四光",pt:60,desc:"雨を除く光4枚"},ameshiko:{name:"雨四光",pt:50,desc:"雨を含む光4枚"},sanko:{name:"三光",pt:30,desc:"雨を除く光3枚"}};
-/* 枚数でできる役: need枚で10点、1枚増えるごとに+5点 */
-const COUNT=[{key:"tane",name:"タネ",type:"T",need:5},{key:"tan",name:"たん",type:"S",need:5},{key:"kasu",name:"カス",type:"K",need:10}];
+ {key:"akatan",name:"赤短",pt:50,ids:[1,2,3].map(m=>idOf(m,"akaji")),desc:"松・梅・桜の字入り短冊"},
+ {key:"aotan",name:"青短",pt:50,ids:[6,9,10].map(m=>idOf(m,"ao")),desc:"牡丹・菊・紅葉の青短冊"},
+ {key:"kusa",name:"草短",pt:50,ids:[4,5,7].map(m=>idOf(m,"aka")),desc:"藤・菖蒲・萩の短冊"},
+ {key:"ino",name:"猪鹿蝶",pt:50,ids:[idOf(7,"boar"),idOf(10,"deer"),idOf(6,"butterfly")],desc:"猪・鹿・蝶"}];
+const LIGHT={goko:{name:"五光",pt:300,desc:"光5枚"},shiko:{name:"四光",pt:200,desc:"雨を除く光4枚"},ameshiko:{name:"雨四光",pt:150,desc:"雨を含む光4枚"},sanko:{name:"三光",pt:100,desc:"雨を除く光3枚"}};
+/* 枚数でできる役: need枚でbase文、1枚増えるごとに+step文 */
+const COUNT=[{key:"tane",name:"タネ",type:"T",need:5,base:20,step:10},{key:"tan",name:"たん",type:"S",need:5,base:20,step:10},{key:"kasu",name:"カス",type:"K",need:10,base:10,step:5}];
 function findYaku(ids){
   const has=new Set(ids), out=[];
   const h=HIKARI.filter(i=>has.has(i)), rain=has.has(RAIN);
@@ -493,11 +506,24 @@ function findYaku(ids){
   else if(h.length-(rain?1:0)===3)k="sanko";
   if(k)out.push({key:k,...LIGHT[k],ids:k==="sanko"?h.filter(i=>i!==RAIN):h});
   for(const s of SETS) if(s.ids.every(i=>has.has(i))) out.push(s);
-  for(const c of COUNT){const list=[...has].filter(i=>CARDS[i].type===c.type);if(list.length>=c.need)out.push({key:c.key,name:c.name,pt:10+5*(list.length-c.need),ids:list});}
+  for(const c of COUNT){const list=[...has].filter(i=>CARDS[i].type===c.type);if(list.length>=c.need)out.push({key:c.key,name:c.name,pt:c.base+c.step*(list.length-c.need),ids:list});}
   return out;
 }
 const cardPoints=ids=>ids.reduce((a,i)=>a+TYPE[CARDS[i].type].pt,0);
 const yakuPoints=ids=>findYaku(ids).reduce((a,y)=>a+y.pt,0);
+function reachText(ids,oppIds=[]){
+  const has=new Set(ids), opp=new Set(oppIds), list=[];
+  const nr=HIKARI.filter(i=>i!==RAIN), gotNR=nr.filter(i=>has.has(i)).length, gotR=has.has(RAIN);
+  const availNR=nr.filter(i=>!has.has(i)&&!opp.has(i)).length, availR=!gotR&&!opp.has(RAIN);
+  if((gotNR===4&&!gotR&&availR)||(gotNR===3&&gotR&&availNR>=1))list.push("五光");
+  else if(gotNR===3&&!gotR){
+    const sub=[];if(availNR>=1)sub.push("四光");if(availR)sub.push("雨四光");
+    if(sub.length)list.push(sub.join("・"));
+  }else if(gotNR===2&&!gotR&&availNR>=1)list.push("三光");
+  else if(gotNR===2&&gotR&&availNR>=1)list.push("雨四光");
+  for(const s of SETS){const miss=s.ids.filter(i=>!has.has(i));if(miss.length===1&&!opp.has(miss[0]))list.push(s.name);}
+  return list.length?`あと1枚: ${list.slice(0,2).join("・")}`:"";
+}
 function roundScore(a,b){const s=cardPoints(a)-132+yakuPoints(a)-yakuPoints(b);return [s,-s];}
 
 /* ===== SVG札 (伝統的な花札の配色: 朱・墨・黄・藍の木版調) ===== */
@@ -767,7 +793,7 @@ function setPace(key){
 function saveGame(phase){
   if(G&&G.mode==="net")return;
   const state={...G,seen:G.seen.map(x=>[...x]),resolve:null,choice:null,awaiting:false,selected:null,fresh:null};
-  store.set("hana-save",JSON.stringify({v:1,phase,red:document.body.classList.contains("rush"),rushLeft:rush.left,G:state}));
+  store.set("hana-save",JSON.stringify({v:1,phase,red:document.body.classList.contains("rush"),rushLeft:rush.left,rushCount:rush.count,G:state}));
 }
 function loadSave(){
   try{const d=JSON.parse(store.get("hana-save"));return d&&d.v===1&&d.G&&d.G.hands&&d.G.total?d:null;}catch(e){return null;}
@@ -816,6 +842,8 @@ function render(){
     const el=cardEl(i,{button:true,cls:(sel===i?"sel":"")+(can&&matches(i).length?" hint":""),on:()=>handClick(i)});
     el.disabled=!can; return el;
   }));
+  const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],G.taken[1-view]);rh.hidden=!rt;rh.textContent=rt;}
+  const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`連チャン ${rush.count}回目`;}
   fit();
   renderPile($("#pile0"),0); renderPile($("#pile1"),1);
 }
@@ -873,11 +901,11 @@ function renderStrip(el,p){
 }
 function renderPile(el,p){
   const ids=G.taken[p], other=G.taken[1-p], has=new Set(ids), done=new Set(findYaku(ids).map(y=>y.key));
-  el.innerHTML=`<h3><span>${G.names[p]}の獲得札</span><span>${cardPoints(ids)}点${yakuPoints(ids)?` ＋役${yakuPoints(ids)}`:""}</span></h3>`;
+  el.innerHTML=`<h3><span>${G.names[p]}の獲得札</span><span>${cardPoints(ids)}文${yakuPoints(ids)?` ＋役${yakuPoints(ids)}`:""}</span></h3>`;
   for(const t of "HTSK"){
     const list=sortIds(ids.filter(i=>CARDS[i].type===t));
     const row=document.createElement("div");row.className="group";
-    row.innerHTML=`<span>${TYPE[t].name} ${list.length}枚<br>${list.length*TYPE[t].pt}点</span>`;
+    row.innerHTML=`<span>${TYPE[t].name} ${list.length}枚<br>${list.length*TYPE[t].pt}文</span>`;
     const box=document.createElement("div");list.forEach(i=>box.append(cardEl(i)));row.append(box);el.append(row);
   }
   const chips=document.createElement("div");chips.className="chips";
@@ -905,9 +933,16 @@ function sheet(html,buttons){
 function cutin(y,player){
   const n=gameNo;
   return new Promise(res=>{
-    const b=document.createElement("button");b.id="cutin";b.setAttribute("aria-label",`${G.names[player]} ${y.name} ${y.pt}点。タップで閉じる`);
-    b.innerHTML=`<div class="band"><span>${G.names[player]}</span><strong>${y.name}</strong><div class="row">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span>${y.pt}点</span></div>`;
+    const big=y.pt>=50;
+    const b=document.createElement("button");b.id="cutin";if(big)b.classList.add("big");
+    b.setAttribute("aria-label",`${G.names[player]} ${y.name} ${y.pt}文。タップで閉じる`);
+    b.innerHTML=`<div class="band"><span>${G.names[player]}</span><strong>${y.name}</strong><div class="row">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span>${y.pt}文</span></div>`;
     for(let i=0;i<26;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.9+"s";b.append(p);}
+    if(big){
+      const cols=["#ffd54a","#fff3b0","#ff6b57","#ffffff"];
+      for(let i=0;i<36;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"%";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.6+"s";c.style.setProperty("--dx",(Math.random()*140-70).toFixed(0)+"px");b.append(c);}
+      [0,.08,.16,.26].forEach((t,i)=>tone(587*Math.pow(1.22,i),t,.22,.09,"triangle"));
+    }
     let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);b.focus();SFX.yaku();setTimeout(close,2600*bannerK());
   });
@@ -1232,20 +1267,30 @@ function startNet(seat,d){
 }
 /* ===== 対局 ===== */
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
-const ODDS=[["goko",1/120],["shiko",1/70],["ameshiko",1/50],["sanko",1/30],["mystery",1/60],["hanabi",1/60]];
-/* 別枠の特別チャンス（合計約22分の1）: 当たった回だけ右から左へ光札と役名が流れて確定 */
-const FLOW_ODDS=[["goko",1/200],["shiko",1/120],["ameshiko",1/80],["sanko",1/50]];
+const ODDS=[["goko",1/150],["shiko",1/85],["ameshiko",1/60],["sanko",1/35],["mystery",1/70],["hanabi",1/70]];
+/* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
+const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
+function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
 let lastFlowSpecial=false;
 /* 赤い連続チャンス: 花火・？？？？のいずれかが出た次の回の始めに？？？と抽選演出。67%で当たると画面が赤く点滅して1〜7回続けて赤い回。対局をまたいでも持ち越す */
-const rush={left:0};
+const rush={left:0,count:0};
 let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
 function streakHTML(){const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
 const RUSH_ODDS=[["goko",1/80],["shiko",1/50],["ameshiko",1/30],["sanko",1/2]];
 let forceNext=null,forcedShow=false;
 function rushStep(red){
-  if(red)rush.left--;
-  else if(G.chance&&(G.chance.key==="hanabi"||G.chance.key==="mystery"))rush.pending=true;
+  if(red){rush.left--;rush.count=(rush.count||0)+1;}
+  else{rush.count=0;if(G.chance&&(G.chance.key==="hanabi"||G.chance.key==="mystery"))rush.pending=true;}
   document.body.classList.toggle("rush",red);
+}
+function flashPrecursor(){
+  const n=gameNo, d=1700*SPEED;
+  return new Promise(res=>{
+    const f=document.createElement("div");f.id="rushFlash";f.className="precursor";
+    document.body.append(f);
+    tone(125,0,.32*SPEED,.04,"sine",92);
+    setTimeout(()=>{f.remove();if(n===gameNo)res();},d);
+  });
 }
 function flashRush(){
   const n=gameNo, d=1120*SPEED;
@@ -1265,8 +1310,6 @@ function pickKey(){
   const force=window.__hanaBonus;
   if(force!=null)return rnd()<force?ODDS[rnd()*4|0][0]:null;
   lastFlowSpecial=false;
-  let rf=rnd();
-  for(const [key,odds] of FLOW_ODDS){if(rf<odds){lastFlowSpecial=true;return key;}rf-=odds;}
   let r=rnd();
   for(const [key,odds] of ODDS){if(r<odds)return key;r-=odds;}
   return null;
@@ -1330,7 +1373,7 @@ function lw(ms){if(lotSkip)return Promise.resolve();const n=gameNo;return new Pr
 /* 予告の出やすさ（大きい役ほど出やすい）と、演出の種類の選ばれやすさ（当たりはスロット、外れはランプが多い） */
 const YOKOKU={goko:[1,0],shiko:[.25,.45],ameshiko:[.25,.45],sanko:[.15,.45],mystery:[.15,.45],hanabi:[.15,.45],lose:[0,.1]};
 /* 演出が出たときの当たる確率: ランプ約60%・伏せ札約70%・スロット約75% になる重み */
-const TYPEW={win:[["lamp",.44],["card",.41],["slot",.15]],lose:[["lamp",.47],["card",.3],["slot",.23]]};
+const TYPEW={win:[["lamp",.38],["card",.37],["slot",.25]],lose:[["lamp",.47],["card",.3],["slot",.23]]};
 const pickW=ws=>{let r=Math.random()*ws.reduce((a,b)=>a+b[1],0);for(const [k,w] of ws){if((r-=w)<0)return k;}return ws[0][0];};
 async function lottery(win,label){
   const rushRed=label==="red",goko=label==="goko";
@@ -1384,35 +1427,53 @@ async function lotCard(st,win){
 function beatLater(t){setTimeout(()=>{if(!lotSkip)beat();},t*1000*SPEED);}
 async function lotSlot(st,win,label){
   const L=lightIds(),pick=()=>CARDS[Math.random()*48|0].id;
-  let goal;
-  const noRain=L.filter(i=>CARDS[i].key!=="rain"),rain=L.find(i=>CARDS[i].key==="rain");
-  if(label==="goko")goal=[...L];
-  else if(label==="sanko"||label==="shiko"){const s=[...noRain].sort(()=>Math.random()-.5);goal=s.slice(0,3);}
-  else if(label==="ameshiko"){const s=[...noRain].sort(()=>Math.random()-.5);goal=[s[0],rain,s[1]];}
-  else{const s=[...L].sort(()=>Math.random()-.5);goal=s.slice(0,3);}
-  if(!win){const k=CARDS.filter(c=>c.type==="K").map(c=>c.id);goal[goal.length-1]=k[Math.random()*k.length|0];}
+  const K=shuffle(CARDS.filter(c=>c.type==="K").map(c=>c.id));
+  const noRain=shuffle(L.filter(i=>CARDS[i].key!=="rain")),rain=L.find(i=>CARDS[i].key==="rain");
+  const extraYaku=["ino","aotan","akatan","kusa"].map(k=>SETS.find(y=>y.key===k)?.ids).filter(Boolean);
+  let goal,hitSet;
+  if(!win){
+    const nl=Math.random()<.5?1:2;
+    goal=shuffle([...shuffle(L).slice(0,nl),...K.slice(0,5-nl)]);
+    if(CARDS[goal[4]].type==="H"){const ki=goal.findIndex(id=>CARDS[id].type!=="H");[goal[4],goal[ki]]=[goal[ki],goal[4]];}
+    hitSet=new Set(L);
+  }else if(label==="goko"){
+    goal=[...L];hitSet=new Set(L);
+  }else if((label==="mystery"||label==="rushin"||label==="red")&&extraYaku.length&&Math.random()<.55){
+    const yIds=shuffle([...extraYaku[Math.random()*extraYaku.length|0]]);
+    hitSet=new Set(yIds);
+    const pad=K.slice(0,5-yIds.length);
+    const head=shuffle([...yIds.slice(0,-1),...pad]);
+    goal=[...head,yIds[yIds.length-1]];
+  }else if(label==="shiko"){
+    goal=[noRain[0],K[0],noRain[1],noRain[2],noRain[3]];hitSet=new Set(noRain);
+  }else if(label==="ameshiko"){
+    const a=[noRain[0],noRain[1],noRain[2],rain];
+    goal=[a[0],K[0],a[3],a[1],a[2]];hitSet=new Set(a);
+  }else{
+    const s=label==="sanko"?noRain.slice(0,3):shuffle(L).slice(0,3);
+    goal=[s[0],K[0],s[1],K[1],s[2]];hitSet=new Set(s);
+  }
   const N=goal.length;
-  st.innerHTML=`<div class="reels${N>3?" five":""}">${goal.map(()=>`<div class="reel"></div>`).join("")}</div><div class="lot-line"></div>`;
+  st.innerHTML=`<div class="reels five">${goal.map(()=>`<div class="reel"></div>`).join("")}</div><div class="lot-line"></div>`;
   const reels=[...st.querySelectorAll(".reel")],spin=reels.map(()=>true);
   const tick=()=>{reels.forEach((r,i)=>{if(spin[i])r.innerHTML=svgFor(CARDS[pick()]);});};
   const iv=setInterval(tick,Math.max(30,70*SPEED));tick();
   try{
     for(let i=0;i<N;i++){
-      await lw(i===N-1?(win?1600:2200):(N>3?550:800));
-      if(i===N-1&&!win){/* 惜しい: 光の札が一瞬見えてから外れる */spin[i]=false;reels[i].innerHTML=svgFor(CARDS[L[Math.random()*L.length|0]]);reels[i].classList.add("near");await lw(350);reels[i].classList.remove("near");}
+      await lw(i===N-1?(win?1800:1100):900);
       spin[i]=false;reels[i].innerHTML=svgFor(CARDS[goal[i]]);reels[i].classList.add("stop");tone(500+i*120,0,.1,.12,"square");
-      if(i===N-2)st.classList.add("reach");
+      if(win&&i===N-2&&goal.slice(0,4).filter(id=>hitSet.has(id)).length>=1)st.classList.add("reach");
     }
   }finally{clearInterval(iv);}
-  if(win)reels.forEach(r=>r.classList.add("hit"));
-  await lw(500);
+  if(win)reels.forEach((r,i)=>{if(hitSet.has(goal[i]))r.classList.add("hit");});
+  await lw(550);
 }
 /* 文字が流れる演出は「速い」設定でも読める速さを保つ */
 const bannerK=()=>Math.max(SPEED,.9*(window.__hanaSpeed||1));
 function flowIn(name,sub){
   const n=gameNo;
   return new Promise(res=>{
-    const b=document.createElement("button");b.id="flow";b.setAttribute("aria-label",`${name} ${sub}`);
+    const b=document.createElement("button");b.id="flow";if(name==="？？？"||name==="？？？？")b.className="plain";b.setAttribute("aria-label",`${name} ${sub}`);
     b.innerHTML=`<strong style="animation-duration:${3.4*bannerK()}s">${name}${sub?`<small>${sub}</small>`:""}</strong>`;
     let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);SFX.clap();SFX.taiko(.7);setTimeout(close,3400*bannerK());
@@ -1424,7 +1485,7 @@ function startChanceFlow(key,hit,playerIdx){
   return new Promise(res=>{
     const b=document.createElement("button");b.id="chanceFlow";b.className=key;
     b.setAttribute("aria-label",`${LIGHT[key].name} チャンス判定`);
-    b.innerHTML=`<div class="cf-band"><div class="cf-cards">${ids.map(id=>`<div class="cf-card">${svgUse(CARDS[id])}</div>`).join("")}</div><div class="cf-title">${LIGHT[key].name}</div><div class="cf-sub">チャンス到来…！？</div></div>`;
+    b.innerHTML=`<div class="cf-band"><div class="cf-cards">${ids.map(id=>`<div class="cf-card">${svgUse(CARDS[id])}</div>`).join("")}</div></div>`;
     let closed=false;const timers=[];
     const close=()=>{if(closed)return;closed=true;timers.forEach(clearTimeout);document.body.classList.remove("shake");b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);
@@ -1434,17 +1495,15 @@ function startChanceFlow(key,hit,playerIdx){
       b.classList.remove("pulse");
       if(hit){
         b.classList.add("hit");
-        const pName=(G&&G.names&&G.names[playerIdx])||"あなた";b.querySelector(".cf-sub").textContent=`${pName}に${LIGHT[key].name}チャンス確定！`;
         SFX.taiko(0);SFX.pon();
         if(key==="goko"||key==="shiko"){document.body.classList.add("shake");timers.push(setTimeout(()=>document.body.classList.remove("shake"),320*k));}
       }else{
         b.classList.add("miss");
-        b.querySelector(".cf-sub").textContent="…気配だけか！？";
         SFX.flip();
       }
-    },Math.round(920*k)));
-    timers.push(setTimeout(()=>{if(!closed)b.classList.add("out");},Math.round(2100*k)));
-    timers.push(setTimeout(close,Math.round(2550*k)));
+    },Math.round(1450*k)));
+    timers.push(setTimeout(()=>{if(!closed)b.classList.add("out");},Math.round(3100*k)));
+    timers.push(setTimeout(close,Math.round(4250*k)));
   });
 }
 async function playMatch(saved){
@@ -1462,31 +1521,40 @@ async function playMatch(saved){
         rush.pending=false;store.set("hana-rushp","0");
         if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
-        /* 当たり（67%）は必ず、外れは8回に1回だけ演出を見せる（出すぎないように） */
-        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??0.67);
-        if(win||Math.random()<(window.__hanaRushShow??1/8)){
-          await wait(300);SFX.pon();await flowIn("？？？","");
-          await lottery(win,"rushin");
-        }
+        await flashPrecursor();
+        /* 前兆後は50%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
+        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??0.5);
         if(win){
-          rush.left=1+(Math.random()*7|0);
+          rush.left=1+(Math.random()*7|0);rush.count=0;
           await flashRush();
         }
-        store.set("hana-rush",String(rush.left));
+        store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
+      }else if(G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??1/30)){
+        ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
+        await flashPrecursor();
+        const win=Math.random()<(window.__hanaNormalRush??0.28);
+        await lottery(win,"rushin");
+        if(win){
+          rush.left=1+(Math.random()*7|0);rush.count=0;
+          await flashRush();
+          store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
+        }
       }
       deal();const red=G.mode!=="net"&&rush.left>0;
-      if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushp",rush.pending?"1":"0");}
+      if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");}
       G.turn=G.dealer;G.view=G.mode==="net"?G.me:0;G.hideHand=G.mode==="pvp";$("#drawn").replaceChildren();
       saveGame("turn");render();msg("札を配りました。");SFX.clap();say("start");await wait(500);
       if(G.chance){
         if(G.mode==="cpu")say("chance");
         const key=G.chance.key;
-        if(!red&&G.chance.flowSpecial&&LIGHT[key]){
+        const flowCard=!red&&!forcedShow&&LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.35:0.25);
+        if(!red&&(G.chance.flowSpecial||flowCard)&&LIGHT[key]){
+          forcedShow=false;
           await startChanceFlow(key,true,G.chance.player);
         }else{
-          /* 花火が上がった場合は、右側から左側にシンプルな「？？？」を流す */
-          const show=!red&&(key==="goko"||forcedShow||Math.random()<(window.__hanaLotQ??1/4));forcedShow=false;
-          if(key==="hanabi"&&!red){await fireworks();SFX.pon();await flowIn("？？？","");}
+          /* 花火が上がった場合は、右側から左側にシンプルな「？？？」か光札を流す */
+          const show=!red&&key!=="hanabi"&&key!=="mystery"&&forcedShow;forcedShow=false;
+          if(key==="hanabi"&&!red){await fireworks();if(Math.random()<.5){SFX.pon();await flowIn("？？？","");}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
           if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
@@ -1807,11 +1875,11 @@ function say(key){
   setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),2600*SPEED);
 }
 const CHARS={
-  "なごみ":{tag:"光札好き",star:1,set:.75,def:.5,noise:12,koi:.55,light:2.2},
-  "たくや":{tag:"おおざっぱ",star:2,set:.9,def:.75,noise:8,koi:.5},
-  "あつし":{tag:"堅実",star:3,set:1.1,def:1.7,noise:3.5,koi:.2},
-  "ようへい":{tag:"攻め",star:4,set:1.8,def:.9,noise:1.5,koi:.85},
-  "彦アザ":{tag:"達人",star:5,set:1.3,def:1.6,noise:0,koi:null,master:true}
+  "なごみ":{tag:"光札好き",star:1,set:.65,def:.25,noise:16,koi:.70,light:2.0},
+  "たくや":{tag:"おおざっぱ",star:2,set:.80,def:.40,noise:12,koi:.68},
+  "あつし":{tag:"堅実",star:3,set:1.0,def:1.1,noise:7,koi:.45},
+  "ようへい":{tag:"攻め",star:4,set:1.6,def:.60,noise:4,koi:.90},
+  "彦アザ":{tag:"達人",star:5,set:1.2,def:1.1,noise:2.5,koi:null,master:true}
 };
 const CHAR0={set:1,def:1,noise:2,koi:null};
 const charOf=p=>G.mode==="cpu"&&p===1?(CHARS[G.names[1]]||CHAR0):CHAR0;
@@ -1823,9 +1891,9 @@ function worth(i,p){
   for(const s of SETS){
     if(!s.ids.includes(i))continue;
     if(!s.ids.some(x=>theirs.includes(x)))v+=(6+s.ids.filter(x=>mine.includes(x)).length*12)*C.set;
-    if(!s.ids.some(x=>mine.includes(x)))v+=s.ids.filter(x=>theirs.includes(x)).length*9*C.def;
+    if(!s.ids.some(x=>mine.includes(x)))v+=s.ids.filter(x=>theirs.includes(x)).length*6*C.def;
   }
-  if(CARDS[i].type==="H")v+=(C.light?C.light*6:0)+(HIKARI.filter(x=>mine.includes(x)).length+HIKARI.filter(x=>theirs.includes(x)).length)*8;
+  if(CARDS[i].type==="H")v+=(C.light?C.light*5:0)+HIKARI.filter(x=>mine.includes(x)).length*7+HIKARI.filter(x=>theirs.includes(x)).length*4;
   return v;
 }
 const best=(ids,p)=>ids.slice().sort((a,b)=>worth(b,p)-worth(a,p))[0];
@@ -1845,7 +1913,7 @@ function lookAhead(c,got){
     draw+=k/n*Math.max(...byMonth[m].map(i=>worth(i,1)))*.5;
     if(rest.some(x=>monthOf(x)===+m))keep+=Math.max(...byMonth[m].map(i=>worth(i,1)))*(1-pHave(k))*.6;
   }
-  return -threat*1.1+draw+keep;
+  return -threat*.85+draw*.9+keep*.9;
 }
 function cpuMove(){
   const noise_=G.level==="easy"?12+charOf(1).noise:charOf(1).noise;
@@ -1868,13 +1936,72 @@ function cpuMove(){
 
 /* ===== 花火 ===== */
 function fireworks(){
-  const n=gameNo, dur=3400*SPEED;
+  const n=gameNo, is3d=cardStyle==="3d", dur=(is3d?3800:3400)*SPEED;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="hanabi";b.setAttribute("aria-label","花火。タップで閉じる");
-    let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
+    let closed=false, raf=0;
+    const close=()=>{if(closed)return;closed=true;if(raf)cancelAnimationFrame(raf);b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);
     const w=innerWidth,h=innerHeight,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
     const colors=["#ffd54a","#ff6b57","#7fd8ff","#ff9ed0","#b6f27a","#ffffff"];
+    if(is3d&&!still){
+      const cv=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2);
+      cv.width=w*dpr;cv.height=h*dpr;cv.style.cssText="width:100%;height:100%;display:block";
+      b.append(cv);
+      const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+      const shells=[[.5,.25,0],[.24,.36,.32],[.76,.33,.58],[.36,.2,.98],[.65,.43,1.25],[.5,.28,1.58]];
+      const rockets=[], sparks=[];let flash=0, last=performance.now(), t0=last;
+      shells.forEach(([fx,fy,at],k)=>{
+        const tx=w*fx,ty=h*fy,rise=680*SPEED;
+        tone(500,at*SPEED,.65*SPEED,.05,"sine",1500);SFX.taiko((at+.68)*SPEED);noise((at+.72)*SPEED,.55,.16,3200,.6);
+        rockets.push({x:tx+(Math.random()-.5)*24,y:h+10,tx,ty,delay:at*1000*SPEED,rise,c:colors[k%colors.length],c2:colors[(k+2)%colors.length],boom:false});
+      });
+      const spawn=(x,y,c,c2)=>{
+        flash=0.22;
+        const cnt=96, baseR=Math.min(w,h)*(0.0046+Math.random()*0.0014);
+        for(let i=0;i<cnt;i++){
+          const a=Math.random()*6.2832, sp=baseR*(0.35+Math.random()*0.95)*(i%3===0?0.62:1);
+          sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:0.011+Math.random()*0.009,c:i%4===0?c2:c,sz:1.6+Math.random()*2.2,twinkle:Math.random()<0.35});
+        }
+      };
+      const tick=now=>{
+        if(closed)return;
+        const dt=Math.min((now-last)/16.67,2.2);last=now;const el=now-t0;
+        ctx.globalCompositeOperation="source-over";
+        ctx.fillStyle=`rgba(5,9,30,${0.22+flash*0.25})`;
+        ctx.fillRect(0,0,w,h);
+        if(flash>0){
+          ctx.fillStyle=`rgba(255,235,180,${flash*0.35})`;
+          ctx.fillRect(0,0,w,h);
+          flash=Math.max(0,flash-0.02*dt);
+        }
+        ctx.globalCompositeOperation="lighter";
+        for(const r of rockets){
+          if(r.boom||el<r.delay)continue;
+          const p=Math.min(1,(el-r.delay)/r.rise), e=1-Math.pow(1-p,2);
+          const rx=r.x+(r.tx-r.x)*p, ry=h+(r.ty-h)*e;
+          ctx.fillStyle="#ffe8a3";ctx.beginPath();ctx.arc(rx,ry,2.6,0,6.2832);ctx.fill();
+          if(Math.random()<0.7)sparks.push({x:rx,y:ry,px:rx,py:ry,vx:(Math.random()-.5)*0.6,vy:1+Math.random()*1.2,life:.65,decay:.05,c:"#ffd580",sz:1.4,twinkle:false});
+          if(p>=1){r.boom=true;spawn(r.tx,r.ty,r.c,r.c2);}
+        }
+        for(let i=sparks.length-1;i>=0;i--){
+          const s=sparks[i];
+          s.px=s.x;s.py=s.y;
+          s.vx*=Math.pow(0.972,dt);s.vy=s.vy*Math.pow(0.972,dt)+0.048*dt;
+          s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=s.decay*dt;
+          if(s.life<=0){sparks.splice(i,1);continue;}
+          const al=s.twinkle&&s.life<0.45?(Math.sin(now*0.05+i)>0?s.life:0.15):s.life;
+          ctx.globalAlpha=Math.max(0,al);
+          ctx.strokeStyle=s.c;ctx.lineWidth=s.sz;ctx.lineCap="round";
+          ctx.beginPath();ctx.moveTo(s.px,s.py);ctx.lineTo(s.x,s.y);ctx.stroke();
+        }
+        ctx.globalAlpha=1;
+        raf=requestAnimationFrame(tick);
+      };
+      raf=requestAnimationFrame(tick);
+      setTimeout(close,dur);
+      return;
+    }
     const dot=(x,y,c,size)=>{const d=document.createElement("i");d.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${c};box-shadow:0 0 ${size*2}px ${c}`;b.append(d);return d;};
     [[.5,.26,0],[.24,.4,.35],[.76,.36,.6],[.38,.2,1.1],[.66,.48,1.35]].forEach(([fx,fy,at],k)=>{
       const x=w*fx,y=h*fy,c=colors[k%colors.length],t=at*1000*SPEED,rise=700*SPEED,R=Math.min(w,h)*.3;
@@ -1893,7 +2020,7 @@ function fireworks(){
 
 /* ===== こいこい ===== */
 function askKoikoi(p){
-  const list=findYaku(G.taken[p]).map(y=>`${y.name} ${y.pt}点`).join("　");
+  const list=findYaku(G.taken[p]).map(y=>`${y.name} ${y.pt}文`).join("　");
   const r=sheet(`<h2>${list}</h2>`,[["こいこい",true],["勝負",false]]);
   $("#layer").firstElementChild.classList.add("ask");
   return r;
@@ -1908,11 +2035,11 @@ function cpuKoikoi(p){
   if(C.master){
     const cnt=t=>theirs.filter(i=>CARDS[i].type===t).length;
     const near=danger||cnt("T")>=4||cnt("S")>=4||cnt("K")>=9;
-    return !near&&yakuPoints(mine)<40&&G.hands[p].length+G.reserve[p].length>=6;
+    return !near&&yakuPoints(mine)<55&&enough;
   }
-  if(C.koi==null)return yakuPoints(mine)<60&&!danger&&enough;
-  if(yakuPoints(mine)>=60||!enough)return false;
-  if(danger&&Math.random()>C.koi-.4)return false;
+  if(C.koi==null)return yakuPoints(mine)<80&&!danger&&enough;
+  if(yakuPoints(mine)>=80||!enough)return false;
+  if(danger&&Math.random()>C.koi-.2)return false;
   return Math.random()<C.koi;
 }
 
@@ -1927,10 +2054,10 @@ async function endRound(){
   winner===null?SFX.clap():(G.mode==="cpu"&&winner===1?SFX.lose():SFX.win());
   const tr=(label,a,b)=>`<tr><td>${label}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
   const table=`<table><tr><th></th><th class="n">${G.names[0]}</th><th class="n">${G.names[1]}</th></tr>`+
-    (st!=null?"":tr("札の点",cardPoints(G.taken[0]),cardPoints(G.taken[1])))+
-    tr("役の点",yakuPoints(G.taken[0]),yakuPoints(G.taken[1]))+
+    (st!=null?"":tr("札の文",cardPoints(G.taken[0]),cardPoints(G.taken[1])))+
+    tr("役の文",yakuPoints(G.taken[0]),yakuPoints(G.taken[1]))+
     tr("役",y[0].map(v=>v.name).join("<br>")||"なし",y[1].map(v=>v.name).join("<br>")||"なし")+
-    tr("今回の得点",signed(s[0]),signed(s[1]))+tr("通算",signed(G.total[0]),signed(G.total[1]))+`</table>`;
+    tr("今回の文",signed(s[0])+"文",signed(s[1])+"文")+tr("通算",signed(G.total[0])+"文",signed(G.total[1])+"文")+`</table>`;
   if(winner!==null)G.dealer=winner;
   let gaugeMsg="";
   if(G.mode==="cpu"&&winner!==null){
@@ -1941,12 +2068,12 @@ async function endRound(){
   }
   const last=G.round>=G.rounds;
   if(last)clearSave();else saveGame("between");
-  const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}</strong><small>通算 ${signed(G.total[i])}</small></div>`).join("")}</div>`;
-  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい点数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
+  const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
+  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
   if(last){
     const [a,b]=G.total;
     SFX.clap();
-    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2><p>通算 ${G.names[0]} ${signed(a)} ／ ${G.names[1]} ${signed(b)}</p>`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2><p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
     
     again?start():toMenu();
     throw ABORT;
@@ -1996,7 +2123,7 @@ function run(saved){
 function resume(){
   const d=loadSave();if(!d){showResume();return;}
   gameNo++;audio();
-  G={...d.G,seen:d.G.seen.map(x=>new Set(x))};rush.left=d.rushLeft||0;
+  G={...d.G,seen:d.G.seen.map(x=>new Set(x))};rush.left=d.rushLeft||0;rush.count=d.rushCount||0;
   setFace();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#msg").classList.remove("err");
   document.body.classList.add("playing");document.body.classList.toggle("rush",!!d.red);scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
@@ -2096,10 +2223,11 @@ function openSettings(){
   o.innerHTML=`<div class="sheet setp"><h2>設定</h2>
     ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
     <div class="row" id="spBtns"></div>
-    <h3>ボーナス・演出</h3>
-    <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
-    <div class="fbacts" id="fbActs"></div>
-    <div class="fbnow" id="fbNow"></div>
+    <details class="bonusDet" id="bonusDet"><summary id="bonusSum">ボーナス・演出</summary>
+      <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
+      <div class="fbacts" id="fbActs"></div>
+      <div class="fbnow" id="fbNow"></div>
+    </details>
     <div class="row"><button class="btn primary" id="spClose">閉じる</button></div></div>`;
   document.body.append(o);
   if(!playing){
@@ -2143,19 +2271,20 @@ function openSettings(){
   let selBonus=forceNext||"goko";
   const acts=o.querySelector("#fbActs");
   const bNext=document.createElement("button");bNext.className="btn";
-  const bNow=document.createElement("button");bNow.className="btn";bNow.textContent="今の回をやり直してすぐ発動";
-  const bSee=document.createElement("button");bSee.className="btn";bSee.textContent="今すぐ演出を見る";
-  const bLamp=document.createElement("button");bLamp.className="btn";bLamp.textContent="ランプ演出";
-  const bCard=document.createElement("button");bCard.className="btn";bCard.textContent="伏せ札演出";
-  const bSlot=document.createElement("button");bSlot.className="btn";bSlot.textContent="スロット演出";
+  const bNow=document.createElement("button");bNow.className="btn";bNow.textContent="すぐ発動";
+  const bSee=document.createElement("button");bSee.className="btn";bSee.textContent="演出を見る";
+  const bLot=document.createElement("button");bLot.className="btn";bLot.textContent="抽選演出";
   const syncF=()=>{
     o.querySelectorAll(".fb button").forEach(b=>b.classList.toggle("on",(b.dataset.k||null)===selBonus));
     bNext.hidden=net;
     bNext.textContent=selBonus?"次の回に入れる":"予約を解除";
     bNow.hidden=!playing||net||!selBonus;
     bSee.hidden=!selBonus;
+    const fn=forceNext?FORCE.find(x=>x[0]===forceNext)[1]:null;
+    const sum=o.querySelector("#bonusSum");
+    if(sum)sum.textContent=fn?`ボーナス・演出（予約: ${fn}）`:"ボーナス・演出";
     const n=o.querySelector("#fbNow");
-    if(n)n.textContent=net?"オンライン対戦中は強制ボーナスを使えません":(forceNext?`予約中: 次の回に「${FORCE.find(x=>x[0]===forceNext)[1]}」が出ます`:"");
+    if(n)n.textContent=net?"オンライン対戦中は強制ボーナスを使えません":(fn?`予約中: 次の回に「${fn}」が出ます`:"");
   };
   bNext.onclick=()=>{forceNext=selBonus;SFX.select();syncF();};
   bNow.onclick=()=>{if(!selBonus||!playing||net)return;SFX.select();o.remove();restartRoundWithBonus(selBonus);};
@@ -2164,10 +2293,14 @@ function openSettings(){
     try{await previewEffect(kind,lotType);}finally{o.hidden=false;}
   };
   bSee.onclick=()=>{if(selBonus)runPreview(selBonus);};
-  bLamp.onclick=()=>runPreview(selBonus||"sanko","lamp");
-  bCard.onclick=()=>runPreview(selBonus||"sanko","card");
-  bSlot.onclick=()=>runPreview(selBonus||"sanko","slot");
-  acts.append(bNext,bNow,bSee,bLamp,bCard,bSlot);
+  bLot.onclick=async()=>{
+    SFX.select();o.hidden=true;
+    try{
+      const pick=await sheet("<h2>抽選演出を見る</h2><p>見たい演出を選んでください。</p>",[["ランプ","lamp"],["伏せ札","card"],["スロット","slot"],["もどる",null]]);
+      if(pick)await previewEffect(selBonus||"sanko",pick);
+    }finally{o.hidden=false;}
+  };
+  acts.append(bNext,bNow,bSee,bLot);
   o.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{selBonus=b.dataset.k||null;SFX.select();syncF();});
   syncF();
   o.querySelector("#spClose").onclick=()=>o.remove();
@@ -2176,7 +2309,7 @@ function openSettings(){
 $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
 $("#paceBtn").onclick=()=>{const keys=Object.keys(PACE);setPace(keys[(keys.indexOf(pace)+1)%keys.length]);SFX.select();};
 document.querySelectorAll("input[name=pace]").forEach(r=>r.onchange=()=>setPace(r.value));
-setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
+setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.count=+store.get("hana-rushc")||0;rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
 function renderFan(){
   const f=$("#fan");f.replaceChildren();
   [idOf(1,"crane"),idOf(3,"curtain"),idOf(8,"moon"),idOf(11,"rain"),idOf(12,"phoenix")].forEach((id,k)=>{const el=cardEl(id);el.style.transform=`rotate(${(k-2)*11}deg)`;f.append(el);});
@@ -2200,7 +2333,7 @@ $("#styleBtn").onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.se
 $("#tiltBtn").onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();};
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
 setCardStyle("classic");
-$("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}点</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚（1枚増えるごとに+5点）</td><td class="n">10点</td></tr>`).join("");
+$("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚（1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 </script>
 </body>
 </html>
