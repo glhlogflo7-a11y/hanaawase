@@ -177,7 +177,7 @@ body:not(.playing) header{display:none}
 #menu .opt span{font-size:min(1rem,4.2vw)}
 body.playing header .btn{font-size:min(.68rem,3vw)}body.playing header.tight .btn{font-size:min(.56rem,2.6vw)}
 .sheet h2{font-size:min(1.6rem,7vw)}.bigscore strong{font-size:min(2.4rem,10vw)}
-.setp .fbacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.setp .fbacts .btn{font-size:min(.88rem,3.6vw);padding:8px 10px}
+#setDet fieldset{margin:10px 0 4px}
 #menu details{padding-block:min(8px,1vh)}
 @media (max-height:640px){.fan{height:min(110px,15vh)}.fan .card{width:min(60px,15vw,8vh)}#menu .title{font-size:clamp(1.2rem,4.5vh,2rem)}.opt span{padding-block:4px!important}.opt span small{display:none}}
 @media (max-width:340px){#charSet{gap:3px}#charSet .opt span{min-width:54px;padding-inline:2px;font-size:.8rem}}
@@ -405,9 +405,27 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     <div><button class="btn primary" id="startBtn">親決めへ</button></div>
     <div><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
+    <details id="setDet"><summary>くわしい設定</summary>
+    <fieldset><legend>対戦のしかた</legend>
+      <label class="opt"><input type="radio" name="mode" value="cpu" checked><span>キャラと対戦</span></label>
+      <label class="opt"><input type="radio" name="mode" value="pvp"><span>2人で対戦（1台を交代）</span></label>
+    </fieldset>
+    <fieldset id="levelSet"><legend>CPUの強さ</legend>
+      <label class="opt"><input type="radio" name="level" value="easy"><span>やさしい</span></label>
+      <label class="opt"><input type="radio" name="level" value="normal" checked><span>ふつう</span></label>
+    </fieldset>
+    <fieldset><legend>演出の速さ</legend>
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+    </fieldset>
+      <fieldset><legend>音と目印</legend>
+        <button class="btn" id="mMute"></button><button class="btn" id="mBgm"></button><button class="btn" id="mLabel"></button><button class="btn" id="mFull"></button>
+      </fieldset>
+    </details>
     <details><summary>遊び方と点数</summary>
       <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山20枚で始めます。残りは1人4枚の控えで、1枚出すごとに手札へ1枚補充します。手札がなくなれば1回の終わりです。</p>
-      <p>各回の開始時に、役のチャンスが出ることがあります（五光120分の1、四光70分の1、雨四光50分の1、三光30分の1。これとは別に、約22分の1の特別確率で三光50分の1・雨四光80分の1・四光120分の1・五光200分の1の札が右から左へ流れて確定することもあります）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（60分の1）はどちらかに光札が1枚、「？？？？」（60分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？？」が出ると、67%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
+      <p>各回の開始時に、役のチャンスが出ることがあります（五光120分の1、四光70分の1、雨四光50分の1、三光30分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（60分の1）はどちらかに光札が1枚、「？？？？」（60分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？？」が出ると、67%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
       <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の点を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
       <p>同じ月が場に2枚あれば1枚を選び、3枚あれば4枚すべて取ります。手札の丸印は、場に同じ月がある札です。</p>
       <p>札の点は、光20点、タネ10点、短冊5点、カス1点（合計264点）。1回の得点は「取った札の点 − 132 ＋ 自分の役 − 相手の役」です。</p>
@@ -1225,9 +1243,6 @@ function startNet(seat,d){
 /* ===== 対局 ===== */
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
 const ODDS=[["goko",1/120],["shiko",1/70],["ameshiko",1/50],["sanko",1/30],["mystery",1/60],["hanabi",1/60]];
-/* 別枠の特別チャンス（合計約22分の1）: 当たった回だけ右から左へ光札と役名が流れて確定 */
-const FLOW_ODDS=[["goko",1/200],["shiko",1/120],["ameshiko",1/80],["sanko",1/50]];
-let lastFlowSpecial=false;
 /* 赤い連続チャンス: 花火・？？？？のいずれかが出た次の回の始めに？？？と抽選演出。67%で当たると画面が赤く点滅して1〜7回続けて赤い回。対局をまたいでも持ち越す */
 const rush={left:0};
 const RUSH_ODDS=[["goko",1/80],["shiko",1/50],["ameshiko",1/30],["sanko",1/2]];
@@ -1254,15 +1269,11 @@ function pickKey(){
   if(rush.left>0&&G.mode!=="net"){let r=rnd();for(const [k,o] of RUSH_ODDS){if(r<o)return k;r-=o;}return null;}
   const force=window.__hanaBonus;
   if(force!=null)return rnd()<force?ODDS[rnd()*4|0][0]:null;
-  lastFlowSpecial=false;
-  let rf=rnd();
-  for(const [key,odds] of FLOW_ODDS){if(rf<odds){lastFlowSpecial=true;return key;}rf-=odds;}
   let r=rnd();
   for(const [key,odds] of ODDS){if(r<odds)return key;r-=odds;}
   return null;
 }
 function pickChance(){
-  lastFlowSpecial=false;
   const key=pickKey();
   if(!key)return null;
   const dry=shuffle(HIKARI.filter(i=>i!==RAIN));
@@ -1277,7 +1288,7 @@ function pickChance(){
   const inHand=[],inDeck=[];
   lights.forEach(l=>(rnd()<.5?inHand:inDeck).push(l));
   /* CPU戦のチャンスは「あなた」。花火だけは、どちらに入るかも運 */
-  return {key,flowSpecial:lastFlowSpecial,player:G.mode==="cpu"&&key!=="hanabi"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
+  return {key,player:G.mode==="cpu"&&key!=="hanabi"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
 }
 function deal(){
   const ch=pickChance(), h=ch?ch.inHand.length:0, n=ch?ch.lights.length:0;
@@ -1424,7 +1435,7 @@ function startChanceFlow(key,hit,playerIdx){
       b.classList.remove("pulse");
       if(hit){
         b.classList.add("hit");
-        const pName=(G&&G.names&&G.names[playerIdx])||"あなた";b.querySelector(".cf-sub").textContent=`${pName}に${LIGHT[key].name}チャンス確定！`;
+        b.querySelector(".cf-sub").textContent=`${G.names[playerIdx]}に${LIGHT[key].name}チャンス確定！`;
         SFX.taiko(0);SFX.pon();
         if(key==="goko"||key==="shiko"){document.body.classList.add("shake");timers.push(setTimeout(()=>document.body.classList.remove("shake"),320*k));}
       }else{
@@ -1469,19 +1480,15 @@ async function playMatch(saved){
       if(G.chance){
         if(G.mode==="cpu")say("chance");
         const key=G.chance.key;
-        if(!red&&G.chance.flowSpecial&&LIGHT[key]){
-          await startChanceFlow(key,true,G.chance.player);
-        }else{
-          /* 花火が上がった場合は、右側から左側にシンプルな「？？？」を流す */
-          const show=!red&&(key==="goko"||forcedShow||Math.random()<(window.__hanaLotQ??1/4));forcedShow=false;
-          if(key==="hanabi"&&!red){await fireworks();SFX.pon();await flowIn("？？？","");}
-          if(show)await lottery(true,red?"red":key);
-          /* 赤い連続チャンス中は、何の役かを伏せる */
-          if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
-          else if(key==="hanabi"){}
-          else if(key==="mystery"){SFX.pon();await flowIn("？？？？","");}
-          else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
-        }
+        if(!red&&LIGHT[key])await startChanceFlow(key,true,G.chance.player);
+        /* 花火が上がった場合は、右側から左側にシンプルな「？？？」を流す */
+        const show=!red&&(key==="goko"||forcedShow||Math.random()<(window.__hanaLotQ??1/4));forcedShow=false;
+        if(key==="hanabi"&&!red){await fireworks();SFX.pon();await flowIn("？？？","");}
+        if(show&&!LIGHT[key])await lottery(true,red?"red":key);
+        /* 赤い連続チャンス中は、何の役かを伏せる */
+        if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
+        else if(key==="hanabi"){}
+        else if(key==="mystery"){SFX.pon();await flowIn("？？？？","");}
       }
     }
     while(G.stopped==null&&(G.hands[0].length||G.hands[1].length)){
@@ -1958,13 +1965,10 @@ function fitMenu(){
 addEventListener("resize",fitMenu);
 try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"));}catch(e){}
 function setFace(){const o=$("#oppFace");o.hidden=!(G&&G.mode==="cpu");if(!o.hidden)o.innerHTML=faceSVG(G.names[1]);$("#say").classList.remove("on");}
-let gameMode=store.get("hana-mode")==="pvp"?"pvp":"cpu";
-let cpuLevel=store.get("hana-level")==="easy"?"easy":"normal";
-$("#charSet").hidden=gameMode!=="cpu";
 function start(){
   gameNo++;audio();document.body.classList.remove("rush");$("#msg").classList.remove("err");
-  const mode=gameMode;
-  G={mode,level:cpuLevel,rounds:+choice("rounds"),names:mode==="cpu"?["あなた",choice("char")]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  const mode=choice("mode");
+  G={mode,level:choice("level"),rounds:+choice("rounds"),names:mode==="cpu"?["あなた",choice("char")]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -1992,13 +1996,14 @@ function toMenu(){
 }
 /* 全画面: ブラウザの決まりで、押したときにだけ始められる。使えない画面では何もしない */
 let fullOn=store.get("hana-full")!=="0";
-function fullLabel(){const el=$("#mFull");if(el)el.textContent=`全画面 ${fullOn?"入":"切"}`;}
+function fullLabel(){$("#mFull").textContent=`全画面 ${fullOn?"入":"切"}`;}
 function goFull(){
   if(!fullOn)return;
   try{const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
     if(req&&!(document.fullscreenElement||document.webkitFullscreenElement)){const r=req.call(el,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{});}
   }catch(e){}
 }
+$("#mFull").onclick=()=>{fullOn=!fullOn;store.set("hana-full",fullOn?"1":"0");fullLabel();if(!fullOn&&(document.fullscreenElement||document.webkitFullscreenElement)){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}};
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const canFull=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function fullBtnSync(){const b=$("#fullBtn");if(!b)return;b.hidden=!canFull()||!document.body.classList.contains("playing");b.textContent=isFull()?"全画面 切":"全画面";}
@@ -2022,7 +2027,8 @@ $("#quitBtn").onclick=()=>{
 $("#pileBtn").onclick=()=>$("#piles").classList.add("open");
 ["#oppTaken","#myTaken"].forEach(q=>$(q).onclick=()=>$("#piles").classList.add("open"));
 $("#closePiles").onclick=()=>$("#piles").classList.remove("open");
-function toggles(){toggles0();[["mMute","muteBtn"],["mBgm","bgmBtn"],["mLabel","labelBtn"]].forEach(([m,h])=>{const el=$("#"+m);if(el)el.textContent=$("#"+h).textContent;});}
+document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{$("#levelSet").hidden=$("#charSet").hidden=choice("mode")!=="cpu";});
+function toggles(){toggles0();[["mMute","muteBtn"],["mBgm","bgmBtn"],["mLabel","labelBtn"]].forEach(([m,h])=>{$("#"+m).textContent=$("#"+h).textContent;});}
 function toggles0(){$("#bgmBtn").textContent=bgmOn?"曲 入":"曲 切";$("#muteBtn").textContent=muted?"音 切":"音 入";$("#labelBtn").textContent=document.body.classList.contains("nolabel")?"目印 切":"目印 入";}
 muted=store.get("hana-mute")==="1";bgmOn=store.get("hana-bgm")!=="0";
 $("#bgmBtn").onclick=()=>{bgmOn=!bgmOn;store.set("hana-bgm",bgmOn?"1":"0");toggles();bgmSync();};if(store.get("hana-nolabel")==="1")document.body.classList.add("nolabel");
@@ -2030,74 +2036,18 @@ $("#muteBtn").onclick=()=>{muted=!muted;store.set("hana-mute",muted?"1":"0");tog
 $("#labelBtn").onclick=()=>{const off=document.body.classList.toggle("nolabel");store.set("hana-nolabel",off?"1":"0");toggles();};
 document.querySelectorAll(".fc").forEach(e=>{e.outerHTML=faceSVG(e.dataset.n)});
 toggles();
+["Mute","Bgm","Label"].forEach(n=>$("#m"+n).onclick=()=>$("#"+n.toLowerCase()+"Btn").click());
 $("#resumeBtn").onclick=()=>{goFull();resume();};
-/* 設定パネル: 対戦中もタイトルでも開ける（くわしい設定・ボーナス・演出プレビューを統合） */
+/* 設定パネル: 対戦中もタイトルでも開ける */
 const FORCE=[["goko","五光"],["shiko","四光"],["ameshiko","雨四光"],["sanko","三光"],["mystery","？？？"],["hanabi","花火"],["rush","連チャン"],[null,"なし"]];
-let previewBusy=false;
-async function previewEffect(kind,lotType){
-  if(previewBusy)return;
-  previewBusy=true;audio();
-  const wasRush=document.body.classList.contains("rush");
-  const prevLot=window.__lotType;
-  try{
-    if(lotType){
-      window.__lotType=lotType;
-      const lbl=(kind&&kind!=="none")?kind:"sanko";
-      await lottery(true,lbl==="rush"?"rushin":lbl);
-    }else if(kind==="goko"||kind==="shiko"||kind==="ameshiko"||kind==="sanko"){
-      await startChanceFlow(kind,true,0);
-    }else if(kind==="mystery"){
-      await lottery(true,"mystery");SFX.pon();await flowIn("？？？？","");
-    }else if(kind==="hanabi"){
-      await fireworks();SFX.pon();await flowIn("？？？","");
-    }else if(kind==="rush"){
-      SFX.pon();await flowIn("？？？","");
-      await lottery(true,"rushin");
-      await flashRush();
-    }
-  }finally{
-    window.__lotType=prevLot;
-    document.body.classList.toggle("rush",wasRush);
-    previewBusy=false;
-  }
-}
-function restartRoundWithBonus(key){
-  if(!G||G.mode==="net")return;
-  forceNext=key;
-  gameNo++;
-  G.resolve=null;G.awaiting=false;G.choice=null;G.selected=null;
-  $("#layer").replaceChildren();$("#cutLayer").replaceChildren();
-  document.body.classList.remove("shake");
-  run("restart");
-}
 function openSettings(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","設定");
-  const playing=document.body.classList.contains("playing");
   const net=G&&G.mode==="net";
   o.innerHTML=`<div class="sheet setp"><h2>設定</h2>
-    ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
     <div class="row" id="spBtns"></div>
-    <h3>ボーナス・演出</h3>
-    <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
-    <div class="fbacts" id="fbActs"></div>
-    <div class="fbnow" id="fbNow"></div>
+    ${net?"":`<h3>強制ボーナス</h3><div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div><div class="fbnow" id="fbNow"></div>`}
     <div class="row"><button class="btn primary" id="spClose">閉じる</button></div></div>`;
   document.body.append(o);
-  if(!playing){
-    const po=o.querySelector("#spPlayOpts");
-    const mb=document.createElement("button");mb.className="btn";
-    const lb=document.createElement("button");lb.className="btn";
-    const syncPlay=()=>{
-      mb.textContent=gameMode==="cpu"?"対戦: キャラと対戦":"対戦: 2人で対戦";
-      lb.hidden=gameMode!=="cpu";
-      lb.textContent=cpuLevel==="easy"?"CPU: やさしい":"CPU: ふつう";
-      $("#charSet").hidden=gameMode!=="cpu";
-      fitMenu();
-    };
-    mb.onclick=()=>{gameMode=gameMode==="cpu"?"pvp":"cpu";store.set("hana-mode",gameMode);SFX.select();syncPlay();};
-    lb.onclick=()=>{cpuLevel=cpuLevel==="easy"?"normal":"easy";store.set("hana-level",cpuLevel);SFX.select();syncPlay();};
-    syncPlay();po.append(mb,lb);
-  }
   const mk=(id,label)=>{const b=document.createElement("button");b.className="btn";const src=$("#"+id);const sync=()=>{b.textContent=label?label():src.textContent;};sync();b.onclick=()=>{src.click();setTimeout(sync,30);};return b;};
   const row=o.querySelector("#spBtns");
   const sb=document.createElement("button");sb.className="btn";
@@ -2111,46 +2061,9 @@ function openSettings(){
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
   row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn",()=>`速さ ${$("#paceBtn").textContent}`));
-  if(canFull()){
-    const fb=document.createElement("button");fb.className="btn";
-    const syncFullBtn=()=>{fb.textContent=playing?(isFull()?"全画面 切":"全画面"):`全画面 ${fullOn?"入":"切"}`;};
-    syncFullBtn();
-    fb.onclick=()=>{
-      if(playing){$("#fullBtn").click();setTimeout(syncFullBtn,300);}
-      else{fullOn=!fullOn;store.set("hana-full",fullOn?"1":"0");fullLabel();SFX.select();syncFullBtn();if(!fullOn&&isFull()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}}
-    };
-    row.append(fb);
-  }
-  let selBonus=forceNext||"goko";
-  const acts=o.querySelector("#fbActs");
-  const bNext=document.createElement("button");bNext.className="btn";
-  const bNow=document.createElement("button");bNow.className="btn";bNow.textContent="今の回をやり直してすぐ発動";
-  const bSee=document.createElement("button");bSee.className="btn";bSee.textContent="今すぐ演出を見る";
-  const bLamp=document.createElement("button");bLamp.className="btn";bLamp.textContent="ランプ演出";
-  const bCard=document.createElement("button");bCard.className="btn";bCard.textContent="伏せ札演出";
-  const bSlot=document.createElement("button");bSlot.className="btn";bSlot.textContent="スロット演出";
-  const syncF=()=>{
-    o.querySelectorAll(".fb button").forEach(b=>b.classList.toggle("on",(b.dataset.k||null)===selBonus));
-    bNext.hidden=net;
-    bNext.textContent=selBonus?"次の回に入れる":"予約を解除";
-    bNow.hidden=!playing||net||!selBonus;
-    bSee.hidden=!selBonus;
-    const n=o.querySelector("#fbNow");
-    if(n)n.textContent=net?"オンライン対戦中は強制ボーナスを使えません":(forceNext?`予約中: 次の回に「${FORCE.find(x=>x[0]===forceNext)[1]}」が出ます`:"");
-  };
-  bNext.onclick=()=>{forceNext=selBonus;SFX.select();syncF();};
-  bNow.onclick=()=>{if(!selBonus||!playing||net)return;SFX.select();o.remove();restartRoundWithBonus(selBonus);};
-  const runPreview=async(kind,lotType)=>{
-    SFX.select();o.hidden=true;
-    try{await previewEffect(kind,lotType);}finally{o.hidden=false;}
-  };
-  bSee.onclick=()=>{if(selBonus)runPreview(selBonus);};
-  bLamp.onclick=()=>runPreview(selBonus||"sanko","lamp");
-  bCard.onclick=()=>runPreview(selBonus||"sanko","card");
-  bSlot.onclick=()=>runPreview(selBonus||"sanko","slot");
-  acts.append(bNext,bNow,bSee,bLamp,bCard,bSlot);
-  o.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{selBonus=b.dataset.k||null;SFX.select();syncF();});
-  syncF();
+  if(canFull()){const b=document.createElement("button");b.className="btn";const sync=()=>b.textContent=isFull()?"全画面 切":"全画面";sync();b.onclick=()=>{$("#fullBtn").click();setTimeout(sync,300);};row.append(b);}
+  const syncF=()=>{o.querySelectorAll(".fb button").forEach(b=>b.classList.toggle("on",(b.dataset.k||null)===forceNext));const n=o.querySelector("#fbNow");if(n)n.textContent=forceNext?`次の回に「${FORCE.find(x=>x[0]===forceNext)[1]}」が出ます`:"";};
+  o.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{forceNext=b.dataset.k||null;SFX.select();syncF();});syncF();
   o.querySelector("#spClose").onclick=()=>o.remove();
   o.addEventListener("click",e=>{if(e.target===o)o.remove();});
 }
