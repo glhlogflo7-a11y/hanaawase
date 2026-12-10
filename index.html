@@ -26,6 +26,14 @@ h1,h2,h3{font-family:var(--mincho);margin:0;text-wrap:balance}
 header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 header h1{font-size:1.35rem;letter-spacing:.2em;margin-right:auto}
 #roundInfo{font-size:.8rem;color:var(--muted)}
+#streakG{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+#streakG i{width:9px;height:9px;border-radius:50%;border:1.5px solid #8a7a52;background:transparent;display:block}
+#streakG i.on{background:#e8c35a;border-color:#ffe38a}
+#streakG i.n{animation:stPon .6s cubic-bezier(.2,1.6,.4,1)}
+#streakG.four i:last-child{animation:stBlink .5s ease-in-out infinite alternate}
+#streakG.full i{background:#ffd34a;border-color:#fff;box-shadow:0 0 6px #ffd34a;animation:stBlink .4s ease-in-out infinite alternate}
+@keyframes stPon{0%{transform:scale(.2)}100%{transform:scale(1)}}
+@keyframes stBlink{from{opacity:.35}to{opacity:1}}
 .btn{background:transparent;border:1px solid var(--line);border-radius:3px;padding:6px 12px;font-size:.82rem}
 .btn:hover{border-color:var(--kin)}
 .btn.primary{background:var(--shu);border-color:var(--shu);font-weight:700;font-size:1rem;padding:11px 28px;color:#fff}
@@ -790,7 +798,7 @@ function msg(t){$("#msg").textContent=t;}
 function render(){
   if(!G||!G.hands)return;
   const view=G.view, opp=1-view;
-  $("#roundInfo").textContent=`${G.round}/${G.rounds}回`+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"");
+  $("#roundInfo").innerHTML=`${G.round}/${G.rounds}回`+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
   renderStrip($("#oppTaken"),opp); renderStrip($("#myTaken"),view);
   $("#deckBack").replaceChildren(...(G.deck.length?[cardEl(null)]:[]));
   $("#deckCount").textContent=`山${G.deck.length}`;
@@ -1230,6 +1238,8 @@ const FLOW_ODDS=[["goko",1/200],["shiko",1/120],["ameshiko",1/80],["sanko",1/50]
 let lastFlowSpecial=false;
 /* 赤い連続チャンス: 花火・？？？？のいずれかが出た次の回の始めに？？？と抽選演出。67%で当たると画面が赤く点滅して1〜7回続けて赤い回。対局をまたいでも持ち越す */
 const rush={left:0};
+let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
+function streakHTML(){const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
 const RUSH_ODDS=[["goko",1/80],["shiko",1/50],["ameshiko",1/30],["sanko",1/2]];
 let forceNext=null,forcedShow=false;
 function rushStep(red){
@@ -1447,11 +1457,13 @@ async function playMatch(saved){
       /* 連チャン抽選: 前の回にチャンスがあったら、配る前に？？？を流して、この回が連チャンになるか抽選する */
       let forceRush=false;
       if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
-      if(G.mode!=="net"&&rush.pending&&rush.left===0){
+      const gaugeFull=G.mode==="cpu"&&streak>=5;
+      if(G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
         rush.pending=false;store.set("hana-rushp","0");
+        if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         /* 当たり（67%）は必ず、外れは8回に1回だけ演出を見せる（出すぎないように） */
-        const win=forceRush||Math.random()<(window.__hanaRush??0.67);
+        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??0.67);
         if(win||Math.random()<(window.__hanaRushShow??1/8)){
           await wait(300);SFX.pon();await flowIn("？？？","");
           await lottery(win,"rushin");
@@ -1920,10 +1932,17 @@ async function endRound(){
     tr("役",y[0].map(v=>v.name).join("<br>")||"なし",y[1].map(v=>v.name).join("<br>")||"なし")+
     tr("今回の得点",signed(s[0]),signed(s[1]))+tr("通算",signed(G.total[0]),signed(G.total[1]))+`</table>`;
   if(winner!==null)G.dealer=winner;
+  let gaugeMsg="";
+  if(G.mode==="cpu"&&winner!==null){
+    const before=streak;streak=winner===0?Math.min(5,streak+1):Math.max(0,streak-1);store.set("hana-streak",String(streak));
+    if(streak>before){streakNew=streak-1;setTimeout(()=>{streakNew=-1},900);SFX.pon();gaugeMsg=streak>=5?"連勝ゲージ満タン！次の回から赤い連チャン確定！":streak===4?"連勝ゲージ あと1勝！":`連勝ゲージ ${streak}/5`;if(streak>=5)setTimeout(()=>SFX.taiko(0),250);}
+    else if(streak<before)gaugeMsg=`連勝ゲージ ${streak}/5（1つ減りました）`;
+    render();
+  }
   const last=G.round>=G.rounds;
   if(last)clearSave();else saveGame("between");
   const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}</strong><small>通算 ${signed(G.total[i])}</small></div>`).join("")}</div>`;
-  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${big}<details class="detail"><summary>くわしい点数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
+  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい点数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
   if(last){
     const [a,b]=G.total;
     SFX.clap();
@@ -2157,7 +2176,7 @@ function openSettings(){
 $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
 $("#paceBtn").onclick=()=>{const keys=Object.keys(PACE);setPace(keys[(keys.indexOf(pace)+1)%keys.length]);SFX.select();};
 document.querySelectorAll("input[name=pace]").forEach(r=>r.onchange=()=>setPace(r.value));
-setPace(pace);rush.left=+store.get("hana-rush")||0;rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
+setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
 function renderFan(){
   const f=$("#fan");f.replaceChildren();
   [idOf(1,"crane"),idOf(3,"curtain"),idOf(8,"moon"),idOf(11,"rain"),idOf(12,"phoenix")].forEach((id,k)=>{const el=cardEl(id);el.style.transform=`rotate(${(k-2)*11}deg)`;f.append(el);});
