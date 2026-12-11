@@ -782,7 +782,7 @@ const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let G=null,gameNo=0,SPEED=window.__hanaSpeed||1;
 /* 演出の速さ: 待ち時間と動きの長さにかける倍率 */
-const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:1},fast:{label:"速い",k:.5}};
+const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:1},fast:{label:"速い",k:.5},ultra:{label:"超高速",k:.25}};
 let pace=PACE[store.get("hana-pace")]?store.get("hana-pace"):"normal";
 function setPace(key){
   pace=key;SPEED=(window.__hanaSpeed||1)*PACE[key].k;store.set("hana-pace",key);
@@ -2312,6 +2312,9 @@ function openSettings(){
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
   row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn",()=>`速さ ${$("#paceBtn").textContent}`));
+  const ab=document.createElement("button");ab.className="btn";
+  const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
+  ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();row.append(ab);
   if(canFull()){
     const fb=document.createElement("button");fb.className="btn";
     const syncFullBtn=()=>{fb.textContent=playing?(isFull()?"全画面 切":"全画面"):`全画面 ${fullOn?"入":"切"}`;};
@@ -2363,6 +2366,39 @@ function openSettings(){
 $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
 $("#paceBtn").onclick=()=>{const keys=Object.keys(PACE);setPace(keys[(keys.indexOf(pace)+1)%keys.length]);SFX.select();};
 document.querySelectorAll("input[name=pace]").forEach(r=>r.onchange=()=>setPace(r.value));
+/* 自動モード（CPU戦だけ）: あなたの番も、演出のボタンも、自動で進める。最後の結果の画面で止まる */
+let autoOn=store.get("hana-auto")==="1";
+const autoBadge=document.createElement("button");autoBadge.id="autoBadge";autoBadge.textContent="自動モード中（タップで止める）";autoBadge.hidden=true;
+autoBadge.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));z-index:60;background:#14110f;color:#ffe38a;border:2px solid #ffe38a;border-radius:14px;padding:2px 12px;font:700 .75rem sans-serif;opacity:.9";
+document.body.append(autoBadge);
+function setAuto(v){autoOn=!!v;store.set("hana-auto",autoOn?"1":"0");}
+autoBadge.onclick=()=>{setAuto(false);autoBadge.hidden=true;SFX.select();};
+function autoTick(){
+  try{
+    const show=autoOn&&G&&G.mode==="cpu"&&document.body.classList.contains("playing");
+    autoBadge.hidden=!show;
+    if(show){
+      document.querySelector("#cutin,#flow")?.click();
+      const ov=[...document.querySelectorAll(".overlay")].pop();
+      if(ov){
+        if(!ov.getAttribute("aria-label")){
+          if(ov.textContent.includes("もう一度")){setAuto(false);autoBadge.hidden=true;}
+          else{
+            const bs=[...ov.querySelectorAll("button")];
+            if(ov.classList.contains("ask"))bs[1]?.click();
+            else (ov.querySelector("#dcards button:not(:disabled)")||ov.querySelector("#dnext button")||ov.querySelector("button.primary")||bs[0])?.click();
+          }
+        }
+      }else if(G.choice){const r=G.choice.res,id=G.choice.ids[0];G.choice=null;r(id);}
+      else if(G.awaiting){
+        const h=document.querySelector("#hand .card.hint")||document.querySelector("#hand .card");
+        h?.click();h?.click();setTimeout(()=>document.querySelector("#field .card.match")?.click(),5);
+      }
+    }
+  }catch(e){}
+  setTimeout(autoTick,Math.max(150,450*SPEED));
+}
+autoTick();
 setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.count=+store.get("hana-rushc")||0;rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
 function renderFan(){
   const f=$("#fan");f.replaceChildren();
