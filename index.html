@@ -1572,8 +1572,7 @@ async function playMatch(saved){
         rush.pending=false;store.set("hana-rushp","0");
         if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
-        await flashPrecursor();
-        /* 前兆後は50%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
+        /* 赤い前兆は出さず、そのまま50%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
         const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??0.5);
         if(win){
           rush.left=1+(Math.random()*7|0);rush.count=0;
