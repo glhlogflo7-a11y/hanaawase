@@ -418,6 +418,10 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
     </fieldset>
+    <fieldset id="pstyleSet"><legend>対局スタイル</legend>
+      <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアルのみ</span></label>
+    </fieldset>
     <fieldset><legend>回数</legend>
       <label class="opt"><input type="radio" name="rounds" value="1"><span>1回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
@@ -2165,7 +2169,7 @@ function start(){
   gameNo++;audio();document.body.classList.remove("rush");$("#msg").classList.remove("err");
   const mode=gameMode;
   const opp=choice("char"), dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
-  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(Math.random()<dokiP?"doki":"real"):"doki",rounds:+choice("rounds"),names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(choice("pstyle")==="real"?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:+choice("rounds"),names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -2311,7 +2315,11 @@ function openSettings(){
     };
     mb.onclick=()=>{gameMode=gameMode==="cpu"?"pvp":"cpu";store.set("hana-mode",gameMode);SFX.select();syncPlay();};
     lb.onclick=()=>{cpuLevel=cpuLevel==="easy"?"normal":"easy";store.set("hana-level",cpuLevel);SFX.select();syncPlay();};
-    syncPlay();po.append(mb,lb);
+    const pb=document.createElement("button");pb.className="btn";
+    const syncPs=()=>{pb.textContent=choice("pstyle")==="real"?"対局スタイル: リアルのみ":"対局スタイル: ドキドキあり";pb.hidden=gameMode!=="cpu";};
+    pb.onclick=()=>{const v=choice("pstyle")==="real"?"doki":"real";document.querySelector(`input[name=pstyle][value=${v}]`).click();syncPs();};
+    mb.addEventListener("click",syncPs);
+    syncPlay();syncPs();po.append(mb,lb,pb);
   }
   const mk=(id,label)=>{const b=document.createElement("button");b.className="btn";const src=$("#"+id);const sync=()=>{b.textContent=label?label():src.textContent;};sync();b.onclick=()=>{src.click();setTimeout(sync,30);};return b;};
   const row=o.querySelector("#spBtns");
@@ -2456,6 +2464,8 @@ function setCardStyle(st){
 }
 $("#styleBtn").onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();};
 $("#tiltBtn").onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();};
+{const pr=document.querySelector(`input[name=pstyle][value="${store.get("hana-pstyle")==="real"?"real":"doki"}"]`);if(pr)pr.checked=true;}
+document.querySelectorAll("input[name=pstyle]").forEach(r=>r.onchange=()=>{store.set("hana-pstyle",r.value);SFX.select();});
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
 setCardStyle("classic");
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
