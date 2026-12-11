@@ -1342,7 +1342,7 @@ function pickChance(){
 }
 function pickNormalAssist(){
   /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
-  if(rnd()>=(isRealMode()?0.18:0.35))return null;
+  if(rnd()>=(isRealMode()?0.25:0.35))return null;
   const player=rnd()<.5?0:1, inHand=[], inDeck=[], mates=[];
   const roll=rnd();
   if(roll<0.48){
