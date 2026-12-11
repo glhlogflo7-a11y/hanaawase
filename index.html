@@ -311,6 +311,11 @@ body.rush .felt{border-color:#4a0508;background-color:#d99a78}
 body.rush .strip{background:#a5161c}
 body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a}
 #rushFlash{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0}
+#sakuraLayer{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-24px;width:var(--ps,11px);height:calc(var(--ps,11px)*.72);border-radius:75% 15% 75% 15%;background:radial-gradient(circle at 35% 35%,#fff2f6,#ffb7d0 68%,#e67ea6);opacity:var(--po,.62);box-shadow:0 0 6px rgba(255,190,215,.35);animation:sakuraFall var(--pd,6s) linear var(--pdel,0s) infinite;will-change:transform}
+body.rush .petal{background:radial-gradient(circle at 35% 35%,#fff6df,#ff9ebb 60%,#e85a87);filter:drop-shadow(0 0 4px rgba(255,210,130,.35))}
+@keyframes sakuraFall{0%{transform:translate3d(0,-20px,0) rotate(0deg) rotateX(0deg)}50%{transform:translate3d(var(--px,28px),52vh,0) rotate(190deg) rotateX(60deg)}100%{transform:translate3d(calc(var(--px,28px)*-.6),calc(100vh + 40px),0) rotate(380deg) rotateX(0deg)}}
+@media(prefers-reduced-motion:reduce){#sakuraLayer{display:none}}
 #rushFlash.red{animation:rushBlinkRed .28s ease-in-out 4}
 @keyframes rushPrecursor{0%,100%{opacity:0}35%,65%{opacity:.34}50%{opacity:.46}}
 #rushFlash.precursor{background:radial-gradient(circle at 50% 50%,rgba(255,40,40,.08),rgba(210,0,0,.58));animation:rushPrecursor .85s ease-in-out 2}
@@ -346,6 +351,13 @@ body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38
 .petal{position:absolute;top:-20px;width:12px;height:16px;border-radius:80% 0 80% 0;background:#f7c4cf;animation:fall 2.2s linear forwards;pointer-events:none}
 #cutin.big{background:radial-gradient(circle,rgba(255,215,90,.28),rgba(0,0,0,.62) 70%)}
 #cutin.big .band{border-color:#ffe38a;box-shadow:0 0 42px rgba(255,215,90,.85)}
+#cutin.ultra{background:radial-gradient(circle,rgba(255,220,90,.46),rgba(120,14,14,.55) 48%,rgba(0,0,0,.78) 80%)}
+#cutin.ultra .band{background:linear-gradient(90deg,#7a1010,#b91c1c 30%,#d97706 50%,#b91c1c 70%,#7a1010);border-block:6px solid #fff3b0;box-shadow:0 0 58px rgba(255,215,74,.95),inset 0 0 24px rgba(255,240,170,.45)}
+#cutin.ultra strong{color:#fffbe6;text-shadow:0 0 18px rgba(255,215,74,.95),4px 4px 0 var(--sumi)}
+#cutin.goko .band{background:linear-gradient(90deg,#991b1b,#d97706,#15803d,#1d4ed8,#7e22ce,#991b1b);background-size:200% 100%;animation:slide .45s cubic-bezier(.2,.9,.3,1),gokoShim 2.4s linear infinite}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor;animation:sparkOut .95s cubic-bezier(.1,.8,.2,1) forwards}
+@keyframes sparkOut{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,0px))) scale(0);opacity:0}}
+@keyframes gokoShim{0%{background-position:0 0}100%{background-position:200% 0}}
 .confetti{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:cfall 2.3s linear forwards;pointer-events:none}
 @keyframes cfall{to{transform:translate(var(--dx,40px),105vh) rotate(720deg)}}
 @keyframes slide{from{transform:translateX(-100%) skewX(-12deg)}}
@@ -430,6 +442,11 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="12"><span>12回</span></label>
+      <label class="opt" id="endlessOpt"><input type="radio" name="rounds" value="0"><span>勝ち抜き</span></label>
+    </fieldset>
+    <fieldset id="endlessOptSet" hidden><legend>勝ち抜き相手（500文開始）</legend>
+      <label class="opt"><input type="radio" name="endlessopp" value="ladder" checked><span>順番に強くなる</span></label>
+      <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
     </fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">親決めへ</button></div>
@@ -762,8 +779,32 @@ function voice(freq,t,dur,peak,type){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+dur+.05);
 }
+let sakuraLv=0;
+function hotLevel(){
+  if(!document.body.classList.contains("playing"))return 0;
+  if(document.body.classList.contains("rush"))return 2;
+  if(G&&G.mode==="cpu"&&streak>=4)return 1;
+  return 0;
+}
+function sakuraSync(){
+  const lv=hotLevel();
+  if(lv===sakuraLv)return;
+  sakuraLv=lv;
+  let layer=$("#sakuraLayer");
+  if(!layer){layer=document.createElement("div");layer.id="sakuraLayer";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
+  if(!lv){layer.replaceChildren();return;}
+  const cnt=lv===2?18:10, frag=document.createDocumentFragment();
+  for(let i=0;i<cnt;i++){
+    const p=document.createElement("i");p.className="petal";
+    const sz=8+Math.random()*7, dur=(lv===2?4.2:5.5)+Math.random()*(lv===2?2.6:3.0);
+    const px=(Math.random()<.5?-1:1)*(18+Math.random()*36);
+    p.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;--ps:${sz.toFixed(1)}px;--pd:${dur.toFixed(2)}s;--pdel:-${(Math.random()*dur).toFixed(2)}s;--px:${px.toFixed(1)}px;--po:${(.45+Math.random()*.27).toFixed(2)}`;
+    frag.append(p);
+  }
+  layer.replaceChildren(frag);
+}
 function bgmTick(){
-  const beat=.3;
+  const lv=hotLevel(), beat=lv===2?.22:lv===1?.25:.3;
   while(bgmAt<AC.currentTime+.5){
     const i=bgmStep%MELODY.length, n=MELODY[i];
     if(n!=="."){voice(NOTE[n],bgmAt,1.3,.5,"triangle");voice(NOTE[n]*2,bgmAt,.4,.12,"sine");voice(NOTE[n]*3,bgmAt,.12,.08,"sine");}
@@ -801,7 +842,7 @@ function setPace(key){
 function saveGame(phase){
   if(G&&G.mode==="net")return;
   const state={...G,seen:G.seen.map(x=>[...x]),resolve:null,choice:null,awaiting:false,selected:null,fresh:null};
-  store.set("hana-save",JSON.stringify({v:1,phase,red:document.body.classList.contains("rush"),rushLeft:rush.left,rushCount:rush.count,G:state}));
+  store.set("hana-save",JSON.stringify({v:1,phase,red:document.body.classList.contains("rush"),rushLeft:rush.left,rushCount:rush.count,rushPending:!!rush.pending,rushPp:rush.pp||0,G:state}));
 }
 function loadSave(){
   try{const d=JSON.parse(store.get("hana-save"));return d&&d.v===1&&d.G&&d.G.hands&&d.G.total?d:null;}catch(e){return null;}
@@ -809,7 +850,7 @@ function loadSave(){
 const clearSave=()=>store.set("hana-save","");
 function showResume(){
   const d=loadSave(), b=$("#resumeBtn");b.parentElement.hidden=!d;
-  if(d)b.textContent=`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
+  if(d)b.textContent=d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
 }
 const ABORT=Symbol("abort");
 async function wait(ms){const n=gameNo;await new Promise(r=>setTimeout(r,ms*SPEED));if(n!==gameNo)throw ABORT;}
@@ -830,9 +871,9 @@ function msg(t){$("#msg").textContent=t;}
 
 /* ===== 描画 ===== */
 function render(){
-  if(!G||!G.hands)return;
+  sakuraSync();if(!G||!G.hands)return;
   const view=G.view, opp=1-view;
-  $("#roundInfo").innerHTML=`${G.round}/${G.rounds}回`+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
+  $("#roundInfo").innerHTML=(G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
   renderStrip($("#oppTaken"),opp); renderStrip($("#myTaken"),view);
   $("#deckBack").replaceChildren(...(G.deck.length?[cardEl(null)]:[]));
   $("#deckCount").textContent=`山${G.deck.length}`;
@@ -941,18 +982,37 @@ function sheet(html,buttons){
 function cutin(y,player){
   const n=gameNo;
   return new Promise(res=>{
-    const big=y.pt>=50;
-    const b=document.createElement("button");b.id="cutin";if(big)b.classList.add("big");
+    const big=y.pt>=50, ultra=y.pt>=100, isGoko=y.key==="goko";
+    const b=document.createElement("button");b.id="cutin";
+    if(big)b.classList.add("big");
+    if(ultra)b.classList.add("ultra");
+    if(isGoko)b.classList.add("goko");
     b.setAttribute("aria-label",`${G.names[player]} ${y.name} ${y.pt}文。タップで閉じる`);
     b.innerHTML=`<div class="band"><span>${G.names[player]}</span><strong>${y.name}</strong><div class="row">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span>${y.pt}文</span></div>`;
-    for(let i=0;i<26;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.9+"s";b.append(p);}
+    for(let i=0;i<(ultra?34:26);i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.9+"s";b.append(p);}
     if(big){
       const cols=["#ffd54a","#fff3b0","#ff6b57","#ffffff"];
-      for(let i=0;i<36;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"%";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.6+"s";c.style.setProperty("--dx",(Math.random()*140-70).toFixed(0)+"px");b.append(c);}
+      for(let i=0;i<(ultra?52:36);i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"%";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.6+"s";c.style.setProperty("--dx",(Math.random()*160-80).toFixed(0)+"px");b.append(c);}
       [0,.08,.16,.26].forEach((t,i)=>tone(587*Math.pow(1.22,i),t,.22,.09,"triangle"));
     }
-    let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
-    b.onclick=close;$("#cutLayer").replaceChildren(b);b.focus();SFX.yaku();setTimeout(close,2600*bannerK());
+    if(ultra){
+      const scols=["#ffe38a","#ff7b54","#7fd8ff","#ff9ed0","#ffffff"];
+      for(let i=0;i<28;i++){
+        const sp=document.createElement("i");sp.className="spark";
+        const ang=(i/28)*Math.PI*2+Math.random()*.2, dist=120+Math.random()*180;
+        sp.style.color=scols[i%scols.length];
+        sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(0)+"px");
+        sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(0)+"px");
+        sp.style.animationDelay=(Math.random()*.25).toFixed(2)+"s";
+        b.append(sp);
+      }
+      SFX.taiko(0);
+      [0,.09,.18,.28,.38].forEach((t,i)=>tone(659.25*Math.pow(1.189,i),t,.28,.12,"triangle"));
+      document.body.classList.add("shake");
+      setTimeout(()=>document.body.classList.remove("shake"),750*bannerK());
+    }
+    let closed=false;const close=()=>{if(closed)return;closed=true;document.body.classList.remove("shake");b.remove();if(n===gameNo)res();};
+    b.onclick=close;$("#cutLayer").replaceChildren(b);b.focus();SFX.yaku();setTimeout(close,(ultra?3100:2600)*bannerK());
   });
 }
 
@@ -1300,7 +1360,7 @@ function rushStep(red){
       rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.7:.8):(isRealMode()?.65:.75);
     }else if(k==="goko"||k==="shiko"||k==="ameshiko"||k==="sanko"){rush.pending=true;rush.pp=.2;}
   }
-  document.body.classList.toggle("rush",red);
+  document.body.classList.toggle("rush",red);sakuraSync();
 }
 function flashPrecursor(){
   const n=gameNo, d=1700*SPEED;
@@ -1578,7 +1638,16 @@ async function playMatch(saved){
   if(!saved)await chooseDealer();
   let mid=saved==="turn";
   const first=!saved?1:saved==="between"?G.round+1:G.round;
-  for(G.round=first;G.round<=G.rounds;G.round++){
+  const LADDER=["なごみ","たくや","あつし","ようへい","彦アザ"];
+  for(G.round=first;G.endless||G.round<=G.rounds;G.round++){
+    if(!mid&&G.endless&&G.endlessOpp==="ladder"){
+      const nextOpp=LADDER[Math.min(G.round-1,LADDER.length-1)];
+      if(G.names[1]!==nextOpp){
+        G.names[1]=nextOpp;setFace();
+        const dp=(CHARS[nextOpp]&&CHARS[nextOpp].doki!=null)?CHARS[nextOpp].doki:.4;
+        G.paceMode=choice("pstyle")==="real"?"real":(Math.random()<dp?"doki":"real");
+      }
+    }
     if(mid){mid=false;G.hideHand=G.mode==="pvp";render();await wait(400);}
     else{
       /* 連チャン抽選: 前の回にチャンスがあったら、配る前に？？？を流して、この回が連チャンになるか抽選する */
@@ -1620,13 +1689,14 @@ async function playMatch(saved){
           await startChanceFlow(key,true,G.chance.player);
         }else{
           /* 花火が上がった場合は、右側から左側にシンプルな「？？？」か光札を流す */
-          const show=!red&&key!=="hanabi"&&key!=="mystery"&&forcedShow;forcedShow=false;
+          const wasForced=forcedShow;forcedShow=false;
+          const show=!red&&key!=="hanabi"&&key!=="mystery"&&wasForced;
           if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
           if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
           else if(key==="hanabi"){}
-          else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);}
+          else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);if(wasForced)await lottery(true,"mystery");}
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
         }
       }
@@ -1641,14 +1711,28 @@ async function playMatch(saved){
   }
 }
 /* 役がそろったその場で、こいこいか勝負を選ぶ。勝負なら true */
-async function decide(p){
+async function decide(p,canDraw){
   if(!G.newYaku)return false;
+  /* 持ち札がもう無いときは、手札出し直後なら山札めくりを待ち、めくり後なら「勝負」演出を出して終わる */
+  if(G.mode!=="net"&&G.hands[p].length+G.reserve[p].length===0){
+    if(canDraw)return false;
+    G.newYaku=false;
+    G.stopped=p;SFX.clap();
+    return true;
+  }
   G.newYaku=false;
-  /* 持ち札がもう無いときは、こいこいを聞かずに、そのまま勝負で終わる */
-  if(!isCpu(p)&&G.mode!=="net"&&G.hands[p].length+G.reserve[p].length===0){G.stopped=p;SFX.clap();return true;}
-  if(isCpu(p)&&G.hands[p].length+G.reserve[p].length===0){G.stopped=p;SFX.clap();return true;}
   const go=isCpu(p)?cpuKoikoi(p):G.mode==="net"?await netInput(p,"koi",()=>askKoikoi(p)):await askKoikoi(p);
-  if(isCpu(p))say(go?"koi":"shobu");else if(G.mode==="cpu"&&go)say("pkoi");
+  G.koiCount=G.koiCount||[0,0];
+  if(isCpu(p)){
+    if(go){
+      const opp=G.taken[0],mine=G.taken[1];
+      const danger=HIKARI.filter(i=>opp.includes(i)).length>=2||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>opp.includes(i)).length===s.ids.length-1);
+      say(danger?"koirisky":"koi");
+    }else say("shobu");
+  }else if(G.mode==="cpu"){
+    if(go){G.koiCount[0]++;say(G.koiCount[0]>=2?"pkoimany":"pkoi");}
+    else if(G.hands[0].length>=4||yakuPoints(G.taken[0])<=50)say("pearly");
+  }
   if(go)G.koi[p]=true;else{G.stopped=p;SFX.clap();}
   await flowIn(go?"こいこい":"勝負",G.names[p]);
   return !go;
@@ -1701,7 +1785,7 @@ async function takeTurn(p){
   }else{G.view=G.mode==="net"?G.me:0;G.hideHand=false;}
   let card,target=null;
   if(isCpu(p)){
-    render();msg(`${G.names[1]}が考えています…`);say("think");await wait(700);
+    render();msg(`${G.names[1]}が考えています…`);if(Math.random()<.55)say("think");await wait(700);
     ({card,target}=cpuMove());
     msg(`${G.names[1]}は「${CARDS[card].name}」を出しました。`);
     await reveal(card,{from:$("#oppTaken")});
@@ -1710,16 +1794,16 @@ async function takeTurn(p){
     ({card,target}=await netInput(p,"play"));
     msg("");await reveal(card,{from:$("#oppTaken")});
   }else{
-    msg("");if(G.mode==="cpu")say("wait");
+    msg("");if(G.mode==="cpu"&&Math.random()<.55)say("wait");
     const local=()=>new Promise(res=>{G.awaiting=true;G.resolve=res;render();});
     ({card,target}=G.mode==="net"?await netInput(p,"play",local):await local());
     G.awaiting=false;G.selected=null;
   }
   G.hands[p].splice(G.hands[p].indexOf(card),1);
-  await resolveCard(p,card,target);
+  await resolveCard(p,card,target,false);
   if(G.reserve[p].length){G.hands[p].push(G.reserve[p].pop());render();}
   await announce(p);
-  if(await decide(p))return;
+  if(await decide(p,true))return;
   await wait(450);
   const d=G.deck.pop();
   render();SFX.flip();msg(`山札から「${CARDS[d].name}」をめくりました。`);
@@ -1736,7 +1820,7 @@ async function takeTurn(p){
     }
   }
   $("#drawn").replaceChildren();
-  await resolveCard(p,d,t);
+  await resolveCard(p,d,t,true);
   await announce(p);
   if(await decide(p))return;
   await wait(600);
@@ -1780,9 +1864,22 @@ async function flyToPile(p,ids){
   await Promise.all(anims);
   document.querySelectorAll("#layer .overlap").forEach(x=>x.remove());
 }
-async function resolveCard(p,card,target){
+function isBlockingTake(taker,took){
+  const opp=G.taken[1-taker],mineBefore=G.taken[taker].filter(i=>!took.includes(i));
+  const oppLights=HIKARI.filter(i=>opp.includes(i)).length;
+  if(oppLights>=2&&took.some(i=>HIKARI.includes(i)))return true;
+  return SETS.some(s=>!s.ids.some(i=>mineBefore.includes(i))&&s.ids.filter(i=>opp.includes(i)).length===s.ids.length-1&&took.some(i=>s.ids.includes(i)));
+}
+function justReachedTake(p,took){
+  const mine=G.taken[p],opp=G.taken[1-p];
+  const before=mine.filter(i=>!took.includes(i));
+  if(HIKARI.filter(i=>mine.includes(i)).length===2&&HIKARI.filter(i=>before.includes(i)).length<2)return true;
+  return SETS.some(s=>!s.ids.some(i=>opp.includes(i))&&s.ids.filter(i=>mine.includes(i)).length===s.ids.length-1&&s.ids.filter(i=>before.includes(i)).length<s.ids.length-1);
+}
+async function resolveCard(p,card,target,isFlip=false){
   const m=matches(card);
-  if(!m.length){G.field.push(card);G.fresh=card;SFX.place();if(isCpu(p))say("miss");render();await wait(350);return;}
+  if(isCpu(p)&&!isFlip)G.cpuMissThisTurn=false;
+  if(!m.length){G.field.push(card);G.fresh=card;SFX.place();if(isCpu(p)){if(!isFlip)G.cpuMissThisTurn=true;if(!isFlip||Math.random()<.45)say("miss");}render();await wait(350);return;}
   const got=m.length===2?[target??m[0]]:m;
   const goalEl=$(`#field [data-id="${got[0]}"]`),handEl=$(`#hand [data-id="${card}"]`);
   if(goalEl&&handEl&&!$(`#layer .overlap[data-id="${card}"]`)){
@@ -1796,14 +1893,28 @@ async function resolveCard(p,card,target){
   G.taken[p].push(card,...got);G.last[p].push(card,...got);G.fresh=null;SFX.take();render();
   const tookCards=[card,...got];
   const hasBig=tookCards.some(i=>CARDS[i].type==="H"||CARDS[i].type==="T");
-  if(isCpu(p))say(hasBig?"takebig":"take");else if(G.mode==="cpu"&&hasBig)say("ptake");
+  if(isCpu(p)){
+    if(isBlockingTake(1,tookCards))say("block");
+    else if(isFlip&&G.cpuMissThisTurn)say("deckhit");
+    else if(justReachedTake(1,tookCards))say("reach");
+    else if(hasBig)say("takebig");
+    else if(Math.random()<.65)say("take");
+  }else if(G.mode==="cpu"){
+    if(isBlockingTake(0,tookCards))say("pblock");
+    else if(hasBig)say("ptake");
+  }
   msg(`${G.names[p]}が取った札：${tookCards.map(i=>CARDS[i].name).join("、")}`);
   await wait(isCpu(p)?1600:700);
 }
 async function announce(p){
   for(const y of findYaku(G.taken[p])){
     if(G.seen[p].has(y.key+y.pt))continue;
-    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();say(p===1?"yaku":"pyaku");await cutin(y,p);await wait(100);
+    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(y.pt>=100&&G.mode==="cpu"){
+      const nm=G.names[1], msgCpu={"なごみ":`やった、${y.name}できたよ！`,"たくや":`うおお、${y.name}きたー！`,"あつし":`よし、${y.name}が揃ったな`,"ようへい":`よっしゃ、${y.name}決まったぜ！`,"彦アザ":`ふふ、${y.name}になりましたね`}[nm]||`${y.name}できた！`;
+      const msgPl={"なごみ":`わっ、${y.name}！？すごい…`,"たくや":`マジかよ、${y.name}とかヤバすぎ！`,"あつし":`うわ、${y.name}か…参ったな`,"ようへい":`嘘だろ、${y.name}決められた！`,"彦アザ":`いやあ、${y.name}とはお見事…！`}[nm]||`うわっ、${y.name}…！`;
+      $("#say").textContent=p===1?msgCpu:msgPl;$("#say").classList.add("on");
+      clearTimeout(sayT);sayT=setTimeout(()=>$("#say").classList.remove("on","pop"),2800*SPEED);
+    }else{say(p===1?"yaku":"pyaku");}await cutin(y,p);await wait(100);
   }
 }
 
@@ -1830,89 +1941,124 @@ function faceSVG(name,mood="normal"){
 }
 const LINES={
   "なごみ":{
-    start:["ふっ、手加減しないぜ","サングラス越しでも全部見えてるぜ","光札、全部もらっていくよ"],
-    think:["さて、どれで魅せるか…","ふむ、光る札はどこかな","焦らずいこうぜ"],
-    take:["いい感じだな","スマートに回収だ","悪くない手応えだ"],
-    takebig:["おっ、光ってるねぇ！","こいつは譲れないな","眩しい札だ、いただき！"],
-    miss:["ちっ、噛み合わないな","まあ、今は様子見だ","次で決めればいいさ"],
-    wait:["ほら、君の番だぜ","どんな札を切るのかな？","光札は残しておいてくれよ"],
-    ptake:["おっと、いい札を持っていくな","なかなかやるじゃないか","それは俺が欲しかったんだがな"],
-    yaku:["いい札だ、役がそろったぜ","光が来たな","ほらな、俺のペースだ"],
-    koi:["もっと行くぜ！","まだ派手に決めたいんでね","こいこい、もっと上を狙うぜ"],
-    shobu:["ここで決める","綺麗にあがらせてもらうぜ","勝負だ、悪く思うなよ"],
-    pkoi:["へえ、強気だな","受けて立とうじゃないか"],
-    chance:["おっ…なんだか光りそうな予感だぜ","これは派手な回になりそうだ"],
-    win:["俺の勝ちだ","ふっ、絵になる勝利だな"],
-    lose:["やるな…次は勝つ","サングラスが曇っちまったよ…"],
-    pyaku:["へえ、やるじゃん","おっと、先に役を作られたか","なかなか魅せてくれるじゃないか"]
+    block:["あ、そこは先に押さえとくね","それ取られると危ないから…","ちょっとだけ邪魔させてもらうね"],
+    reach:["あ、あと1枚で揃いそう","リーチかな？引けるといいなぁ","もうちょっとで役になりそう"],
+    deckhit:["わっ、山札で合った！","おっ、運良く噛み合ったね","さっき外れたぶん、山で取れたよ"],
+    koirisky:["ちょっと怖いけど…こいこいで！","相手も強そうだけど、もう1手だけ","ドキドキするけど続けてみるね"],
+    pblock:["あーっ、そこ止められちゃった！","うわ、狙ってたのバレてた？","そっち取られるときついなー"],
+    pearly:["えっ、もう勝負？堅実だね","早っ！逃げ切られちゃった","欲張らないんだね、うまいなぁ"],
+    pkoimany:["わわ、まだ伸ばすの！？","すごい強気だね…怖いなぁ"],
+    start:["じゃあ、のんびりやろうか","今日もよろしくね","光札が引けたらいいなぁ"],
+    think:["うーん、どうしようかな","どれを出そうか迷うなぁ","これでいいかな…"],
+    take:["お、ちょうど合った","よし、1枚もらっておこう","悪くないね"],
+    takebig:["あ、これ欲しかったやつ","ラッキー、いい札とれた","光札はもらっておくね"],
+    miss:["あー、合わないか","今は出すしかないね","仕方ない、次で"],
+    wait:["はい、そっちの番だよ","どれにする？","いい札残しておいてね"],
+    ptake:["あ、それ狙ってたのに","おっ、いい札とるね","そっちに取られたかー"],
+    yaku:["おっ、役ができた","なんとか揃ったね","いい感じにまとまった"],
+    koi:["もうちょっとだけ続けてみようかな","せっかくだし、こいこいで","まだ伸びそうだしね"],
+    shobu:["欲張らずにここで勝負しよう","よし、これで上がらせてもらうね","安全に勝負で"],
+    pkoi:["お、強気だね","まだいくんだ？いいよ、付き合うよ"],
+    chance:["ん？なんか光りそうな気配","これ、ちょっと良い回かも"],
+    win:["やった、勝てたよ","今回はこっちの引きが良かったね"],
+    lose:["参ったなぁ、強いね","うーん、次はもうちょっと頑張る"],
+    pyaku:["わっ、もう揃えたの？","先に作られちゃったかー"]
   },
   "たくや":{
-    start:["いくぜ！","ぶっ飛ばす！","ハンチング決まってるだろ？勝負だ！"],
-    think:["うーん、どれにすっかなー！","よし、直感でいくぜ！","えーっと、これかな？"],
-    take:["よっしゃ、ゲット！","おっ、合った合った！","へへっ、いい調子だぜ！"],
-    takebig:["うおお、でっかい札きたー！","ラッキー！これ強いやつだろ！","もらったぜー！"],
-    miss:["あーっ、合わねえ！","うわ、やっちまった！","まあ細かいことは気にしないぜ！"],
-    wait:["さあ、かかってこいよ！","お前の番だぜ、早く早く！","何出してくるんだ？"],
-    ptake:["うわっ、いいの取られた！","おいおい、ずるいぞー！","くそっ、狙ってたのに！"],
-    yaku:["きたきたァ！","もらった！役できたぜ！","どーだ見たか！"],
-    koi:["もう一丁！","まだまだ行くぜー！","こいこい！止まらねえぞ！"],
-    shobu:["勝負だ！","ここで一気に決めるぜ！","逃げ切りだー！"],
-    pkoi:["おっ、やる気だな！","望むところだぜ！"],
-    chance:["うおっ！？なんかスゲェのが来そう！","マジかよ、テンション上がってきた！"],
-    win:["俺の勝ちだ！","いえーい！楽勝だったな！"],
-    lose:["くそっ、次だ！","うわー負けた！もう一回やろうぜ！"],
-    pyaku:["やるじゃねえか","うわっ、役作られたか！"]
+    block:["そこは渡さねえぞ！","危ない危ない、先にカット！","それ取らせたらヤバいからな"],
+    reach:["おっ、リーチきたぞ！","あと1枚！これ揃えたいなぁ","だいぶ形になってきたっしょ"],
+    deckhit:["よっしゃ！山札でドンピシャ！","おおっ、山から助かったー！","手札外れたけど結果オーライ！"],
+    koirisky:["ちょっとヤバい気もするけど…こいこい！","ビビってられっか、もう1手いくぜ！","攻めあるのみ！こいこいで"],
+    pblock:["うわっ、マジでそこ止める！？","くそー、今のが欲しかったのに！","読まれてたかー、痛いなこれ"],
+    pearly:["えっ、もう勝負すんの！？","早っ！もうちょっと付き合ってよー","堅実だなー、逃げ切られたわ"],
+    pkoimany:["おいおい、まだ行くのかよ！？","マジで強気だな…こっちもヒヤヒヤするわ"],
+    start:["よし、始めるか！","今日は負けないぞー","サクッと一戦いこうぜ"],
+    think:["うーん、どれにしようかな","迷うなー、勘でいくか","えーっと、これかな"],
+    take:["お、ちょうどあった！","よしよし、もらった","いい流れだな"],
+    takebig:["おっ、デカいの残ってた！","ナイス！これは助かる","ラッキー、いただき！"],
+    miss:["うわ、なんも合わねえ","あー、これ捨てるしかないか","まあまあ、次で取り返す"],
+    wait:["ほい、そっちの番！","何出してくるかなー","早く打ってよ、楽しみ"],
+    ptake:["あーっ、それ取られたか！","マジか、今ほしかったのに","やるなぁ、そこ取ってくるか"],
+    yaku:["おっしゃ、役できた！","よし、なんか揃ったぞ","いい感じじゃん！"],
+    koi:["もうちょい行けそう！こいこい","ここで止めるのもったいないっしょ","もう1手だけ狙ってみるか"],
+    shobu:["よし、ここで勝負！","逃げ切らせてもらうわ","これで十分っしょ、勝負！"],
+    pkoi:["お、こいこい来たな！","マジか、こっちも負けないぞ"],
+    chance:["ん？なんか空気変わった？","おっ、これ熱い回じゃね？"],
+    win:["よっしゃ、勝ちー！","今日は俺の日だな！"],
+    lose:["うわ、やられたー！","くそっ、もう一戦つきあってよ！"],
+    pyaku:["早っ、もう役できたのかよ","うわ、先越されたー"]
   },
   "あつし":{
-    start:["…始めるか","落ち着いていこう","堅実に打たせてもらう"],
-    think:["場の流れを読むか…","無理はしない方がいい","計算どおりにいけば…"],
-    take:["よし、予定どおりだ","堅実に1組","これで場が締まったな"],
-    takebig:["大きい札を押さえたな","ここは確実に取っておく","悪くない収穫だ"],
-    miss:["今は捨て石だな","焦る必要はない","次に繋げるだけだ"],
-    wait:["…そちらの番だ","どう出てくるか見極めよう","隙は見せないぞ"],
-    ptake:["ふむ、そこを取られたか","警戒が必要だな","なかなか的確な一手だ"],
-    yaku:["悪くない","ほう、形になったな","計算どおりだ"],
-    koi:["まだ行く","ここで引く理由はない","もう少し伸ばすか"],
-    shobu:["ここまでだ","無理はしない、勝負だ","確実に点を取る"],
-    pkoi:["攻めてくるか…面白い","ならば守りを固めるまでだ"],
-    chance:["ほう…風向きが変わったな","油断せずものにしよう"],
-    win:["当然だ","積み重ねの差が出たな"],
-    lose:["……見事","読み負けたか…次は締める"],
-    pyaku:["やるな","む…先に役を作られたか"]
+    block:["ここは渡せないな","危険な札は先に消しておこう","そっちの役を潰しておくか"],
+    reach:["よし、あと1枚で完成だ","リーチだな。焦らずいこう","いい形で待ちに入れたな"],
+    deckhit:["おっ、山札で噛み合ったな","助かった、山から拾えたか","悪くない引きだ"],
+    koirisky:["少し分が悪い気もするが…こいこい","リスクはあるが、ここは攻め時だな","もう一手だけ見させてもらうよ"],
+    pblock:["むっ、そこを止められたか","なるほど、しっかり見てるな","痛いところを突かれたな"],
+    pearly:["ほう、もう勝負か。堅実だな","無理をしない打ち方だな、見事だ","早めの決着か…読みが外れたな"],
+    pkoimany:["まだ重ねてくるか…思い切りがいいな","相当自信があるんだな、警戒しよう"],
+    start:["それじゃ、始めようか","落ち着いていこう","今日もいい勝負にしよう"],
+    think:["場の見え方からすると…","無理せずいくか","ここ、ちょっと考えどころだな"],
+    take:["よし、1枚押さえた","予定どおりだな","これで形になってきた"],
+    takebig:["大きい札が取れたな","ここはしっかり拾っておく","よし、これは大きい"],
+    miss:["今は捨てるしかないな","焦らず次を待とう","まあ、まだ序盤だしな"],
+    wait:["どうぞ、そっちの番","どう打ってくるかな","じっくり考えていいよ"],
+    ptake:["なるほど、そこを取ったか","いいところ持っていかれたな","警戒しておかないとな"],
+    yaku:["よし、一応まとまった","悪くない形だな","なんとか役になったか"],
+    koi:["もう少し伸ばせるか…こいこい","まだ枚数あるしな、続けよう","もう一つ狙ってみるか"],
+    shobu:["無理はしないでおく。勝負","ここで点にしておこう","よし、手堅く勝負だ"],
+    pkoi:["お、攻めてくるな","そう来たか、気を引き締めないと"],
+    chance:["ん、今日は流れが良さそうだな","チャンスが来てるな、逃さずいこう"],
+    win:["よし、なんとか勝てた","堅実にいったのが良かったな"],
+    lose:["いやー、完敗だわ","読み負けたな。次は立て直すよ"],
+    pyaku:["おっ、もう揃えたか","先に役を作られたか…まいったな"]
   },
   "ようへい":{
-    start:["がはは、始めるか！","うおお！気合入れていくぞ！","真っ向勝負だ！"],
-    think:["どれで攻め込んでやろうか！","うおお、攻めるぞ！","迷わず前に出るのみ！"],
-    take:["よし、いただきだ！","がはは、もらったぞ！","勢いづいてきたぜ！"],
-    takebig:["どーん！デカいの来たな！","うおおお、最高の札だ！","がはは！これぞ攻めの極意！"],
-    miss:["ぬぅ、外したか！","構わん、次で取り返す！","まだまだこれからだ！"],
-    wait:["さあ来い！受けて立つぞ！","お前の番だ、思い切り来い！","守ってばかりじゃ勝てんぞ！"],
-    ptake:["ぬっ、やりおるな！","ちいっ、いい札を持っていきやがって！","そう来なくちゃ面白くねえ！"],
-    yaku:["どうだ！","ぬはは！役ができたぞ！","攻め切った甲斐があったぜ！"],
-    koi:["まだまだぁ！","こいこい！倍にしてやるぜ！","止まる気はねえぞ！"],
-    shobu:["ここで勝負！","トドメだ、受け取れ！","がはは、決まりだ！"],
-    pkoi:["おうおう、いい度胸だ！","その挑戦、真っ向から受けて立つ！"],
-    chance:["うおおっ！？血が騒ぐぜ！","大勝負の匂いがするな！"],
-    win:["がはは、勝ったぞ！","攻め勝ったぜ！気分爽快だ！"],
-    lose:["なにィ！？","ぐぬぬ…見事な返しだ！"],
-    pyaku:["むむっ！？","ぬおお、先にやられたか！"]
+    block:["へへっ、そこは渡さねえよ！","危ない札は全部刈り取るぜ","残念だったな、そこは俺のもんだ"],
+    reach:["よし、リーチだ！逃がさねえぞ","あと1枚！これで決めてやる","完全にこっちの流れだな"],
+    deckhit:["よっしゃあ！山札が味方したぜ！","見たか、今の引き！","外しても山で取り返すんだよ"],
+    koirisky:["ヒリつく場面だな…だからこそ、こいこい！","相手が何持ってたって関係ねえ、行くぜ！","ここで引いたら男が廃るだろ、こいこい！"],
+    pblock:["ちっ、そこ止められたか！","やるじゃねえか、今のカットは痛え！","くそっ、邪魔しやがって！"],
+    pearly:["おいおい、もう勝負かよ！","逃げ足早いなー、もっと殴り合おうぜ！","堅実すぎて拍子抜けだわ"],
+    pkoimany:["おおっと、まだ行くか！気に入ったぜ","ガンガン来るなぁ！受けて立つよ！"],
+    start:["よし、ガッツリやろうぜ！","今日は攻めていくからな","お手柔らかになんて言わないぞ"],
+    think:["どれで攻めるかなぁ…","おっと、ここ勝負どころだな","迷ったら攻めの一手だろ"],
+    take:["よし、もらった！","いいぞ、取れてる取れてる","どんどん行くぜ"],
+    takebig:["よっしゃ、いい札取れた！","これはデカい、逃さないぞ","最高のタイミングで来たな"],
+    miss:["ちっ、噛み合わねえな","まあいい、次で倍返しだ","まだこれからだろ"],
+    wait:["ほら、そっちの番だぞ","思い切って打ってこいよ","どう出るかな？"],
+    ptake:["あっ、それ俺が欲しかったやつ！","やるじゃねえか、くそっ","そう簡単に渡したくなかったな"],
+    yaku:["よし、揃った！","どうだ、役できたぜ","攻めた甲斐があったな"],
+    koi:["まだまだ！こいこいだ！","ここで引いたら面白くないだろ","倍にしてもらうぜ、こいこい"],
+    shobu:["よし、ここで決める！勝負","もう十分だろ、勝負だ！","逃げ切るぞ、勝負！"],
+    pkoi:["おう、いい度胸してんじゃん","受けて立つよ、最後まで行こうぜ"],
+    chance:["おいおい、なんか来そうな雰囲気だな","これはデカいの狙えるんじゃね？"],
+    win:["よっしゃ、勝った！","攻め切ったな！気持ちいいわ"],
+    lose:["マジかよ、やられた…！","ぐぬぬ…次は絶対やり返すからな"],
+    pyaku:["うわ、先越された！","マジか、もう揃えられたのか"]
   },
   "彦アザ":{
-    start:["ふむ…参る","静かに一局、お手合わせ願おう","さあ、その腕前を見せてもらおうか"],
-    think:["ふむ…ここが思案のしどころだな","先の手まで見通すとしよう","慌てることはない"],
-    take:["よし、収まったな","流れはこちらにある","悪くない巡り合わせだ"],
-    takebig:["ほほう、良い札が舞い込んだ","逃すわけにはいかぬな","ありがたく頂戴しよう"],
-    miss:["ふむ、ここは見送るとしよう","焦りは禁物だ","次の一手のための布石よ"],
-    wait:["さあ、どう打ってくるかな","じっくり考えるがよい","お主の一手、拝見しよう"],
-    ptake:["ほう、目ざといな","なかなか鋭い打ち筋だ","ふむ、計算に入れねばならぬか"],
-    yaku:["ほう","ふふ、役が整ったな","見事に噛み合ったわい"],
-    koi:["まだ道半ば","ふふ…もう少し先を見ようか","ここで止めるには惜しい手だ"],
-    shobu:["ここで止めよう","機は熟した。勝負だ","見極めが肝心よ"],
-    pkoi:["ほほう、攻めてくるか","面白い、最後まで付き合おう"],
-    chance:["む…ただならぬ気配だな","ふふ、面白い巡りになりそうだ"],
-    win:["未熟","まだまだ修行が足りぬな"],
-    lose:["見事…","ふふ、一本取られたわい"],
-    pyaku:["ほほう、やりおる","見事な役作りだ"]
+    block:["おっと、そこはお渡しできませんね","先の芽は早めに摘んでおきましょう","少しお邪魔しますよ"],
+    reach:["ふふ、あと1枚になりました","焦らず、この1枚を待ちましょうか","いい形に整ってきましたね"],
+    deckhit:["おや、山札が応えてくれました","ありがたい、うまく噛み合いましたね","これも巡り合わせですね"],
+    koirisky:["少し危うい場ですが…もう一手だけ","ここが勝負どころ、こいこいで参りましょう","怖さもありますが、行ってみますか"],
+    pblock:["おや、見事に止められましたね","そこを押さえられると苦しいですね","よく場が見えてらっしゃる"],
+    pearly:["ほう、潔く勝負ですか","欲を出さない堅実な打ち回しですね","見事な引き際です"],
+    pkoimany:["ほお、まだ伸ばされますか","なかなかの度胸ですね、参りました"],
+    start:["さあ、一局やりましょうか","よろしくお願いしますね","今日もじっくり楽しみましょう"],
+    think:["うーん、ここは迷いますね","先の札も考えておかないと","慌てずにいきましょう"],
+    take:["はい、いただきました","ちょうど合いましたね","少しずつ整ってきました"],
+    takebig:["おっ、いい札が取れました","これはありがたいですね","大事に拾っておきましょう"],
+    miss:["今は見送りですね","焦っても仕方ないですから","次につながるといいな"],
+    wait:["さあ、どうぞ","ゆっくりで大丈夫ですよ","どう打ってきますかね"],
+    ptake:["おや、よく見てますね","いい手ですね、そこは痛い","油断できませんね"],
+    yaku:["よし、揃いましたね","なんとか形になりました","うまく噛み合いました"],
+    koi:["もう少しだけ狙ってみましょうか","こいこい、もう一手だけ","ここは欲を出してみますか"],
+    shobu:["この辺で止めておきましょう。勝負","欲張らず、ここで勝負ですね","よし、いただきます"],
+    pkoi:["ほお、強気ですね","いい勝負になりそうです"],
+    chance:["おや…ちょっと面白い流れですね","いい札が寄りそうな気配です"],
+    win:["ありがとうございます、勝ちましたね","今回は運が向いてくれました"],
+    lose:["いやあ、お見事でした","まいりました、強くなりましたね"],
+    pyaku:["おお、きれいに揃えましたね","お見事、先に上がられましたか"]
   }
 };
 let lastLine="";
@@ -1933,7 +2079,7 @@ function charVoice(name,text){
 }
 function quoteHTML(winner){const k=winner===1?"win":"lose",t=lineOf(k);setTimeout(()=>charVoice(G.names[1],t),300);return `<p class="quote">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;}
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
-const LOUD_SAY=new Set(["start","yaku","pyaku","koi","shobu","pkoi","takebig","chance","win","lose"]);
+const LOUD_SAY=new Set(["start","yaku","pyaku","koi","shobu","pkoi","takebig","chance","win","lose","block","reach","deckhit","koirisky","pblock","pearly","pkoimany"]);
 function say(key){
   const t=lineOf(key);if(!t||!$("#oppFace")||$("#oppFace").hidden)return;
   const b=$("#say");b.textContent=t;b.classList.add("on");
@@ -1941,7 +2087,7 @@ function say(key){
   clearTimeout(sayT);
   sayT=setTimeout(()=>{b.classList.remove("on","pop");},2600*SPEED);
   if(LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t);
-  const mood={yaku:"happy",koi:"happy",win:"happy",shobu:"happy",takebig:"happy",chance:"happy",pyaku:"mad",lose:"mad",ptake:"mad"}[key]||"normal";
+  const mood={yaku:"happy",koi:"happy",win:"happy",shobu:"happy",takebig:"happy",chance:"happy",block:"happy",reach:"happy",deckhit:"happy",koirisky:"happy",pyaku:"mad",lose:"mad",ptake:"mad",pblock:"mad",pearly:"mad",pkoimany:"mad"}[key]||"normal";
   setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),2600*SPEED);
 }
 const CHARS={
@@ -2124,6 +2270,7 @@ async function endRound(){
   const y=[0,1].map(p=>findYaku(G.taken[p]));
   const winner=s[0]>0?0:s[0]<0?1:null;
   winner===null?SFX.clap():(G.mode==="cpu"&&winner===1?SFX.lose():SFX.win());
+  if(G.mode==="cpu"&&winner!==null)setMood(winner===1?"happy":"mad");
   const tr=(label,a,b)=>`<tr><td>${label}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
   const table=`<table><tr><th></th><th class="n">${G.names[0]}</th><th class="n">${G.names[1]}</th></tr>`+
     (st!=null?"":tr("札の文",cardPoints(G.taken[0]),cardPoints(G.taken[1])))+
@@ -2138,17 +2285,31 @@ async function endRound(){
     else if(streak<before)gaugeMsg=`連勝ゲージ ${streak}/5（1つ減りました）`;
     render();
   }
-  const last=G.round>=G.rounds;
+  if(G.endless)G.bank+=s[0];
+  const last=G.endless?(G.bank<=0):(G.round>=G.rounds);
+  if(G.endless){
+    const cleared=G.bank>0?G.round:Math.max(0,G.round-1);
+    const bestE=+store.get("hana-endless-best")||0;
+    if(cleared>bestE)store.set("hana-endless-best",String(cleared));
+  }
   if(last)clearSave();else saveGame("between");
-  const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
-  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
+  const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>${G.endless&&i===0?`持ち文 ${G.bank}文`:`通算 ${signed(G.total[i])}文`}</small></div>`).join("")}</div>`;
+  const ladderNext=G.endless&&!last&&G.endlessOpp==="ladder"?` ／ 次戦：${["なごみ","たくや","あつし","ようへい","彦アザ"][Math.min(G.round,4)]}`:"";
+  const endlessLine=G.endless?`<p style="color:#ffe38a;font-weight:700">残り持ち文：${G.bank}文（${signed(s[0])}文）${ladderNext}</p>`:"";
+  const roundTitle=G.endless?`勝ち抜き ${G.round}戦目の結果`:`${G.round}/${G.rounds}回戦の結果`;
+  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${roundTitle}${double?"（こいこい返しで2倍）":""}</p>${endlessLine}${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":(G.endless?"次の戦へ":"次の回へ"),true]]);
   if(last)resetRush();
   if(last){
     const [a,b]=G.total;
     SFX.clap();
+    if(G.endless){
+      const cleared=Math.max(0,G.round-1), bestE=+store.get("hana-endless-best")||0;
+      const again=await sheet(`<h2>勝ち抜き終了（${cleared}戦クリア）</h2>${quoteHTML(1)}<p>最高記録：${bestE}戦 ／ 合計獲得 ${signed(a)}文</p>`,[["同じ設定でもう一度",true],["最初に戻る",false]]);
+      again?start():toMenu();
+      throw ABORT;
+    }
     const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにドキドキモード</p>`:"";
-    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2><p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
-    
+    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
     again?start():toMenu();
     throw ABORT;
   }
@@ -2180,12 +2341,23 @@ try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"
 function setFace(){const o=$("#oppFace");o.hidden=!(G&&G.mode==="cpu");if(!o.hidden)o.innerHTML=faceSVG(G.names[1]);$("#say").classList.remove("on");}
 let gameMode=store.get("hana-mode")==="pvp"?"pvp":"cpu";
 let cpuLevel=store.get("hana-level")==="easy"?"easy":"normal";
-$("#charSet").hidden=gameMode!=="cpu";
+function syncMenuOpts(){
+  const isCpuMode=gameMode==="cpu", isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder";
+  $("#endlessOpt").hidden=!isCpuMode;
+  if(!isCpuMode&&choice("rounds")==="0"){const r3=document.querySelector("input[name=rounds][value=\"3\"]");if(r3)r3.checked=true;}
+  $("#endlessOptSet").hidden=!isEnd;
+  $("#charSet").hidden=!isCpuMode||isLad;
+  $("#pstyleSet").hidden=!isCpuMode;
+}
+document.querySelectorAll("input[name=rounds],input[name=endlessopp]").forEach(r=>r.addEventListener("change",()=>{syncMenuOpts();SFX.select();fitMenu();}));
+syncMenuOpts();
 function start(){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
-  const mode=gameMode;
-  const opp=choice("char"), dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
-  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(choice("pstyle")==="real"?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:+choice("rounds"),names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  const mode=gameMode, rds=+choice("rounds"), endless=mode==="cpu"&&rds===0;
+  const eOpp=endless?choice("endlessopp"):"fixed";
+  const opp=endless&&eOpp==="ladder"?"なごみ":choice("char");
+  const dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
+  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(choice("pstyle")==="real"?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:endless?9999:rds,endless,endlessOpp:eOpp,bank:endless?500:0,names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -2195,20 +2367,20 @@ function start(){
 function run(saved){
   playMatch(saved).catch(e=>{if(e!==ABORT){console.error(e);$("#msg").classList.add("err");msg("進行中にエラーが起きました。「やめる」を押してください。");}});
 }
-function resetRush(){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;["hana-rush","hana-rushc","hana-rushpp"].forEach(k=>store.set(k,"0"));store.set("hana-rushp","0");document.body.classList.remove("rush");}
+function resetRush(){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;["hana-rush","hana-rushc","hana-rushpp"].forEach(k=>store.set(k,"0"));store.set("hana-rushp","0");document.body.classList.remove("rush");sakuraSync();}
 function resume(){
   const d=loadSave();if(!d){showResume();return;}
   gameNo++;audio();
-  G={...d.G,seen:d.G.seen.map(x=>new Set(x))};rush.left=d.rushLeft||0;rush.count=d.rushCount||0;
+  G={...d.G,seen:d.G.seen.map(x=>new Set(x))};rush.left=d.rushLeft||0;rush.count=d.rushCount||0;if("rushPending"in d){rush.pending=!!d.rushPending;rush.pp=d.rushPp||0;}
   setFace();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#msg").classList.remove("err");
-  document.body.classList.add("playing");document.body.classList.toggle("rush",!!d.red);scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
+  document.body.classList.add("playing");document.body.classList.toggle("rush",!!d.red);sakuraSync();scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
   ["#field","#hand","#oppTaken","#myTaken","#drawn","#pile0","#pile1"].forEach(q=>$(q).replaceChildren());msg("");
   run(d.phase);
 }
 function toMenu(){
-  gameNo++;stampStop();netStop();G=null;document.body.classList.remove("playing","rush");$("#rushFlash")?.remove();bgmSync();
+  gameNo++;stampStop();netStop();G=null;document.body.classList.remove("playing","rush");$("#rushFlash")?.remove();sakuraSync();bgmSync();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#piles").classList.remove("open");
   $("#menu").hidden=false;$("#game").hidden=true;$("#quitBtn").hidden=true;$("#pileBtn").hidden=true;$("#roundInfo").textContent="";showResume();fitMenu();
 }
@@ -2235,17 +2407,17 @@ $("#netBtn").onclick=()=>{goFull();lobby();};
 $("#stampBtn").onclick=()=>{$("#stampBar").hidden=!$("#stampBar").hidden;};
 
 $("#quitBtn").onclick=()=>{
-  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");
+  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局をやめる確認");
   o.innerHTML='<div class="sheet"><h2>対局をやめますか</h2><p>「中断する」「保存して終了」は、あとで続きから遊べます。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">中断する</button><button class="btn">保存して終了</button><button class="btn">終了する（保存を消す）</button></div></div>';
   const [no,keep,saveEnd,end]=o.querySelectorAll("button");
   no.onclick=()=>o.remove();
   keep.onclick=()=>{o.remove();toMenu();};
   saveEnd.onclick=()=>{o.remove();toMenu();
-    const d=document.createElement("div");d.className="overlay";d.setAttribute("role","dialog");
+    const d=document.createElement("div");d.className="overlay";d.setAttribute("role","dialog");d.setAttribute("aria-label","保存完了");
     d.innerHTML='<div class="sheet"><h2>保存しました</h2><p>このまま閉じても大丈夫です。あとで「続きから遊ぶ」で、保存した所から始められます。</p><div class="row"><button class="btn primary">OK</button></div></div>';
     d.querySelector("button").onclick=()=>d.remove();document.body.append(d);};
   end.onclick=()=>{
-    const c=document.createElement("div");c.className="overlay";c.setAttribute("role","dialog");
+    const c=document.createElement("div");c.className="overlay";c.setAttribute("role","dialog");c.setAttribute("aria-label","終了確認");
     c.innerHTML='<div class="sheet"><h2>本当に終了しますか</h2><p>保存してある対局が消えて、続きから遊べなくなります。</p><div class="row"><button class="btn primary">やめる（戻る）</button><button class="btn">終了する（保存を消す）</button></div></div>';
     const [back,yes]=c.querySelectorAll("button");
     back.onclick=()=>c.remove();
@@ -2282,7 +2454,7 @@ async function previewEffect(kind,lotType){
     }else if(kind==="goko"||kind==="shiko"||kind==="ameshiko"||kind==="sanko"){
       await startChanceFlow(kind,true,0);
     }else if(kind==="mystery"){
-      await lottery(true,"mystery");SFX.pon();await flowIn("？？？","");
+      SFX.pon();await flowIn("？？？","");await lottery(true,"mystery");
     }else if(kind==="hanabi"){
       await fireworks();SFX.pon();await flowIn("？？？","");
     }else if(kind==="rush"){
@@ -2327,7 +2499,7 @@ function openSettings(){
       mb.textContent=gameMode==="cpu"?"対戦: キャラと対戦":"対戦: 2人で対戦";
       lb.hidden=gameMode!=="cpu";
       lb.textContent=cpuLevel==="easy"?"CPU: やさしい":"CPU: ふつう";
-      $("#charSet").hidden=gameMode!=="cpu";
+      syncMenuOpts();
       fitMenu();
     };
     mb.onclick=()=>{gameMode=gameMode==="cpu"?"pvp":"cpu";store.set("hana-mode",gameMode);SFX.select();syncPlay();};
@@ -2351,7 +2523,20 @@ function openSettings(){
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
   row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"));
-  if(G&&G.mode==="cpu"&&playing){const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};row.append(mi);}
+  if(G&&G.mode==="cpu"&&playing){
+    const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
+    const pb=document.createElement("button");pb.className="btn";
+    const syncPs=()=>{pb.textContent=choice("pstyle")==="real"?"対局スタイル: リアルのみ":"対局スタイル: ドキドキあり";};
+    pb.onclick=()=>{
+      const v=choice("pstyle")==="real"?"doki":"real";
+      const r=document.querySelector(`input[name=pstyle][value=${v}]`);if(r)r.checked=true;
+      store.set("hana-pstyle",v);
+      if(v==="real")G.paceMode="real";
+      else{const dp=(CHARS[G.names[1]]&&CHARS[G.names[1]].doki!=null)?CHARS[G.names[1]].doki:.4;G.paceMode=Math.random()<dp?"doki":"real";}
+      SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;
+    };
+    syncPs();row.append(pb,mi);
+  }
   const ab=document.createElement("button");ab.className="btn";
   const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
   ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();row.append(ab);
@@ -2426,7 +2611,7 @@ function autoMove(){
 }
 const modeName=()=>G&&G.paceMode==="doki"?"🔥 ドキドキモード":"リアルモード";
 function showModeInfo(){
-  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");
+  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局モード説明");
   const doki=G&&G.paceMode==="doki";
   o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${doki?"ボーナス（花火・？？？・光札のチャンス）が出やすく、連チャンもよく入る対局です。":"ボーナスが出にくい、じっくり勝負の対局です。出たときの喜びは大きいです。"}</p><p>キャラと対戦するときは、対局ごとにどちらかが自動で決まります。</p><div class="row"><button class="btn primary">OK</button></div></div>`;
   o.querySelector("button").onclick=()=>o.remove();document.body.append(o);
