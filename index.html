@@ -390,6 +390,7 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
   <header>
     <h1>花合わせ2026 オンライン</h1>
     <span id="roundInfo"></span><span id="rushBadge" hidden></span>
+    <button class="btn" id="modeBtn" hidden></button>
     <button class="btn" id="pileBtn" hidden>獲得札</button>
     <button class="btn" id="labelBtn"></button>
     <button class="btn" id="muteBtn"></button>
@@ -2214,9 +2215,22 @@ $("#stampBtn").onclick=()=>{$("#stampBar").hidden=!$("#stampBar").hidden;};
 
 $("#quitBtn").onclick=()=>{
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");
-  o.innerHTML='<div class="sheet"><h2>対局をやめますか</h2><p>中断すると、あとで続きから遊べます。</p><div class="row"><button class="btn primary">中断する</button><button class="btn">終了する（保存を消す）</button><button class="btn">対局を続ける</button></div></div>';
-  const [keep,end,no]=o.querySelectorAll("button");
-  keep.onclick=()=>{o.remove();toMenu();};end.onclick=()=>{o.remove();clearSave();toMenu();};no.onclick=()=>o.remove();
+  o.innerHTML='<div class="sheet"><h2>対局をやめますか</h2><p>「中断する」「保存して終了」は、あとで続きから遊べます。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">中断する</button><button class="btn">保存して終了</button><button class="btn">終了する（保存を消す）</button></div></div>';
+  const [no,keep,saveEnd,end]=o.querySelectorAll("button");
+  no.onclick=()=>o.remove();
+  keep.onclick=()=>{o.remove();toMenu();};
+  saveEnd.onclick=()=>{o.remove();toMenu();
+    const d=document.createElement("div");d.className="overlay";d.setAttribute("role","dialog");
+    d.innerHTML='<div class="sheet"><h2>保存しました</h2><p>このまま閉じても大丈夫です。あとで「続きから遊ぶ」で、保存した所から始められます。</p><div class="row"><button class="btn primary">OK</button></div></div>';
+    d.querySelector("button").onclick=()=>d.remove();document.body.append(d);};
+  end.onclick=()=>{
+    const c=document.createElement("div");c.className="overlay";c.setAttribute("role","dialog");
+    c.innerHTML='<div class="sheet"><h2>本当に終了しますか</h2><p>保存してある対局が消えて、続きから遊べなくなります。</p><div class="row"><button class="btn primary">やめる（戻る）</button><button class="btn">終了する（保存を消す）</button></div></div>';
+    const [back,yes]=c.querySelectorAll("button");
+    back.onclick=()=>c.remove();
+    yes.onclick=()=>{c.remove();o.remove();clearSave();toMenu();};
+    document.body.append(c);back.focus();
+  };
   document.body.append(o);no.focus();
 };
 $("#pileBtn").onclick=()=>$("#piles").classList.add("open");
@@ -2312,6 +2326,7 @@ function openSettings(){
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
   row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn",()=>`速さ ${$("#paceBtn").textContent}`));
+  if(G&&G.mode==="cpu"&&playing){const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};row.append(mi);}
   const ab=document.createElement("button");ab.className="btn";
   const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
   ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();row.append(ab);
@@ -2373,8 +2388,28 @@ autoBadge.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:
 document.body.append(autoBadge);
 function setAuto(v){autoOn=!!v;store.set("hana-auto",autoOn?"1":"0");}
 autoBadge.onclick=()=>{setAuto(false);autoBadge.hidden=true;SFX.select();};
+/* 自動モードの札選び: 自分の手札・場札・取札を見て決める（CPUの考え方には触れない） */
+function autoMove(){
+  let top=null;
+  for(const c of G.hands[0]){
+    const m=matches(c);let score,target=null;
+    if(m.length){target=best(m,0);score=worth(c,0)+(m.length===3?m.reduce((a,x)=>a+worth(x,0),0):worth(target,0))+10;}
+    else{const mates=G.hands[0].filter(x=>monthOf(x)===monthOf(c)).length;score=-worth(c,0)+(mates>1?4:0);}
+    if(!top||score>top.score)top={card:c,target,score};
+  }
+  return top;
+}
+const modeName=()=>G&&G.paceMode==="doki"?"🔥 ドキドキモード":"リアルモード";
+function showModeInfo(){
+  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");
+  const doki=G&&G.paceMode==="doki";
+  o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${doki?"ボーナス（花火・？？？・光札のチャンス）が出やすく、連チャンもよく入る対局です。":"ボーナスが出にくい、じっくり勝負の対局です。出たときの喜びは大きいです。"}</p><p>キャラと対戦するときは、対局ごとにどちらかが自動で決まります。</p><div class="row"><button class="btn primary">OK</button></div></div>`;
+  o.querySelector("button").onclick=()=>o.remove();document.body.append(o);
+}
+$("#modeBtn").onclick=()=>{SFX.select();showModeInfo();};
 function autoTick(){
   try{
+    {const mb=$("#modeBtn"),on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));mb.hidden=!on;if(on){const t=G.paceMode==="doki"?"🔥ドキドキ":"リアル";if(mb.textContent!==t)mb.textContent=t;}}
     const show=autoOn&&G&&G.mode==="cpu"&&document.body.classList.contains("playing");
     autoBadge.hidden=!show;
     if(show){
@@ -2391,8 +2426,8 @@ function autoTick(){
         }
       }else if(G.choice){const r=G.choice.res,id=G.choice.ids[0];G.choice=null;r(id);}
       else if(G.awaiting){
-        const h=document.querySelector("#hand .card.hint")||document.querySelector("#hand .card");
-        h?.click();h?.click();setTimeout(()=>document.querySelector("#field .card.match")?.click(),5);
+        const m=G.resolve?autoMove():null;
+        if(m)commit(m.card,m.target);
       }
     }
   }catch(e){}
