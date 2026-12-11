@@ -505,7 +505,8 @@ function findYaku(ids){
   else if(h.length-(rain?1:0)===3)k="sanko";
   if(k)out.push({key:k,...LIGHT[k],ids:k==="sanko"?h.filter(i=>i!==RAIN):h});
   for(const s of SETS) if(s.ids.every(i=>has.has(i))) out.push(s);
-  for(const c of COUNT){const list=[...has].filter(i=>CARDS[i].type===c.type);if(list.length>=c.need)out.push({key:c.key,name:c.name,pt:c.base+c.step*(list.length-c.need),ids:list});}
+  const hasAkaAo=out.some(y=>y.key==="akatan"||y.key==="aotan");
+  for(const c of COUNT){const need=c.key==="tan"&&hasAkaAo?6:c.need;const list=[...has].filter(i=>CARDS[i].type===c.type);if(list.length>=need)out.push({key:c.key,name:c.name,pt:c.base+c.step*(list.length-need),ids:list});}
   return out;
 }
 const cardPoints=ids=>ids.reduce((a,i)=>a+TYPE[CARDS[i].type].pt,0);
@@ -1267,6 +1268,8 @@ function startNet(seat,d){
 /* ===== 対局 ===== */
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
 const ODDS=[["goko",1/150],["shiko",1/85],["ameshiko",1/60],["sanko",1/35],["mystery",1/70],["hanabi",1/70]];
+const ODDS_REAL=[["goko",1/260],["shiko",1/150],["ameshiko",1/110],["sanko",1/65],["mystery",1/130],["hanabi",1/130]];
+const isRealMode=()=>!!(G&&G.mode==="cpu"&&G.paceMode==="real");
 /* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
 function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
@@ -1310,7 +1313,8 @@ function pickKey(){
   if(force!=null)return rnd()<force?ODDS[rnd()*4|0][0]:null;
   lastFlowSpecial=false;
   let r=rnd();
-  for(const [key,odds] of ODDS){if(r<odds)return key;r-=odds;}
+  const tbl=isRealMode()?ODDS_REAL:ODDS;
+  for(const [key,odds] of tbl){if(r<odds)return key;r-=odds;}
   return null;
 }
 function pickChance(){
@@ -1338,7 +1342,7 @@ function pickChance(){
 }
 function pickNormalAssist(){
   /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
-  if(rnd()>=0.35)return null;
+  if(rnd()>=(isRealMode()?0.18:0.35))return null;
   const player=rnd()<.5?0:1, inHand=[], inDeck=[], mates=[];
   const roll=rnd();
   if(roll<0.48){
@@ -1576,10 +1580,10 @@ async function playMatch(saved){
           await flashRush();
         }
         store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
-      }else if(G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??1/30)){
+      }else if(G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??(isRealMode()?1/50:1/30))){
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         await flashPrecursor();
-        const win=Math.random()<(window.__hanaNormalRush??0.28);
+        const win=Math.random()<(window.__hanaNormalRush??(isRealMode()?0.25:0.28));
         await lottery(win,"rushin");
         if(win){
           rush.left=1+(Math.random()*7|0);rush.count=0;
@@ -1922,11 +1926,11 @@ function say(key){
   setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),2600*SPEED);
 }
 const CHARS={
-  "なごみ":{tag:"光札好き",star:1,set:.65,def:.25,noise:16,koi:.70,light:2.0},
-  "たくや":{tag:"おおざっぱ",star:2,set:.80,def:.40,noise:12,koi:.68},
-  "あつし":{tag:"堅実",star:3,set:1.0,def:1.1,noise:7,koi:.45},
-  "ようへい":{tag:"攻め",star:4,set:1.6,def:.60,noise:4,koi:.90},
-  "彦アザ":{tag:"達人",star:5,set:1.2,def:1.1,noise:2.5,koi:null,master:true}
+  "なごみ":{tag:"光札好き",star:1,set:.65,def:.25,noise:16,koi:.70,light:2.0,doki:.55},
+  "たくや":{tag:"おおざっぱ",star:2,set:.80,def:.40,noise:12,koi:.68,doki:.50},
+  "あつし":{tag:"堅実",star:3,set:1.0,def:1.1,noise:7,koi:.45,doki:.40},
+  "ようへい":{tag:"攻め",star:4,set:1.6,def:.60,noise:4,koi:.90,doki:.35},
+  "彦アザ":{tag:"達人",star:5,set:1.2,def:1.1,noise:2.5,koi:null,master:true,doki:.25}
 };
 const CHAR0={set:1,def:1,noise:2,koi:null};
 const charOf=p=>G.mode==="cpu"&&p===1?(CHARS[G.names[1]]||CHAR0):CHAR0;
@@ -2122,7 +2126,8 @@ async function endRound(){
   if(last){
     const [a,b]=G.total;
     SFX.clap();
-    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2><p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+    const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにドキドキモード</p>`:"";
+    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2><p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
     
     again?start():toMenu();
     throw ABORT;
@@ -2159,7 +2164,8 @@ $("#charSet").hidden=gameMode!=="cpu";
 function start(){
   gameNo++;audio();document.body.classList.remove("rush");$("#msg").classList.remove("err");
   const mode=gameMode;
-  G={mode,level:cpuLevel,rounds:+choice("rounds"),names:mode==="cpu"?["あなた",choice("char")]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  const opp=choice("char"), dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
+  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(Math.random()<dokiP?"doki":"real"):"doki",rounds:+choice("rounds"),names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -2382,7 +2388,7 @@ $("#styleBtn").onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.se
 $("#tiltBtn").onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();};
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
 setCardStyle("classic");
-$("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚（1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
+$("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 </script>
 </body>
 </html>
