@@ -1564,22 +1564,9 @@ async function playMatch(saved){
   for(G.round=first;G.round<=G.rounds;G.round++){
     if(mid){mid=false;G.hideHand=G.mode==="pvp";render();await wait(400);}
     else{
-      /* 連チャン抽選: 前の回にチャンスがあったら、配る前に？？？を流して、この回が連チャンになるか抽選する */
-      let forceRush=false;
-      if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
-      const gaugeFull=G.mode==="cpu"&&streak>=5;
-      if(G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
-        rush.pending=false;store.set("hana-rushp","0");
-        if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
-        ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
-        /* 赤い前兆は出さず、そのまま50%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
-        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??0.5);
-        if(win){
-          rush.left=1+(Math.random()*7|0);rush.count=0;
-          await flashRush();
-        }
-        store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
-      }else if(G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??(isRealMode()?1/50:1/30))){
+      /* 連チャン抽選は前の回の終わり(endRound)で行う */
+      if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;await rushLottery(true);}
+      if(G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??(isRealMode()?1/50:1/30))){
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         await flashPrecursor();
         const win=Math.random()<(window.__hanaNormalRush??(isRealMode()?0.25:0.28));
@@ -1604,7 +1591,7 @@ async function playMatch(saved){
         }else{
           /* 花火が上がった場合は、右側から左側にシンプルな「？？？」か光札を流す */
           const show=!red&&key!=="hanabi"&&key!=="mystery"&&forcedShow;forcedShow=false;
-          if(key==="hanabi"&&!red){await fireworks();if(Math.random()<.5){SFX.pon();await flowIn("？？？","");}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
+          if(key==="hanabi"&&!red){await fireworks();}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
           if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
@@ -2096,6 +2083,17 @@ function cpuKoikoi(p){
 }
 
 /* ===== 結果 ===== */
+async function rushLottery(force){
+  if(G.mode==="net"||rush.left!==0)return "";
+  const gaugeFull=G.mode==="cpu"&&streak>=5;
+  if(!(force||rush.pending||gaugeFull))return "";
+  rush.pending=false;store.set("hana-rushp","0");
+  if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");render();}
+  const win=!!force||gaugeFull||Math.random()<(window.__hanaRush??0.5);
+  if(win){rush.left=1+(Math.random()*7|0);rush.count=0;await flashRush();}
+  store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
+  return win?(gaugeFull?"連勝ゲージ満タン！赤い連チャン突入！":"赤い連チャン突入！"):"";
+}
 async function endRound(){
   const st=G.stopped, double=st!=null&&G.koi[1-st];
   const gain=st!=null?yakuPoints(G.taken[st])*(double?2:1):0;
@@ -2118,6 +2116,8 @@ async function endRound(){
     else if(streak<before)gaugeMsg=`連勝ゲージ ${streak}/5（1つ減りました）`;
     render();
   }
+  const rushMsg=await rushLottery(false);
+  if(rushMsg)gaugeMsg=rushMsg;
   const last=G.round>=G.rounds;
   if(last)clearSave();else saveGame("between");
   const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
