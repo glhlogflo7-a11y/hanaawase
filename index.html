@@ -268,8 +268,7 @@ aside>*{width:100%;max-width:560px;margin-inline:auto}
 
 /* 開始時に右から流れる役名 */
 #flow{position:fixed;inset:0;z-index:40;width:100%;border:0;padding:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#flow strong{display:block;width:100%;padding:14px 0;background:var(--shu);border-block:5px solid var(--kin);font-family:var(--mincho);font-weight:800;font-size:clamp(3.4rem,19vw,8rem);line-height:1.15;letter-spacing:.08em;white-space:nowrap;color:#fff7df;text-shadow:4px 4px 0 var(--sumi);animation:flow 3s linear both}
-#flow.plain strong{background:none;border-block:0;text-shadow:0 4px 18px rgba(0,0,0,.92),3px 3px 0 var(--sumi)}
+#flow strong{display:block;width:100%;padding:14px 0;background:none;border-block:0;font-family:var(--mincho);font-weight:800;font-size:clamp(3.4rem,19vw,8rem);line-height:1.15;letter-spacing:.08em;white-space:nowrap;color:#fff7df;text-shadow:0 4px 18px rgba(0,0,0,.92),3px 3px 0 var(--sumi);animation:flow 3s linear both}
 #flow small{display:block;font-size:1.3rem;letter-spacing:.2em;text-shadow:2px 2px 0 var(--sumi)}
 @keyframes flow{0%{transform:translateX(100%)}35%,70%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 #chanceFlow{position:fixed;inset:0;z-index:42;width:100%;border:0;padding:0;background:rgba(4,8,18,.58);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
@@ -429,11 +428,11 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     <div><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
     <details><summary>遊び方と文数</summary>
-      <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山20枚で始めます。残りは1人4枚の控えで、1枚出すごとに手札へ1枚補充します。手札がなくなれば1回の終わりです。</p>
+      <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山28枚で始めます。控えはなく、手札6枚を出し切れば1回の終わりです。</p>
       <p>各回の開始時に、役のチャンスが出ることがあります（五光150分の1、四光85分の1、雨四光60分の1、三光35分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（70分の1）はどちらかに光札が1枚、「？？？？」（70分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？？」が出ると、67%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
       <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の文を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
       <p>同じ月が場に2枚あれば1枚を選び、3枚あれば4枚すべて取ります。手札の丸印は、場に同じ月がある札です。</p>
-      <p>札の文数は、光20文、タネ10文、短冊5文、カス1文（合計264文）。1回の勝負は「取った札の文 − 132 ＋ 自分の役 − 相手の役」です。</p>
+      <p>札の文数は、光20文、タネ10文、短冊5文、カス1文（合計264文）。1回の勝負は「（自分の札の文 − 相手の札の文）÷ 2 ＋ 自分の役 − 相手の役」です。</p>
       <p>花合わせ2026の役と文数は地域や家庭で違います。このゲームでは次の表を使います。</p>
       <table id="yakuTable"></table>
       <p>対局は番の始まりごとに、この端末のブラウザに保存されます。閉じても「続きから遊ぶ」で再開できます（番の途中なら、その番の始めから）。</p>
@@ -465,7 +464,7 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 <script>
 "use strict";
 /* ===== 札データ ===== */
-const HAND=6, RESERVE=4;
+const HAND=6, RESERVE=0;
 const MONTHS=["松","梅","桜","藤","菖蒲","牡丹","萩","芒","菊","紅葉","柳","桐"];
 const TYPE={H:{name:"光",pt:20},T:{name:"タネ",pt:10},S:{name:"短冊",pt:5},K:{name:"カス",pt:1}};
 const SPEC=[
@@ -496,7 +495,7 @@ const SETS=[
  {key:"ino",name:"猪鹿蝶",pt:50,ids:[idOf(7,"boar"),idOf(10,"deer"),idOf(6,"butterfly")],desc:"猪・鹿・蝶"}];
 const LIGHT={goko:{name:"五光",pt:300,desc:"光5枚"},shiko:{name:"四光",pt:200,desc:"雨を除く光4枚"},ameshiko:{name:"雨四光",pt:150,desc:"雨を含む光4枚"},sanko:{name:"三光",pt:100,desc:"雨を除く光3枚"}};
 /* 枚数でできる役: need枚でbase文、1枚増えるごとに+step文 */
-const COUNT=[{key:"tane",name:"タネ",type:"T",need:5,base:20,step:10},{key:"tan",name:"たん",type:"S",need:5,base:20,step:10},{key:"kasu",name:"カス",type:"K",need:10,base:10,step:5}];
+const COUNT=[{key:"tane",name:"タネ",type:"T",need:5,base:20,step:10},{key:"tan",name:"短札",type:"S",need:5,base:20,step:10},{key:"kasu",name:"カス",type:"K",need:10,base:10,step:5}];
 function findYaku(ids){
   const has=new Set(ids), out=[];
   const h=HIKARI.filter(i=>has.has(i)), rain=has.has(RAIN);
@@ -524,7 +523,7 @@ function reachText(ids,oppIds=[]){
   for(const s of SETS){const miss=s.ids.filter(i=>!has.has(i));if(miss.length===1&&!opp.has(miss[0]))list.push(s.name);}
   return list.length?`あと1枚: ${list.slice(0,2).join("・")}`:"";
 }
-function roundScore(a,b){const s=cardPoints(a)-132+yakuPoints(a)-yakuPoints(b);return [s,-s];}
+function roundScore(a,b){const s=Math.round((cardPoints(a)-cardPoints(b))/2)+yakuPoints(a)-yakuPoints(b);return [s,-s];}
 
 /* ===== SVG札 (伝統的な花札の配色: 朱・墨・黄・藍の木版調) ===== */
 const C={paper:"#f6f5ee",ink:"#171417",red:"#f4523c",border:"#f4523c",yellow:"#f7d21e",navy:"#2a2280",blue:"#2465c0",white:"#ffffff"};
@@ -1328,36 +1327,84 @@ function pickChance(){
     mates.push(others[0]);buried.push(others[1],others[2]);
   }
   const inHand=[],inDeck=[];
-  lights.forEach(l=>(rnd()<.5?inHand:inDeck).push(l));
+  if(key==="goko"||key==="shiko"||key==="ameshiko"){
+    const handN=key==="goko"?(rnd()<.5?4:3):3;
+    lights.forEach((l,i)=>(i<handN?inHand:inDeck).push(l));
+  }else{
+    lights.forEach(l=>(rnd()<.5?inHand:inDeck).push(l));
+  }
   /* CPU戦のチャンスは「あなた」。花火だけは、どちらに入るかも運 */
   return {key,flowSpecial:lastFlowSpecial,player:G.mode==="cpu"&&key!=="hanabi"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
 }
+function pickNormalAssist(){
+  /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
+  if(rnd()>=0.35)return null;
+  const player=rnd()<.5?0:1, inHand=[], inDeck=[], mates=[];
+  const roll=rnd();
+  if(roll<0.48){
+    /* 50文役4種 各12%（計48%） */
+    const s=SETS[Math.min(SETS.length-1,(roll/0.12)|0)];
+    const ids=shuffle(s.ids.slice());
+    ids.forEach((id,idx)=>{
+      (idx<2?inHand:inDeck).push(id);
+      const others=shuffle(CARDS.filter(c=>c.m===monthOf(id)&&c.id!==id).map(c=>c.id));
+      others.sort((a,b)=>(CARDS[a].type==="H"?1:0)-(CARDS[b].type==="H"?1:0));
+      mates.push(others[0]);
+    });
+  }else{
+    /* カス22%・タネ15%・短札15%（計52%） */
+    const kind=roll<0.70?"K":roll<0.85?"T":"S";
+    if(kind==="K"){
+      const ms=shuffle([...Array(12).keys()].map(x=>x+1).filter(m=>CARDS.filter(c=>c.m===m&&c.type==="K").length>=2)).slice(0,5);
+      ms.forEach((m,idx)=>{
+        const ks=shuffle(CARDS.filter(c=>c.m===m&&c.type==="K").map(c=>c.id));
+        (idx<3?inHand:inDeck).push(ks[0]);
+        mates.push(ks[1]);
+      });
+    }else{
+      const pool=shuffle(CARDS.filter(c=>c.type===kind).map(c=>c.id));
+      const picked=[], seenM=new Set();
+      for(const id of pool){const m=monthOf(id);if(!seenM.has(m)){seenM.add(m);picked.push(id);if(picked.length===5)break;}}
+      picked.forEach((id,idx)=>{
+        (idx<3?inHand:inDeck).push(id);
+        const others=shuffle(CARDS.filter(c=>c.m===monthOf(id)&&c.id!==id).map(c=>c.id));
+        others.sort((a,b)=>(CARDS[a].type==="H"?1:0)-(CARDS[b].type==="H"?1:0));
+        mates.push(others[0]);
+      });
+    }
+  }
+  return {player,inHand,inDeck,mates,buried:[]};
+}
 function deal(){
-  const ch=pickChance(), h=ch?ch.inHand.length:0, n=ch?ch.lights.length:0;
-  const used=new Set(ch?[...ch.lights,...ch.mates,...ch.buried]:[]);
-  let d,k,mine,other,field,rm,ro,bad;
+  const ch=pickChance(), as=ch?null:pickNormalAssist(), seed=ch||as;
+  const h=seed?seed.inHand.length:0, n=seed?seed.mates.length:0;
+  const used=new Set(seed?[...seed.inHand,...seed.inDeck,...seed.mates,...seed.buried]:[]);
+  let d,k,mine,other,field,rm,ro,bad,tries=0;
   const most=set=>Math.max(...MONTHS.map((_,m)=>set.filter(i=>monthOf(i)===m+1).length));
   const cut=c=>d.slice(k,k+=c);
   do{
     d=shuffle([...CARDS.keys()].filter(i=>!used.has(i)));k=0;
     mine=cut(HAND-h);other=cut(HAND);field=cut(8-n);
-    if(ch){mine=[...ch.inHand,...mine];field=shuffle([...ch.mates,...field]);}
+    if(seed){mine=shuffle([...seed.inHand,...mine]);field=shuffle([...seed.mates,...field]);}
     rm=cut(RESERVE);ro=cut(RESERVE);
     /* 持ち札（手札＋控え）に同じ月が3枚以上、場に4枚そろう配り方はやり直す */
     bad=most([...mine,...rm])>=3||most([...other,...ro])>=3||most(field)===4;
-  }while(bad);
-  const p=ch?ch.player:0;
+  }while(bad&&++tries<40);
+  const p=seed?seed.player:0;
   G.hands=[];G.reserve=[];
   G.hands[p]=mine;G.hands[1-p]=other;G.field=field;
   G.reserve[p]=rm;G.reserve[1-p]=ro;
-  if(!ch)G.deck=d.slice(k);
+  if(!seed)G.deck=d.slice(k);
   else{
     /* order[t] は t 回目にめくる札。親から交互にめくる */
-    const order=Array(20).fill(null), first=G.dealer??0;
-    shuffle(ch.buried.slice()).forEach((c,i)=>order[20-ch.buried.length+i]=c);
-    const myDraws=shuffle([...Array(10).keys()].filter(t=>(first+t)%2===p));
-    ch.inDeck.forEach((c,i)=>order[myDraws[i]]=c);
-    for(let t=0;t<20;t++)if(order[t]===null)order[t]=d[k++];
+    const deckN=48-(HAND+RESERVE)*2-8, turns=(HAND+RESERVE)*2;
+    const order=Array(deckN).fill(null), first=G.dealer??0;
+    shuffle(seed.buried.slice()).forEach((c,i)=>order[deckN-seed.buried.length+i]=c);
+    const allMyDraws=[...Array(turns).keys()].filter(t=>(first+t)%2===p);
+    const bigLight=ch&&(ch.key==="goko"||ch.key==="shiko"||ch.key==="ameshiko");
+    const myDraws=bigLight?[...shuffle(allMyDraws.slice(0,Math.max(3,seed.inDeck.length))),...shuffle(allMyDraws.slice(Math.max(3,seed.inDeck.length)))]:shuffle(allMyDraws);
+    seed.inDeck.forEach((c,i)=>order[myDraws[i]]=c);
+    for(let t=0;t<deckN;t++)if(order[t]===null)order[t]=d[k++];
     G.deck=order.reverse(); /* 末尾からめくる */
   }
   G.koi=[false,false];G.stopped=null;G.chance=ch;G.taken=[[],[]];G.last=[[],[]];G.seen=[new Set(),new Set()];G.selected=null;G.choice=null;G.awaiting=false;G.fresh=null;
@@ -2027,11 +2074,13 @@ function askKoikoi(p){
 }
 /* CPUは公開されている情報だけで決める */
 function cpuKoikoi(p){
+  const bigCh=G.chance&&(G.chance.key==="goko"||G.chance.key==="shiko"||G.chance.key==="ameshiko")&&G.chance.player!==p;
+  if(bigCh&&G.hands[p].length+G.reserve[p].length>=1)return Math.random()<.68;
   if(G.level==="easy")return Math.random()<.5;
   const mine=G.taken[p], theirs=G.taken[1-p];
   const lights=HIKARI.filter(i=>theirs.includes(i)).length;
   const danger=lights>=2||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>theirs.includes(i)).length===s.ids.length-1);
-  const enough=G.hands[p].length+G.reserve[p].length>=4, C=charOf(p);
+  const enough=G.hands[p].length+G.reserve[p].length>=2, C=charOf(p);
   if(C.master){
     const cnt=t=>theirs.filter(i=>CARDS[i].type===t).length;
     const near=danger||cnt("T")>=4||cnt("S")>=4||cnt("K")>=9;
