@@ -1785,7 +1785,7 @@ async function takeTurn(p){
   }else{G.view=G.mode==="net"?G.me:0;G.hideHand=false;}
   let card,target=null;
   if(isCpu(p)){
-    render();msg(`${G.names[1]}が考えています…`);if(Math.random()<.55)say("think");await wait(700);
+    render();msg(`${G.names[1]}が考えています…`);if(Math.random()<(G.names[1]==="なごみ"?.92:.55))say("think");await wait(700);
     ({card,target}=cpuMove());
     msg(`${G.names[1]}は「${CARDS[card].name}」を出しました。`);
     await reveal(card,{from:$("#oppTaken")});
@@ -1794,7 +1794,7 @@ async function takeTurn(p){
     ({card,target}=await netInput(p,"play"));
     msg("");await reveal(card,{from:$("#oppTaken")});
   }else{
-    msg("");if(G.mode==="cpu"&&Math.random()<.55)say("wait");
+    msg("");if(G.mode==="cpu"&&Math.random()<(G.names[1]==="なごみ"?.92:.55))say("wait");
     const local=()=>new Promise(res=>{G.awaiting=true;G.resolve=res;render();});
     ({card,target}=G.mode==="net"?await netInput(p,"play",local):await local());
     G.awaiting=false;G.selected=null;
@@ -1864,18 +1864,35 @@ async function flyToPile(p,ids){
   await Promise.all(anims);
   document.querySelectorAll("#layer .overlap").forEach(x=>x.remove());
 }
-function isBlockingTake(taker,took){
+function detectBlock(taker,took){
   const opp=G.taken[1-taker],mineBefore=G.taken[taker].filter(i=>!took.includes(i));
   const oppLights=HIKARI.filter(i=>opp.includes(i)).length;
-  if(oppLights>=2&&took.some(i=>HIKARI.includes(i)))return true;
-  return SETS.some(s=>!s.ids.some(i=>mineBefore.includes(i))&&s.ids.filter(i=>opp.includes(i)).length===s.ids.length-1&&took.some(i=>s.ids.includes(i)));
+  const hitLight=oppLights>=2?took.find(i=>HIKARI.includes(i)):null;
+  if(hitLight!=null)return{yakuName:oppLights>=3?"四光":"三光",cardName:CARDS[hitLight].name};
+  for(const s of SETS){
+    if(!s.ids.some(i=>mineBefore.includes(i))&&s.ids.filter(i=>opp.includes(i)).length===s.ids.length-1){
+      const hit=took.find(i=>s.ids.includes(i));
+      if(hit!=null)return{yakuName:s.name,cardName:CARDS[hit].name};
+    }
+  }
+  return null;
 }
-function justReachedTake(p,took){
-  const mine=G.taken[p],opp=G.taken[1-p];
-  const before=mine.filter(i=>!took.includes(i));
-  if(HIKARI.filter(i=>mine.includes(i)).length===2&&HIKARI.filter(i=>before.includes(i)).length<2)return true;
-  return SETS.some(s=>!s.ids.some(i=>opp.includes(i))&&s.ids.filter(i=>mine.includes(i)).length===s.ids.length-1&&s.ids.filter(i=>before.includes(i)).length<s.ids.length-1);
+function detectReach(p,took){
+  const mine=G.taken[p],opp=G.taken[1-p],before=mine.filter(i=>!took.includes(i));
+  if(HIKARI.filter(i=>mine.includes(i)).length===2&&HIKARI.filter(i=>before.includes(i)).length<2){
+    const hit=took.find(i=>HIKARI.includes(i));
+    return{yakuName:"三光",cardName:hit!=null?CARDS[hit].name:""};
+  }
+  for(const s of SETS){
+    if(!s.ids.some(i=>opp.includes(i))&&s.ids.filter(i=>mine.includes(i)).length===s.ids.length-1&&s.ids.filter(i=>before.includes(i)).length<s.ids.length-1){
+      const hit=took.find(i=>s.ids.includes(i));
+      return{yakuName:s.name,cardName:hit!=null?CARDS[hit].name:""};
+    }
+  }
+  return null;
 }
+const isBlockingTake=(taker,took)=>!!detectBlock(taker,took);
+const justReachedTake=(p,took)=>!!detectReach(p,took);
 async function resolveCard(p,card,target,isFlip=false){
   const m=matches(card);
   if(isCpu(p)&&!isFlip)G.cpuMissThisTurn=false;
@@ -1893,15 +1910,19 @@ async function resolveCard(p,card,target,isFlip=false){
   G.taken[p].push(card,...got);G.last[p].push(card,...got);G.fresh=null;SFX.take();render();
   const tookCards=[card,...got];
   const hasBig=tookCards.some(i=>CARDS[i].type==="H"||CARDS[i].type==="T");
+  const bigId=tookCards.find(i=>CARDS[i].type==="H")??tookCards.find(i=>CARDS[i].type==="T")??null;
+  const bigCtx=bigId!=null?{cardName:CARDS[bigId].name}:{};
   if(isCpu(p)){
-    if(isBlockingTake(1,tookCards))say("block");
-    else if(isFlip&&G.cpuMissThisTurn)say("deckhit");
-    else if(justReachedTake(1,tookCards))say("reach");
-    else if(hasBig)say("takebig");
-    else if(Math.random()<.65)say("take");
+    const blk=detectBlock(1,tookCards), rch=detectReach(1,tookCards);
+    if(blk)say("block",blk);
+    else if(isFlip&&G.cpuMissThisTurn)say("deckhit",bigCtx);
+    else if(rch)say("reach",rch);
+    else if(hasBig)say("takebig",bigCtx);
+    else if(Math.random()<(G.names[1]==="なごみ"?.95:.65))say("take");
   }else if(G.mode==="cpu"){
-    if(isBlockingTake(0,tookCards))say("pblock");
-    else if(hasBig)say("ptake");
+    const blk=detectBlock(0,tookCards);
+    if(blk)say("pblock",blk);
+    else if(hasBig)say("ptake",bigCtx);
   }
   msg(`${G.names[p]}が取った札：${tookCards.map(i=>CARDS[i].name).join("、")}`);
   await wait(isCpu(p)?1600:700);
@@ -1910,8 +1931,8 @@ async function announce(p){
   for(const y of findYaku(G.taken[p])){
     if(G.seen[p].has(y.key+y.pt))continue;
     G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(y.pt>=100&&G.mode==="cpu"){
-      const nm=G.names[1], msgCpu={"なごみ":`やった、${y.name}できたよ！`,"たくや":`うおお、${y.name}きたー！`,"あつし":`よし、${y.name}が揃ったな`,"ようへい":`よっしゃ、${y.name}決まったぜ！`,"彦アザ":`ふふ、${y.name}になりましたね`}[nm]||`${y.name}できた！`;
-      const msgPl={"なごみ":`わっ、${y.name}！？すごい…`,"たくや":`マジかよ、${y.name}とかヤバすぎ！`,"あつし":`うわ、${y.name}か…参ったな`,"ようへい":`嘘だろ、${y.name}決められた！`,"彦アザ":`いやあ、${y.name}とはお見事…！`}[nm]||`うわっ、${y.name}…！`;
+      const nm=G.names[1], msgCpu={"なごみ":`ははっ、${y.name}できたし！文句ある？`,"たくや":`おっしゃあ！${y.name}きたぜ！！`,"あつし":`よし、${y.name}が揃ったな`,"ようへい":`よっしゃ、${y.name}決まったぜ！`,"彦アザ":`わっはっは！${y.name}になっちゃいましたよ〜！`}[nm]||`${y.name}できた！`;
+      const msgPl={"なごみ":`は！？${y.name}とかふざけんなよ！`,"たくや":`マジかよ！${y.name}とかありえねえだろ！`,"あつし":`うわ、${y.name}か…参ったな`,"ようへい":`嘘だろ、${y.name}決められた！`,"彦アザ":`わっはっは！${y.name}とはお見事！まいりましたねえ！`}[nm]||`うわっ、${y.name}…！`;
       $("#say").textContent=p===1?msgCpu:msgPl;$("#say").classList.add("on");
       clearTimeout(sayT);sayT=setTimeout(()=>$("#say").classList.remove("on","pop"),2800*SPEED);
     }else{say(p===1?"yaku":"pyaku");}await cutin(y,p);await wait(100);
@@ -1941,52 +1962,52 @@ function faceSVG(name,mood="normal"){
 }
 const LINES={
   "なごみ":{
-    block:["あ、そこは先に押さえとくね","それ取られると危ないから…","ちょっとだけ邪魔させてもらうね"],
-    reach:["あ、あと1枚で揃いそう","リーチかな？引けるといいなぁ","もうちょっとで役になりそう"],
-    deckhit:["わっ、山札で合った！","おっ、運良く噛み合ったね","さっき外れたぶん、山で取れたよ"],
-    koirisky:["ちょっと怖いけど…こいこいで！","相手も強そうだけど、もう1手だけ","ドキドキするけど続けてみるね"],
-    pblock:["あーっ、そこ止められちゃった！","うわ、狙ってたのバレてた？","そっち取られるときついなー"],
-    pearly:["えっ、もう勝負？堅実だね","早っ！逃げ切られちゃった","欲張らないんだね、うまいなぁ"],
-    pkoimany:["わわ、まだ伸ばすの！？","すごい強気だね…怖いなぁ"],
-    start:["じゃあ、のんびりやろうか","今日もよろしくね","光札が引けたらいいなぁ"],
-    think:["うーん、どうしようかな","どれを出そうか迷うなぁ","これでいいかな…"],
-    take:["お、ちょうど合った","よし、1枚もらっておこう","悪くないね"],
-    takebig:["あ、これ欲しかったやつ","ラッキー、いい札とれた","光札はもらっておくね"],
-    miss:["あー、合わないか","今は出すしかないね","仕方ない、次で"],
-    wait:["はい、そっちの番だよ","どれにする？","いい札残しておいてね"],
-    ptake:["あ、それ狙ってたのに","おっ、いい札とるね","そっちに取られたかー"],
-    yaku:["おっ、役ができた","なんとか揃ったね","いい感じにまとまった"],
-    koi:["もうちょっとだけ続けてみようかな","せっかくだし、こいこいで","まだ伸びそうだしね"],
-    shobu:["欲張らずにここで勝負しよう","よし、これで上がらせてもらうね","安全に勝負で"],
-    pkoi:["お、強気だね","まだいくんだ？いいよ、付き合うよ"],
-    chance:["ん？なんか光りそうな気配","これ、ちょっと良い回かも"],
-    win:["やった、勝てたよ","今回はこっちの引きが良かったね"],
-    lose:["参ったなぁ、強いね","うーん、次はもうちょっと頑張る"],
-    pyaku:["わっ、もう揃えたの？","先に作られちゃったかー"]
+    block:["あーハイハイ、そこは邪魔しとくわ","それ危ないから先に潰すね、ざんねん","あんたにそれ渡すわけないじゃん"],
+    reach:["おっ、あと1枚で揃うじゃん。邪魔すんなよ？","リーチきたわ、さっさと引きたいなぁ","ほらほら、もうすぐ役できちゃうよ？"],
+    deckhit:["ははっ、山札で当たったし！ラッキー","うわ、山から噛み合った！最高かよ","さっき外れたぶん、山で回収っと"],
+    koirisky:["あんたも危なそうだけど…知らね、こいこい！","ちょっとヤバいかもだけど、行っちゃえ！","ビビってても仕方ないし、もう1手いくわ"],
+    pblock:["ちっ、そこ止めんのかよ！","おいおい、今それ狙ってたのバレてた？","うわ最悪、そこ取られるときついって"],
+    pearly:["は？もう勝負すんの？逃げんなよ〜","早っ！ちゃっかり逃げ切りかよ、せこっ","欲張らないねー、つまんないの"],
+    pkoimany:["おいおい、まだ伸ばす気かよ！？","あんた強気すぎだろ、いい度胸してんじゃん"],
+    start:["さあ始めるよ、手加減とかしないからね","今日もボコボコにしてやろうか、なんちって","よし、おしゃべりしながらサクッとやろ"],
+    think:["うーん、どれ出したら嫌がるかなぁ","あー迷うなこれ…どれにしよう","ちょっと待ってね、今いいの探してるから"],
+    take:["お、ちょうど合ったじゃん","はい1枚いただきっと","悪くないね、この調子この調子"],
+    takebig:["あ、これ欲しかったやつ！ラッキー","いい札もらっとくわ、ありがとね","光札は遠慮なくいただくよっと"],
+    miss:["ちっ、なんも合わねえじゃん","あーもう、これ捨てるしかないか","くそっ、今は我慢するしかないね"],
+    wait:["ほら、あんたの番だよ","何出してくるわけ？早く見せてよ","変な札残してんじゃねーよ？"],
+    ptake:["おい、それ私が狙ってたやつ！","あーっ、いい札持ってくなよな","ちっ、そっちに取られたかー"],
+    yaku:["はい役できた！見た？","ほらね、ちゃんと揃うんだよ","いい感じにまとまったじゃん"],
+    koi:["まだまだ行くよ、こいこいで！","ここで止めるわけないでしょ、こいこい","もうちょい稼がせてもらうわ"],
+    shobu:["よし、ここは手堅く勝負しとくわ","これ以上付き合ってらんない、勝負！","欲張らずに上がらせてもらうね"],
+    pkoi:["おっ、強気じゃん。受けて立つよ","まだ行くんだ？いいよ、付き合ってやるわ"],
+    chance:["ん？なんかめっちゃ光りそうな気配する","ちょっと待って、これ熱い回じゃね？"],
+    win:["よっしゃ勝ち！やっぱ私の方が上手いでしょ","ほらね、こっちの引きが良すぎたわ"],
+    lose:["ちっ、マジかよ…負けたし","うわ腹立つー！次は絶対やり返すからな"],
+    pyaku:["は？もう揃えたの？早すぎだろ","うわ、先に作られちゃったじゃん、ムカつくー"]
   },
   "たくや":{
-    block:["そこは渡さねえぞ！","危ない危ない、先にカット！","それ取らせたらヤバいからな"],
-    reach:["おっ、リーチきたぞ！","あと1枚！これ揃えたいなぁ","だいぶ形になってきたっしょ"],
-    deckhit:["よっしゃ！山札でドンピシャ！","おおっ、山から助かったー！","手札外れたけど結果オーライ！"],
-    koirisky:["ちょっとヤバい気もするけど…こいこい！","ビビってられっか、もう1手いくぜ！","攻めあるのみ！こいこいで"],
-    pblock:["うわっ、マジでそこ止める！？","くそー、今のが欲しかったのに！","読まれてたかー、痛いなこれ"],
-    pearly:["えっ、もう勝負すんの！？","早っ！もうちょっと付き合ってよー","堅実だなー、逃げ切られたわ"],
-    pkoimany:["おいおい、まだ行くのかよ！？","マジで強気だな…こっちもヒヤヒヤするわ"],
-    start:["よし、始めるか！","今日は負けないぞー","サクッと一戦いこうぜ"],
-    think:["うーん、どれにしようかな","迷うなー、勘でいくか","えーっと、これかな"],
-    take:["お、ちょうどあった！","よしよし、もらった","いい流れだな"],
-    takebig:["おっ、デカいの残ってた！","ナイス！これは助かる","ラッキー、いただき！"],
-    miss:["うわ、なんも合わねえ","あー、これ捨てるしかないか","まあまあ、次で取り返す"],
-    wait:["ほい、そっちの番！","何出してくるかなー","早く打ってよ、楽しみ"],
-    ptake:["あーっ、それ取られたか！","マジか、今ほしかったのに","やるなぁ、そこ取ってくるか"],
-    yaku:["おっしゃ、役できた！","よし、なんか揃ったぞ","いい感じじゃん！"],
-    koi:["もうちょい行けそう！こいこい","ここで止めるのもったいないっしょ","もう1手だけ狙ってみるか"],
-    shobu:["よし、ここで勝負！","逃げ切らせてもらうわ","これで十分っしょ、勝負！"],
-    pkoi:["お、こいこい来たな！","マジか、こっちも負けないぞ"],
-    chance:["ん？なんか空気変わった？","おっ、これ熱い回じゃね？"],
-    win:["よっしゃ、勝ちー！","今日は俺の日だな！"],
-    lose:["うわ、やられたー！","くそっ、もう一戦つきあってよ！"],
-    pyaku:["早っ、もう役できたのかよ","うわ、先越されたー"]
+    block:["そこは渡さねえっつーの！","危ねえな、先にカットしとくわ！","邪魔邪魔、そんなん作らせるかよ"],
+    reach:["よしリーチ！早く次の札こいよ！","あと1枚だろ、さっさと引かせろ！","もうリーチだ、待ってらんねえぞ"],
+    deckhit:["おっしゃ！やっと山札で噛み合った！","あぶねー、山から助かったわ！","手札クソだったけど山で返したぜ！"],
+    koirisky:["ちっ、相手も危ねえけど…関係ねえ、こいこい！","イラつくからもう1手攻めてやる！","ビビってられるかよ、こいこいだ！"],
+    pblock:["うわっ、マジかよ！そこ止めんなって！","くっそー！今のが欲しかったのに！","ふざけんな、読まれてたかよ！"],
+    pearly:["は！？もう勝負かよ！早すぎだろ！","逃げるなよなー、もっと勝負しろって！","ちっ、さっさと逃げ切られたわ"],
+    pkoimany:["おいおい、いつまで伸ばすんだよ！？","いい加減にしろよ、強気すぎだろ！"],
+    start:["よし、さっさと始めるぞ！","今日はイライラさせんなよな、絶対勝つ！","チンタラせずに一戦いこうぜ"],
+    think:["あーもう、どれ出せばいいんだよ","迷うなクソッ…これでいいか！","えーっと、待て待て、これだろ"],
+    take:["よし、合った合った！","ほい、もらった！","まあまあだな、次いくぞ"],
+    takebig:["おっ、デカいの残ってた！ラッキー！","ナイス！これ取れりゃ文句ねえわ","いただき！こういうの待ってたんだよ"],
+    miss:["うわっ、なんも合わねえのかよ！","あーもう！捨てるしかねえじゃん！","チッ、噛み合わねえなぁ"],
+    wait:["ほい、そっちの番！早く打てよ","何考えてんだよ、サクッと出せよな","待ってらんねえって、ほら早く！"],
+    ptake:["あーっ！それ俺が取ろうと思ってたのに！","マジかよ、今ほしかったやつ！","くそっ、いいとこ持ってくなよ！"],
+    yaku:["おっしゃ、やっと役できた！","よし、揃った揃った！","ほら見ろ、決まったぜ！"],
+    koi:["まだいけるっしょ！こいこいだ！","ここで止めるかよ、もう1手いくぜ！","足りねえ足りねえ、こいこい！"],
+    shobu:["よし、ここで勝負だ！文句ねえだろ！","さっさと決めるわ、勝負！","逃げ切るぞ、勝負！"],
+    pkoi:["おっ、こいこいだと？上等だよ！","マジか、こっちだって負ける気ねえぞ！"],
+    chance:["ん？なんか空気変わったな…","おっ、これ一気にひっくり返せるんじゃね？"],
+    win:["よっしゃ勝ちー！文句なし！","ははっ、俺のスピードについてこれねえだろ！"],
+    lose:["くっそー！やられたー！","あー腹立つ！もう1回だ、今すぐもう1戦！"],
+    pyaku:["は！？もう役できたのかよ、早すぎ！","うわっ、先越された…マジかよ！"]
   },
   "あつし":{
     block:["ここは渡せないな","危険な札は先に消しておこう","そっちの役を潰しておくか"],
@@ -2037,39 +2058,132 @@ const LINES={
     pyaku:["うわ、先越された！","マジか、もう揃えられたのか"]
   },
   "彦アザ":{
-    block:["おっと、そこはお渡しできませんね","先の芽は早めに摘んでおきましょう","少しお邪魔しますよ"],
-    reach:["ふふ、あと1枚になりました","焦らず、この1枚を待ちましょうか","いい形に整ってきましたね"],
-    deckhit:["おや、山札が応えてくれました","ありがたい、うまく噛み合いましたね","これも巡り合わせですね"],
-    koirisky:["少し危うい場ですが…もう一手だけ","ここが勝負どころ、こいこいで参りましょう","怖さもありますが、行ってみますか"],
-    pblock:["おや、見事に止められましたね","そこを押さえられると苦しいですね","よく場が見えてらっしゃる"],
-    pearly:["ほう、潔く勝負ですか","欲を出さない堅実な打ち回しですね","見事な引き際です"],
-    pkoimany:["ほお、まだ伸ばされますか","なかなかの度胸ですね、参りました"],
-    start:["さあ、一局やりましょうか","よろしくお願いしますね","今日もじっくり楽しみましょう"],
-    think:["うーん、ここは迷いますね","先の札も考えておかないと","慌てずにいきましょう"],
-    take:["はい、いただきました","ちょうど合いましたね","少しずつ整ってきました"],
-    takebig:["おっ、いい札が取れました","これはありがたいですね","大事に拾っておきましょう"],
-    miss:["今は見送りですね","焦っても仕方ないですから","次につながるといいな"],
-    wait:["さあ、どうぞ","ゆっくりで大丈夫ですよ","どう打ってきますかね"],
-    ptake:["おや、よく見てますね","いい手ですね、そこは痛い","油断できませんね"],
-    yaku:["よし、揃いましたね","なんとか形になりました","うまく噛み合いました"],
-    koi:["もう少しだけ狙ってみましょうか","こいこい、もう一手だけ","ここは欲を出してみますか"],
-    shobu:["この辺で止めておきましょう。勝負","欲張らず、ここで勝負ですね","よし、いただきます"],
-    pkoi:["ほお、強気ですね","いい勝負になりそうです"],
-    chance:["おや…ちょっと面白い流れですね","いい札が寄りそうな気配です"],
-    win:["ありがとうございます、勝ちましたね","今回は運が向いてくれました"],
-    lose:["いやあ、お見事でした","まいりました、強くなりましたね"],
-    pyaku:["おお、きれいに揃えましたね","お見事、先に上がられましたか"]
+    block:["あはは、おっとそこはお預けですよ","わっはっは、危ない芽は先に摘んでおきましょうね","ちょっとお邪魔しますよ〜、怒らないでくださいね？"],
+    reach:["あはは、あと1枚になっちゃいました","ふふっ、リーチですよ。引けたら笑っちゃいますね","おや、いい形ですねえ。楽しみだ"],
+    deckhit:["わっはっは！山札がご機嫌ですねえ","あはは、手札は外れでも山が助けてくれました","おや、これはツキが回ってきましたかね"],
+    koirisky:["いや〜危なっかしいですが、ここは笑いながらこいこいで！","あはは、スリルがあって最高じゃないですか！こいこい","怖い怖い…と言いながら行っちゃいますよ、こいこい！"],
+    pblock:["あはは！見事に止められちゃいましたね","おっと、そこを押さえられましたか〜参った参った","わっはっは、よく見てらっしゃる！"],
+    pearly:["おや、もう勝負ですか！潔くていいですねえ","あはは、手堅い！私なら欲張っちゃうところです","見事な引き際ですね、一本取られました"],
+    pkoimany:["わっはっは、まだ行かれますか！景気がいいですねえ","いや〜その強気、見習いたいくらいですよ"],
+    start:["さあさあ、楽しく一局やりましょうか！","あはは、今日も気楽にいきましょうね","負けても笑って許してくださいね、なんちゃって！"],
+    think:["うーん、どれにしようかな…あ、これ当たり札？冗談ですよ","あはは、悩む時間も楽しいもんですよね","さてさて、お次はどう出ましょうかねえ"],
+    take:["はい、いただきました〜","おっと、ぴったり合いましたね","あはは、順調順調"],
+    takebig:["わっはっは、いい札が転がり込んできました","おっ、これはありがたい！ごちそうさまです","あはは、大事に抱えておきましょうね"],
+    miss:["おっと空振り！まあこんな時もありますよ","あはは、合わないもんは合わないですねえ","今は我慢我慢、次で笑えばいいんです"],
+    wait:["さあどうぞ〜、ゆっくりでいいですよ","どう打ってきますかねえ、わくわくしますな","あはは、いい札残してくれてもいいんですよ？"],
+    ptake:["おっ、いいところ取りますねえ！","あはは、そこは痛いなあ〜","いや〜お上手！油断も隙もないですね"],
+    yaku:["わっはっは、綺麗に揃いましたね！","よしよし、うまく形になってくれました","あはは、狙い通りいくと気持ちいいですねえ"],
+    koi:["さあ、せっかくですからもう少し遊びましょうか！こいこい","あはは、ここで止めたらもったいない！もう一手！","欲張りすぎですかね？まあいいじゃないですか、こいこい！"],
+    shobu:["あはは、この辺で手を打っておきましょうか。勝負！","欲をかくとロクなことがないですからね、勝負です","よし、楽しく上がらせていただきますよ"],
+    pkoi:["ほお〜、強気ですねえ！楽しくなってきました","わっはっは、受けて立ちましょう！"],
+    chance:["おや、なんだかお祭りみたいな気配ですねえ","あはは、大物が出そうな予感がしますよ！"],
+    win:["わっはっは！今回は私のツキ勝ちですね","あはは、ありがとうございました！いや〜楽しかった"],
+    lose:["いや〜見事にやられました！わっはっは、お強い！","あはは、参りましたねえ。次は負けませんよ〜"],
+    pyaku:["おおっ、お見事！綺麗に揃えましたねえ","あはは、先に上がられちゃいましたか！お上手！"]
   }
 };
-let lastLine="";
-const lineOf=(key)=>{
+let recentLines=[];
+const pushRecent=t=>{recentLines.push(t);if(recentLines.length>10)recentLines.shift();};
+function dynamicCandidates(name,key,ctx={}){
+  const out=[];
+  const diff=G?(G.total[1]-G.total[0]):0;
+  const cn=(ctx.cardName||"").replace(/^\d+月\s*/,""), yn=ctx.yakuName||"";
+  if(key==="block"&&(yn||cn)){
+    const T={
+      "なごみ":[yn?`あーハイハイ、${yn}は潰しとくから`:`ごめんね、${cn}は私がもらうわ`,cn?`${cn}？あんたに渡すわけないじゃん`:`${yn}とか作らせるわけないでしょ`],
+      "たくや":[yn?`${yn}なんかさせねえっつーの！`:`おっと${cn}、そいつは渡さねえぞ！`,cn?`危ねえ、${cn}先にカットだ！`:`${yn}だけは絶対止めてやる！`],
+      "あつし":[yn?`${yn}の芽は先に摘んでおこう`:`${cn}は危険だな、押さえておく`,cn?`${cn}を渡すわけにはいかないな`:`${yn}は防がせてもらうよ`],
+      "ようへい":[yn?`${yn}なんざ作らせるかよ！`:`${cn}は俺がもらったぜ！`,cn?`残念だったな、${cn}は渡さねえ`:`${yn}はここで潰しておくぜ！`],
+      "彦アザ":[yn?`わっはっは、${yn}はお預けですよ〜`:`あはは、${cn}は先に頂いちゃいますね`,cn?`おっと${cn}、ちょっと危ないので押さえますね`:`${yn}はまだお楽しみってことで！`]
+    };
+    out.push(...(T[name]||[]));
+  }else if(key==="pblock"&&(yn||cn)){
+    const T={
+      "なごみ":[yn?`ちっ、${yn}狙ってたのにバレてたかよ！`:`${cn}、そっち行っちゃったじゃん最悪！`,cn?`おい、${cn}取んなよなー！`:`うわ、${yn}潰されたし`],
+      "たくや":[yn?`くっそー！${yn}バレてたかよ！`:`マジかよ、${cn}今めっちゃ欲しかったのに！`,cn?`${cn}取られた！イラつくわー！`:`ふざけんな、${yn}止められた！`],
+      "あつし":[yn?`むっ、${yn}を潰されたか…`:`${cn}を先に押さえられたのは痛いな`,cn?`${cn}を狙われてたか、よく見てるな`:`${yn}を読まれたな…`],
+      "ようへい":[yn?`くそっ、${yn}邪魔しやがって！`:`${cn}取られたか、やるじゃねえか`,cn?`ちっ、${cn}渡したくなかったな`:`${yn}止められるとはな…`],
+      "彦アザ":[yn?`あはは、${yn}を見抜かれちゃいましたか！`:`${cn}を押さえられるとは…参った参った！`,cn?`いや〜${cn}は痛いですなあ、わっはっは`:`なるほど、${yn}を消してきましたね、お上手！`]
+    };
+    out.push(...(T[name]||[]));
+  }else if(key==="reach"&&yn){
+    const T={
+      "なごみ":[`ほらほら、${yn}あと1枚だかんね？`,`よし、これで${yn}リーチ！邪魔すんなよ〜`],
+      "たくや":[`よし${yn}リーチ！さっさとあと1枚こい！`,`${yn}まであと1枚だろ、早く引かせろ！`],
+      "あつし":[`よし、${yn}があと1枚で揃うな`,`これで${yn}の待ちに入れた`],
+      "ようへい":[`${yn}あと1枚だ！逃がさねえぞ`,`よっしゃ、${yn}リーチきたぜ！`],
+      "彦アザ":[`あはは、${yn}まであと1枚になっちゃいました`,`ふふっ、これで${yn}の待ちですよ。楽しみですねえ`]
+    };
+    out.push(...(T[name]||[]));
+  }else if((key==="takebig"||key==="ptake")&&cn){
+    const T=key==="takebig"?{
+      "なごみ":[`ははっ、${cn}もらったし！`,`おっ、${cn}ちょうど欲しかったやつじゃん`],
+      "たくや":[`よっしゃ、${cn}ゲットだぜ！`,`おっ、${cn}残ってた！待ってたんだよこれ！`],
+      "あつし":[`よし、${cn}を押さえたな`,`${cn}が取れたのは大きい`],
+      "ようへい":[`へへっ、${cn}いただいたぜ！`,`${cn}取れたのはデカいな！`],
+      "彦アザ":[`わっはっは、${cn}を頂けましたねえ`,`あはは、${cn}はありがたい！ごちそうさまです`]
+    }:{
+      "なごみ":[`おいおい、${cn}持ってくなよ！`,`ちっ、${cn}そっちいったかー`],
+      "たくや":[`うわっ、${cn}持ってかれた！クソッ！`,`マジかよ、${cn}取られたかー！`],
+      "あつし":[`むっ、${cn}を取られたか`,`${cn}がそっちに行ったか…警戒だな`],
+      "ようへい":[`あっ、${cn}俺が欲しかったのに！`,`ちっ、${cn}取られたか`],
+      "彦アザ":[`おや、${cn}を取られましたか！お上手ですねえ`,`あはは、${cn}はいい札ですよねえ〜`]
+    };
+    out.push(...(T[name]||[]));
+  }else if(key==="start"){
+    if(diff<=-80){
+      const T={"なごみ":[`${Math.abs(diff)}文も負けてんの！？ここから返してやるからな`],"たくや":[`${Math.abs(diff)}文差だと！？くそっ、絶対ひっくり返すぞ！`],"あつし":[`${Math.abs(diff)}文のビハインドか。焦らず立て直そう`],"ようへい":[`${Math.abs(diff)}文差？関係ねえ、ここからひっくり返すぜ！`],"彦アザ":[`あはは、${Math.abs(diff)}文差ですか！そろそろ逆転ショーといきましょうかね、なんちゃって`]};
+      out.push(...(T[name]||[]));
+    }else if(diff>=80){
+      const T={"なごみ":[`やっぱ余裕でリードしてるし、楽勝だわ`],"たくや":[`よし、リードしてるうちにサクッと終わらせるぞ！`],"あつし":[`点差に余裕はあるが、油断せずいこう`],"ようへい":[`へへっ、リードしてるうちに畳みかけるぜ`],"彦アザ":[`わっはっは、少し余裕がありますね。でも花札は何が起こるかわかりませんからね〜`]};
+      out.push(...(T[name]||[]));
+    }
+    if(streak>=4){
+      const T={"なごみ":[`${streak}連勝中とか調子乗りすぎだろ、ここで止めるわ`],"たくや":[`${streak}連勝中だと！？ここで俺が止めてやるよ！`],"あつし":[`${streak}連勝中か…ここはしっかり止めたいところだな`],"ようへい":[`${streak}連勝は止めさせてもらうぜ！`],"彦アザ":[`あはは、${streak}連勝中とはすごいですねえ！そろそろ私の出番かな？`]};
+      out.push(...(T[name]||[]));
+    }
+    if(rush.left>0){
+      const T={"なごみ":[`うわ、赤い連チャン中じゃん！私も乗っかるわ`],"たくや":[`チッ、熱い流れきてんな…負けるわけねえだろ！`],"あつし":[`連チャン中か。大崩れしないように打とう`],"ようへい":[`おっ、赤い演出だな！こっちも乗っていくぜ`],"彦アザ":[`わっはっは、真っ赤で華やかですねえ！お祭り気分ですよ`]};
+      out.push(...(T[name]||[]));
+    }
+  }else if((key==="koi"||key==="koirisky")&&diff<=-50){
+    const T={"なごみ":[`負けてんのに止められるかよ、こいこい！`],"たくや":[`負けてんだから引くわけねえだろ！こいこいだ！`],"あつし":[`点差を詰めるためにも、ここはこいこいだ`],"ようへい":[`ビハインド返さないとな、こいこいだ！`],"彦アザ":[`あはは、点差を追いかけないといけませんからね、こいこいです！`]};
+    out.push(...(T[name]||[]));
+  }else if(key==="shobu"&&diff>=60){
+    const T={"なごみ":[`勝ってるし、さっさと勝負で逃げ切るわ`],"たくや":[`リードしてんだから、ここは手堅く勝負だ！`],"あつし":[`リードを広げておきたい。堅実に勝負だ`],"ようへい":[`リードしてるしな、ここは確実に勝負でいただくぜ`],"彦アザ":[`あはは、リードしてるうちに欲張らず勝負しておきますかね！`]};
+    out.push(...(T[name]||[]));
+  }else if((key==="win"||key==="lose")&&(ctx.gain||0)>=150){
+    const T=key==="win"?{
+      "なごみ":[`ははっ、${ctx.gain}文もぶん取ったし！最高じゃん`],
+      "たくや":[`うおお、${ctx.gain}文勝ち！ザマァみろってんだ！`],
+      "あつし":[`よし、${ctx.gain}文の大きな一勝だな`],
+      "ようへい":[`ははっ、${ctx.gain}文ぶち抜いたぜ！`],
+      "彦アザ":[`わっはっは！${ctx.gain}文ですか、いや〜痛快ですねえ！`]
+    }:{
+      "なごみ":[`うわっ、${ctx.gain}文も持ってかれた！？最悪なんだけど！`],
+      "たくや":[`ふざけんな、${ctx.gain}文もいかれたー！痛すぎだろ！`],
+      "あつし":[`これは痛いな…${ctx.gain}文持っていかれたか`],
+      "ようへい":[`マジかよ、${ctx.gain}文も持っていかれた…！`],
+      "彦アザ":[`あははは！${ctx.gain}文とは見事な一撃！いや〜参りました！`]
+    };
+    out.push(...(T[name]||[]));
+  }
+  return out.filter(Boolean);
+}
+const lineOf=(key,ctx={})=>{
   if(!G||G.mode!=="cpu")return"";
-  const a=(LINES[G.names[1]]||{})[key];
-  if(!a||!a.length)return"";
-  const pool=a.length>1?a.filter(x=>x!==lastLine):a;
-  const pick=pool[Math.random()*pool.length|0];
-  lastLine=pick;
-  return pick;
+  const name=G.names[1];
+  const base=(LINES[name]||{})[key]||[];
+  const dyn=dynamicCandidates(name,key,ctx);
+  if(!base.length&&!dyn.length)return"";
+  const useDyn=dyn.length&&(Math.random()<.72||!base.length);
+  const srcList=useDyn?dyn:base;
+  const fresh=srcList.filter(x=>!recentLines.includes(x));
+  const pool=fresh.length?fresh:srcList.filter(x=>x!==recentLines[recentLines.length-1]);
+  const arr=pool.length?pool:srcList;
+  const chosen=arr[Math.random()*arr.length|0];
+  pushRecent(chosen);
+  return chosen;
 };
 let sayT=0,faceT=0;
 const VOICES={"あつし":{f:130,type:"square",d:.11,step:[0,-2,0,-3]},"たくや":{f:240,type:"sawtooth",d:.07,step:[0,4,2,7,3,5]},"ようへい":{f:118,type:"sawtooth",d:.13,step:[0,5,0,5,0,7]},"なごみ":{f:175,type:"triangle",d:.1,step:[0,2,4,2]},"彦アザ":{f:96,type:"sine",d:.2,step:[0,-1,-3]}};
@@ -2077,11 +2191,11 @@ function charVoice(name,text){
   const V=VOICES[name];if(!V||muted)return;const n=Math.max(2,Math.min(6,Math.ceil(text.replace(/[…、。！？!?]/g,"").length/2)));
   for(let i=0;i<n;i++){const st=V.step[i%V.step.length],f=V.f*Math.pow(2,st/12)*(name==="たくや"?1+Math.random()*.06:1);tone(f,i*(V.d+.025),V.d,.05,V.type,f*(name==="彦アザ"?.96:1.03));}
 }
-function quoteHTML(winner){const k=winner===1?"win":"lose",t=lineOf(k);setTimeout(()=>charVoice(G.names[1],t),300);return `<p class="quote">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;}
+function quoteHTML(winner,ctx={}){const k=winner===1?"win":"lose",t=lineOf(k,ctx);setTimeout(()=>charVoice(G.names[1],t),300);return `<p class="quote">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;}
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
 const LOUD_SAY=new Set(["start","yaku","pyaku","koi","shobu","pkoi","takebig","chance","win","lose","block","reach","deckhit","koirisky","pblock","pearly","pkoimany"]);
-function say(key){
-  const t=lineOf(key);if(!t||!$("#oppFace")||$("#oppFace").hidden)return;
+function say(key,ctx={}){
+  const t=lineOf(key,ctx);if(!t||!$("#oppFace")||$("#oppFace").hidden)return;
   const b=$("#say");b.textContent=t;b.classList.add("on");
   b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
   clearTimeout(sayT);
@@ -2297,7 +2411,7 @@ async function endRound(){
   const ladderNext=G.endless&&!last&&G.endlessOpp==="ladder"?` ／ 次戦：${["なごみ","たくや","あつし","ようへい","彦アザ"][Math.min(G.round,4)]}`:"";
   const endlessLine=G.endless?`<p style="color:#ffe38a;font-weight:700">残り持ち文：${G.bank}文（${signed(s[0])}文）${ladderNext}</p>`:"";
   const roundTitle=G.endless?`勝ち抜き ${G.round}戦目の結果`:`${G.round}/${G.rounds}回戦の結果`;
-  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${roundTitle}${double?"（こいこい返しで2倍）":""}</p>${endlessLine}${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":(G.endless?"次の戦へ":"次の回へ"),true]]);
+  await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner,{gain:Math.abs(s[0])}):""}<p>${roundTitle}${double?"（こいこい返しで2倍）":""}</p>${endlessLine}${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":(G.endless?"次の戦へ":"次の回へ"),true]]);
   if(last)resetRush();
   if(last){
     const [a,b]=G.total;
