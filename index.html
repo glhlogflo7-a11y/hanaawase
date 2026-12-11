@@ -269,6 +269,8 @@ aside>*{width:100%;max-width:560px;margin-inline:auto}
 /* 開始時に右から流れる役名 */
 #flow{position:fixed;inset:0;z-index:40;width:100%;border:0;padding:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #flow strong{display:block;width:100%;padding:14px 0;background:none;border-block:0;font-family:var(--mincho);font-weight:800;font-size:clamp(3.4rem,19vw,8rem);line-height:1.15;letter-spacing:.08em;white-space:nowrap;color:#fff7df;text-shadow:0 4px 18px rgba(0,0,0,.92),3px 3px 0 var(--sumi);animation:flow 3s linear both}
+#flow.plain strong{font-size:clamp(2.2rem,11vw,4.6rem)}
+#flow.rainbow strong{background:repeating-linear-gradient(90deg,#ff3b3b 0,#ffb300 .9em,#ffe600 1.8em,#3bd16f 2.7em,#36a3ff 3.6em,#a86bff 4.5em,#ff3b3b 5.4em);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(2px 3px 0 #14110f)}
 #flow small{display:block;font-size:1.3rem;letter-spacing:.2em;text-shadow:2px 2px 0 var(--sumi)}
 @keyframes flow{0%{transform:translateX(100%)}35%,70%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 #chanceFlow{position:fixed;inset:0;z-index:42;width:100%;border:0;padding:0;background:rgba(4,8,18,.58);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
@@ -434,7 +436,7 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     <div><button class="btn" id="setBtn2">設定</button></div>
     <details><summary>遊び方と文数</summary>
       <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山28枚で始めます。控えはなく、手札6枚を出し切れば1回の終わりです。</p>
-      <p>各回の開始時に、役のチャンスが出ることがあります（ドキドキモードは五光100分の1、四光70分の1、雨四光50分の1、三光25分の1。リアルモードは五光170分の1、四光127分の1、雨四光91分の1、三光45分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（70分の1）はどちらかに光札が1枚、「？？？」（70分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？」が出ると、ドキドキモードは75%、リアルモードは65%で次の回に画面が赤く点滅して1〜7回の連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
+      <p>各回の開始時に、役のチャンスが出ることがあります（ドキドキモードは五光100分の1、四光70分の1、雨四光50分の1、三光25分の1。リアルモードは五光170分の1、四光127分の1、雨四光91分の1、三光45分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（70分の1）はどちらかに光札が1枚、「？？？」（70分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？」が出ると、ドキドキモードは75%、リアルモードは65%（虹色の「？？？」のときは80%・70%）で次の回に画面が赤く点滅して1〜9回の連チャンに入ります。三光以上のチャンスのあとにも、20%で連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
       <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の文を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
       <p>同じ月が場に2枚あれば1枚を選び、3枚あれば4枚すべて取ります。手札の丸印は、場に同じ月がある札です。</p>
       <p>札の文数は、光20文、タネ10文、短冊5文、カス1文（合計264文）。1回の勝負は「（自分の札の文 − 相手の札の文）÷ 2 ＋ 自分の役 − 相手の役」です。</p>
@@ -1279,15 +1281,24 @@ const isRealMode=()=>!!(G&&G.mode==="cpu"&&G.paceMode==="real");
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
 function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
 let lastFlowSpecial=false;
-/* 赤い連続チャンス: 花火・？？？のいずれかが出た次の回の始めに？？？と抽選演出。ドキドキ75%・リアル65%で当たると画面が赤く点滅して1〜7回続けて赤い回。対局をまたいでも持ち越す */
-const rush={left:0,count:0};
+/* 赤い連続チャンス: 花火・？？？のいずれかが出た次の回の始めに？？？と抽選演出。当たると画面が赤く点滅して1〜9回続けて赤い回。対局をまたいでも持ち越す */
+const rush={left:0,count:0,pp:0};
 let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
 function streakHTML(){const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
 const RUSH_ODDS=[["goko",1/80],["shiko",1/50],["ameshiko",1/30],["sanko",1/2]];
 let forceNext=null,forcedShow=false;
 function rushStep(red){
   if(red){rush.left--;rush.count=(rush.count||0)+1;}
-  else{rush.count=0;if(G.chance&&(G.chance.key==="hanabi"||G.chance.key==="mystery"))rush.pending=true;}
+  else{
+    rush.count=0;
+    const k=G.chance&&G.chance.key;
+    if(k==="hanabi"||k==="mystery"){
+      /* ？？？を流すか、虹色にするかを、ここで決める（虹色は入りやすい） */
+      G.qMode=k==="mystery"?1:(Math.random()<.5?1:0);
+      if(G.qMode&&Math.random()<.25)G.qMode=2;
+      rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.7:.8):(isRealMode()?.65:.75);
+    }else if(k==="goko"||k==="shiko"||k==="ameshiko"||k==="sanko"){rush.pending=true;rush.pp=.2;}
+  }
   document.body.classList.toggle("rush",red);
 }
 function flashPrecursor(){
@@ -1526,10 +1537,10 @@ async function lotSlot(st,win,label){
 }
 /* 文字が流れる演出は「速い」設定でも読める速さを保つ */
 const bannerK=()=>Math.max(SPEED,.9*(window.__hanaSpeed||1));
-function flowIn(name,sub){
+function flowIn(name,sub,rainbow){
   const n=gameNo;
   return new Promise(res=>{
-    const b=document.createElement("button");b.id="flow";if(name==="？？？"||name==="？？？")b.className="plain";b.setAttribute("aria-label",`${name} ${sub}`);
+    const b=document.createElement("button");b.id="flow";if(name==="？？？"||name==="？？？")b.className=rainbow?"plain rainbow":"plain";b.setAttribute("aria-label",`${name} ${sub}`);
     b.innerHTML=`<strong style="animation-duration:${3.4*bannerK()}s">${name}${sub?`<small>${sub}</small>`:""}</strong>`;
     let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);SFX.clap();SFX.taiko(.7);setTimeout(close,3400*bannerK());
@@ -1574,13 +1585,13 @@ async function playMatch(saved){
       if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
       const gaugeFull=G.mode==="cpu"&&streak>=5;
       if(G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
-        rush.pending=false;store.set("hana-rushp","0");
+        rush.pending=false;store.set("hana-rushp","0");const ppUsed=rush.pp;rush.pp=0;store.set("hana-rushpp","0");
         if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         /* 赤い前兆は出さず、そのままドキドキ75%・リアル65%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
-        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??(isRealMode()?0.65:0.75));
+        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??(ppUsed||(isRealMode()?0.65:0.75)));
         if(win){
-          rush.left=1+(Math.random()*7|0);rush.count=0;
+          rush.left=1+(Math.random()*9|0);rush.count=0;
           await flashRush();
         }
         store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
@@ -1590,13 +1601,13 @@ async function playMatch(saved){
         const win=Math.random()<(window.__hanaNormalRush??(isRealMode()?0.25:0.28));
         await lottery(win,"rushin");
         if(win){
-          rush.left=1+(Math.random()*7|0);rush.count=0;
+          rush.left=1+(Math.random()*9|0);rush.count=0;
           await flashRush();
           store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
         }
       }
       deal();const red=G.mode!=="net"&&rush.left>0;
-      if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");}
+      if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");store.set("hana-rushpp",String(rush.pp||0));}
       G.turn=G.dealer;G.view=G.mode==="net"?G.me:0;G.hideHand=G.mode==="pvp";$("#drawn").replaceChildren();
       saveGame("turn");render();msg("札を配りました。");SFX.clap();say("start");await wait(500);
       if(G.chance){
@@ -1609,12 +1620,12 @@ async function playMatch(saved){
         }else{
           /* 花火が上がった場合は、右側から左側にシンプルな「？？？」か光札を流す */
           const show=!red&&key!=="hanabi"&&key!=="mystery"&&forcedShow;forcedShow=false;
-          if(key==="hanabi"&&!red){await fireworks();if(Math.random()<.5){SFX.pon();await flowIn("？？？","");}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
+          if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
           if(red){SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
           else if(key==="hanabi"){}
-          else if(key==="mystery"){SFX.pon();await flowIn("？？？","");}
+          else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);}
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
         }
       }
@@ -2442,7 +2453,7 @@ function autoTick(){
   setTimeout(autoTick,Math.max(150,450*SPEED));
 }
 autoTick();
-setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.count=+store.get("hana-rushc")||0;rush.pending=store.get("hana-rushp")==="1";showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
+setPace(pace);rush.left=+store.get("hana-rush")||0;streak=Math.min(5,+store.get("hana-streak")||0);rush.count=+store.get("hana-rushc")||0;rush.pending=store.get("hana-rushp")==="1";rush.pp=+store.get("hana-rushpp")||0;showResume();requestAnimationFrame(fitMenu);document.fonts?.ready.then(fitMenu);
 function renderFan(){
   const f=$("#fan");f.replaceChildren();
   [idOf(1,"crane"),idOf(3,"curtain"),idOf(8,"moon"),idOf(11,"rain"),idOf(12,"phoenix")].forEach((id,k)=>{const el=cardEl(id);el.style.transform=`rotate(${(k-2)*11}deg)`;f.append(el);});
