@@ -23,6 +23,7 @@ body{background:var(--ai-deep);color:var(--kinari);font-family:var(--gothic);lin
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2,h3{font-family:var(--mincho);margin:0;text-wrap:balance}
+#pileBtn{display:none!important}
 header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 header h1{font-size:1.35rem;letter-spacing:.2em;margin-right:auto}
 #roundInfo{font-size:.8rem;color:var(--muted)}
@@ -66,7 +67,7 @@ button.card:disabled{cursor:default;color:inherit}
 .card.hint::after{content:"";position:absolute;top:-7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--kin);border:2px solid var(--sumi)}
 .card.dim{opacity:.45}
 #menu .title{white-space:nowrap;line-height:1.1}#menu .title small.sub{display:block;font-size:.42em;letter-spacing:.3em;color:var(--kin);margin-top:.15em}
-body.playing header #labelBtn,body.playing header #muteBtn,body.playing header #bgmBtn,body.playing header #paceBtn,body.playing header #fullBtn{display:none}
+body.playing header #labelBtn,body.playing header #muteBtn,body.playing header #bgmBtn,body.playing header #fullBtn{display:none}
 body.playing .wrap{padding-top:max(2px,env(safe-area-inset-top,0px));padding-bottom:max(2px,env(safe-area-inset-bottom,0px))}
 body.playing header{padding-top:0;padding-bottom:3px;gap:4px;justify-content:flex-end}
 body.playing #game{padding-top:2px}
@@ -793,7 +794,7 @@ const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:1},fas
 let pace=PACE[store.get("hana-pace")]?store.get("hana-pace"):"normal";
 function setPace(key){
   pace=key;SPEED=(window.__hanaSpeed||1)*PACE[key].k;store.set("hana-pace",key);
-  $("#paceBtn").textContent=PACE[key].label;$("#paceBtn").setAttribute("aria-label",`演出の速さ ${PACE[key].label}`);
+  $("#paceBtn").textContent=`速度:${PACE[key].label}`;$("#paceBtn").setAttribute("aria-label",`演出の速さ ${PACE[key].label}`);
   const r=document.querySelector(`input[name=pace][value=${key}]`);if(r)r.checked=true;
 }
 /* 中断の保存: 番の始まりと回の区切りで、この端末のブラウザに残す */
@@ -1643,6 +1644,9 @@ async function playMatch(saved){
 async function decide(p){
   if(!G.newYaku)return false;
   G.newYaku=false;
+  /* 持ち札がもう無いときは、こいこいを聞かずに、そのまま勝負で終わる */
+  if(!isCpu(p)&&G.mode!=="net"&&G.hands[p].length+G.reserve[p].length===0){G.stopped=p;SFX.clap();return true;}
+  if(isCpu(p)&&G.hands[p].length+G.reserve[p].length===0){G.stopped=p;SFX.clap();return true;}
   const go=isCpu(p)?cpuKoikoi(p):G.mode==="net"?await netInput(p,"koi",()=>askKoikoi(p)):await askKoikoi(p);
   if(isCpu(p))say(go?"koi":"shobu");else if(G.mode==="cpu"&&go)say("pkoi");
   if(go)G.koi[p]=true;else{G.stopped=p;SFX.clap();}
@@ -2138,6 +2142,7 @@ async function endRound(){
   if(last)clearSave();else saveGame("between");
   const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
   await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner):""}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返しで2倍）":""}</p>${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
+  if(last)resetRush();
   if(last){
     const [a,b]=G.total;
     SFX.clap();
@@ -2177,7 +2182,7 @@ let gameMode=store.get("hana-mode")==="pvp"?"pvp":"cpu";
 let cpuLevel=store.get("hana-level")==="easy"?"easy":"normal";
 $("#charSet").hidden=gameMode!=="cpu";
 function start(){
-  gameNo++;audio();document.body.classList.remove("rush");$("#msg").classList.remove("err");
+  gameNo++;audio();resetRush();$("#msg").classList.remove("err");
   const mode=gameMode;
   const opp=choice("char"), dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
   G={mode,level:cpuLevel,paceMode:mode==="cpu"?(choice("pstyle")==="real"?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:+choice("rounds"),names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
@@ -2190,6 +2195,7 @@ function start(){
 function run(saved){
   playMatch(saved).catch(e=>{if(e!==ABORT){console.error(e);$("#msg").classList.add("err");msg("進行中にエラーが起きました。「やめる」を押してください。");}});
 }
+function resetRush(){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;["hana-rush","hana-rushc","hana-rushpp"].forEach(k=>store.set(k,"0"));store.set("hana-rushp","0");document.body.classList.remove("rush");}
 function resume(){
   const d=loadSave();if(!d){showResume();return;}
   gameNo++;audio();
@@ -2243,7 +2249,7 @@ $("#quitBtn").onclick=()=>{
     c.innerHTML='<div class="sheet"><h2>本当に終了しますか</h2><p>保存してある対局が消えて、続きから遊べなくなります。</p><div class="row"><button class="btn primary">やめる（戻る）</button><button class="btn">終了する（保存を消す）</button></div></div>';
     const [back,yes]=c.querySelectorAll("button");
     back.onclick=()=>c.remove();
-    yes.onclick=()=>{c.remove();o.remove();clearSave();toMenu();};
+    yes.onclick=()=>{c.remove();o.remove();clearSave();resetRush();toMenu();};
     document.body.append(c);back.focus();
   };
   document.body.append(o);no.focus();
@@ -2344,7 +2350,7 @@ function openSettings(){
   sb.onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();syncStyleBtns();};
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
-  row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn",()=>`速さ ${$("#paceBtn").textContent}`));
+  row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"));
   if(G&&G.mode==="cpu"&&playing){const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};row.append(mi);}
   const ab=document.createElement("button");ab.className="btn";
   const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
