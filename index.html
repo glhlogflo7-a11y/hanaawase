@@ -1935,7 +1935,7 @@ async function announce(p){
       const nm=G.names[1], msgCpu={"なごみ":`ははっ、${y.name}できたし！文句ある？`,"たくや":`おっしゃあ！${y.name}きたぜ！！`,"あつし":`よし、${y.name}が揃ったな`,"ようへい":`よっしゃ、${y.name}決まったぜ！`,"彦アザ":`わっはっは！${y.name}になっちゃいましたよ〜！`}[nm]||`${y.name}できた！`;
       const msgPl={"なごみ":`は！？${y.name}とかふざけんなよ！`,"たくや":`マジかよ！${y.name}とかありえねえだろ！`,"あつし":`うわ、${y.name}か…参ったな`,"ようへい":`嘘だろ、${y.name}決められた！`,"彦アザ":`わっはっは！${y.name}とはお見事！まいりましたねえ！`}[nm]||`うわっ、${y.name}…！`;
       $("#say").textContent=p===1?msgCpu:msgPl;$("#say").classList.add("on");
-      clearTimeout(sayT);sayT=setTimeout(()=>$("#say").classList.remove("on","pop"),2800*SPEED);
+      clearTimeout(sayT);sayT=setTimeout(()=>$("#say").classList.remove("on","pop"),Math.max(4400,3200*SPEED));
     }else{say(p===1?"yaku":"pyaku");}await cutin(y,p);await wait(100);
   }
 }
@@ -2103,7 +2103,49 @@ const AI_SCENE={
   block:"相手のリーチ札・光札を阻止した",pblock:"自分のリーチ札・光札を相手に止められた",reach:"自分があと1枚で役が揃うリーチになった",
   deckhit:"手札は外れたが山札めくりで当たった",chance:"大役チャンスの気配",win:"この回に勝った",lose:"この回に負けた"
 };
-async function fetchGeminiLine(key,ctx={},timeoutMs=1800){
+const AI_MODELS=["gemini-flash-lite-latest","gemini-2.0-flash-lite","gemini-2.0-flash","gemini-flash-latest"];
+let aiModelIdx=0, aiCfgIdx=0;
+async function callGeminiRaw(prompt,maxTokens=120,timeoutMs=6500){
+  let lastStatus=0,lastErr="";
+  const cfgs=[
+    {temperature:0.95,maxOutputTokens:maxTokens,thinkingConfig:{thinkingBudget:0}},
+    {temperature:0.95,maxOutputTokens:maxTokens,thinkingConfig:{thinkingLevel:"minimal"}},
+    {temperature:0.95,maxOutputTokens:260}
+  ];
+  for(let k=0;k<AI_MODELS.length;k++){
+    const idx=(aiModelIdx+k)%AI_MODELS.length, model=AI_MODELS[idx];
+    for(let c=0;c<cfgs.length;c++){
+      const cIdx=(aiCfgIdx+c)%cfgs.length, genCfg=cfgs[cIdx];
+      const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),timeoutMs);
+      try{
+        const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,{
+          method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
+          body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:genCfg})
+        });
+        clearTimeout(tm);
+        if(res.ok){
+          aiModelIdx=idx;aiCfgIdx=cIdx;
+          const data=await res.json();
+          const parts=data?.candidates?.[0]?.content?.parts||[];
+          const txt=(parts.filter(p=>!p.thought&&p.text).map(p=>p.text).join("")||parts[0]?.text||"").trim();
+          return {ok:true,text:txt,model};
+        }
+        lastStatus=res.status;
+        try{const j=await res.json();lastErr=j?.error?.message||"";}catch{}
+        if(res.status===400&&c<cfgs.length-1)continue;
+        if(res.status!==404&&res.status!==429)return {ok:false,status:lastStatus,err:lastErr};
+        break;
+      }catch(e){
+        clearTimeout(tm);
+        lastErr=e?.name==="AbortError"?`timeout(${model})`:(e?.message||"network");
+        if(e?.name==="AbortError")break;
+        return {ok:false,status:0,err:lastErr};
+      }
+    }
+  }
+  return {ok:false,status:lastStatus,err:lastErr};
+}
+async function fetchGeminiLine(key,ctx={},timeoutMs=7000){
   if(!geminiKey||!aiEnabled||!G||G.mode!=="cpu")return null;
   const name=G.names[1], diff=G.total[1]-G.total[0];
   const cn=(ctx.cardName||"").replace(/^\d+月\s*/,""), yn=ctx.yakuName||"";
@@ -2115,19 +2157,11 @@ async function fetchGeminiLine(key,ctx={},timeoutMs=1800){
 進行:${roundStr}、自分の点差:${diff>=0?"+":""}${diff}文
 直近の発言:${recentLines.slice(-4).join(" / ")||"なし"}
 条件:性格に合うリアルで自然な日本語の短い一言を1つだけ返してください（12〜34文字、カギ括弧なし、重複禁止）。`;
-  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),timeoutMs);
-  try{
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{
-      method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.95,maxOutputTokens:70}})
-    });
-    if(!res.ok)return null;
-    const data=await res.json();
-    let txt=(data?.candidates?.[0]?.content?.parts?.[0]?.text||"").trim().replace(/^[「『"']+|[」』"']+$/g,"").replace(/\n+/g," ");
-    if(!txt)return null;
-    if(txt.length>42)txt=txt.slice(0,41)+"…";
-    return txt;
-  }catch{return null;}finally{clearTimeout(tm);}
+  const r=await callGeminiRaw(prompt,140,timeoutMs);
+  if(!r.ok||!r.text)return null;
+  let txt=r.text.split(/\n/)[0].replace(/\*\*+/g,"").replace(/[（(]\s*\d+\s*文字\s*[）)]/g,"").replace(/^[-*・•\s]+/,"").replace(/^[「『"']+|[」』"']+$/g,"").trim();if(txt.length<3)return null;
+  if(txt.length>42)txt=txt.slice(0,41)+"…";
+  return txt;
 }
 function dynamicCandidates(name,key,ctx={}){
   const out=[];
@@ -2240,7 +2274,7 @@ function quoteHTML(winner,ctx={}){
   const k=winner===1?"win":"lose",t=lineOf(k,ctx),id=++qSeq;
   setTimeout(()=>charVoice(G.names[1],t),300);
   if(geminiKey&&aiEnabled&&G&&G.mode==="cpu"){
-    fetchGeminiLine(k,ctx,2200).then(ai=>{
+    fetchGeminiLine(k,ctx,8000).then(ai=>{
       if(!ai)return;
       const el=document.querySelector(`.quote[data-qseq="${id}"] span`);
       if(el){pushRecent(ai);el.textContent=`「${ai}」`;}
@@ -2250,21 +2284,25 @@ function quoteHTML(winner,ctx={}){
 }
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
 const LOUD_SAY=new Set(["start","yaku","pyaku","koi","shobu","pkoi","takebig","chance","win","lose","block","reach","deckhit","koirisky","pblock","pearly","pkoimany"]);
+let lastSayAt=0, lastSayLoud=false;
 function showSayText(key,t){
   if(!t||!$("#oppFace")||$("#oppFace").hidden)return;
   const b=$("#say");b.textContent=t;b.classList.add("on");
   b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+  const hold=Math.round(Math.max(3800,Math.min(6200,2500+t.length*95))*Math.max(1,SPEED));
+  lastSayAt=Date.now();lastSayLoud=LOUD_SAY.has(key);
   clearTimeout(sayT);
-  sayT=setTimeout(()=>{b.classList.remove("on","pop");},2600*SPEED);
+  sayT=setTimeout(()=>{b.classList.remove("on","pop");},hold);
   if(LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t);
 }
 function say(key,ctx={}){
   if(!G||G.mode!=="cpu"||!$("#oppFace")||$("#oppFace").hidden)return;
+  if((key==="wait"||key==="think")&&lastSayLoud&&Date.now()-lastSayAt<2600)return;
   const mood={yaku:"happy",koi:"happy",win:"happy",shobu:"happy",takebig:"happy",chance:"happy",block:"happy",reach:"happy",deckhit:"happy",koirisky:"happy",pyaku:"mad",lose:"mad",ptake:"mad",pblock:"mad",pearly:"mad",pkoimany:"mad"}[key]||"normal";
-  setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),2600*SPEED);
+  setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),Math.max(3800,2600*SPEED));
   const seq=++aiSeq;
   if(geminiKey&&aiEnabled){
-    fetchGeminiLine(key,ctx,1800).then(ai=>{
+    fetchGeminiLine(key,ctx,7000).then(ai=>{
       if(seq!==aiSeq||!G||G.mode!=="cpu")return;
       const t=ai||lineOf(key,ctx);
       if(ai)pushRecent(ai);
@@ -2794,14 +2832,10 @@ function openSettings(){
       geminiKey=aiIn.value.trim();store.set("hana-gemini-key",geminiKey);
       if(!geminiKey){aiMsg.textContent="APIキーを入力してからテストしてね。";return;}
       aiMsg.textContent="接続テスト中…";
-      try{
-        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({contents:[{parts:[{text:"花札対局の一言挨拶を15文字以内で1つ"}]}],generationConfig:{maxOutputTokens:40}})
-        });
-        if(r.ok){const d=await r.json();const s=(d?.candidates?.[0]?.content?.parts?.[0]?.text||"").trim();aiMsg.textContent=`接続OK！「${s||"よろしくね"}」`;syncAi();}
-        else{aiMsg.textContent=`接続エラー (${r.status})：キーを確認してね`;}
-      }catch{aiMsg.textContent="通信できませんでした（ネット接続を確認してね）";}
+      const r=await callGeminiRaw("花札対局の一言挨拶を15文字以内で1つ",120,8000);
+      if(r.ok){const s=r.text.split(/\n/)[0].replace(/\*\*+/g,"").replace(/[（(]\s*\d+\s*文字\s*[）)]/g,"").replace(/^[-*・•\s]+/,"").replace(/^[「『"']+|[」』"']+$/g,"").trim();aiMsg.textContent=`接続OK(${r.model})！「${s||"よろしくね"}」`;syncAi();}
+      else if(r.status){aiMsg.textContent=`接続エラー (${r.status})：${r.err||"キーや制限を確認してね"}`;}
+      else{aiMsg.textContent=`通信できませんでした (${r.err||"network"})。ネット接続や開いている環境を確認してね`;}
     };
   }
   o.querySelector("#spClose").onclick=()=>o.remove();
