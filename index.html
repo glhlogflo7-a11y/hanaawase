@@ -1680,7 +1680,7 @@ async function playMatch(saved){
       deal();const red=G.mode!=="net"&&rush.left>0;
       if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");store.set("hana-rushpp",String(rush.pp||0));}
       G.turn=G.dealer;G.view=G.mode==="net"?G.me:0;G.hideHand=G.mode==="pvp";$("#drawn").replaceChildren();
-      saveGame("turn");render();msg("札を配りました。");SFX.clap();say("start");await wait(500);
+      saveGame("turn");render();msg("札を配りました。");SFX.clap();aiMaybeRefill();say("start");await wait(500);
       if(G.chance){
         if(G.mode==="cpu")say("chance");
         const key=G.chance.key;
@@ -2087,6 +2087,25 @@ let recentLines=[];
 const pushRecent=t=>{recentLines.push(t);if(recentLines.length>10)recentLines.shift();};
 let geminiKey=store.get("hana-gemini-key")||"";
 let aiEnabled=store.get("hana-ai-on")!=="0";
+let aiPauseUntil=+(store.get("hana-ai-pause")||0);
+const aiDayKey=()=>{try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date());}catch{return new Date().toISOString().slice(0,10);}};
+function aiCountGet(){try{const o=JSON.parse(store.get("hana-ai-count")||"{}");return o.d===aiDayKey()?(o.n|0):0;}catch{return 0;}}
+function aiCountAdd(){try{store.set("hana-ai-count",JSON.stringify({d:aiDayKey(),n:aiCountGet()+1}));}catch{}}
+(function initKeyFromUrl(){
+  try{
+    const hp=new URLSearchParams((location.hash||"").replace(/^#/,""));
+    const sp=new URLSearchParams(location.search||"");
+    const k=(hp.get("key")||hp.get("gkey")||sp.get("key")||sp.get("gkey")||"").trim();
+    if(k){
+      geminiKey=k;aiEnabled=true;
+      store.set("hana-gemini-key",k);store.set("hana-ai-on","1");
+      if(hp.has("key")||hp.has("gkey")){hp.delete("key");hp.delete("gkey");}
+      if(sp.has("key")||sp.has("gkey")){sp.delete("key");sp.delete("gkey");}
+      const q=sp.toString(), h=hp.toString();
+      try{history.replaceState(null,"",location.pathname+(q?"?"+q:"")+(h?"#"+h:""));}catch{}
+    }
+  }catch{}
+})();
 let aiSeq=0, qSeq=0;
 const AI_PERSONA={
   "なごみ":"40代、少し大柄でおしゃべり・ちょっと口が悪い姉御肌。ぶっきらぼうな軽口やツッコミが多い（「〜じゃん」「ちっ」「あんたさ」等）。",
@@ -2107,10 +2126,11 @@ const AI_MODELS=["gemini-flash-lite-latest","gemini-2.0-flash-lite","gemini-2.0-
 let aiModelIdx=0, aiCfgIdx=0;
 async function callGeminiRaw(prompt,maxTokens=120,timeoutMs=6500){
   let lastStatus=0,lastErr="";
+  if(Date.now()<aiPauseUntil)return {ok:false,status:429,err:`回数制限のため休憩中（あと${Math.ceil((aiPauseUntil-Date.now())/60000)}分）`};
   const cfgs=[
     {temperature:0.95,maxOutputTokens:maxTokens,thinkingConfig:{thinkingBudget:0}},
     {temperature:0.95,maxOutputTokens:maxTokens,thinkingConfig:{thinkingLevel:"minimal"}},
-    {temperature:0.95,maxOutputTokens:260}
+    {temperature:0.95,maxOutputTokens:Math.max(260,maxTokens)}
   ];
   for(let k=0;k<AI_MODELS.length;k++){
     const idx=(aiModelIdx+k)%AI_MODELS.length, model=AI_MODELS[idx];
@@ -2118,6 +2138,7 @@ async function callGeminiRaw(prompt,maxTokens=120,timeoutMs=6500){
       const cIdx=(aiCfgIdx+c)%cfgs.length, genCfg=cfgs[cIdx];
       const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),timeoutMs);
       try{
+        aiCountAdd();
         const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,{
           method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,
           body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:genCfg})
@@ -2133,35 +2154,83 @@ async function callGeminiRaw(prompt,maxTokens=120,timeoutMs=6500){
         lastStatus=res.status;
         try{const j=await res.json();lastErr=j?.error?.message||"";}catch{}
         if(res.status===400&&c<cfgs.length-1)continue;
-        if(res.status!==404&&res.status!==429)return {ok:false,status:lastStatus,err:lastErr};
+        if(res.status===429){aiPauseUntil=Date.now()+600000;store.set("hana-ai-pause",String(aiPauseUntil));return {ok:false,status:429,err:lastErr};}
+        if(res.status!==404)return {ok:false,status:lastStatus,err:lastErr};
         break;
       }catch(e){
         clearTimeout(tm);
         lastErr=e?.name==="AbortError"?`timeout(${model})`:(e?.message||"network");
-        if(e?.name==="AbortError")break;
         return {ok:false,status:0,err:lastErr};
       }
     }
   }
   return {ok:false,status:lastStatus,err:lastErr};
 }
-async function fetchGeminiLine(key,ctx={},timeoutMs=7000){
-  if(!geminiKey||!aiEnabled||!G||G.mode!=="cpu")return null;
-  const name=G.names[1], diff=G.total[1]-G.total[0];
-  const cn=(ctx.cardName||"").replace(/^\d+月\s*/,""), yn=ctx.yakuName||"";
-  const roundStr=G.endless?`勝ち抜き${G.round}戦目(相手持ち文${G.bank}文)`:`${G.round}/${G.rounds}回戦`;
-  const detail=[cn?`札:${cn}`:"",yn?`役:${yn}`:"",ctx.gain?`点数:${ctx.gain}文`:""].filter(Boolean).join(" ");
-  const prompt=`あなたは花札（花合わせ）の対戦キャラ「${name}」です。
+/* AIセリフの作り置き: 対局の最初と6回戦ごとに、場面ごとに10個ずつまとめて作ってもらい、この端末に貯めて使う。対局中は呼び出さない */
+const AI_POOL_MAX=30;
+let aiPool={};try{aiPool=JSON.parse(store.get("hana-ai-pool")||"{}")||{};}catch{aiPool={};}
+let aiBusy=false;
+const AI_SLOTS={block:["札","役"],pblock:["札","役"],reach:["役"],takebig:["札"],ptake:["札"],deckhit:["札"],win:["点"],lose:["点"]};
+function aiPoolCount(){let n=0;for(const c in aiPool)for(const k in aiPool[c])n+=(aiPool[c][k]||[]).length;return n;}
+function aiPromptFor(name,keys){
+  const list=keys.map(k=>{const sl=AI_SLOTS[k];return `${k}: ${AI_SCENE[k]}${sl?`（使える穴: ${sl.map(x=>"【"+x+"】").join("")}）`:"（穴は使わない）"}`;}).join("\n");
+  return `あなたは花札（花合わせ）の対戦キャラ「${name}」のセリフを書く人です。
 性格:${AI_PERSONA[name]||""}
-状況:${AI_SCENE[key]||key}${detail?"（"+detail+"）":""}
-進行:${roundStr}、自分の点差:${diff>=0?"+":""}${diff}文
-直近の発言:${recentLines.slice(-4).join(" / ")||"なし"}
-条件:性格に合うリアルで自然な日本語の短い一言を1つだけ返してください（12〜34文字、カギ括弧なし、重複禁止）。`;
-  const r=await callGeminiRaw(prompt,140,timeoutMs);
-  if(!r.ok||!r.text)return null;
-  let txt=r.text.split(/\n/)[0].replace(/\*\*+/g,"").replace(/[（(]\s*\d+\s*文字\s*[）)]/g,"").replace(/^[-*・•\s]+/,"").replace(/^[「『"']+|[」』"']+$/g,"").trim();if(txt.length<3)return null;
-  if(txt.length>42)txt=txt.slice(0,41)+"…";
-  return txt;
+次の場面ごとに、このキャラが対局中に言う短い一言を10個ずつ作ってください。
+・12〜34文字の自然な日本語。性格に合う口調。カギ括弧・番号・絵文字なし。10個はすべて違う言い回しにする。
+・相手を急かす言葉や、ひどい悪口は入れない。
+・【札】【役】【点】はゲームが中身を入れる穴です。【札】は札の名前（例:桜に幕）、【役】は役の名前（例:赤短）、【点】は数字だけ（例:120。後ろに「文」を付けて使う）。使える穴がある場面だけ、10個のうち4個くらいに入れてください。
+場面:
+${list}
+出力はJSONだけにしてください。形: {"場面のキー":["一言",…],…}`;
+}
+function aiParse(text,keys){
+  let t=(text||"").replace(/```(?:json)?/g,"");
+  const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<=a)return {};
+  let o;try{o=JSON.parse(t.slice(a,b+1));}catch{return {};}
+  const out={};
+  for(const k of keys){
+    const arr=Array.isArray(o?.[k])?o[k]:[];const ok=AI_SLOTS[k]||[];
+    out[k]=arr.filter(x=>typeof x==="string").map(x=>x.replace(/\*\*+/g,"").replace(/[（(]\s*\d+\s*文字\s*[）)]/g,"").replace(/^[-*・•\d.\s]+/,"").replace(/^[「『"']+|[」』"']+$/g,"").replace(/\s+/g," ").trim())
+      .filter(x=>x.length>=4&&x.length<=44&&(x.match(/【(.*?)】/g)||[]).every(m=>ok.includes(m.slice(1,-1))));
+  }
+  return out;
+}
+function aiAddLines(name,got){
+  const P=aiPool[name]||(aiPool[name]={});let added=0;
+  for(const k in got){const cur=P[k]||[];for(const x of got[k])if(!cur.includes(x)){cur.push(x);added++;}P[k]=cur.slice(-AI_POOL_MAX);}
+  try{store.set("hana-ai-pool",JSON.stringify(aiPool));}catch{}
+  return added;
+}
+async function aiRefill(name){
+  if(aiBusy||!geminiKey||!aiEnabled||Date.now()<aiPauseUntil)return 0;
+  aiBusy=true;let added=0;
+  try{
+    const keys=Object.keys(AI_SCENE),n=Math.ceil(keys.length/3);
+    for(let i=0;i<3;i++){
+      const g=keys.slice(i*n,(i+1)*n);if(!g.length)break;
+      if(!geminiKey||!aiEnabled||Date.now()<aiPauseUntil)break;
+      const r=await callGeminiRaw(aiPromptFor(name,g),3200,45000);
+      if(r.ok)added+=aiAddLines(name,aiParse(r.text,g));
+      else if(r.status&&r.status!==500&&r.status!==503)break;
+      await new Promise(res=>setTimeout(res,2500));
+    }
+  }finally{aiBusy=false;}
+  return added;
+}
+function aiMaybeRefill(){
+  if(!G||G.mode!=="cpu"||!geminiKey||!aiEnabled)return;
+  const n=G.names[1];
+  if(G.aiGenName===n&&G.aiGenAt!=null&&G.round-G.aiGenAt<6&&G.round>=G.aiGenAt)return;
+  G.aiGenName=n;G.aiGenAt=G.round;aiRefill(n);
+}
+function aiLinesFor(name,key,ctx={}){
+  if(!aiEnabled)return[];
+  const arr=(aiPool[name]||{})[key]||[];if(!arr.length)return[];
+  const v={"札":(ctx.cardName||"").replace(/^\d+月\s*/,""),"役":ctx.yakuName||"","点":ctx.gain?String(ctx.gain):""};
+  const out=[];
+  for(const x of arr){let miss=false;const t=x.replace(/【(札|役|点)】/g,(m,k)=>{if(!v[k]){miss=true;return"";}return v[k];});if(!miss)out.push(t);}
+  return out;
 }
 function dynamicCandidates(name,key,ctx={}){
   const out=[];
@@ -2254,9 +2323,11 @@ const lineOf=(key,ctx={})=>{
   const name=G.names[1];
   const base=(LINES[name]||{})[key]||[];
   const dyn=dynamicCandidates(name,key,ctx);
-  if(!base.length&&!dyn.length)return"";
-  const useDyn=dyn.length&&(Math.random()<.72||!base.length);
-  const srcList=useDyn?dyn:base;
+  const aiL=aiLinesFor(name,key,ctx);
+  if(!base.length&&!dyn.length&&!aiL.length)return"";
+  let srcList;
+  if(aiL.length&&(Math.random()<.65||(!base.length&&!dyn.length)))srcList=aiL;
+  else{const useDyn=dyn.length&&(Math.random()<.72||!base.length);srcList=useDyn?dyn:base;}
   const fresh=srcList.filter(x=>!recentLines.includes(x));
   const pool=fresh.length?fresh:srcList.filter(x=>x!==recentLines[recentLines.length-1]);
   const arr=pool.length?pool:srcList;
@@ -2273,13 +2344,6 @@ function charVoice(name,text){
 function quoteHTML(winner,ctx={}){
   const k=winner===1?"win":"lose",t=lineOf(k,ctx),id=++qSeq;
   setTimeout(()=>charVoice(G.names[1],t),300);
-  if(geminiKey&&aiEnabled&&G&&G.mode==="cpu"){
-    fetchGeminiLine(k,ctx,8000).then(ai=>{
-      if(!ai)return;
-      const el=document.querySelector(`.quote[data-qseq="${id}"] span`);
-      if(el){pushRecent(ai);el.textContent=`「${ai}」`;}
-    });
-  }
   return `<p class="quote" data-qseq="${id}">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;
 }
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
@@ -2300,16 +2364,7 @@ function say(key,ctx={}){
   if((key==="wait"||key==="think")&&lastSayLoud&&Date.now()-lastSayAt<2600)return;
   const mood={yaku:"happy",koi:"happy",win:"happy",shobu:"happy",takebig:"happy",chance:"happy",block:"happy",reach:"happy",deckhit:"happy",koirisky:"happy",pyaku:"mad",lose:"mad",ptake:"mad",pblock:"mad",pearly:"mad",pkoimany:"mad"}[key]||"normal";
   setMood(mood);clearTimeout(faceT);if(mood!=="normal")faceT=setTimeout(()=>setMood("normal"),Math.max(3800,2600*SPEED));
-  const seq=++aiSeq;
-  if(geminiKey&&aiEnabled){
-    fetchGeminiLine(key,ctx,7000).then(ai=>{
-      if(seq!==aiSeq||!G||G.mode!=="cpu")return;
-      const t=ai||lineOf(key,ctx);
-      if(ai)pushRecent(ai);
-      showSayText(key,t);
-    });
-    return;
-  }
+  ++aiSeq;
   showSayText(key,lineOf(key,ctx));
 }
 const CHARS={
@@ -2717,8 +2772,8 @@ function openSettings(){
     ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
     <div class="row" id="spBtns"></div>
     <details class="bonusDet" id="aiDet"><summary>AIセリフ設定（Gemini API）</summary>
-      <div class="aiRow"><input class="aiKey" id="aiKeyIn" type="password" placeholder="Gemini APIキー（未入力でもOK）" autocomplete="off"><button class="btn" id="aiTogBtn" type="button"></button><button class="btn" id="aiTestBtn" type="button">テスト</button></div>
-      <p class="aiNote" id="aiMsg">未入力時はオフラインのAI風セリフで動きます。キーはこの端末内にのみ保存されます。</p>
+      <div class="aiRow"><input class="aiKey" id="aiKeyIn" type="password" placeholder="Gemini APIキー（未入力でもOK）" autocomplete="off"><button class="btn" id="aiTogBtn" type="button"></button><button class="btn" id="aiTestBtn" type="button">テスト</button><button class="btn" id="aiUrlBtn" type="button">自動ON用URLコピー</button></div>
+      <p class="aiNote" id="aiCnt"></p><p class="aiNote" id="aiMsg">未入力時はオフラインのAI風セリフで動きます。キーはこの端末内にのみ保存されます。</p>
     </details>
     <details class="bonusDet" id="bonusDet"><summary id="bonusSum">ボーナス・演出</summary>
       <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
@@ -2821,10 +2876,12 @@ function openSettings(){
   acts.append(bNext,bNow,bSee,bLot);
   o.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{selBonus=b.dataset.k||null;SFX.select();syncF();});
   syncF();
-  const aiIn=o.querySelector("#aiKeyIn"), aiTog=o.querySelector("#aiTogBtn"), aiTest=o.querySelector("#aiTestBtn"), aiMsg=o.querySelector("#aiMsg");
+  const aiIn=o.querySelector("#aiKeyIn"), aiTog=o.querySelector("#aiTogBtn"), aiTest=o.querySelector("#aiTestBtn"), aiUrl=o.querySelector("#aiUrlBtn"), aiMsg=o.querySelector("#aiMsg");
   if(aiIn){
     aiIn.value=geminiKey;
-    const syncAi=()=>{aiTog.textContent=aiEnabled?"AI: ON":"AI: OFF";aiTog.classList.toggle("on",aiEnabled&&!!geminiKey);};
+    const aiCnt=o.querySelector("#aiCnt");
+    const syncAi=()=>{aiTog.textContent=aiEnabled?"AI: ON":"AI: OFF";aiTog.classList.toggle("on",aiEnabled&&!!geminiKey);
+      if(aiCnt){const pz=Date.now()<aiPauseUntil?`（回数制限のため休憩中：あと${Math.ceil((aiPauseUntil-Date.now())/60000)}分）`:"";aiCnt.textContent=`今日のAI呼び出し：${aiCountGet()}回 ／ 貯まったセリフ：${aiPoolCount()}個${pz}。セリフは対局の最初と6回戦ごとにまとめて作ります。回数は毎日夕方ごろ0に戻ります。`;}};
     syncAi();
     aiIn.oninput=()=>{geminiKey=aiIn.value.trim();store.set("hana-gemini-key",geminiKey);syncAi();};
     aiTog.onclick=()=>{aiEnabled=!aiEnabled;store.set("hana-ai-on",aiEnabled?"1":"0");SFX.select();syncAi();};
@@ -2836,6 +2893,14 @@ function openSettings(){
       if(r.ok){const s=r.text.split(/\n/)[0].replace(/\*\*+/g,"").replace(/[（(]\s*\d+\s*文字\s*[）)]/g,"").replace(/^[-*・•\s]+/,"").replace(/^[「『"']+|[」』"']+$/g,"").trim();aiMsg.textContent=`接続OK(${r.model})！「${s||"よろしくね"}」`;syncAi();}
       else if(r.status){aiMsg.textContent=`接続エラー (${r.status})：${r.err||"キーや制限を確認してね"}`;}
       else{aiMsg.textContent=`通信できませんでした (${r.err||"network"})。ネット接続や開いている環境を確認してね`;}
+    };
+    if(aiUrl)aiUrl.onclick=async()=>{
+      geminiKey=aiIn.value.trim();store.set("hana-gemini-key",geminiKey);
+      if(!geminiKey){aiMsg.textContent="先にAPIキーを入力してね。";return;}
+      const base=location.href.split("#")[0].split("?")[0];
+      const autoUrl=`${base}#key=${encodeURIComponent(geminiKey)}`;
+      try{await navigator.clipboard.writeText(autoUrl);aiMsg.textContent="自動ON用URLをコピーしました！ブックマークすると次回から自動でAIがONになります（他人には見せないでね）";}
+      catch{aiMsg.textContent=`このURLをブックマークしてね：${autoUrl}`;}
     };
   }
   o.querySelector("#spClose").onclick=()=>o.remove();
