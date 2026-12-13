@@ -156,34 +156,42 @@ body.promo-shake2 .wrap{animation:promoShake2 .13s linear infinite}
 #reveal.hot-flip{filter:drop-shadow(0 0 14px rgba(255,210,60,.95)) drop-shadow(0 0 28px rgba(255,95,25,.75))}
 #reveal.hot-flip .face{border-radius:8px;box-shadow:0 0 0 3.5px #ffe875,0 0 20px 6px rgba(255,200,40,.95),inset 0 0 10px rgba(255,245,180,.55);animation:hotEdge .26s ease-in-out infinite alternate}
 @keyframes hotEdge{from{box-shadow:0 0 0 3px #ffd54a,0 0 14px 4px rgba(255,185,30,.85)}to{box-shadow:0 0 0 4.5px #fff7c2,0 0 26px 9px rgba(255,220,70,1)}}
-.lamps{display:flex;gap:min(22px,6vw)}
-.lamps i{width:min(64px,18vw);aspect-ratio:1;border-radius:50%;background:#2a3244;border:3px solid #5b6680;box-shadow:inset 0 -6px 10px rgba(0,0,0,.5)}
-.lamps i.on{background:radial-gradient(circle at 40% 35%,#fff8d0,#ffcf33 45%,#c88400);border-color:#ffe48a;box-shadow:0 0 22px 6px rgba(255,200,60,.8);animation:respop .3s}
-#lot.geki .lamps i.on{background:radial-gradient(circle at 40% 35%,#ffe0d8,#ff4a3a 45%,#a10f0f);border-color:#ff9c8a;box-shadow:0 0 22px 6px rgba(255,60,40,.8)}
-#lot.kaku .lamps i.on{background:conic-gradient(#ff3b3b,#ffb300,#ffe600,#3bd16f,#36a3ff,#a86bff,#ff3b3b);border-color:#fff;box-shadow:0 0 24px 8px rgba(255,255,255,.7)}
-.lamps i.flicker{animation:flick .9s steps(1) forwards}
+.lamps-wrap{position:relative;display:grid;place-items:center;padding:18px 24px;border-radius:999px;background:linear-gradient(180deg,rgba(70,18,12,.9),rgba(24,10,8,.95));border:3px solid #eab308;box-shadow:0 0 34px rgba(255,215,90,.4),inset 0 0 18px rgba(0,0,0,.85)}
+.lamps{display:flex;gap:min(22px,6vw);position:relative;z-index:2}
+.lamps i{width:min(74px,20vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#3b465e,#1a202c 70%);border:3.5px solid #94a3b8;box-shadow:inset 0 -8px 14px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.5);transition:transform .25s ease,box-shadow .25s ease}
+.lamps i.wait{border-color:#fde047;animation:lampPulse .42s ease-in-out infinite alternate}
+.lamps i.on{background:radial-gradient(circle at 38% 32%,#ffffff,#fff3b0 28%,#fbbf24 58%,#b45309);border-color:#fffbeb;box-shadow:0 0 32px 10px rgba(255,210,70,.92),inset 0 0 10px #fff;animation:respop .38s cubic-bezier(.2,1.5,.4,1)}
+#lot.geki .lamps i.on{background:radial-gradient(circle at 38% 32%,#fff0ed,#ff6b57 35%,#dc2626 65%,#7f1d1d);border-color:#fecaca;box-shadow:0 0 34px 10px rgba(255,60,40,.92)}
+#lot.kaku .lamps i.on{background:conic-gradient(#ff3b3b,#ffb300,#ffe600,#3bd16f,#36a3ff,#a86bff,#ff3b3b);border-color:#fff;box-shadow:0 0 36px 12px rgba(255,255,255,.85)}
+.lamps i.flicker{animation:flick 1.15s steps(1) forwards}
+@keyframes lampPulse{0%{transform:scale(.96);box-shadow:0 0 10px rgba(253,224,71,.35)}100%{transform:scale(1.06);box-shadow:0 0 24px rgba(253,224,71,.85)}}
 @keyframes flick{0%,20%,40%,60%{background:#ffcf33;box-shadow:0 0 18px 4px rgba(255,200,60,.7)}10%,30%,50%,70%,100%{background:#2a3244;box-shadow:none}}
-.lcard{width:min(130px,34vw);aspect-ratio:100/160;perspective:700px}
-.lc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.lc-wrap{position:relative;display:grid;place-items:center;padding:18px}
+.lc-aura{position:absolute;width:min(280px,74vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,225,110,.55),rgba(245,158,11,.22) 45%,transparent 72%),conic-gradient(from 0deg,transparent 0 22deg,rgba(255,230,120,.38) 28deg 42deg,transparent 48deg 90deg,rgba(255,120,160,.28) 96deg 110deg,transparent 116deg 180deg,rgba(255,230,120,.38) 186deg 200deg,transparent 206deg 270deg,rgba(96,195,255,.28) 276deg 290deg,transparent 296deg 360deg);animation:pfSpin 5s linear infinite;pointer-events:none;filter:blur(1px)}
+.lcard{position:relative;z-index:2;width:min(172px,44vw);aspect-ratio:100/160;perspective:900px}
+.lc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.25,1.25,.45,1)}
 .lcard.flip .lc-in{transform:rotateY(180deg)}
-.lc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden;border:4px solid #f4523c}
+.lc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;overflow:hidden;border:4px solid #ffd54a;box-shadow:0 0 28px rgba(255,215,90,.7),0 10px 28px rgba(0,0,0,.75)}
 .lc-face svg{display:block;width:100%;height:100%}
-.lc-front{transform:rotateY(180deg);display:grid;place-items:center;font-weight:900;font-size:min(1.9rem,8vw);background:#fffdf3;color:#8a5a00}
+.lc-back{background:radial-gradient(circle at 50% 45%,#a81c1c,#5c0b0b 75%)}
+.lc-front{transform:rotateY(180deg);display:grid;place-items:center;font-weight:900;font-size:min(2.1rem,8.8vw);letter-spacing:.08em;background:linear-gradient(155deg,#fffbe6,#fde68a 55%,#f59e0b);color:#6b1414;text-shadow:0 1px 0 #fff}
+.lc-front.lose{background:linear-gradient(155deg,#e2e8f0,#94a3b8);color:#1e293b;border-color:#cbd5e1}
 #lot.geki .lc-back{border-color:#ff1a1a;box-shadow:0 0 24px 6px rgba(255,40,40,.8)}#lot.geki .lc-back svg{filter:hue-rotate(140deg) saturate(2)}
 #lot.kaku .lc-back{border-color:#fff;box-shadow:0 0 26px 8px rgba(255,255,255,.7)}#lot.kaku .lc-back svg{animation:hue 1s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg) saturate(2)}}
 .lcard.buru{animation:buru .08s linear infinite}
 @keyframes buru{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-2deg)}50%{transform:translate(2px,-2px) rotate(1.5deg)}75%{transform:translate(-1px,2px) rotate(-1deg)}}
-.reels{display:flex;gap:8px;padding:10px;border-radius:12px;background:#140c06;border:4px solid #c8902e;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 0 0 3px #5a3a12}
-.reel{width:min(84px,24vw);aspect-ratio:100/160;border-radius:6px;overflow:hidden;background:#fff;filter:blur(1.2px) brightness(.9)}
+.reels{position:relative;display:flex;gap:8px;padding:14px 12px;border-radius:16px;background:linear-gradient(165deg,#3d1208,#140905 58%,#2c1408);border:4px solid #fbbf24;box-shadow:0 0 36px rgba(255,215,90,.45),inset 0 0 24px rgba(0,0,0,.9),0 0 0 3px #78350f}
+.reel{width:min(84px,24vw);aspect-ratio:100/160;border-radius:7px;overflow:hidden;background:#fff;filter:blur(1.2px) brightness(.92);box-shadow:0 0 12px rgba(255,215,74,.25)}
 .reel svg{display:block;width:100%;height:100%}
-.reel.stop{filter:none;animation:respop .25s}
+.reel.stop{filter:none;animation:respop .32s cubic-bezier(.2,1.5,.4,1)}
 .reel.near{filter:none;outline:3px solid #ffd54a}
-.reel.hit{outline:3px solid #ffd54a;box-shadow:0 0 20px 6px rgba(255,213,74,.85)}
-#lot.geki .reels{border-color:#e02020;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 0 18px 4px rgba(255,40,40,.7)}
+.reel.hit{outline:3px solid #fffbeb;box-shadow:0 0 26px 8px rgba(255,220,90,.95)}
+.lot-stage.reach .reels{box-shadow:0 0 46px rgba(255,140,40,.85),inset 0 0 24px rgba(0,0,0,.9),0 0 0 3px #fde047;animation:promoShake .28s ease-in-out infinite}
+#lot.geki .reels{border-color:#ef4444;box-shadow:inset 0 0 20px rgba(0,0,0,.85),0 0 26px 6px rgba(255,40,40,.8)}
 #lot.kaku .reels{border-color:#fff;animation:hueb 1s linear infinite}
 @keyframes hueb{0%{border-color:#ff3b3b}17%{border-color:#ffb300}33%{border-color:#ffe600}50%{border-color:#3bd16f}67%{border-color:#36a3ff}83%{border-color:#a86bff}100%{border-color:#ff3b3b}}
-.lot-stage.reach .reels::after{content:"リーチ！";position:absolute;top:-2.2em;left:0;right:0;text-align:center;color:#ffd54a;font-weight:900;font-size:min(1.6rem,7vw);text-shadow:0 0 10px #ff9800}
+.lot-stage.reach .reels::after{content:"リーチ！";position:absolute;top:-2.1em;left:0;right:0;text-align:center;color:#fff3b0;font-weight:900;font-size:min(1.9rem,8vw);letter-spacing:.12em;text-shadow:0 0 16px #ff9800,0 2px 6px #000;animation:respop .38s}
 #lot .lot-stage{min-height:40vh}
 #lot .lot-skip{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#8f9bb0;font-size:min(.85rem,3.6vw)}
 #lot.rush{background:radial-gradient(circle at 50% 45%,rgba(120,0,0,.92),rgba(20,0,0,.95))}
@@ -317,7 +325,8 @@ aside>*{width:100%;max-width:560px;margin-inline:auto}
 #flow{position:fixed;inset:0;z-index:40;width:100%;border:0;padding:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #flow strong{display:block;width:100%;padding:14px 0;background:none;border-block:0;font-family:var(--mincho);font-weight:800;font-size:clamp(3.4rem,19vw,8rem);line-height:1.15;letter-spacing:.08em;white-space:nowrap;color:#fff7df;text-shadow:0 4px 18px rgba(0,0,0,.92),3px 3px 0 var(--sumi);animation:flow 3s linear both}
 #flow.plain strong{font-size:clamp(2.2rem,11vw,4.6rem)}
-#flow.rainbow strong{background:repeating-linear-gradient(90deg,#ff3b3b 0,#ffb300 .9em,#ffe600 1.8em,#3bd16f 2.7em,#36a3ff 3.6em,#a86bff 4.5em,#ff3b3b 5.4em);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(2px 3px 0 #14110f)}
+#flow.rainbow{background:radial-gradient(circle,rgba(255,235,140,.34),rgba(130,30,180,.28) 52%,rgba(0,0,0,.62) 86%);animation:lotin .35s ease-out}
+#flow.rainbow strong{background:repeating-linear-gradient(90deg,#ff3b3b 0,#ffb300 .9em,#ffe600 1.8em,#3bd16f 2.7em,#36a3ff 3.6em,#a86bff 4.5em,#ff3b3b 5.4em);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px rgba(255,240,180,.95)) drop-shadow(2px 3px 0 #14110f)}
 #flow small{display:block;font-size:1.3rem;letter-spacing:.2em;text-shadow:2px 2px 0 var(--sumi)}
 @keyframes flow{0%{transform:translateX(100%)}35%,70%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 #chanceFlow{position:fixed;inset:0;z-index:42;width:100%;border:0;padding:0;background:rgba(4,8,18,.58);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
@@ -416,6 +425,7 @@ body.rush .petal{background:radial-gradient(circle at 35% 35%,#fff6df,#ff9ebb 60
 #lightLvUp .lu-to{font-size:clamp(2.6rem,12vw,5.2rem);color:#fffbe6;letter-spacing:.1em;text-shadow:0 0 22px rgba(255,215,74,.98),4px 4px 0 var(--sumi);animation:luPop .55s .15s cubic-bezier(.2,1.3,.3,1) both}
 #lightLvUp .lu-cards{display:flex;justify-content:center;gap:6px;margin-top:2px}
 #lightLvUp .lu-cards .card{width:clamp(46px,11.5vw,72px);box-shadow:0 0 18px rgba(255,225,110,.85);border-radius:7px;animation:luCard .45s .2s both}
+.koi-warn{margin:2px 0 6px;padding:6px 10px;border-radius:8px;background:rgba(244,82,60,.14);border:1px solid rgba(244,82,60,.45);color:#ffd5c2;font-size:.82rem;font-weight:700;line-height:1.35}
 #lightLvUp .lu-pt{font-size:17px;font-weight:900;color:#fff3b0;letter-spacing:.1em;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 @keyframes luArrow{0%{transform:translateX(-2px) scale(.95)}100%{transform:translateX(4px) scale(1.15)}}
 @keyframes luPop{0%{transform:scale(.55);opacity:0}70%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
@@ -1195,8 +1205,8 @@ function lightLevelUp(prevKey,y,player){
   return new Promise(async res=>{
     const b=document.createElement("button");b.id="lightLvUp";
     b.className=`lv-${y.key}`;
-    b.setAttribute("aria-label",`${G.names[player]} ${LIGHT[prevKey].name}から${y.name}へランクアップ ${y.pt}文。タップで閉じる`);
-    b.innerHTML=`<div class="lu-band"><span class="lu-who">${G.names[player]}</span><span class="lu-badge">${tier===3?"最高ランク到達！":tier===2?"超ランクアップ！":"ランクアップ！"}</span><div class="lu-rank"><span class="lu-from">${LIGHT[prevKey].name}</span><span class="lu-arrow">➔</span><span class="lu-to">${y.name}</span></div><div class="lu-cards">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span class="lu-pt">${y.pt}文</span></div>`;
+    b.setAttribute("aria-label",`${G?.names?.[player]||"あなた"} ${LIGHT[prevKey].name}から${y.name}へランクアップ ${y.pt}文。タップで閉じる`);
+    b.innerHTML=`<div class="lu-band"><span class="lu-who">${G?.names?.[player]||"あなた"}</span><span class="lu-badge">${tier===3?"最高ランク到達！":tier===2?"超ランクアップ！":"ランクアップ！"}</span><div class="lu-rank"><span class="lu-from">${LIGHT[prevKey].name}</span><span class="lu-arrow">➔</span><span class="lu-to">${y.name}</span></div><div class="lu-cards">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span class="lu-pt">${y.pt}文</span></div>`;
     const petals=tier===3?46:tier===2?36:28, conf=tier===3?70:tier===2?52:36;
     for(let i=0;i<petals;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.8+"s";b.append(p);}
     const cols=["#ffd54a","#fff3b0","#ff6b57","#ffffff",...(tier===3?["#60a5fa","#c084fc"]:[])];
@@ -1531,8 +1541,8 @@ function startNet(seat,d){
 }
 /* ===== 対局 ===== */
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
-const ODDS=[["goko",1/100],["shiko",1/70],["ameshiko",1/50],["sanko",1/25],["mystery",1/50],["hanabi",1/50]];
-const ODDS_REAL=[["goko",1/170],["shiko",1/127],["ameshiko",1/91],["sanko",1/45],["mystery",1/91],["hanabi",1/91]];
+const ODDS=[["goko",1/38],["shiko",1/35],["ameshiko",1/28],["sanko",1/20],["mystery",1/40],["hanabi",1/40]];
+const ODDS_REAL=[["goko",1/62],["shiko",1/55],["ameshiko",1/45],["sanko",1/32],["mystery",1/65],["hanabi",1/65]];
 const isRealMode=()=>!!(G&&G.mode==="cpu"&&G.paceMode==="real");
 /* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
@@ -1542,7 +1552,7 @@ let lastFlowSpecial=false;
 const rush={left:0,count:0,pp:0};
 let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
 function streakHTML(){const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
-const RUSH_ODDS=[["goko",1/80],["shiko",1/50],["ameshiko",1/30],["sanko",1/2]];
+const RUSH_ODDS=[["goko",1/20],["shiko",1/16],["ameshiko",1/12],["sanko",1/2.8]];
 let forceNext=null,forcedShow=false,forcePlayerNext=null;
 function rushStep(red){
   if(red){rush.left--;rush.count=(rush.count||0)+1;}
@@ -1553,7 +1563,7 @@ function rushStep(red){
       /* ？？？を流すか、虹色にするかを、ここで決める（虹色は入りやすい） */
       G.qMode=k==="mystery"?1:(Math.random()<.5?1:0);
       if(G.qMode&&Math.random()<.25)G.qMode=2;
-      rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.7:.8):(isRealMode()?.65:.75);
+      rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.7:.8):(isRealMode()?.65:.7);
     }else if(k==="goko"||k==="shiko"||k==="ameshiko"||k==="sanko"){rush.pending=true;rush.pp=.2;}
   }
   document.body.classList.toggle("rush",red);sakuraSync();
@@ -1595,8 +1605,9 @@ function pickChance(){
   const key=pickKey();
   if(!key)return null;
   const dry=shuffle(HIKARI.filter(i=>i!==RAIN));
-  /* ？？？は光札1〜5枚、花火は光札1枚 */
-  const lights=shuffle(key==="mystery"?shuffle(HIKARI.slice()).slice(0,1+(rnd()*5|0)):key==="hanabi"?shuffle(HIKARI.slice()).slice(0,1):key==="goko"?HIKARI.slice():key==="shiko"?dry:key==="ameshiko"?[...dry.slice(0,3),RAIN]:dry.slice(0,3));
+  /* ？？？・花火は自分側に光札1〜4枚（まれに五光5枚も運で入る）＋いろんな役が自然に入る */
+  const mysN=rnd()<.15?5:1+(rnd()*4|0);
+  const lights=shuffle((key==="mystery"||key==="hanabi")?shuffle(HIKARI.slice()).slice(0,mysN):key==="goko"?HIKARI.slice():key==="shiko"?dry:key==="ameshiko"?[...dry.slice(0,3),RAIN]:dry.slice(0,3));
   const mates=[],buried=[];
   for(const l of lights){
     const others=shuffle(CARDS.filter(c=>c.m===monthOf(l)&&c.id!==l).map(c=>c.id));
@@ -1610,9 +1621,25 @@ function pickChance(){
   }else{
     lights.forEach(l=>(rnd()<.5?inHand:inDeck).push(l));
   }
-  /* CPU戦のチャンスは「あなた」。花火だけは、どちらに入るかも運 */
+  if(key==="mystery"||key==="hanabi"){
+    const usedMonths=new Set(lights.map(monthOf));
+    const poolSets=shuffle(SETS.filter(s=>s.key==="ino"||s.key==="akatan"||s.key==="aotan"||s.key==="hanami"||s.key==="tsukimi"||s.key==="kusa"));
+    for(const s of poolSets){
+      const picks=shuffle(s.ids.filter(id=>!usedMonths.has(monthOf(id)))).slice(0,1+(rnd()<.55?1:0));
+      if(picks.length){
+        picks.forEach(id=>{
+          usedMonths.add(monthOf(id));
+          (rnd()<.5?inHand:inDeck).push(id);
+          const mate=shuffle(CARDS.filter(c=>c.m===monthOf(id)&&c.id!==id).map(c=>c.id))[0];
+          if(mate!=null)mates.push(mate);
+        });
+        break;
+      }
+    }
+  }
+  /* CPU戦のチャンスは「あなた」 */
   const fp=forcePlayerNext;forcePlayerNext=null;
-  return {key,flowSpecial:lastFlowSpecial,player:fp!=null?fp:G.mode==="cpu"&&key!=="hanabi"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
+  return {key,flowSpecial:lastFlowSpecial,player:fp!=null?fp:G.mode==="cpu"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
 }
 function pickNormalAssist(){
   /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
@@ -1733,21 +1760,61 @@ async function lottery(win,label){
   }finally{L.remove();document.body.classList.remove("shake");lotSkip=false;lotWake=[];}
 }
 async function lotLamp(st,win){
-  st.innerHTML=`<div class="lamps"><i></i><i></i><i></i></div>`;
-  const ls=[...st.querySelectorAll(".lamps i")],failAt=win?3:(Math.random()<.5?1:2);
+  st.innerHTML=`<div class="lamps-wrap"><div class="lamps"><i></i><i></i><i></i></div></div>`;
+  const wrap=st.querySelector(".lamps-wrap"),ls=[...st.querySelectorAll(".lamps i")],failAt=win?3:(Math.random()<.5?1:2);
+  const spBurst=(cnt)=>{
+    const cols=["#ffd54a","#fff3b0","#ff6b57","#7fd8ff","#ffffff"];
+    for(let i=0;i<cnt;i++){
+      const sp=document.createElement("i");sp.className="spark";
+      const ang=(i/cnt)*Math.PI*2+Math.random()*.2, dist=75+Math.random()*120;
+      sp.style.color=cols[i%cols.length];
+      sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(1)+"px");
+      sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(1)+"px");
+      wrap.append(sp);
+    }
+  };
   for(let k=0;k<3;k++){
-    beat();await lw(k===2?900:700);
-    if(k===failAt){ls[k].classList.add("flicker");await lw(900);ls[k].classList.remove("flicker");return;}
-    ls[k].classList.add("on");ding(660+k*110);
+    ls[k].classList.add("wait");
+    if(k===2){
+      for(let b=0;b<4;b++){beatLater(b*.52);}
+      await lw(2200);
+    }else{
+      beat();beatLater(.48);await lw(k===0?1050:1250);
+    }
+    ls[k].classList.remove("wait");
+    if(k===failAt){ls[k].classList.add("flicker");tone(260,0,.22,.1,"triangle");await lw(1150);ls[k].classList.remove("flicker");return;}
+    ls[k].classList.add("on");ding(660+k*140);
+    spBurst(k===2?28:8);
   }
-  await lw(400);
+  SFX.taiko(0);SFX.clap();
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>koto(f,.04+i*.06,.24));
+  for(let i=0;i<18;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.7+"s";wrap.append(p);}
+  try{if(navigator.vibrate)navigator.vibrate([50,40,120]);}catch(e){}
+  await lw(750);
 }
 async function lotCard(st,win){
-  st.innerHTML=`<div class="lcard"><div class="lc-in"><div class="lc-face lc-back">${BACK}</div><div class="lc-face lc-front">${win?"BONUS":"残念"}</div></div></div>`;
-  const c=st.querySelector(".lcard");
-  for(let k=0;k<3;k++)beatLater(k*.45);
-  c.classList.add("buru");await lw(1500);c.classList.remove("buru");
-  c.classList.add("flip");tone(win?880:300,0,.2,.1,"triangle");await lw(800);
+  const ornateBack=`<svg viewBox="0 0 100 160" aria-hidden="true"><defs><linearGradient id="gFil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ffd54a"/></linearGradient><radialGradient id="rLak" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#450a0a"/></radialGradient></defs><rect width="100" height="160" fill="url(#rLak)"/><rect x="6" y="6" width="88" height="148" rx="7" fill="none" stroke="url(#gFil)" stroke-width="2.5"/><rect x="11" y="11" width="78" height="138" rx="4" fill="none" stroke="url(#gFil)" stroke-width="1" stroke-dasharray="4 2"/><circle cx="50" cy="80" r="24" fill="rgba(255,215,74,.14)" stroke="url(#gFil)" stroke-width="2.2"/><g transform="translate(50 80)" fill="url(#gFil)">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0,-4 C5,-16 11,-20 0,-21 C-11,-20 -5,-16 0,-4Z"/>`).join("")}<circle r="4.5" fill="#fffbe6"/></g><path d="M12,26 Q20,14 32,12 M88,26 Q80,14 68,12 M12,134 Q20,146 32,148 M88,134 Q80,146 68,148" fill="none" stroke="url(#gFil)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  st.innerHTML=`<div class="lc-wrap"><div class="lc-aura"></div><div class="lcard"><div class="lc-in"><div class="lc-face lc-back">${ornateBack}</div><div class="lc-face lc-front${win?"":" lose"}">${win?"BONUS":"残念"}</div></div></div></div>`;
+  const wrap=st.querySelector(".lc-wrap"), c=st.querySelector(".lcard");
+  for(let i=0;i<18;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.8+"s";wrap.append(p);}
+  for(let k=0;k<4;k++)beatLater(k*.38);
+  c.classList.add("buru");await lw(1650);c.classList.remove("buru");
+  c.classList.add("flip");
+  if(win){
+    SFX.taiko(0);SFX.clap();
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>koto(f,.03+i*.06,.24));
+    const scols=["#ffd54a","#fff3b0","#ff6b57","#7fd8ff","#ffffff"];
+    for(let i=0;i<24;i++){
+      const sp=document.createElement("i");sp.className="spark";
+      const ang=(i/24)*Math.PI*2+Math.random()*.2, dist=90+Math.random()*130;
+      sp.style.color=scols[i%scols.length];
+      sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(1)+"px");
+      sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(1)+"px");
+      wrap.append(sp);
+    }
+    try{if(navigator.vibrate)navigator.vibrate([50,35,110]);}catch(e){}
+  }else{tone(280,0,.22,.1,"triangle");}
+  await lw(950);
 }
 function beatLater(t){setTimeout(()=>{if(!lotSkip)beat();},t*1000*SPEED);}
 async function lotSlot(st,win,label){
@@ -1785,13 +1852,33 @@ async function lotSlot(st,win,label){
   const iv=setInterval(tick,Math.max(30,70*SPEED));tick();
   try{
     for(let i=0;i<N;i++){
-      await lw(i===N-1?(win?1800:1100):900);
-      spin[i]=false;reels[i].innerHTML=svgFor(CARDS[goal[i]]);reels[i].classList.add("stop");tone(500+i*120,0,.1,.12,"square");
-      if(win&&i===N-2&&goal.slice(0,4).filter(id=>hitSet.has(id)).length>=1)st.classList.add("reach");
+      if(i===N-1){
+        for(let b=0;b<4;b++)beatLater(b*.55);
+        await lw(win?2700:2200);
+      }else{
+        await lw(i===0?950:1000);
+      }
+      spin[i]=false;reels[i].innerHTML=svgFor(CARDS[goal[i]]);reels[i].classList.add("stop");tone(500+i*120,0,.12,.12,"square");
+      if(i===N-2&&goal.slice(0,4).filter(id=>hitSet.has(id)).length>=1)st.classList.add("reach");
     }
   }finally{clearInterval(iv);}
-  if(win)reels.forEach((r,i)=>{if(hitSet.has(goal[i]))r.classList.add("hit");});
-  await lw(550);
+  if(win){
+    reels.forEach((r,i)=>{if(hitSet.has(goal[i]))r.classList.add("hit");});
+    SFX.taiko(0);SFX.clap();
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>koto(f,.03+i*.06,.26));
+    const scols=["#ffd54a","#fff3b0","#ff6b57","#7fd8ff","#c084fc","#ffffff"];
+    for(let i=0;i<32;i++){
+      const sp=document.createElement("i");sp.className="spark";
+      const ang=(i/32)*Math.PI*2+Math.random()*.2, dist=95+Math.random()*150;
+      sp.style.color=scols[i%scols.length];
+      sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(1)+"px");
+      sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(1)+"px");
+      st.append(sp);
+    }
+    for(let i=0;i<20;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.8+"s";st.append(p);}
+    try{if(navigator.vibrate)navigator.vibrate([60,40,140]);}catch(e){}
+  }else{tone(260,0,.22,.1,"triangle");}
+  await lw(850);
 }
 /* 文字が流れる演出は「速い」設定でも読める速さを保つ */
 const bannerK=()=>Math.max(SPEED,.9*(window.__hanaSpeed||1));
@@ -1800,7 +1887,23 @@ function flowIn(name,sub,rainbow){
   return new Promise(res=>{
     const b=document.createElement("button");b.id="flow";if(name==="？？？"||name==="？？？")b.className=rainbow?"plain rainbow":"plain";b.setAttribute("aria-label",`${name} ${sub}`);
     b.innerHTML=`<strong style="animation-duration:${3.4*bannerK()}s">${name}${sub?`<small>${sub}</small>`:""}</strong>`;
-    let closed=false;const close=()=>{if(closed)return;closed=true;b.remove();if(n===gameNo)res();};
+    if(rainbow){
+      const scols=["#ff4d4d","#ffd54a","#3bd16f","#36a3ff","#c084fc","#ffffff"];
+      for(let i=0;i<28;i++){
+        const sp=document.createElement("i");sp.className="spark";
+        const ang=(i/28)*Math.PI*2+Math.random()*.2, dist=110+Math.random()*190;
+        sp.style.color=scols[i%scols.length];
+        sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(1)+"px");
+        sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(1)+"px");
+        sp.style.animationDelay=(Math.random()*.35)+"s";
+        b.append(sp);
+      }
+      for(let i=0;i<20;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.9+"s";b.append(p);}
+      document.body.classList.add("promo-shake");
+      try{if(navigator.vibrate)navigator.vibrate([50,40,90]);}catch(e){}
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>koto(f,.04+i*.06,.24));
+    }
+    let closed=false;const close=()=>{if(closed)return;closed=true;document.body.classList.remove("promo-shake");b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);SFX.clap();SFX.taiko(.7);setTimeout(close,3400*bannerK());
   });
 }
@@ -2034,10 +2137,10 @@ async function playMatch(saved){
           /* 花火が上がった場合は、右側から左側にシンプルな「？？？」か光札を流す */
           const wasForced=forcedShow;forcedShow=false;
           const show=!red&&key!=="hanabi"&&key!=="mystery"&&wasForced;
-          if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await startChanceFlow(pickFlowLight(),true,G.chance.player);}}
+          if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await flowIn(LIGHT[pickFlowLight()].name,`${G.names[G.chance.player]}のチャンス`);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
-          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(useFw)await fireworks();else await flashRush();SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);}
+          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(useFw)await fireworks();else await flashRush();SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);if(G.mode!=="net"&&LIGHT[key]&&Math.random()<(key==="sanko"?0.35:0.38)){await wait(Math.round(1200*Math.max(1,bannerK())));const finalKey=await runPromotionFlow(key,key==="sanko");if(finalKey==="goko")await fireworks();sakuraSync();}}
           else if(key==="hanabi"){}
           else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);if(wasForced)await lottery(true,"mystery");}
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
@@ -2787,7 +2890,7 @@ function worth(i,p){
   if(C.star>=2){
     const tp=CARDS[i].type, mc=mine.filter(x=>CARDS[x].type===tp).length, tc=theirs.filter(x=>CARDS[x].type===tp).length;
     if(tp==="T"){if(mc>=4)v+=9;if(tc>=4)v+=7;}
-    else if(tp==="S"){const tanNeed=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>mine.includes(x)))?6:5;if(mc>=tanNeed)v+=8;if(tc>=4)v+=6;}
+    else if(tp==="S"){const tanNeed=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>mine.includes(x)))?6:5;const thTanNeed=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>theirs.includes(x)))?5:4;if(mc>=tanNeed)v+=8;if(tc>=thTanNeed)v+=6;}
     else if(tp==="K"){if(mc>=9)v+=5;if(tc>=9)v+=4;}
   }
   return v;
@@ -2920,9 +3023,22 @@ function fireworks(){
 }
 
 /* ===== こいこい ===== */
+function oppReachWarn(p){
+  const opp=G.taken[1-p], mine=G.taken[p];
+  const rt=reachText(opp,mine).replace(/^あと1枚:\s*/,"");
+  const extra=[];
+  const cnt=t=>opp.filter(i=>CARDS[i].type===t).length;
+  const oppAkaAo=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>opp.includes(x)));
+  if(cnt("T")>=4)extra.push("タネ");
+  if(cnt("S")>=(oppAkaAo?5:4))extra.push("タン");
+  if(cnt("K")>=9)extra.push("カス");
+  const all=[...(rt?rt.split("・"):[]),...extra];
+  return all.length?all.slice(0,2).join("・"):"";
+}
 function askKoikoi(p){
   const list=findYaku(G.taken[p]).map(y=>`${y.name} ${y.pt}文`).join("　");
-  const r=sheet(`<h2>${list}</h2>`,[["こいこい",true],["勝負",false]]);
+  const w=oppReachWarn(p);
+  const r=sheet(`<h2>${list}</h2>${w?`<p class="koi-warn">⚠ 相手リーチ：あと1枚で ${w}</p>`:""}`,[["こいこい",true],["勝負",false]]);
   $("#layer").firstElementChild.classList.add("ask");
   return r;
 }
@@ -2932,12 +3048,15 @@ function cpuKoikoi(p){
   if(bigCh&&G.hands[p].length+G.reserve[p].length>=1)return Math.random()<.68;
   if(G.level==="easy")return Math.random()<.5;
   const mine=G.taken[p], theirs=G.taken[1-p];
-  const lights=HIKARI.filter(i=>theirs.includes(i)).length;
-  const danger=lights>=2||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>theirs.includes(i)).length===s.ids.length-1);
+  const nr=HIKARI.filter(i=>i!==RAIN), thNR=nr.filter(i=>theirs.includes(i)).length, thR=theirs.includes(RAIN);
+  const availNR=nr.filter(i=>!theirs.includes(i)&&!mine.includes(i)).length, availR=!thR&&!mine.includes(RAIN);
+  const lightDanger=(thNR===4&&!thR&&availR)||(thNR===3&&thR&&availNR>=1)||(thNR===3&&!thR&&(availNR>=1||availR))||(thNR===2&&availNR>=1);
+  const danger=lightDanger||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>theirs.includes(i)).length===s.ids.length-1);
   const enough=G.hands[p].length+G.reserve[p].length>=2, C=charOf(p);
   if(C.master){
     const cnt=t=>theirs.filter(i=>CARDS[i].type===t).length;
-    const near=danger||cnt("T")>=4||cnt("S")>=4||cnt("K")>=9;
+    const thAkaAo=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>theirs.includes(x)));
+    const near=danger||cnt("T")>=4||cnt("S")>=(thAkaAo?5:4)||cnt("K")>=9;
     return !near&&yakuPoints(mine)<55&&enough;
   }
   const diff=G.total[p]-G.total[1-p], finalR=!G.endless&&G.round>=G.rounds;
@@ -3135,7 +3254,13 @@ async function previewEffect(kind,lotType){
   const wasRush=document.body.classList.contains("rush");
   const prevLot=window.__lotType;
   try{
-    if(lotType){
+    if(lotType==="lvup"){
+      const tgt=["ameshiko","shiko","goko"][Math.random()*3|0];
+      const ids=tgt==="goko"?HIKARI:tgt==="shiko"?HIKARI.filter(i=>i!==RAIN):[...HIKARI.filter(i=>i!==RAIN).slice(0,3),RAIN];
+      await lightLevelUp("sanko",{key:tgt,...LIGHT[tgt],ids},0);
+    }else if(lotType==="rainbowq"){
+      SFX.pon();await flowIn("？？？","",true);
+    }else if(lotType){
       window.__lotType=lotType;
       const lbl=(kind&&kind!=="none")?kind:"sanko";
       await lottery(true,lbl==="rush"?"rushin":lbl);
@@ -3276,7 +3401,7 @@ function openSettings(){
   bLot.onclick=async()=>{
     SFX.select();o.hidden=true;
     try{
-      const pick=await sheet("<h2>抽選演出を見る</h2><p>見たい演出を選んでください。</p>",[["ランプ","lamp"],["伏せ札","card"],["スロット","slot"],["もどる",null]]);
+      const pick=await sheet("<h2>演出を見る</h2><p>見たい演出を選んでください。</p>",[["ランプ","lamp"],["伏せ札","card"],["スロット","slot"],["光レベルアップ","lvup"],["虹色？？？","rainbowq"],["もどる",null]]);
       if(pick)await previewEffect(selBonus||"sanko",pick);
     }finally{o.hidden=false;}
   };
