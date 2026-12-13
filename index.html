@@ -50,7 +50,11 @@ legend{width:100%;font-size:.8rem;color:var(--kin);margin-bottom:6px;letter-spac
 .opt span{display:block;border:1px solid var(--line);border-radius:3px;padding:7px 16px;cursor:pointer;font-size:.9rem}
 .opt input:checked+span{background:var(--kinari);color:var(--sumi);border-color:var(--kinari);font-weight:700}
 .opt input:focus-visible+span{outline:3px solid #fff}
-details{text-align:left;border-block:1px solid var(--line);padding-block:8px;font-size:.88rem}
+details{text-align:left;border-block:1px solid var(--line);padding-block:8px;font-size:.88rem;line-height:1.6}
+.rule-h{margin:12px 0 4px;font-size:.92rem;color:var(--kin);border-left:3px solid var(--kin);padding-left:7px;font-weight:700}
+.rule-list{margin:4px 0 8px;padding-left:18px;display:grid;gap:4px}
+.rule-list li{margin:0}
+.hl{color:#ffe38a;font-weight:700}
 summary{cursor:pointer;color:var(--kin)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -79,6 +83,7 @@ body.playing #hand{padding-top:4px;min-height:calc(var(--hw)*1.6 + 4px)}
 #myTaken.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a,0 0 12px rgba(255,227,138,.45)}
 body.playing header h1{display:none}
 body.playing header #roundInfo{margin-right:auto;font-size:min(.74rem,3vw)}
+body.eco.rush::before{animation:none!important}body.eco #sakuraLayer{display:none!important}body.eco .card.reach-aura::after{animation:none!important}
 #rushBadge{background:linear-gradient(135deg,#b31818,#ff3b3b);color:#fff6d6;border:1px solid #ffe38a;border-radius:999px;padding:2px 8px;font-weight:800;font-size:min(.72rem,2.9vw);line-height:1.2;white-space:nowrap;box-shadow:0 0 8px rgba(255,60,60,.55)}
 body.playing header .btn{padding:4px 7px;font-size:min(.76rem,3.1vw);line-height:1.2;white-space:nowrap}
 #styleBtn{display:none}
@@ -249,6 +254,7 @@ body:not(.playing) .wrap{padding-block:6px 8px}
 body.t1 .fan{height:108px}body.t1 .fan .card{width:56px}body.t1 .opt span small{display:none}
 body.t2 .fan{height:92px}body.t2 .fan .card{width:50px;margin:0 -4px}body.t2 #menu{gap:4px}body.t2 .opt span{padding-block:3px!important}
 body.t3 .fan{height:78px}body.t3 .fan .card{width:42px;margin:0 -4px}body.t3 #charSet .opt span svg.face,body.t3 #charSet .opt span .face{width:min(100%,52px)}body.t3 #menu .title{font-size:1.15rem}body.t3 .opt span{padding:3px 6px!important;font-size:.8rem}
+body.t4 .fan{height:64px}body.t4 .fan .card{width:36px}body.t4 #menu{gap:2px}body.t4 #menu fieldset legend{margin-bottom:2px;font-size:.72rem}body.t4 .btn.primary{padding:7px 20px;font-size:.9rem}body.t4 #menu .btn{padding:4px 10px;font-size:.78rem}
 @media (max-height:560px){.fan{height:72px}.fan .card{width:40px;margin:0 -4px}.opt span svg.face,.opt span .face{width:30px;height:32px}}
 #menu fieldset legend{margin-bottom:min(6px,.6vh)}
 .nolabel #field .card.hint::after{display:none}
@@ -472,6 +478,108 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 .p2p-steps{font-size:.82rem;color:var(--muted);margin:0;line-height:1.45}
 
 [hidden]{display:none!important}
+
+/* === 漆金エメラルド・UIテーマ（場札・山札・持ち札・取札の配置・サイズは変更なし） === */
+body:not(.playing){
+  background:
+    radial-gradient(circle at 50% 12%,rgba(214,174,82,.12),transparent 46%),
+    radial-gradient(circle at 88% 82%,rgba(200,64,44,.10),transparent 42%),
+    linear-gradient(180deg,#0f1a2e 0%,#0b1322 100%);
+}
+body:not(.playing) .wrap{
+  border:1px solid rgba(212,175,55,.28);
+  border-radius:14px;
+  background:linear-gradient(180deg,rgba(16,26,46,.82),rgba(11,18,34,.90));
+  box-shadow:inset 0 0 0 1px rgba(255,235,170,.08),0 14px 36px rgba(0,0,0,.55);
+}
+#menu .title{
+  background:linear-gradient(180deg,#fff5cc 0%,#f0c95c 52%,#b88628 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.78));
+}
+#menu .title small.sub{
+  display:inline-block;margin:.22em auto 0;padding:2px 14px;
+  background:linear-gradient(180deg,#b92b24,#881a14);
+  color:#ffe9b3;-webkit-text-fill-color:#ffe9b3;
+  border:1px solid #d4af37;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+#menu fieldset legend{color:#e6c567;font-weight:700}
+.opt span{
+  background:linear-gradient(180deg,rgba(24,33,52,.92),rgba(16,22,36,.95));
+  border:1px solid rgba(212,175,55,.45);
+  border-radius:9px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .12s,box-shadow .15s,border-color .15s;
+}
+.opt input:checked+span{
+  background:linear-gradient(180deg,#fff3cf,#ebd49a);
+  color:#1a140b;border-color:#ffe8a3;
+  box-shadow:0 0 14px rgba(255,227,138,.45),inset 0 1px 0 #fff;
+}
+.btn{
+  background:linear-gradient(180deg,#232824,#161917);
+  border:1px solid rgba(212,175,55,.55);
+  border-radius:9px;
+  color:#f5ebd4;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.btn:hover{border-color:#ffe38a}
+.btn.primary{
+  background:linear-gradient(180deg,#d24531,#9c2216);
+  border:1.5px solid #e6c260;
+  border-radius:11px;
+  color:#fff8e6;
+  box-shadow:0 4px 14px rgba(180,35,24,.5),inset 0 1px 0 rgba(255,230,170,.35);
+}
+body.playing{
+  background:
+    radial-gradient(circle at 50% 42%,rgba(34,125,90,.28),transparent 65%),
+    repeating-radial-gradient(circle at 0 0,rgba(212,175,55,.045) 0 8px,transparent 8px 16px),
+    linear-gradient(180deg,#0f4330 0%,#0b3123 100%);
+}
+body.playing header{
+  background:linear-gradient(180deg,rgba(24,26,23,.96),rgba(15,17,15,.92));
+  border-bottom:1.5px solid rgba(212,175,55,.65);
+  border-radius:0 0 8px 8px;
+  padding-inline:6px;
+}
+body.playing header .btn{
+  border-radius:999px;
+  background:linear-gradient(180deg,#272b28,#191c1a);
+  border-color:rgba(212,175,55,.58);
+}
+#rushBadge{
+  background:linear-gradient(135deg,#9b1812,#e64a19 60%,#ff7043);
+  border:1.5px solid #ffe38a;
+  box-shadow:0 0 12px rgba(255,95,45,.65),inset 0 1px 0 rgba(255,245,200,.4);
+}
+.sheet{
+  background:
+    linear-gradient(180deg,rgba(212,175,55,.12) 0%,transparent 52px),
+    linear-gradient(180deg,#1d201d,#141614);
+  border:1.5px solid #d4af37;
+  border-radius:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.78),inset 0 0 0 1px rgba(255,235,170,.12);
+}
+.sheet h2{
+  color:#f5d57a;
+  text-shadow:0 2px 4px rgba(0,0,0,.65);
+  padding-bottom:6px;
+  border-bottom:1px solid rgba(212,175,55,.32);
+}
+.setp .btn{border-radius:999px;padding:7px 13px}
+.setp details.bonusDet{
+  border-color:rgba(212,175,55,.35);
+  background:rgba(12,15,13,.65);
+}
+#flow.rainbow strong{
+  padding:12px 24px;
+  border-block:2px solid rgba(255,240,170,.75);
+  background-image:
+    linear-gradient(90deg,#ff4d4d,#ffb300,#ffe600,#3bd16f,#36a3ff,#c084fc,#ff4d9d),
+    linear-gradient(90deg,rgba(255,140,170,.22),rgba(255,235,130,.28),rgba(130,210,255,.22));
+}
 </style>
 </head>
 <body>
@@ -510,7 +618,8 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     </fieldset>
     <fieldset id="pstyleSet"><legend>対局スタイル</legend>
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
-      <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアルのみ</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </fieldset>
     <fieldset><legend>回数</legend>
       <label class="opt"><input type="radio" name="rounds" value="1"><span>1回</span></label>
@@ -528,14 +637,34 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
     <div><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
     <details><summary>遊び方と文数</summary>
-      <p>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。手札6枚ずつ、場8枚、山28枚で始めます。控えはなく、手札6枚を出し切れば1回の終わりです。</p>
-      <p>各回の開始時に、役のチャンスが出ることがあります（ドキドキモードは五光100分の1、四光70分の1、雨四光50分の1、三光25分の1。リアルモードは五光170分の1、四光127分の1、雨四光91分の1、三光45分の1）。その役の光札が手札か自分がめくる山札から入り、場には同じ月の札があります。手札の光札は早めに出すと取れます。このほか、花火（70分の1）はどちらかに光札が1枚、「？？？」（70分の1）はあなたに光札が1〜5枚、同じ形で入ります。花火か「？？？」が出ると、ドキドキモードは75%、リアルモードは65%（虹色の「？？？」のときは80%・70%）で次の回に画面が赤く点滅して1〜9回の連チャンに入ります。三光以上のチャンスのあとにも、20%で連チャンに入ります（三光2分の1、雨四光30分の1、四光50分の1、五光80分の1。何の役かは伏せられます）。</p>
-      <p>役がそろったら、その場で「こいこい」（続ける）か「勝負」を選びます。勝負するとその回は終わり、自分の役の文を相手から受け取ります。相手がこいこいした後なら2倍です。最後の番でも選べます。誰も勝負せずに手札がなくなれば、下の計算で精算します。</p>
-      <p>同じ月が場に2枚あれば1枚を選び、3枚あれば4枚すべて取ります。手札の丸印は、場に同じ月がある札です。</p>
-      <p>札の文数は、光20文、タネ10文、短冊5文、カス1文（合計264文）。1回の勝負は「（自分の札の文 − 相手の札の文）÷ 2 ＋ 自分の役 − 相手の役」です。</p>
-      <p>花合わせ2026の役と文数は地域や家庭で違います。このゲームでは次の表を使います。</p>
+      <h4 class="rule-h">■ 基本の進め方</h4>
+      <ul class="rule-list">
+        <li>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。</li>
+        <li><strong class="hl">手札6枚ずつ・場8枚・山28枚</strong>で開始し、手札6枚を出し切ると1回の終わりです。</li>
+        <li>同じ月が場に2枚あれば1枚を選び、3枚あれば<strong class="hl">4枚すべて取れます</strong>。手札の丸印は「場に同じ月がある」目印です。</li>
+      </ul>
+      <h4 class="rule-h">■ 3つの対局スタイル</h4>
+      <ul class="rule-list">
+        <li><strong class="hl">ドキドキあり</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいお祭り仕様。</li>
+        <li><strong class="hl">リアル寄り</strong>：配牌アシストあり（25%）。確率を抑えた実戦寄りの仕様。</li>
+        <li><strong class="hl">ガチリアル</strong>：配牌アシスト・ボーナス・連チャン・演出すべて無しの<strong class="hl">100%完全ランダム</strong>対局。</li>
+      </ul>
+      <h4 class="rule-h">■ ボーナス・連チャンのしくみ</h4>
+      <ul class="rule-list">
+        <li><strong class="hl">光役チャンス</strong>：開始時に出ると、その役の光札が手札か自分の山札に入り、場に同じ月の札が並びます（手札の光札は早めに出すと取れます）。<br>・ドキドキ：五光 1/48・四光 1/32・雨四光 1/24・三光 1/18<br>・リアル寄り：五光 1/78・四光 1/52・雨四光 1/40・三光 1/28</li>
+        <li><strong class="hl">花火・「？？？」</strong>（ドキドキ 各1/38・リアル寄り 各1/60）：あなたに光札が1〜5枚（15%で五光）とセット役札が1〜2枚入ります。</li>
+        <li><strong class="hl">連チャン突入</strong>：花火・「？？？」の次はドキドキ70%・リアル寄り50%（<strong class="hl">虹色「？？？」なら80%・65%</strong>）、三光以上のチャンス後は20%、連勝ゲージ満タンでも1〜9回の赤連チャンに入ります。</li>
+        <li><strong class="hl">連チャン中</strong>：毎回「？？？」が流れ、五光 1/21・四光 1/15・雨四光 1/11・三光 1/2.7（上位光役時は一部で虹色「？？？」あり）。</li>
+      </ul>
+      <h4 class="rule-h">■ こいこいと文数の計算</h4>
+      <ul class="rule-list">
+        <li>役がそろったら<strong class="hl">「こいこい（続ける）」</strong>か<strong class="hl">「勝負」</strong>を選びます。相手がこいこいした後に勝負すると<strong class="hl">2倍</strong>です。</li>
+        <li>誰も勝負せず手札がなくなると、札の文数（光20文・タネ10文・短冊5文・カス1文／計264文）から「（自分 − 相手）÷ 2 ＋ 自分の役 − 相手の役」で精算します。</li>
+      </ul>
+      <h4 class="rule-h">■ 役と文数一覧</h4>
       <table id="yakuTable"></table>
-      <p>対局は番の始まりごとに、この端末のブラウザに保存されます。閉じても「続きから遊ぶ」で再開できます（番の途中なら、その番の始めから）。</p>
+      <h4 class="rule-h">■ 自動保存</h4>
+      <p>対局は番の始まりごとにこの端末に自動保存されるため、閉じても「続きから遊ぶ」で再開できます。</p>
     </details>
   </main>
 
@@ -935,6 +1064,7 @@ function sakuraSync(){
   let layer=$("#sakuraLayer");
   if(!layer){layer=document.createElement("div");layer.id="sakuraLayer";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
   if(!lv){layer.replaceChildren();return;}
+  if(ecoMode){layer.replaceChildren();return;}
   const cnt=lv===2?18:10, frag=document.createDocumentFragment();
   for(let i=0;i<cnt;i++){
     const p=document.createElement("i");p.className="petal";
@@ -1066,13 +1196,13 @@ function render(){
     el.disabled=!can; return el;
   }));
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],G.taken[1-view]);rh.hidden=!rt;rh.textContent=rt;}
-  const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`連チャン ${rush.count}回目`;}
+  const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   fit();
   renderPile($("#pile0"),0); renderPile($("#pile1"),1);
 }
 /* ② 自分が「五光・四光・雨四光」のあと1枚（リーチ）状態のときだけ、場の当たり光札を判定 */
 function isLightReachTarget(view,cardId){
-  if(!G||!G.taken||!G.taken[view])return false;
+  if(noBonusMode||!G||!G.taken||!G.taken[view])return false;
   if(!HIKARI.includes(cardId))return false;
   const myH=HIKARI.filter(i=>G.taken[view].includes(i));
   return myH.length>=3&&!myH.includes(cardId);
@@ -1201,13 +1331,14 @@ function cutin(y,player){
   });
 }
 function lightLevelUp(prevKey,y,player){
+  if(noBonusMode&&!previewBusy)return Promise.resolve();
   const n=gameNo, tier=y.key==="goko"?3:y.key==="shiko"?2:1;
   return new Promise(async res=>{
     const b=document.createElement("button");b.id="lightLvUp";
     b.className=`lv-${y.key}`;
     b.setAttribute("aria-label",`${G?.names?.[player]||"あなた"} ${LIGHT[prevKey].name}から${y.name}へランクアップ ${y.pt}文。タップで閉じる`);
     b.innerHTML=`<div class="lu-band"><span class="lu-who">${G?.names?.[player]||"あなた"}</span><span class="lu-badge">${tier===3?"最高ランク到達！":tier===2?"超ランクアップ！":"ランクアップ！"}</span><div class="lu-rank"><span class="lu-from">${LIGHT[prevKey].name}</span><span class="lu-arrow">➔</span><span class="lu-to">${y.name}</span></div><div class="lu-cards">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span class="lu-pt">${y.pt}文</span></div>`;
-    const petals=tier===3?46:tier===2?36:28, conf=tier===3?70:tier===2?52:36;
+    const petals=ecoMode?6:(tier===3?46:tier===2?36:28), conf=ecoMode?10:(tier===3?70:tier===2?52:36);
     for(let i=0;i<petals;i++){const p=document.createElement("i");p.className="petal";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*.8+"s";b.append(p);}
     const cols=["#ffd54a","#fff3b0","#ff6b57","#ffffff",...(tier===3?["#60a5fa","#c084fc"]:[])];
     for(let i=0;i<conf;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"%";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.85+"s";c.style.animationDuration=(1.4+Math.random()*.9)+"s";b.append(c);}
@@ -1541,20 +1672,23 @@ function startNet(seat,d){
 }
 /* ===== 対局 ===== */
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
-const ODDS=[["goko",1/38],["shiko",1/35],["ameshiko",1/28],["sanko",1/20],["mystery",1/40],["hanabi",1/40]];
-const ODDS_REAL=[["goko",1/62],["shiko",1/55],["ameshiko",1/45],["sanko",1/32],["mystery",1/65],["hanabi",1/65]];
+const ODDS=[["goko",1/48],["shiko",1/32],["ameshiko",1/24],["sanko",1/18],["mystery",1/38],["hanabi",1/38]];
+const ODDS_REAL=[["goko",1/78],["shiko",1/52],["ameshiko",1/40],["sanko",1/28],["mystery",1/60],["hanabi",1/60]];
 const isRealMode=()=>!!(G&&G.mode==="cpu"&&G.paceMode==="real");
 /* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
 function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
 let lastFlowSpecial=false;
 /* 赤い連続チャンス: 花火・？？？のいずれかが出た次の回の始めに？？？と抽選演出。当たると画面が赤く点滅して1〜9回続けて赤い回。対局をまたいでも持ち越す */
+let ecoMode=store.get("hana-eco")==="1", noBonusMode=store.get("hana-nobonus")==="1";
+if(ecoMode)document.body.classList.add("eco");
 const rush={left:0,count:0,pp:0};
 let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
-function streakHTML(){const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
-const RUSH_ODDS=[["goko",1/20],["shiko",1/16],["ameshiko",1/12],["sanko",1/2.8]];
+function streakHTML(){if(noBonusMode)return "";const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
+const RUSH_ODDS=[["goko",1/21],["shiko",1/15],["ameshiko",1/11],["sanko",1/2.7]];
 let forceNext=null,forcedShow=false,forcePlayerNext=null;
 function rushStep(red){
+  if(noBonusMode){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;document.body.classList.remove("rush");sakuraSync();return;}
   if(red){rush.left--;rush.count=(rush.count||0)+1;}
   else{
     rush.count=0;
@@ -1563,7 +1697,7 @@ function rushStep(red){
       /* ？？？を流すか、虹色にするかを、ここで決める（虹色は入りやすい） */
       G.qMode=k==="mystery"?1:(Math.random()<.5?1:0);
       if(G.qMode&&Math.random()<.25)G.qMode=2;
-      rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.7:.8):(isRealMode()?.65:.7);
+      rush.pending=true;rush.pp=G.qMode===2?(isRealMode()?.65:.8):(isRealMode()?.5:.7);
     }else if(k==="goko"||k==="shiko"||k==="ameshiko"||k==="sanko"){rush.pending=true;rush.pp=.2;}
   }
   document.body.classList.toggle("rush",red);sakuraSync();
@@ -1601,6 +1735,7 @@ function pickKey(){
   return null;
 }
 function pickChance(){
+  if(noBonusMode)return null;
   lastFlowSpecial=false;
   const key=pickKey();
   if(!key)return null;
@@ -1643,7 +1778,7 @@ function pickChance(){
 }
 function pickNormalAssist(){
   /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
-  if(rnd()>=(isRealMode()?0.25:0.35))return null;
+  if(noBonusMode||rnd()>=(isRealMode()?0.25:0.35))return null;
   const player=rnd()<.5?0:1, inHand=[], inDeck=[], mates=[];
   const roll=rnd();
   if(roll<0.48){
@@ -1889,9 +2024,10 @@ function flowIn(name,sub,rainbow){
     b.innerHTML=`<strong style="animation-duration:${3.4*bannerK()}s">${name}${sub?`<small>${sub}</small>`:""}</strong>`;
     if(rainbow){
       const scols=["#ff4d4d","#ffd54a","#3bd16f","#36a3ff","#c084fc","#ffffff"];
-      for(let i=0;i<28;i++){
+      const spN=ecoMode?8:28;
+      for(let i=0;i<spN;i++){
         const sp=document.createElement("i");sp.className="spark";
-        const ang=(i/28)*Math.PI*2+Math.random()*.2, dist=110+Math.random()*190;
+        const ang=(i/spN)*Math.PI*2+Math.random()*.2, dist=110+Math.random()*190;
         sp.style.color=scols[i%scols.length];
         sp.style.setProperty("--sx",(Math.cos(ang)*dist).toFixed(1)+"px");
         sp.style.setProperty("--sy",(Math.sin(ang)*dist).toFixed(1)+"px");
@@ -2080,7 +2216,7 @@ async function playMatch(saved){
       if(G.names[1]!==nextOpp){
         G.names[1]=nextOpp;setFace();
         const dp=(CHARS[nextOpp]&&CHARS[nextOpp].doki!=null)?CHARS[nextOpp].doki:.4;
-        G.paceMode=choice("pstyle")==="real"?"real":(Math.random()<dp?"doki":"real");
+        G.paceMode=(choice("pstyle")==="real"||choice("pstyle")==="gachi")?"real":(Math.random()<dp?"doki":"real");
       }
     }
     if(mid){mid=false;G.hideHand=G.mode==="pvp";render();await wait(400);}
@@ -2088,13 +2224,13 @@ async function playMatch(saved){
       /* 連チャン抽選: 前の回にチャンスがあったら、配る前に？？？を流して、この回が連チャンになるか抽選する */
       let forceRush=false;
       if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
-      const gaugeFull=G.mode==="cpu"&&streak>=5;
-      if(G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
+      const gaugeFull=!noBonusMode&&G.mode==="cpu"&&streak>=5;
+      if(!noBonusMode&&G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
         rush.pending=false;store.set("hana-rushp","0");const ppUsed=rush.pp;rush.pp=0;store.set("hana-rushpp","0");
         if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         /* 赤い前兆は出さず、そのままドキドキ75%・リアル65%で赤連チャン突入（ガセあり・ランプ/スロット/帯は出さない） */
-        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??(ppUsed||(isRealMode()?0.65:0.75)));
+        const win=forceRush||gaugeFull||Math.random()<(window.__hanaRush??(ppUsed||(isRealMode()?0.5:0.7)));
         if(win){
           rush.left=1+(Math.random()*9|0);rush.count=0;
           await flashRush();
@@ -2140,7 +2276,7 @@ async function playMatch(saved){
           if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await flowIn(LIGHT[pickFlowLight()].name,`${G.names[G.chance.player]}のチャンス`);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
-          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(useFw)await fireworks();else await flashRush();SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`);if(G.mode!=="net"&&LIGHT[key]&&Math.random()<(key==="sanko"?0.35:0.38)){await wait(Math.round(1200*Math.max(1,bannerK())));const finalKey=await runPromotionFlow(key,key==="sanko");if(finalKey==="goko")await fireworks();sakuraSync();}}
+          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(useFw)await fireworks();else await flashRush();const rainbowRed=LIGHT[key]&&key!=="sanko"&&Math.random()<(key==="goko"?0.35:0.20);SFX.pon();await flowIn("？？？",`${G.names[G.chance.player]}のチャンス`,rainbowRed);if(G.mode!=="net"&&LIGHT[key]&&Math.random()<(key==="sanko"?0.35:0.38)){await wait(Math.round(1200*Math.max(1,bannerK())));const finalKey=await runPromotionFlow(key,key==="sanko");if(finalKey==="goko")await fireworks();sakuraSync();}}
           else if(key==="hanabi"){}
           else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);if(wasForced)await lottery(true,"mystery");}
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
@@ -2192,6 +2328,7 @@ async function decide(p,canDraw){
 function markTargets(ids){ids.forEach(i=>$(`#field [data-id="${i}"]`)?.classList.add("target"));}
 /* ③ 光札や役が絡むアツい山札めくり判定 */
 function isHotDeckFlip(p,d){
+  if(noBonusMode)return false;
   const m=matches(d);
   if(!m.length||(!HIKARI.includes(d)&&!m.some(i=>HIKARI.includes(i))))return false;
   const lightKeys=new Set(["sanko","ameshiko","shiko","goko"]);
@@ -2940,7 +3077,8 @@ function cpuMove(){
 
 /* ===== 花火 ===== */
 function fireworks(){
-  const n=gameNo, is3d=cardStyle==="3d", fk=Math.max(1,SPEED), dur=(is3d?7200:6400)*fk;
+  if(noBonusMode&&!previewBusy)return Promise.resolve();
+  const n=gameNo, is3d=cardStyle==="3d", fk=Math.max(1,SPEED), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="hanabi";b.setAttribute("aria-label","花火。タップで閉じる");
     let closed=false, raf=0;
@@ -2953,11 +3091,12 @@ function fireworks(){
       cv.width=w*dpr;cv.height=h*dpr;cv.style.cssText="width:100%;height:100%;display:block";
       b.append(cv);
       const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
-      const shells=[
+      const allShells=[
         [.5,.26,0],[.24,.36,.52],[.76,.34,.96],[.38,.22,1.48],[.64,.40,1.94],
         [.18,.28,2.45],[.82,.27,2.82],[.50,.20,3.26],[.30,.38,3.72],[.70,.37,4.05],
         [.44,.25,4.52],[.22,.32,4.95],[.78,.31,4.98],[.50,.18,5.15]
       ];
+      const shells=ecoMode?allShells.slice(0,5):allShells;
       const rockets=[], sparks=[];let flash=0, last=performance.now(), t0=last;
       shells.forEach(([fx,fy,at],k)=>{
         const tx=w*fx,ty=h*fy,rise=980*fk;
@@ -2966,7 +3105,7 @@ function fireworks(){
       });
       const spawn=(x,y,c,c2,big)=>{
         flash=big?0.30:0.20;
-        const cnt=big?148:116, baseR=Math.min(w,h)*((big?0.0048:0.0040)+Math.random()*0.0012);
+        const cnt=ecoMode?(big?44:32):(big?148:116), baseR=Math.min(w,h)*((big?0.0048:0.0040)+Math.random()*0.0012);
         for(let i=0;i<cnt;i++){
           const a=Math.random()*6.2832, ring=i%3===0?0.56:(i%5===0?0.78:1), sp=baseR*(0.32+Math.random()*0.88)*ring;
           sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:(0.0062+Math.random()*0.0055)/fk,c:i%4===0?c2:c,sz:(big?2.0:1.6)+Math.random()*2.3,twinkle:Math.random()<0.42});
@@ -3090,7 +3229,7 @@ async function endRound(){
     tr("今回の文",signed(s[0])+"文",signed(s[1])+"文")+tr("通算",signed(G.total[0])+"文",signed(G.total[1])+"文")+`</table>`;
   if(winner!==null)G.dealer=winner;
   let gaugeMsg="";
-  if(G.mode==="cpu"&&winner!==null){
+  if(!noBonusMode&&G.mode==="cpu"&&winner!==null){
     const before=streak;streak=winner===0?Math.min(5,streak+1):Math.max(0,streak-1);store.set("hana-streak",String(streak));
     if(streak>before){streakNew=streak-1;setTimeout(()=>{streakNew=-1},900);SFX.pon();gaugeMsg=streak>=5?"連勝ゲージ満タン！次の回から赤い連チャン確定！":streak===4?"連勝ゲージ あと1勝！":`連勝ゲージ ${streak}/5`;if(streak>=5)setTimeout(()=>SFX.taiko(0),250);}
     else if(streak<before)gaugeMsg=`連勝ゲージ ${streak}/5（1つ減りました）`;
@@ -3144,8 +3283,8 @@ function fitNames(){
 function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
-  document.body.classList.remove("t1","t2","t3");
-  for(const t of ["t1","t2","t3"]){if(document.documentElement.scrollHeight<=innerHeight+1)break;document.body.classList.add(t);}
+  document.body.classList.remove("t1","t2","t3","t4");
+  for(const t of ["t1","t2","t3","t4"]){if(document.documentElement.scrollHeight<=innerHeight+1)break;document.body.classList.add(t);}
 }
 addEventListener("resize",fitMenu);
 try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"));}catch(e){}
@@ -3168,7 +3307,7 @@ function start(){
   const eOpp=endless?choice("endlessopp"):"fixed";
   const opp=endless&&eOpp==="ladder"?"なごみ":choice("char");
   const dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
-  G={mode,level:cpuLevel,paceMode:mode==="cpu"?(choice("pstyle")==="real"?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:endless?9999:rds,endless,endlessOpp:eOpp,bank:endless?500:0,names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  G={mode,level:cpuLevel,paceMode:mode==="cpu"?((choice("pstyle")==="real"||choice("pstyle")==="gachi")?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:endless?9999:rds,endless,endlessOpp:eOpp,bank:endless?500:0,names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -3332,8 +3471,9 @@ function openSettings(){
     mb.onclick=()=>{gameMode=gameMode==="cpu"?"pvp":"cpu";store.set("hana-mode",gameMode);SFX.select();syncPlay();};
     lb.onclick=()=>{cpuLevel=cpuLevel==="easy"?"normal":"easy";store.set("hana-level",cpuLevel);SFX.select();syncPlay();};
     const pb=document.createElement("button");pb.className="btn";
-    const syncPs=()=>{pb.textContent=choice("pstyle")==="real"?"対局スタイル: リアルのみ":"対局スタイル: ドキドキあり";pb.hidden=gameMode!=="cpu";};
-    pb.onclick=()=>{const v=choice("pstyle")==="real"?"doki":"real";document.querySelector(`input[name=pstyle][value=${v}]`).click();syncPs();};
+    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"ドキドキあり";
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";};
+    pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();};
     mb.addEventListener("click",syncPs);
     syncPlay();syncPs();po.append(mb,lb,pb);
   }
@@ -3353,20 +3493,26 @@ function openSettings(){
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
-    const syncPs=()=>{pb.textContent=choice("pstyle")==="real"?"対局スタイル: リアルのみ":"対局スタイル: ドキドキあり";};
-    pb.onclick=()=>{
+    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"ドキドキあり";
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;};
+    pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;};if(false){
       const v=choice("pstyle")==="real"?"doki":"real";
       const r=document.querySelector(`input[name=pstyle][value=${v}]`);if(r)r.checked=true;
       store.set("hana-pstyle",v);
       if(v==="real")G.paceMode="real";
       else{const dp=(CHARS[G.names[1]]&&CHARS[G.names[1]].doki!=null)?CHARS[G.names[1]].doki:.4;G.paceMode=Math.random()<dp?"doki":"real";}
       SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;
-    };
+    }
     syncPs();row.append(pb,mi);
   }
   const ab=document.createElement("button");ab.className="btn";
   const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
-  ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();row.append(ab);
+  ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();
+  const eb=document.createElement("button");eb.className="btn";
+  const syncEco=()=>{eb.textContent=ecoMode?"省エネ演出: 入":"省エネ演出: 切";};
+  eb.onclick=()=>{ecoMode=!ecoMode;store.set("hana-eco",ecoMode?"1":"0");document.body.classList.toggle("eco",ecoMode);sakuraSync();SFX.select();syncEco();};
+  syncEco();
+  row.append(ab,eb);
   if(canFull()){
     const fb=document.createElement("button");fb.className="btn";
     const syncFullBtn=()=>{fb.textContent=playing?(isFull()?"全画面 切":"全画面"):`全画面 ${fullOn?"入":"切"}`;};
@@ -3463,17 +3609,18 @@ function autoMove(){
   }
   return top;
 }
-const modeName=()=>G&&G.paceMode==="doki"?"🔥 ドキドキモード":"リアルモード";
+const modeName=()=>noBonusMode?"ガチリアル":(G&&G.paceMode==="doki"?"🔥 ドキドキモード":"リアル寄りモード");
 function showModeInfo(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局モード説明");
   const doki=G&&G.paceMode==="doki";
-  o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${doki?"ボーナス（花火・？？？・光札のチャンス）が出やすく、連チャンもよく入る対局です。":"ボーナスが出にくい、じっくり勝負の対局です。出たときの喜びは大きいです。"}</p><p>キャラと対戦するときは、対局ごとにどちらかが自動で決まります。</p><div class="row"><button class="btn primary">OK</button></div></div>`;
+  const desc=noBonusMode?"配牌アシスト・ボーナス・連チャン・ボーナス演出がすべて無しの完全ランダム対局です。":(doki?"配牌アシストありで、ボーナス（花火・？？？・光札のチャンス）や連チャンが出やすい対局です。":"配牌アシストありで、ボーナスが出にくいじっくり勝負の対局です。");
+  o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${desc}</p>${noBonusMode?"":"<p>キャラと対戦するときは、対局ごとにどちらかが自動で決まります。</p>"}<div class="row"><button class="btn primary">OK</button></div></div>`;
   o.querySelector("button").onclick=()=>o.remove();document.body.append(o);
 }
 $("#modeBtn").onclick=()=>{SFX.select();showModeInfo();};
 function autoTick(){
   try{
-    {const mb=$("#modeBtn"),on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));mb.hidden=!on;if(on){const t=G.paceMode==="doki"?"🔥ドキドキ":"リアル";if(mb.textContent!==t)mb.textContent=t;}}
+    {const mb=$("#modeBtn"),on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));mb.hidden=!on;if(on){const t=noBonusMode?"ガチリアル":(G.paceMode==="doki"?"🔥ドキドキ":"リアル寄り");if(mb.textContent!==t)mb.textContent=t;}}
     const show=autoOn&&G&&G.mode==="cpu"&&document.body.classList.contains("playing");
     autoBadge.hidden=!show;
     if(show){
@@ -3520,8 +3667,17 @@ function setCardStyle(st){
 }
 $("#styleBtn").onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();};
 $("#tiltBtn").onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();};
-{const pr=document.querySelector(`input[name=pstyle][value="${store.get("hana-pstyle")==="real"?"real":"doki"}"]`);if(pr)pr.checked=true;}
-document.querySelectorAll("input[name=pstyle]").forEach(r=>r.onchange=()=>{store.set("hana-pstyle",r.value);SFX.select();});
+function applyPstyle(v,fromInit){
+  if(v!=="real"&&v!=="gachi")v="doki";
+  const r=document.querySelector(`input[name=pstyle][value=${v}]`);if(r)r.checked=true;
+  store.set("hana-pstyle",v);
+  noBonusMode=v==="gachi";
+  store.set("hana-nobonus",noBonusMode?"1":"0");
+  if(noBonusMode){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;store.set("hana-rush","0");store.set("hana-rushc","0");store.set("hana-rushp","0");store.set("hana-rushpp","0");document.body.classList.remove("rush");sakuraSync();}
+  if(G&&G.mode==="cpu"){if(v==="real"||v==="gachi")G.paceMode="real";else{const dp=(CHARS[G.names[1]]&&CHARS[G.names[1]].doki!=null)?CHARS[G.names[1]].doki:.4;G.paceMode=Math.random()<dp?"doki":"real";}if(!fromInit&&G.hands)render();}
+}
+{const sv=store.get("hana-pstyle");applyPstyle(sv==="gachi"||store.get("hana-nobonus")==="1"?"gachi":(sv==="real"?"real":"doki"),true);}
+document.querySelectorAll("input[name=pstyle]").forEach(r=>r.onchange=()=>{applyPstyle(r.value);SFX.select();});
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
 setCardStyle("classic");
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
