@@ -2146,6 +2146,10 @@ async function playMatch(saved){
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
         }
         sakuraSync();
+      }else if(red){
+        await flashRush();
+        SFX.pon();
+        await flowIn("？？？",G.mode==="cpu"?`${G.names[0]}のチャンス`:"");
       }
     }
     while(G.stopped==null&&(G.hands[0].length||G.hands[1].length)){
