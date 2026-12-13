@@ -134,6 +134,13 @@ body.promo-shake2 .wrap{animation:promoShake2 .13s linear infinite}
 #promoFlow.flash::after{content:"";position:fixed;inset:0;background:radial-gradient(circle,rgba(255,245,190,.82),rgba(255,180,40,.25) 60%,transparent);pointer-events:none;animation:pfFlash .48s ease-out forwards}
 @keyframes pfPulse{from{transform:scale(.96)}to{transform:scale(1.06)}}
 @keyframes pfFlash{from{opacity:1}to{opacity:0}}
+/* ② 五光・四光・雨四光リーチ時の当たり光札オーラ */
+#field .card.reach-aura{position:relative;z-index:3;box-shadow:0 0 0 2.5px #ffe566,0 0 14px 4px rgba(255,210,50,.92),0 0 28px 8px rgba(255,120,20,.58);animation:reachAura 1.15s ease-in-out infinite alternate}
+@keyframes reachAura{from{box-shadow:0 0 0 2px #ffe066,0 0 10px 3px rgba(255,205,40,.8),0 0 20px 5px rgba(255,110,20,.45)}to{box-shadow:0 0 0 3.5px #fff5b8,0 0 20px 7px rgba(255,220,60,1),0 0 36px 12px rgba(255,140,30,.75)}}
+/* ③ 山札めくりアツい場面のフチ発光＋タメ演出 */
+#reveal.hot-flip{filter:drop-shadow(0 0 14px rgba(255,210,60,.95)) drop-shadow(0 0 28px rgba(255,95,25,.75))}
+#reveal.hot-flip .face{border-radius:8px;box-shadow:0 0 0 3.5px #ffe875,0 0 20px 6px rgba(255,200,40,.95),inset 0 0 10px rgba(255,245,180,.55);animation:hotEdge .26s ease-in-out infinite alternate}
+@keyframes hotEdge{from{box-shadow:0 0 0 3px #ffd54a,0 0 14px 4px rgba(255,185,30,.85)}to{box-shadow:0 0 0 4.5px #fff7c2,0 0 26px 9px rgba(255,220,70,1)}}
 .lamps{display:flex;gap:min(22px,6vw)}
 .lamps i{width:min(64px,18vw);aspect-ratio:1;border-radius:50%;background:#2a3244;border:3px solid #5b6680;box-shadow:inset 0 -6px 10px rgba(0,0,0,.5)}
 .lamps i.on{background:radial-gradient(circle at 40% 35%,#fff8d0,#ffcf33 45%,#c88400);border-color:#ffe48a;box-shadow:0 0 22px 6px rgba(255,200,60,.8);animation:respop .3s}
@@ -248,13 +255,20 @@ body.playing #roundInfo{white-space:nowrap;font-size:.72rem}
 .head .tally{margin-left:auto;font-variant-numeric:tabular-nums}
 .head b{color:var(--kinari);font-size:.92rem}
 .line{display:flex;gap:8px;height:calc(var(--tw)*1.6 + 4px);align-items:flex-end;margin-top:1px}
-.set{display:flex;align-items:flex-end;min-width:0;flex:0 1 auto}
+.set{display:flex;align-items:flex-end;min-width:0;flex:0 1 auto;gap:2px}
 .set>em{font-style:normal;flex:none;margin-right:3px;align-self:center}
 .slot{flex:0 1 calc(var(--tw) + 2px);min-width:3px}
-.set>.slot:last-child{flex:0 0 var(--tw)}
+.set>.slot:last-of-type{flex:0 0 var(--tw)}
 .slot .card{width:var(--tw);filter:none}
+.set.kasu{gap:0;position:relative}
+.set.kasu .slot{flex:0 1 calc(var(--tw) * .56);min-width:8px}
+.set.kasu .slot:last-of-type{flex:0 0 var(--tw)}
+.kasu-cnt{position:absolute;right:-2px;bottom:-2px;z-index:3;font-size:.6rem;font-weight:700;line-height:1;padding:2px 5px;border-radius:999px;background:rgba(16,20,32,.9);border:1px solid rgba(214,174,82,.68);color:#f3dc9b;pointer-events:none;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.72);font-variant-numeric:tabular-nums}
+.kasu-cnt.done{background:linear-gradient(135deg,#f6d365,#c8962e);color:#1d1506;border-color:#fff3b0}
+.set.kasu .slot .card{box-shadow:0 0 0 1.2px rgba(255,250,235,.9)}
+.set.kasu .slot:not(:first-child) .card{box-shadow:-3px 0 6px rgba(0,0,0,.72),0 0 0 1.2px rgba(255,250,235,.92)}
 .slot .lbl{display:none}
-.slot .card.new{box-shadow:0 0 0 2px #ffe38a,0 0 8px 3px rgba(255,214,90,.8)}
+.slot .card.new,.set.kasu .slot .card.new{box-shadow:-2px 0 6px rgba(0,0,0,.65),0 0 0 2px #ffe38a,0 0 8px 3px rgba(255,214,90,.8)}
 .felt{position:relative;flex:1 1 0;min-height:0;display:flex;gap:6px;padding:3px;border-radius:6px;border:4px solid #3a2518;background:#cdbf8a repeating-linear-gradient(0deg,rgba(90,76,30,.13) 0 1px,transparent 1px 4px);color:#1d191b}
 #deck{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--dw,56px) + 8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.74rem;font-weight:700;line-height:1.2;text-align:center;z-index:2}
 #deck .card{width:var(--dw,56px)}
@@ -782,7 +796,9 @@ const SFX={
   lose:()=>[466.16,440,311.13,293.66].forEach((f,i)=>koto(f,i*.24,.13)),
   promoRise:(step=1)=>{SFX.taiko(0);const base=[392,440,523.25][Math.min(2,Math.max(0,step-1))];[1,1.25,1.5,2].forEach((r,i)=>koto(base*r,.05+i*.07,.22+(step===3?.06:0)));if(step>=3)SFX.taiko(.26);},
   promoFail:()=>{tone(240,0,.18,.12,"triangle",175);tone(175,.14,.26,.1,"sine",130);},
-  revive:()=>{SFX.taiko(0);[392,493.88,587.33,783.99,987.77].forEach((f,i)=>koto(f,.06+i*.07,.24));}
+  revive:()=>{SFX.taiko(0);[392,493.88,587.33,783.99,987.77].forEach((f,i)=>koto(f,.06+i*.07,.24));},
+  hotFlipHold:()=>{tone(92,0,.18,.38,"sine",54);tone(523.25,.05,.24,.1,"sine",659.25);},
+  hotFlipOpen:()=>{SFX.taiko(0);koto(587.33,.02,.22);koto(880,.08,.24);noise(0,.09,.35,2800,1.2);}
 };
 
 /* ===== BGM: このゲーム用に作った和風の旋律を Web Audio で繰り返し演奏（ボーナス・昇格・こいこい連動） ===== */
@@ -943,7 +959,7 @@ const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let G=null,gameNo=0,SPEED=window.__hanaSpeed||1;
 /* 演出の速さ: 待ち時間と動きの長さにかける倍率 */
-const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:1},fast:{label:"速い",k:.5},ultra:{label:"超高速",k:.25}};
+const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:.8},fast:{label:"速い",k:.5},ultra:{label:"超高速",k:.25}};
 let pace=PACE[store.get("hana-pace")]?store.get("hana-pace"):"normal";
 function setPace(key){
   pace=key;SPEED=(window.__hanaSpeed||1)*PACE[key].k;store.set("hana-pace",key);
@@ -993,7 +1009,7 @@ function render(){
   const canTake=new Set(G.awaiting&&G.turn===view&&!G.hideHand&&sel==null&&!G.choice?G.hands[view].flatMap(matches):[]);
   $("#field").replaceChildren(...sortIds(G.field).map(i=>{
     const hit=targets.includes(i);
-    const el=cardEl(i,{button:true,cls:(hit?"match":(G.choice?"dim":""))+(i===G.fresh?" pop":"")+(canTake.has(i)?" hint":""),on:()=>fieldClick(i)});
+    const el=cardEl(i,{button:true,cls:(hit?"match":(G.choice?"dim":""))+(i===G.fresh?" pop":"")+(canTake.has(i)?" hint":"")+(isLightReachTarget(view,i)?" reach-aura":""),on:()=>fieldClick(i)});
     el.disabled=!hit; return el;
   }));
   const hidden=G.hideHand;
@@ -1008,6 +1024,14 @@ function render(){
   fit();
   renderPile($("#pile0"),0); renderPile($("#pile1"),1);
 }
+/* ② 自分が「五光・四光・雨四光」のあと1枚（リーチ）状態のときだけ、場の当たり光札を判定 */
+function isLightReachTarget(view,cardId){
+  if(!G||!G.taken||!G.taken[view])return false;
+  if(!HIKARI.includes(cardId))return false;
+  const myH=HIKARI.filter(i=>G.taken[view].includes(i));
+  return myH.length>=3&&!myH.includes(cardId);
+}
+
 /* 画面の大きさに合わせて札の幅を決める。場札は何枚でも2段(多いときは3段)に収める */
 function fit(){
   if($("#game")?.hidden!==false)return;
@@ -1053,9 +1077,9 @@ function renderStrip(el,p){
     const row=document.createElement("div");row.className="line";
     for(const t of types){
       const list=sortIds(ids.filter(i=>CARDS[i].type===t));
-      const set=document.createElement("div");set.className="set";
+      const set=document.createElement("div");set.className="set"+(t==="K"?" kasu":"");
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
-      if(list.length)row.append(set);
+      if(list.length){if(t==="K"){const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
     }
     el.append(row);
   }
@@ -1123,7 +1147,7 @@ function cutin(y,player){
       document.body.classList.add("shake");
       setTimeout(()=>document.body.classList.remove("shake"),750*bannerK());
     }
-    let closed=false;const close=()=>{if(closed)return;closed=true;document.body.classList.remove("shake");b.remove();if(n===gameNo)res();};
+    let closed=false;const close=()=>{if(closed)return;closed=true;promoBgmTier=0;bgmMuteUntil=0;document.body.classList.remove("shake","promo-shake","promo-shake2");b.remove();if(n===gameNo)res();};
     b.onclick=close;$("#cutLayer").replaceChildren(b);b.focus();SFX.yaku();setTimeout(close,(ultra?3100:2600)*bannerK());
   });
 }
@@ -1972,7 +1996,19 @@ async function decide(p,canDraw){
 }
 /* 出た札は場札と同じ大きさで、山札の下に出す。取れる場札を光らせ、そこへ運ぶ */
 function markTargets(ids){ids.forEach(i=>$(`#field [data-id="${i}"]`)?.classList.add("target"));}
-async function reveal(id,{flip=false,from=null}={}){
+/* ③ 光札や役が絡むアツい山札めくり判定 */
+function isHotDeckFlip(p,d){
+  const m=matches(d);
+  if(!m.length)return false;
+  if(HIKARI.includes(d)||m.some(i=>HIKARI.includes(i)))return true;
+  const cur=new Set(findYaku(G.taken[p]).map(y=>y.key+y.pt));
+  for(const target of m){
+    const next=findYaku([...G.taken[p],d,target]);
+    if(next.some(y=>!cur.has(y.key+y.pt)))return true;
+  }
+  return false;
+}
+async function reveal(id,{flip=false,from=null,hot=false}={}){
   /* 相手の札で取れるときは、相手側から取る場札の上へ直接重ねる */
   if(!flip&&from&&matches(id).length){
     const goal=$(`#field [data-id="${matches(id)[0]}"]`);
@@ -1999,8 +2035,21 @@ async function reveal(id,{flip=false,from=null}={}){
   const move=r=>`translate(${r.left+r.width/2-left-w/2}px,${r.top+r.height/2-top-h/2}px) scale(${Math.max(.15,Math.min(r.width,w)/w)})`;
   box.animate([{transform:move(src)},{transform:"none"}],{duration:(flip?460:420)*SPEED,easing:flip?"cubic-bezier(.22,1.15,.36,1)":"ease-out"});
   const inner=box.firstElementChild;
-  if(flip)inner.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(180deg)",offset:.22},{transform:"rotateY(0)"}],{duration:600*SPEED,easing:"ease-in-out"});
-  await wait(flip?650:430);
+  if(flip&&hot){
+    /* アツい場面: 札のフチが光って一瞬タメ→効果音＋スマホ振動でめくり上げ */
+    box.classList.add("hot-flip");
+    inner.style.transform="rotateY(180deg)";
+    SFX.hotFlipHold();
+    try{if(navigator.vibrate)navigator.vibrate([30,45,30]);}catch(e){}
+    await wait(440);
+    SFX.hotFlipOpen();
+    try{if(navigator.vibrate)navigator.vibrate([65,30,110]);}catch(e){}
+    inner.animate([{transform:"rotateY(180deg) scale(1.04)"},{transform:"rotateY(0) scale(1.08)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:520*SPEED,easing:"cubic-bezier(.2,1.25,.35,1)",fill:"forwards"});
+    await wait(560);
+  }else{
+    if(flip)inner.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(180deg)",offset:.22},{transform:"rotateY(0)"}],{duration:600*SPEED,easing:"ease-in-out"});
+    await wait(flip?650:430);
+  }
   const targets=matches(id);markTargets(targets);
   await wait(flip?1500:650);
   const goal=targets.length?$(`#field [data-id="${targets[0]}"]`):null;
@@ -2039,8 +2088,9 @@ async function takeTurn(p){
   if(await decide(p,true))return;
   await wait(450);
   const d=G.deck.pop();
-  render();SFX.flip();msg(`山札から「${CARDS[d].name}」をめくりました。`);
-  await reveal(d,{flip:true});
+  const hotFlip=isHotDeckFlip(p,d);
+  render();if(!hotFlip)SFX.flip();msg(`山札から「${CARDS[d].name}」をめくりました。`);
+  await reveal(d,{flip:true,hot:hotFlip});
   $("#drawn").replaceChildren(cardEl(d,{cls:"pop"}));
   let t=null;
   if(matches(d).length===2){
