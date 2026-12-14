@@ -1232,7 +1232,7 @@ function fit(){
     const size=Math.min(wSize,hSize);
     if(size>fw){fw=size;half=hf;}
   }
-  fw=Math.floor(Math.min(fw*(mp?.84:.95),mp?155:190));
+  fw=Math.floor(Math.min(fw*(mp?1:.95),mp?155:190));
   const usedRows=Math.max(2,Math.ceil(n/(half*2)));
   const extraH=Math.max(0,f.clientHeight-fw*1.6*usedRows-8);
   const rowGap=Math.round(Math.min(34,Math.max(fgap,extraH/(usedRows+1.6))));
