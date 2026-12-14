@@ -2646,8 +2646,8 @@ async function flyToPile(p,ids){
   await Promise.all(anims);
   document.querySelectorAll("#layer .overlap").forEach(x=>x.remove());
 }
-function detectBlock(taker,took){
-  const opp=othersTaken(taker),mineBefore=G.taken[taker].filter(i=>!took.includes(i));
+function detectBlock(taker,took,only){
+  const opp=only!=null?G.taken[only]:othersTaken(taker),mineBefore=G.taken[taker].filter(i=>!took.includes(i));
   const hitLight=took.find(i=>HIKARI.includes(i));
   if(hitLight!=null){
     const nr=HIKARI.filter(i=>i!==RAIN),oppNR=nr.filter(i=>opp.includes(i)).length,oppR=opp.includes(RAIN);
@@ -2697,7 +2697,7 @@ const justReachedTake=(p,took)=>!!detectReach(p,took);
 async function resolveCard(p,card,target,isFlip=false){
   const m=matches(card);
   if(isCpu(p)&&!isFlip)G.cpuMissThisTurn=false;
-  if(!m.length){G.lastAct=`${G.names[p]}：${CARDS[card].name} を場に出した`;G.field.push(card);G.fresh=card;G.placedBy=G.placedBy||{};G.placedBy[card]=p;SFX.place();if(isCpu(p)){if(!isFlip)G.cpuMissThisTurn=true;if(!isFlip||Math.random()<.45)say("miss");}render();await wait(350);return;}
+  if(!m.length){G.lastAct=`${G.names[p]}：${CARDS[card].name} を場に出した`;G.field.push(card);G.fresh=card;G.placedBy=G.placedBy||{};G.placedBy[card]=p;SFX.place();if(isCpu(p)){if(!isFlip)G.cpuMissThisTurn=true;if(!isFlip||Math.random()<.45)say("miss",{},(G.mode==="cpu3"||G.mode==="cpu4")?p:undefined);}render();await wait(350);return;}
   const got=m.length===2?[target??m[0]]:m;
   const goalEl=$(`#field [data-id="${got[0]}"]`),handEl=$(`#hand [data-id="${card}"]`);
   if(goalEl&&handEl&&!$(`#layer .overlap[data-id="${card}"]`)){
@@ -2717,8 +2717,10 @@ async function resolveCard(p,card,target,isFlip=false){
   const yokoFrom=mpm&&G.placedBy?got.map(i=>G.placedBy[i]).find(q=>q!=null&&q!==p):null;
   if(mpm&&isCpu(p)&&hasBig&&yokoFrom!=null&&Math.random()<.35)say("mp_yoko",bigCtx,p);
   else if(isCpu(p)){
-    const blk=detectBlock(p,tookCards), rch=detectReach(p,tookCards);
-    const victims=mpm&&blk?[...Array(G.np).keys()].filter(q=>q>0&&q!==p):[];
+    /* 3〜4人練習では、役をじゃまされた「その相手」だけを数える（相手全員の取札を合算しない） */
+    const bl=mpm?[...Array(G.np).keys()].filter(q=>q!==p).map(q=>({q,b:detectBlock(p,tookCards,q)})).filter(x=>x.b):null;
+    const blk=mpm?(bl[0]?bl[0].b:null):detectBlock(p,tookCards), rch=detectReach(p,tookCards);
+    const victims=mpm&&blk?bl.map(x=>x.q).filter(q=>q>0):[];
     if(blk&&victims.length&&Math.random()<.5)say("mp_stolen",blk,victims[Math.floor(Math.random()*victims.length)]);
     else if(blk)say("block",blk,p);
     else if(isFlip&&G.cpuMissThisTurn)say("deckhit",bigCtx,p);
@@ -2726,8 +2728,9 @@ async function resolveCard(p,card,target,isFlip=false){
     else if(hasBig)say("takebig",bigCtx,p);
     else if(Math.random()<(G.names[1]==="なごみ"?.95:.65))say("take",{},p);
   }else if(G.mode==="cpu"||G.mode==="cpu3"||G.mode==="cpu4"){
-    const blk=detectBlock(0,tookCards);
-    if(blk)say("pblock",blk);
+    const bl=mpm?[...Array(G.np).keys()].filter(q=>q>0).map(q=>({q,b:detectBlock(0,tookCards,q)})).filter(x=>x.b):null;
+    const blk=mpm?(bl[0]?bl[0].b:null):detectBlock(0,tookCards);
+    if(blk)say("pblock",blk,mpm?bl[0].q:undefined);
     else if(hasBig)say("ptake",bigCtx);
   }
   G.lastAct=`${G.names[p]}：${CARDS[card].name} → 獲得`;
