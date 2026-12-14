@@ -504,8 +504,10 @@ body.multi .strip{padding:4px 8px}
 /* 自分の取札（3〜4人）：重ねずに1段で並べ、多い時は札を小さくする */
 body.multi #myTaken .line{height:auto;align-items:center}
 body.multi #myTaken .set{flex:1 1 auto;gap:2px;min-width:0}
-body.multi #myTaken .slot,body.multi #myTaken .set>.slot:last-of-type{flex:0 1 var(--tw);min-width:0}
-body.multi #myTaken .slot .card{width:100%}
+body.multi #myTaken .set{gap:3px 0;flex-wrap:wrap}
+body.multi #myTaken .slot,body.multi #myTaken .set>.slot:last-of-type{flex:none;width:var(--mstep,var(--tw));min-width:0;overflow:visible}
+body.multi #myTaken .set>.slot:last-of-type{width:var(--mw,var(--tw))}
+body.multi #myTaken .slot .card{width:var(--mw,var(--tw));box-shadow:-2px 0 4px rgba(0,0,0,.45)}
 body.multi #myTaken .kasu-cnt{flex:none}
 /* 手札がなくなったら、手札の場所をあけて場を広げる */
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
@@ -1183,7 +1185,7 @@ function render(){
   }));
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
-  fit();
+  layoutMyTaken();fit();
   const pilesEl=$("#piles");
   for(let p=0;p<np;p++){let el=$("#pile"+p);if(!el){el=document.createElement("div");el.className="pile";el.id="pile"+p;pilesEl.append(el);}renderPile(el,p);}
   for(let p=np;p<4;p++){$("#pile"+p)?.remove();}
@@ -1242,6 +1244,24 @@ function fit(){
   f.style.gridTemplateColumns=`repeat(${half},${fw}px) ${dw+8}px repeat(${half},${fw}px)`;
   const colOrder=[];for(let k=0;k<half;k++){colOrder.push(half-k,half+2+k);}
   [...f.children].forEach((el,i)=>{const pos=i%(half*2);el.style.gridColumn=colOrder[pos];el.style.gridRow=Math.floor(i/(half*2))+1;});
+  layoutMyTaken();
+}
+/* 自分の取札（3〜4人）：入る時は重ねない→入らない時は最大1/4まで重ねる→それでも入らない時は2段にする（必要なら小さく） */
+function layoutMyTaken(){
+  const set=document.querySelector("body.multi #myTaken .set");if(!set)return;
+  const n=set.querySelectorAll(".slot").length;
+  set.style.removeProperty("--mw");set.style.removeProperty("--mstep");if(n<2)return;
+  const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||48;
+  const W=set.clientWidth;if(W<40)return;
+  const lay=m=>{ // m枚を1段に並べる時の札の幅と間隔
+    if(m*tw+(m-1)*2<=W)return {w:tw,step:tw+2,ok:true};
+    if(tw+(m-1)*tw*.75<=W)return {w:tw,step:(W-tw)/(m-1),ok:true};
+    const w=W/(1+.75*(m-1));return {w,step:w*.75,ok:false};
+  };
+  let L=lay(n);
+  if(!L.ok)L=lay(Math.ceil(n/2)); // 4分の1重ねても入らない時は2段にする
+  const w=L.w,step=L.step;
+  set.style.setProperty("--mw",w.toFixed(1)+"px");set.style.setProperty("--mstep",step.toFixed(1)+"px");
 }
 window.addEventListener("resize",fit);
 window.addEventListener("orientationchange",()=>setTimeout(fit,120));
