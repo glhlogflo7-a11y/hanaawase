@@ -3244,7 +3244,7 @@ function say(key,ctx={},who){
 const CHARS={
   "なごみ":{tag:"光札好き",star:1,set:.65,def:.25,noise:16,koi:.70,light:2.0,doki:.55},
   "たくや":{tag:"おおざっぱ",star:2,set:.80,def:.40,noise:12,koi:.68,doki:.50},
-  "あつし":{tag:"堅実",star:3,set:1.15,def:1.1,noise:5.5,koi:.55,la:.7,doki:.40},
+  "あつし":{tag:"堅実",star:3,set:1.15,def:1.1,noise:5.5,koi:.45,la:.7,odd:.10,doki:.40},
   "ようへい":{tag:"攻め",star:4,set:1.6,def:.75,noise:4,koi:.78,la:.80,doki:.35},
   "彦アザ":{tag:"達人",star:5,set:1.2,def:1.1,noise:2.5,koi:null,master:true,doki:.25}
 };
@@ -3291,7 +3291,7 @@ function lookAhead(c,got,p=1){
 }
 function cpuMove(p=1){
   const C1=charOf(p), noise_=G.level==="easy"?12+C1.noise:C1.noise;
-  let top=null;
+  let top=null;const all=[];
   for(const c of G.hands[p]){
     const m=matches(c);let score,target=null;
     if(m.length){
@@ -3304,8 +3304,10 @@ function cpuMove(p=1){
     const laW=G.level==="easy"?0:(C1.master?1:C1.la!=null?C1.la:C1.star>=3?.55:C1.star===2?.25:0);
     if(laW>0)score+=lookAhead(c,m.length?(m.length===3?m:[target]):[],p)*laW;
     score+=Math.random()*noise_;
+    all.push({card:c,target,score});
     if(!top||score>top.score)top={card:c,target,score};
   }
+  if(C1.odd&&all.length>1&&Math.random()<C1.odd){const o=all.filter(x=>x!==top);top=o[Math.floor(Math.random()*o.length)];}
   return top;
 }
 
