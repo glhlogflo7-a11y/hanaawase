@@ -481,6 +481,9 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 .p2p-steps{font-size:.82rem;color:var(--muted);margin:0;line-height:1.45}
 
 /* 4人練習・多人数バー */
+#playSet .opt span{min-width:120px;font-weight:700;font-size:1.05rem}#npSet .opt span{min-width:64px}
+.mp-note{margin:2px 0 0;color:var(--kin);font-size:.85rem;text-align:center}
+#startBtn{min-width:200px;font-size:1.15rem}
 #cpu3Btn,#cpu4Btn{border-color:rgba(214,174,82,.55);color:var(--kin);font-weight:700;padding:7px 14px}
 #cpu3Btn:hover,#cpu4Btn:hover{background:rgba(214,174,82,.12)}
 #pileTabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -556,6 +559,16 @@ body.playing.multi.land #msg.err{grid-column:2/-1}
   <main id="menu">
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
+    <fieldset id="playSet"><legend>遊び方</legend>
+      <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
+      <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
+    </fieldset>
+    <fieldset id="npSet"><legend>人数（あなたも入れて）</legend>
+      <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
+      <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
+      <label class="opt"><input type="radio" name="np" value="4"><span>4人</span></label>
+    </fieldset>
+    <p id="mpNote" class="mp-note" hidden>対戦相手は毎回ランダムに決まります</p>
     <fieldset id="charSet"><legend>対戦相手</legend>
       <label class="opt"><input type="radio" name="char" value="なごみ" checked><span><i class="fc" data-n="なごみ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="なごみ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">なごみ</text></svg><small>光札好き</small><em class="stars" aria-label="強さ星1">★☆☆☆☆</em></span></label>
       <label class="opt"><input type="radio" name="char" value="たくや"><span><i class="fc" data-n="たくや"></i><svg class="nm" viewBox="0 0 60 18" aria-label="たくや" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">たくや</text></svg><small>おおざっぱ</small><em class="stars" aria-label="強さ星2">★★☆☆☆</em></span></label>
@@ -588,9 +601,9 @@ body.playing.multi.land #msg.err{grid-column:2/-1}
       <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
     </fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
-    <div><button class="btn primary" id="startBtn">親決めへ</button></div>
-    <div><button class="btn" id="netBtn">オンライン対戦</button></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
+    <div><button class="btn primary" id="startBtn">はじめる</button></div>
+    <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
+    <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
@@ -1804,7 +1817,7 @@ function startNet(seat,d){
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
 const ODDS=[["goko",1/48],["shiko",1/32],["ameshiko",1/24],["sanko",1/18],["mystery",1/38],["hanabi",1/38]];
 const ODDS_REAL=[["goko",1/78],["shiko",1/52],["ameshiko",1/40],["sanko",1/28],["mystery",1/60],["hanabi",1/60]];
-const isRealMode=()=>!!(G&&G.mode==="cpu"&&G.paceMode==="real");
+const isRealMode=()=>!!(G&&/^cpu/.test(G.mode)&&G.paceMode==="real");
 /* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
 function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
@@ -3491,15 +3504,23 @@ function setFace(){const o=$("#oppFace");o.hidden=!(G&&G.mode==="cpu");if(!o.hid
 let gameMode=store.get("hana-mode")==="pvp"?"pvp":"cpu";
 let cpuLevel=store.get("hana-level")==="easy"?"easy":"normal";
 function syncMenuOpts(){
-  const isCpuMode=gameMode==="cpu", isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder";
+  const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
+  $("#npSet").hidden=net;$("#mpNote").hidden=!mpm;
+  const isCpuMode=gameMode==="cpu"&&!net&&!mpm, isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder";
   $("#endlessOpt").hidden=!isCpuMode;
   if(!isCpuMode&&choice("rounds")==="0"){const r3=document.querySelector("input[name=rounds][value=\"3\"]");if(r3)r3.checked=true;}
   $("#endlessOptSet").hidden=!isEnd;
   $("#charSet").hidden=!isCpuMode||isLad;
-  $("#pstyleSet").hidden=!isCpuMode;
-  $("#cpuSet").hidden=!isCpuMode;
+  $("#pstyleSet").hidden=!(isCpuMode||mpm);
+  $("#cpuSet").hidden=!(isCpuMode||mpm);
+  $("#charSet").hidden=$("#charSet").hidden||net||mpm;
 }
 document.querySelectorAll("input[name=rounds],input[name=endlessopp]").forEach(r=>r.addEventListener("change",()=>{syncMenuOpts();SFX.select();fitMenu();}));
+/* 遊び方・人数：前回のものを覚えておく */
+{const pv=store.get("hana-play"),nv=store.get("hana-np");
+ const pr=document.querySelector(`input[name=play][value="${pv==="net"?"net":"cpu"}"]`);if(pr)pr.checked=true;
+ const nr=document.querySelector(`input[name=np][value="${["2","3","4"].includes(nv)?nv:"2"}"]`);if(nr)nr.checked=true;}
+document.querySelectorAll("input[name=play],input[name=np]").forEach(r=>r.addEventListener("change",()=>{store.set("hana-play",choice("play"));store.set("hana-np",choice("np"));syncMenuOpts();SFX.select();fitMenu();}));
 syncMenuOpts();
 function start(){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
@@ -3552,12 +3573,19 @@ fullLabel();fullBtnSync();
 document.addEventListener("webkitfullscreenchange",fullBtnSync);
 document.addEventListener("fullscreenchange",()=>{fullBtnSync();setTimeout(()=>{fitMenu();if(document.body.classList.contains("playing"))fit();},120);});
 $("#startBtn").addEventListener("click",goFull);
-$("#startBtn").onclick=start;
+$("#startBtn").onclick=()=>{
+  if(choice("play")==="net"){goFull();lobby();return;}
+  const np=+choice("np")||2;
+  if(np>2){goFull();startCpuMulti(np);}else start();
+};
 function startCpuMulti(np){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
   const rds=+choice("rounds")||3;
-  const names=np===3?["あなた","なごみ","たくや"]:["あなた","なごみ","たくや","あつし"];
-  G={mode:"cpu"+np,np,level:cpuLevel,paceMode:"real",rounds:rds,endless:false,names,total:Array(np).fill(0)};
+  const pool=["なごみ","たくや","あつし","ようへい","彦アザ"];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const names=["あなた",...pool.slice(0,np-1)];
+  const ps=choice("pstyle"), pace=(ps==="real"||ps==="gachi")?"real":"doki";
+  G={mode:"cpu"+np,np,level:cpuLevel,paceMode:pace,rounds:rds,endless:false,names,total:Array(np).fill(0)};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
