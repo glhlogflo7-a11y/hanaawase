@@ -494,8 +494,8 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 .mp-pill .mp-sub{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:min(.66rem,2.6vw);color:var(--muted)}
 .mp-pill .mp-tag{background:var(--kin);color:#14110f;border-radius:4px;padding:0 4px;font-size:.62rem;font-weight:800;flex:none}
 .mp-pill .mp-say{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);background:#fff8dc;color:#14110f;border:2px solid #14110f;border-radius:8px;padding:2px 7px;font-weight:700;font-size:min(.72rem,2.8vw);white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:12;pointer-events:none}
-.mp-cards{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:2px;padding:3px 4px;border-radius:4px;background:rgba(5,10,20,.62);min-height:calc(var(--mptw,32px)*1.6 + 6px)}
-.mp-cards .card{width:var(--mptw,32px);height:auto;aspect-ratio:5/8;border-radius:3px;border-width:1px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.55)}
+.mp-cards{display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;margin-top:2px;padding:3px calc(4px + var(--mptw,32px)*.25) 3px 4px;border-radius:4px;background:rgba(5,10,20,.62);min-height:calc(var(--mptw,32px)*1.6 + 6px)}
+.mp-cards .card{width:var(--mptw,32px);height:auto;aspect-ratio:5/8;border-radius:3px;border-width:1px;flex:none;margin-right:calc(var(--mptw,32px)*-0.25);box-shadow:-2px 0 4px rgba(0,0,0,.6)}
 .mp-cards .card.new{box-shadow:0 0 0 2px #ffd54a,0 0 7px rgba(255,213,74,.8)}
 .mp-kasu{font-size:min(.66rem,2.6vw);font-weight:700;color:#f3dc9b;background:rgba(16,20,32,.92);border:1px solid rgba(214,174,82,.55);border-radius:999px;padding:1px 6px;margin-left:auto;white-space:nowrap}
 body.multi .mp-pill{padding:4px 5px}
@@ -1207,14 +1207,17 @@ function fit(){
   if(land&&mp){
     root.setProperty("--hw",Math.floor(Math.max(32,Math.min((w*.4)/hn,h*.15,56)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(28,Math.min(w*.054,h*.115,50)))+"px");
-    root.setProperty("--mptw",Math.floor(Math.max(28,Math.min(w*.052,h*.105,46)))+"px");
+    root.setProperty("--mptw",Math.floor(Math.max(32,Math.min(w*.06,h*.12,53)))+"px");
   }else if(land){
     root.setProperty("--hw",Math.floor(Math.max(36,Math.min(w/hn,h*.155,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
   }else{
     root.setProperty("--hw",Math.floor(Math.max(42,Math.min((w-2)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66)))+"px");
-    if(mp){const np=G.np||4;root.setProperty("--mptw",Math.floor(Math.max(32,Math.min(w/(np===3?7.4:9.6),h*.07,48)))+"px");}
+    if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
+      /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
+      const mc=document.querySelector("#mpBar .mp-cards");if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));}
+      root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");}
   }
   const hd=$("header");hd.classList.remove("tight");if(hd.offsetHeight>($("#quitBtn").offsetHeight||20)*1.7)hd.classList.add("tight");
   const f=$("#field"), n=Math.max(8,G&&G.field?G.field.length:8);
