@@ -61,6 +61,7 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 td.n,th.n{text-align:right;white-space:nowrap}
 
 /* 札 */
+body:not(.mode3d) .card.ty-H{filter:drop-shadow(0 0 3px rgba(255,214,90,.75)) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .card{width:var(--cw);aspect-ratio:100/160;padding:0;border:0;background:none;border-radius:calc(var(--cw)*.08);display:block;position:relative;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .card svg{width:100%;height:100%;display:block}
 button.card{transition:transform .15s}
@@ -888,6 +889,7 @@ function svgFor(c){
     svgCache.set(ck,s3);return s3;
   }
   const v=c.v, pic=ART[c.key];
+  /* 見分けやすさ：種はうすい緑、短冊はうすい紫の地 */
   let body=`<rect width="100" height="160" fill="${C.paper}"/>`;
   switch(c.m){
     case 1: body+=(v===0?circ(74,34,25,C.red):"")+[[[28,70,26],[78,84,26]],[[26,56,25],[76,92,28]],[[30,44,24],[76,100,27]],[[24,92,26],[70,50,27]]][v].map(([x,t,w])=>pineMound(x,t,w)).join("")+(pic?pic():""); break;
@@ -905,7 +907,7 @@ function svgFor(c){
   }
   if(c.type==="S") body+=tanzaku(c);
   const badge=c.type==="K"?"":`<circle cx="84" cy="144" r="10" fill="${c.type==="H"?C.yellow:C.paper}" stroke="${C.ink}" stroke-width="1.5"/><text x="84" y="148.5" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ink}">${{H:"光",T:"種",S:"短"}[c.type]}</text>`;
-  const s=`<svg viewBox="0 0 100 160" aria-hidden="true"><g clip-path="url(#clip${c.id})">${body}</g><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${badge}</g><rect x="3.5" y="3.5" width="93" height="153" rx="7" fill="none" stroke="${C.border}" stroke-width="7"/><rect x="7" y="7" width="86" height="146" rx="5" fill="none" stroke="${C.ink}" stroke-width="1"/></svg>`;
+  const s=`<svg viewBox="0 0 100 160" aria-hidden="true"><g clip-path="url(#clip${c.id})">${body}</g><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${badge}</g><rect x="3.5" y="3.5" width="93" height="153" rx="7" fill="none" stroke="${c.type==="H"?"#e2b13c":c.type==="T"?"#3e9b4f":c.type==="S"?"#7d52c0":C.border}" stroke-width="7"/>${c.type==="H"?`<rect x="1.2" y="1.2" width="97.6" height="157.6" rx="8" fill="none" stroke="#fff3b0" stroke-width="1.6"/>`:""}<rect x="7" y="7" width="86" height="146" rx="5" fill="none" stroke="${C.ink}" stroke-width="1"/></svg>`;
   svgCache.set(ck,s);return s;
 }
 const BACK=`<svg viewBox="0 0 100 160" aria-hidden="true"><rect width="100" height="160" rx="8" fill="#222a55"/><rect x="3" y="3" width="94" height="154" rx="6" fill="none" stroke="#14172e" stroke-width="6"/></svg>`;
@@ -1143,7 +1145,7 @@ const isCpu=p=>(G.mode==="cpu"&&p===1)||((G.mode==="cpu3"||G.mode==="cpu4")&&p>0
 
 function cardEl(i,{button=false,cls="",on}={}){
   const el=document.createElement(button?"button":"div");
-  el.className="card "+cls; el.innerHTML=i==null?BACK:svgUse(CARDS[i]);
+  el.className="card "+cls+(i!=null&&CARDS[i].type==="H"?" ty-H":""); el.innerHTML=i==null?BACK:svgUse(CARDS[i]);
   if(i!=null){el.title=CARDS[i].name;el.dataset.id=i;el.setAttribute("aria-label",CARDS[i].name);if(!button)el.setAttribute("role","img");}
   if(on)el.addEventListener("click",on);
   return el;
