@@ -3227,7 +3227,7 @@ function mpSay(key,ctx,who){
   b.innerHTML=`<b>${G.names[who]}</b>${t.replace(/[<>&]/g,"")}`;b.style.fontSize=t.length>17?".64rem":"";b.classList.remove("on");void b.offsetWidth;
   /* ふきだしは、しゃべったCPUの枠の中（名前の下）に出す */
   const r=pill.getBoundingClientRect(),head=pill.querySelector(".mp-cards");const top=head?head.getBoundingClientRect().top:r.top+34;
-  b.style.maxWidth="none";b.style.width=Math.round(r.width-8)+"px";b.style.left=Math.round(r.left+4)+"px";b.style.top=Math.round(top)+"px";b.classList.add("on");
+  b.style.maxWidth="none";b.style.width=Math.round(r.width-8)+"px";b.style.left=Math.round(r.left+4)+"px";b.style.top=Math.round(top)+"px";{const avail=r.bottom-top-3;let fz=parseFloat(getComputedStyle(b).fontSize)||12;for(let k=0;k<14&&b.offsetHeight>avail&&fz>8;k++){fz-=.7;b.style.fontSize=fz+"px";}}b.classList.add("on");
   lastSayAt=Date.now();clearTimeout(mpSayT);
   mpSayT=setTimeout(()=>b.classList.remove("on"),Math.round(Math.max(3200,Math.min(5200,2200+t.length*90))*Math.max(1,SPEED)));
   if(LOUD_SAY.has(key))charVoice(G.names[who],t);
