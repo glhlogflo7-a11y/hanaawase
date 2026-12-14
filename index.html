@@ -2552,7 +2552,7 @@ async function reveal(id,{flip=false,from=null,hot=false}={}){
   const goal=targets.length?$(`#field [data-id="${targets[0]}"]`):null;
   if(goal){box.animate([{transform:"none"},{transform:move(goal.getBoundingClientRect())}],{duration:340*SPEED,easing:"ease-in",fill:"forwards"});await wait(340);overlapAt(id,goal);}
   else if(flip){box.animate([{transform:"none",opacity:1},{transform:`scale(${(size.width/w).toFixed(3)})`,opacity:0}],{duration:260*SPEED,easing:"ease-in",fill:"forwards"});await wait(260);}
-  else{box.animate([{transform:"none",opacity:1},{transform:"translateY(30px) scale(.9)",opacity:0}],{duration:260*SPEED,easing:"ease-in",fill:"forwards"});await wait(260);}
+  else{box.animate([{transform:"none",opacity:1},{transform:"none",opacity:0}],{duration:220*SPEED,easing:"ease-out",fill:"forwards"});await wait(220);}
   box.remove();
 }
 async function takeTurn(p){
