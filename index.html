@@ -501,6 +501,15 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 body.multi .mp-pill{padding:4px 5px}
 body.multi .felt{min-height:115px}
 body.multi .strip{padding:4px 8px}
+/* 自分の取札（3〜4人）：重ねずに1段で並べ、多い時は札を小さくする */
+body.multi #myTaken .line{height:auto;align-items:center}
+body.multi #myTaken .set{flex:1 1 auto;gap:2px;min-width:0}
+body.multi #myTaken .slot,body.multi #myTaken .set>.slot:last-of-type{flex:0 1 var(--tw);min-width:0}
+body.multi #myTaken .slot .card{width:100%}
+body.multi #myTaken .kasu-cnt{flex:none}
+/* 手札がなくなったら、手札の場所をあけて場を広げる */
+body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
+body.multi #reachHint{bottom:auto;top:-13px}
 .mp-pill.danger{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.7),0 0 10px rgba(255,75,55,.35)}
 .mp-pill.turn.danger{border-color:var(--kin);box-shadow:0 0 0 1px var(--kin),0 0 12px rgba(255,107,87,.5)}
 .mp-tag.reach{background:#ff5a47;color:#fff}
@@ -1165,6 +1174,7 @@ function render(){
     el.disabled=!hit; return el;
   }));
   const hidden=G.hideHand;
+  document.body.classList.toggle("handEmpty",!G.hands[view].length);
   $("#hand").replaceChildren(...sortIds(G.hands[view]).map(i=>{
     if(hidden)return cardEl(null);
     const can=G.awaiting&&G.turn===view;
