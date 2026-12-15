@@ -498,8 +498,12 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 .mp-pill .mp-sub{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:min(.66rem,2.6vw);color:var(--muted)}
 .mp-pill .mp-tag{background:var(--kin);color:#14110f;border-radius:4px;padding:0 4px;font-size:.62rem;font-weight:800;flex:none}
 .mp-pill .mp-say{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);background:#fff8dc;color:#14110f;border:2px solid #14110f;border-radius:8px;padding:2px 7px;font-weight:700;font-size:min(.72rem,2.8vw);white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:12;pointer-events:none}
-.mp-cards{display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;margin-top:2px;padding:3px calc(4px + var(--mptw,32px)*.25) 3px 4px;border-radius:4px;background:rgba(5,10,20,.62);min-height:calc(var(--mptw,32px)*1.6 + 6px)}
-.mp-cards .card{width:var(--mptw,32px);height:auto;aspect-ratio:5/8;border-radius:3px;border-width:1px;flex:none;margin-right:calc(var(--mptw,32px)*-0.25);box-shadow:-2px 0 4px rgba(0,0,0,.6)}
+.mp-cards{display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;margin-top:2px;padding:3px calc(4px + var(--mptw,32px)*var(--mpov,.25)) 3px 4px;border-radius:4px;background:rgba(5,10,20,.62);min-height:calc(var(--mptw,32px)*1.6 + 6px)}
+.mp-cards .card{width:var(--mptw,32px);height:auto;aspect-ratio:5/8;border-radius:3px;border-width:1px;flex:none;margin-right:calc(var(--mptw,32px)*var(--mpov,.25)*-1);box-shadow:-2px 0 4px rgba(0,0,0,.6)}
+/* 3〜4人：カスの数は名前の下の行に出す（札の段を増やさない） */
+.mp-sub .mp-k{color:#f3dc9b;font-weight:700}
+.mp-sub .mp-k.done{color:var(--kin)}
+.mp-kasu.none{margin:auto;color:var(--muted);background:none;border:0}
 #mpSay{position:fixed;z-index:70;left:0;top:0;background:#fffbea;color:#2a2116;border:1.5px solid #d6ae52;border-radius:10px;padding:4px 7px 5px;font-size:.8rem;line-height:1.3;box-sizing:border-box;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
 #mpSay.on{opacity:1;transform:none}
 #mpSay b{display:block;font-size:.72rem;color:#9a6b12;margin-bottom:1px}
@@ -1196,15 +1200,12 @@ function render(){
       const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"lt":"lb");
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
       const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':"")+(pReach?'<span class="mp-tag reach">リーチ</span>':"");
-      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}</div><div class="mp-sub"><span>${signed(G.total[p])}文</span><span>手${G.hands[p].length}</span></div></div><div class="mp-cards"></div>`;
+      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}</div><div class="mp-sub"><span>${signed(G.total[p])}文</span><span>手${G.hands[p].length}</span>${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
       b.querySelector(".mp-face").append(faceNode(G.names[p]));
       const box=b.querySelector(".mp-cards");
       const imp=sortIds(G.taken[p].filter(i=>CARDS[i].type!=="K"));
       imp.forEach(i=>box.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""})));
-      const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;
-      const ks=document.createElement("span");ks.className="mp-kasu"+(kc>=10?" done":"");
-      ks.textContent=G.taken[p].length?`カス${kc}`:"取札なし";
-      box.append(ks);
+      if(!G.taken[p].length){const ks=document.createElement("span");ks.className="mp-kasu none";ks.textContent="取札なし";box.append(ks);}
       b.onclick=()=>openPiles(p);
       bar.append(b);
     }
