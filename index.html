@@ -2620,6 +2620,7 @@ function runPromotionFlow(targetKey,canUpgradeReal){
   });
 }
 async function playMatch(saved){
+  if(G.mode!=="net")try{shoutPreload(G.names.slice(1));}catch(e){}
   if(!saved)await chooseDealer();
   let mid=saved==="turn";
   const first=!saved?1:saved==="between"?G.round+1:G.round;
@@ -2729,8 +2730,8 @@ async function decide(p,canDraw){
     if(go){
       const opp=G.taken[0],mine=G.taken[1];
       const danger=HIKARI.filter(i=>opp.includes(i)).length>=2||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>opp.includes(i)).length===s.ids.length-1);
-      say(danger?"koirisky":"koi");
-    }else say("shobu");
+      shout(G.names[p],"koi");say(danger?"koirisky":"koi");
+    }else{shout(G.names[p],"shobu");say("shobu");}
   }else if(G.mode==="cpu"){
     if(go){G.koiCount[0]++;say(G.koiCount[0]>=2?"pkoimany":"pkoi");}
     else if(G.hands[0].length>=4||yakuPoints(G.taken[0])<=50)say("pearly");
@@ -2990,7 +2991,7 @@ async function resolveCard(p,card,target,isFlip=false){
 async function announce(p){
   for(const y of findYaku(G.taken[p])){
     if(G.seen[p].has(y.key+y.pt))continue;
-    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(y.pt>=100&&G.mode==="cpu"){
+    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(isCpu(p)&&G.mode!=="net")shout(G.names[p],"yaku");if(y.pt>=100&&G.mode==="cpu"){
       const nm=G.names[1], msgCpu={"なごみ":`ははっ、${y.name}できたし！文句ある？`,"たくや":`おっしゃあ！${y.name}きたぜ！！`,"あつし":`よし、${y.name}が揃ったな`,"ようへい":`よっしゃ、${y.name}決まったぜ！`,"彦アザ":`わっはっは！${y.name}になっちゃいましたよ〜！`}[nm]||`${y.name}できた！`;
       const msgPl={"なごみ":`は！？${y.name}とかふざけんなよ！`,"たくや":`マジかよ！${y.name}とかありえねえだろ！`,"あつし":`うわ、${y.name}か…参ったな`,"ようへい":`嘘だろ、${y.name}決められた！`,"彦アザ":`わっはっは！${y.name}とはお見事！まいりましたねえ！`}[nm]||`うわっ、${y.name}…！`;
       $("#say").textContent=p===1?msgCpu:msgPl;$("#say").classList.add("on");
@@ -3467,7 +3468,38 @@ function speakLine(name,text,force=false){
   }catch(e){}
 }
 function setVoiceMode(m){voiceMode=m;store.set("hana-voice",m);if(m!=="speak"){try{speechSynthesis.cancel();}catch(e){}}}
+/* 掛け声（Gemini作の本物の声）：CPUが役・こいこい・勝負・勝ちのときに流す。
+   voice/ローマ字名-場面.mp3 を使うときだけ読み込む（ゲームのファイルは重くならない）。
+   声の設定が「なし」か「音 切」のときは流さない。読み込めないとき（ファイル1つだけで開いた時など）は今までの声のまま */
+const SHOUT_FILE={"なごみ":"nagomi","たくや":"takuya","あつし":"atsushi","ようへい":"youhei","彦アザ":"hikoaza"};
+const shoutBuf={},shoutOK={};let shoutPlayUntil=0,shoutHoldUntil=0,shoutQ=null;
+const shoutOff=location.protocol==="file:"; /* ファイル1つだけで開いたときは掛け声なし（今までの声のまま） */
+function shoutLoad(name,key){
+  const f=SHOUT_FILE[name];if(!f||shoutOff)return Promise.resolve(null);
+  const id=f+"-"+key;if(shoutBuf[id])return shoutBuf[id];
+  return shoutBuf[id]=fetch(`voice/${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+    .then(ab=>new Promise((ok,ng)=>{const a=audio();if(!a)return ng(0);a.decodeAudioData(ab,ok,ng);}))
+    .then(b=>{shoutOK[id]=true;return b;})
+    .catch(()=>{shoutOK[id]=false;if(!muted)delete shoutBuf[id];return null;});
+}
+function shoutPreload(names){if(voiceMode==="off"||muted)return;(names||[]).forEach(n=>["yaku","koi","shobu","win"].forEach(k=>shoutLoad(n,k)));}
+/* 掛け声を鳴らせそうなら true（そのときは同じ場面のセリフの声は出さない）。読み込めなかった声は false */
+function shout(name,key){
+  if(muted||voiceMode==="off"||!SHOUT_FILE[name]||shoutOff)return false;
+  const id=SHOUT_FILE[name]+"-"+key;if(shoutOK[id]===false)return false;
+  shoutHoldUntil=Math.max(shoutHoldUntil,Date.now()+1500);
+  shoutLoad(name,key).then(buf=>{
+    if(!buf||muted||voiceMode==="off")return;
+    const play=()=>{const a=audio();if(!a)return;try{speechSynthesis.cancel();}catch(e){}
+      const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();
+      shoutPlayUntil=Date.now()+buf.duration*1000+150;shoutHoldUntil=Math.max(shoutHoldUntil,shoutPlayUntil);};
+    const wait=shoutPlayUntil-Date.now();
+    if(wait>0){clearTimeout(shoutQ);shoutQ=setTimeout(play,wait);shoutHoldUntil=Math.max(shoutHoldUntil,shoutPlayUntil+buf.duration*1000+150);}else play();
+  });
+  return true;
+}
 function charVoice(name,text,forceSpeak=false){
+  if(Date.now()<shoutHoldUntil)return; /* 掛け声が鳴っている間は、セリフの声を重ねない */
   if(muted||voiceMode==="off")return;
   if(voiceMode==="speak"){speakLine(name,text,forceSpeak);return;}
   const V=VOICES[name];if(!V||muted)return;const n=Math.max(2,Math.min(6,Math.ceil(text.replace(/[…、。！？!?]/g,"").length/2)));
@@ -3475,7 +3507,7 @@ function charVoice(name,text,forceSpeak=false){
 }
 function quoteHTML(winner,ctx={}){
   const k=winner===1?"win":"lose",t=lineOf(k,ctx),id=++qSeq;
-  setTimeout(()=>charVoice(G.names[1],t,true),300);
+  setTimeout(()=>{if(!(winner===1&&shout(G.names[1],"win")))charVoice(G.names[1],t,true);},300);
   return `<p class="quote" data-qseq="${id}">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;
 }
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
@@ -3778,7 +3810,7 @@ async function endRound(){
     if(last)clearSave();else saveGame("between");
     const big=`<div class="bigscore">${G.names.map((nm,i)=>`<div class="${winner===i?"win":""}"><b>${nm}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
     let mq="";if(winner!==null){const who=winner>0?winner:1+Math.floor(Math.random()*(G.np-1));sayWho=who;let t="";try{t=lineOf(winner>0?"win":"lose",{gain:Math.abs(s[winner]||0)});}finally{sayWho=1;}
-      if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>charVoice(G.names[who],t,true),300);}}
+      if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>{if(!(winner>0&&shout(G.names[who],"win")))charVoice(G.names[who],t,true);},300);}}
     const multiRoundLbl=G.goal>0?`${G.round}戦目の結果（目標 ${G.goal}文）`:`${G.round}/${G.rounds}回戦の結果`;
     await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${mq}<p>${multiRoundLbl}${double?"（こいこい返し2倍あり）":""}</p>${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
     if(last){
