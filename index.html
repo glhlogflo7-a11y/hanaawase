@@ -389,7 +389,7 @@ body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38
 body.rush .petal{background:radial-gradient(circle at 35% 35%,#fff6df,#ff9ebb 60%,#e85a87);filter:drop-shadow(0 0 4px rgba(255,210,130,.35))}
 @keyframes sakuraFall{0%{transform:translate3d(0,-20px,0) rotate(0deg) rotateX(0deg)}50%{transform:translate3d(var(--px,28px),52vh,0) rotate(190deg) rotateX(60deg)}100%{transform:translate3d(calc(var(--px,28px)*-.6),calc(100vh + 40px),0) rotate(380deg) rotateX(0deg)}}
 @media(prefers-reduced-motion:reduce){#sakuraLayer{display:none}}
-#rushFlash.red{animation:rushBlinkRed .28s ease-in-out 4}
+#rushFlash.red{animation:rushBlinkRed .28s ease-in-out 9} /* 速度に関係なく約2.5秒点滅 */
 @keyframes rushPrecursor{0%,100%{opacity:0}35%,65%{opacity:.34}50%{opacity:.46}}
 #rushFlash.precursor{background:radial-gradient(circle at 50% 50%,rgba(255,40,40,.08),rgba(210,0,0,.58));animation:rushPrecursor .85s ease-in-out 2}
 @keyframes rushBlinkRed{0%,100%{opacity:0}45%{opacity:.82;background:radial-gradient(circle,rgba(255,55,40,.92),rgba(160,10,16,.95))}}
@@ -1211,7 +1211,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 let G=null,gameNo=0,SPEED=window.__hanaSpeed||1;
 /* 演出の速さ: 待ち時間と動きの長さにかける倍率 */
 const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:.8},fast:{label:"速い",k:.5},ultra:{label:"超高速",k:.25}};
-let pace=PACE[store.get("hana-pace")]?store.get("hana-pace"):"normal";
+let pace="normal"; /* ゲームを開いたときは、速度はいつも「ふつう」から始める */
 function setPace(key){
   pace=key;SPEED=(window.__hanaSpeed||1)*PACE[key].k;store.set("hana-pace",key);
   $("#paceBtn").textContent=`速度:${PACE[key].label}`;$("#paceBtn").setAttribute("aria-label",`演出の速さ ${PACE[key].label}`);
@@ -2046,7 +2046,7 @@ function flashPrecursor(){
   });
 }
 function flashRush(){
-  const n=gameNo, d=1120*SPEED;
+  const n=gameNo, d=2520; /* 連チャンの赤い点滅は、速度に関係なく約2.5秒 */
   return new Promise(res=>{
     const f=document.createElement("div");f.id="rushFlash";f.className="red";
     document.body.append(f);
@@ -2734,7 +2734,8 @@ async function reveal(id,{flip=false,from=null,hot=false}={}){
   }
   const targets=matches(id);markTargets(targets);
   await wait(flip?1500:650);
-  const goal=targets.length?$(`#field [data-id="${targets[0]}"]`):null;
+  /* 山札の札が場の2枚と合うときは、どちらかに重ねず山札の上に置く（2枚とも見えるように） */
+  const goal=targets.length&&!(flip&&targets.length===2)?$(`#field [data-id="${targets[0]}"]`):null;
   if(goal){box.animate([{transform:"none"},{transform:move(goal.getBoundingClientRect())}],{duration:340*SPEED,easing:"ease-in",fill:"forwards"});await wait(340);overlapAt(id,goal);}
   else if(flip){box.animate([{transform:"none",opacity:1},{transform:`scale(${(size.width/w).toFixed(3)})`,opacity:0}],{duration:260*SPEED,easing:"ease-in",fill:"forwards"});await wait(260);}
   else{box.animate([{transform:"none",opacity:1},{transform:"none",opacity:0}],{duration:220*SPEED,easing:"ease-out",fill:"forwards"});await wait(220);}
