@@ -577,8 +577,8 @@ body.playing.multi.land #dock{left:auto;right:calc(100% + 6px)}
 #dockInfo #roundInfo{margin:0;font-size:inherit}
 #dockInfo #rushBadge{font-size:.6rem;padding:1px 4px}
 #dockInfo #streakG{margin:0}
-body.playing.multi.land #myRow{position:relative}
-body.playing.multi.land #myRow #hdrLog{position:absolute;right:6px;top:-2px;max-width:60%;z-index:3}
+body.playing.multi.land #myRow{position:relative;padding-right:calc(var(--dockW,62px) + 10px)}
+body.playing.multi.land #myRow #hdrLog{position:absolute;right:calc(var(--dockW,62px) + 16px);top:-2px;max-width:60%;z-index:3}
 .menuSheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menuSheet .row .btn{padding:10px 6px;font-size:.92rem}
 </style>
@@ -1205,6 +1205,7 @@ const mpTalk={p:-1,until:0},FACE_CACHE={};
 function faceNode(name){if(!FACE_CACHE[name]){const t=document.createElement("template");t.innerHTML=faceSVG(name);FACE_CACHE[name]=t.content.firstElementChild;}return FACE_CACHE[name].cloneNode(true);}
 function isLandView(){return window.innerWidth>window.innerHeight*1.15&&window.innerHeight<680;}
 function render(){
+  if(document.body.classList.contains("playing"))dockSync();
   sakuraSync();if(!G||!G.hands)return;
   const np=G.np||2, view=G.view, opp=(view+1)%np;
   $("#roundInfo").innerHTML=(G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
@@ -3987,10 +3988,10 @@ function openSettings(){
 $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
 /*dock*/
 /* 対局中は、回数・速度ボタンを手札の左の「dock」に移す。対局が終わったら上の段に戻す */
-const DOCK=$("#dock"),HDR=$("header");
+const DOCK=$("#dock"),HDR=$("header"),DOCK_EL={info:$("#dockInfo"),ri:$("#roundInfo"),rb:$("#rushBadge"),pb:$("#paceBtn"),hl:$("#hdrLog")};
 function dockSync(){
   const on=document.body.classList.contains("playing");
-  const info=$("#dockInfo"),ri=$("#roundInfo"),rb=$("#rushBadge"),pb=$("#paceBtn"),hl=$("#hdrLog");
+  const {info,ri,rb,pb,hl}=DOCK_EL;
   if(on){
     if(ri.parentNode!==info){info.append(ri,rb);}
     if(pb.parentNode!==DOCK)DOCK.append(pb);
