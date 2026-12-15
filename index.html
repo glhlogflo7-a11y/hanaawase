@@ -1350,7 +1350,7 @@ function isLightReachTarget(view,cardId){
 
 /* 画面の大きさに合わせて札の幅を決める。場札は何枚でも2段(多いときは3段)に収める */
 /* 3〜4人の縦：場の上下に余白があるときは、その余白を使って手札と自分の取札を自動で少し大きくする */
-let fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0;
+let fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0,fitCpuBoost=1,fitCpuBase={w:0,rows:1};
 function fit(){
   if($("#game")?.hidden!==false)return;
   const root=document.documentElement.style, w=$(".table").clientWidth, h=window.innerHeight;
@@ -1393,7 +1393,7 @@ function fit(){
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
       /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
       const mc=document.querySelector("#mpBar .mp-cards");let ov=.25;
-      if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.09;ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
+      if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.09*fitCpuBoost;fitCpuBase={w:mw*1.09,rows:1};ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
       root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");root.setProperty("--mpov",ov.toFixed(3));
       /* 取札が多くて3段以上になりそうな人だけ、多めに重ねて2段までに収める */
       const tw2=Math.floor(Math.max(30,mw)),k0=np===3?4:3;
@@ -1428,10 +1428,15 @@ function fit(){
   layoutMyTaken();
   if(!land&&fitPass===0){
     const base=1.6*(fitBase.hw+(mp?fitBase.tw:0));
-    const spare0=extraH+base*(fitBoost-1)-28; /* 大きくしない時の余白（少しは空けておく） */
+    /* 余白は大事な順に使う：①手札 ②自分の取札 ③CPUの取札（3〜4人で、①②が上限まで大きくなって、まだ余白があるときだけ） */
+    let rowsC=1;if(mp){document.querySelectorAll("#mpBar .mp-pill").forEach(pl=>{const tops=new Set([...pl.querySelectorAll(".mp-cards .card")].map(c=>Math.round(c.offsetTop)));rowsC=Math.max(rowsC,tops.size||1);});}
+    const cpuBase=mp?1.6*fitCpuBase.w*rowsC:0,cpuUse=cpuBase*(fitCpuBoost-1);
+    const spare0=extraH+base*(fitBoost-1)+cpuUse-28; /* 大きくしない時の余白（少しは空けておく） */
     const B=Math.min(mp?1.18:1.15,Math.max(1,1+.6*spare0/base));
-    if(Math.abs(B-fitBoost)>.02){fitBoost=B;fitPass=1;try{fit();}finally{fitPass=0;}}
-  }else if(land)fitBoost=1;
+    const left=spare0-base*(B-1);
+    const Bc=mp&&B>=1.179&&cpuBase>0?Math.min(1.15,Math.max(1,1+.6*left/cpuBase)):1;
+    if(Math.abs(B-fitBoost)>.02||Math.abs(Bc-fitCpuBoost)>.02){fitBoost=B;fitCpuBoost=Bc;fitPass=1;try{fit();}finally{fitPass=0;}}
+  }else if(land){fitBoost=1;fitCpuBoost=1;}
 }
 /* 自分の取札（3〜4人）：入る時は重ねない→入らない時は最大1/4まで重ねる→それでも入らない時は2段にする（必要なら小さく） */
 function layoutMyTaken(){
