@@ -1322,8 +1322,10 @@ function fit(){
   }else{
     const hw0=hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)),tw0=Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66));
     const bst=mp?fitBoost:1;fitBase={hw:hw0,tw:tw0};
-    root.setProperty("--hw",Math.floor(Math.min(hw0*bst,(w-2-dockW)/hn,66))+"px");
-    root.setProperty("--tw",Math.floor(Math.min(tw0*bst,70))+"px");
+    /* 手札を多めに大きくし、自分の取札は手札より大きくしない（場＞手札＞自分の取札＞相手の取札） */
+    const hwB=Math.min(hw0*Math.min(1.3,1+(bst-1)*1.6),(w-2-dockW)/hn,66);
+    root.setProperty("--hw",Math.floor(hwB)+"px");
+    root.setProperty("--tw",Math.floor(Math.min(tw0*bst,bst>1?hwB*.9:99,70))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
       /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
