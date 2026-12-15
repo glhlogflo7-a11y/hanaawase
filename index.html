@@ -712,7 +712,7 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
       <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
     </fieldset>
     <fieldset id="goalOptSet" hidden><legend>目標文数（先に到達で勝ち）</legend>
-      <label class="opt"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
+      <label class="opt" id="goal100"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
@@ -3871,6 +3871,9 @@ function syncMenuOpts(){
   const isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder", isGoal=!net&&choice("rounds")==="goal";
   $("#endlessOptSet").hidden=!isEnd;
   $("#goalOptSet").hidden=!isGoal;
+  /* 3〜4人戦は1回で動く文数が大きいので100文は出さない（選んでいたら200文に） */
+  $("#goal100").hidden=mpm;
+  if(mpm&&choice("goalpts")==="100"){const g2=document.querySelector('input[name=goalpts][value="200"]');if(g2)g2.checked=true;}
   $("#charSet").hidden=!isCpuMode||isLad;
   $("#pstyleSet").hidden=!(isCpuMode||mpm);
   $("#cpuSet").hidden=!(isCpuMode||mpm);
