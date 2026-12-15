@@ -574,13 +574,26 @@ body.playing.multi.land #dock{left:auto;right:calc(100% + 6px)}
 #dock #menuBtn{font-size:1.05rem;padding:2px 0}
 #dock #paceBtn{word-break:keep-all}
 #dockInfo{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:min(.66rem,2.9vw);color:var(--muted);text-align:center}
-#dockInfo #roundInfo{margin:0;font-size:inherit}
+#dockInfo #roundInfo{margin:0;font-size:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:normal;line-height:1.2}
+#dockInfo #streakG{gap:1px}#dockInfo #streakG i{width:7px;height:7px}
 #dockInfo #rushBadge{font-size:.6rem;padding:1px 4px}
 #dockInfo #streakG{margin:0}
 body.playing.multi.land #myRow{position:relative;padding-right:calc(var(--dockW,62px) + 10px)}
 body.playing.multi.land #myRow #hdrLog{position:absolute;right:calc(var(--dockW,62px) + 16px);top:-2px;max-width:60%;z-index:3}
 .menuSheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menuSheet .row .btn{padding:10px 6px;font-size:.92rem}
+
+/* 2人対戦の横向き：相手の取札と顔を左の列に、場を広くとる */
+body.playing.land:not(.multi) .table{display:grid;grid-template-columns:clamp(128px,19vw,210px) minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+body.playing.land:not(.multi) #oppRow{grid-column:1;grid-row:1;flex-direction:column;min-height:0}
+body.playing.land:not(.multi) #oppFace{order:-1;flex:0 0 auto;height:min(78px,22vh);width:min(62px,100%);align-self:center}
+body.playing.land:not(.multi) #oppTaken{flex:1 1 auto;min-height:0;overflow:hidden}
+body.playing.land:not(.multi) .felt{grid-column:2/4;grid-row:1;min-height:0}
+body.playing.land:not(.multi) #myRow{grid-column:1/3;grid-row:2;align-self:end;min-width:0;position:relative;padding-right:calc(var(--dockW,58px) + 10px)}
+body.playing.land:not(.multi) #hand{grid-column:3;grid-row:2;align-self:end;justify-self:end;padding-left:0;padding-top:0}
+body.playing.land:not(.multi) #dock{left:auto;right:calc(100% + 6px)}
+body.playing.land:not(.multi) #msg{grid-column:2/4;grid-row:3}
+body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
 </style>
 </head>
 <body>
@@ -928,11 +941,17 @@ function ribbonFix3d(c){
     [...txt].map((ch,i)=>`<text x="0.5" y="${(-h+step*(i+1)+5).toFixed(1)}" text-anchor="middle" font-size="${Math.min(17,step*.92).toFixed(1)}" font-weight="800" fill="#1a1010" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif">${ch}</text>`).join("")+`</g>`;
 }
 const svgCache=new Map();
+/* 札の右下に、種類を小さく出す（光・タネ・短冊・カス） */
+function typeBadge(c){
+  const L={H:"光",T:"タネ",S:"短冊",K:"カス"}[c.type],w=L.length===1?17:25,x=95-w;
+  const bg={H:C.yellow,T:"#dff0d8",S:"#e8defa",K:C.paper}[c.type];
+  return `<rect x="${x}" y="139" width="${w}" height="14" rx="4" fill="${bg}" stroke="${C.ink}" stroke-width="1.2"/><text x="${x+w/2}" y="149.6" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${L}</text>`;
+}
 function svgFor(c){
   const ck=cardStyle+":"+c.id;
   if(svgCache.has(ck))return svgCache.get(ck);
   if(cardStyle==="3d"){
-    const badge=c.type==="K"?"":`<circle cx="84" cy="144" r="10" fill="${c.type==="H"?C.yellow:C.paper}" stroke="${C.ink}" stroke-width="1.5"/><text x="84" y="148.5" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ink}">${{H:"光",T:"種",S:"短"}[c.type]}</text>`;
+    const badge=typeBadge(c);
     const s3=`<svg viewBox="0 0 100 160" aria-hidden="true"><rect width="100" height="160" rx="8" fill="#14110f"/><image href="${CARDS_3D[c.id]}" x="2" y="2" width="96" height="156" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip${c.id})"/>${ribbonFix3d(c)}<rect x="3" y="3" width="94" height="154" rx="6" fill="none" stroke="rgba(255,248,225,.24)" stroke-width="1.5"/><rect x="1.5" y="1.5" width="97" height="157" rx="7.5" fill="none" stroke="#14110f" stroke-width="3"/><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${badge}</g></svg>`;
     svgCache.set(ck,s3);return s3;
   }
@@ -954,7 +973,7 @@ function svgFor(c){
     case 12: body+=c.key==="phoenix"?pic()+at(8,34,0,kiriSprig(40,100,-8,3)+kiriStar(26,84,11)+kiriStar(48,76,12)+kiriLeaf(),.9):(v===1?path("M0 104H100V160H0Z",C.red):"")+kiri(v); break;
   }
   if(c.type==="S") body+=tanzaku(c);
-  const badge=c.type==="K"?"":`<circle cx="84" cy="144" r="10" fill="${c.type==="H"?C.yellow:C.paper}" stroke="${C.ink}" stroke-width="1.5"/><text x="84" y="148.5" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ink}">${{H:"光",T:"種",S:"短"}[c.type]}</text>`;
+  const badge=typeBadge(c);
   const s=`<svg viewBox="0 0 100 160" aria-hidden="true"><g clip-path="url(#clip${c.id})">${body}</g><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${badge}</g><rect x="3.5" y="3.5" width="93" height="153" rx="7" fill="none" stroke="${c.type==="H"?"#e2b13c":c.type==="T"?"#3e9b4f":c.type==="S"?"#7d52c0":C.border}" stroke-width="7"/>${c.type==="H"?`<rect x="1.2" y="1.2" width="97.6" height="157.6" rx="8" fill="none" stroke="#fff3b0" stroke-width="1.6"/>`:""}<rect x="7" y="7" width="86" height="146" rx="5" fill="none" stroke="${C.ink}" stroke-width="1"/></svg>`;
   svgCache.set(ck,s);return s;
 }
@@ -1295,7 +1314,7 @@ function fit(){
     }
     root.setProperty("--mptw",Math.floor(Math.max(17,mw))+"px");
   }else if(land){
-    root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w-dockW)/hn,h*.155,82)))+"px");
+    root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w*.45)/hn,h*.16,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
   }else{
     root.setProperty("--hw",Math.floor(hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
