@@ -563,6 +563,24 @@ body.playing.multi.land header #roundInfo{margin-right:0}
 .bigscore{flex-wrap:wrap}.bigscore>div{min-width:min(44%,140px)}
 
 [hidden]{display:none!important}
+
+/* 対局中：上の段をなくし、手札の左に「回数・⚙メニュー・速度」をまとめる */
+body.playing header{display:none}
+#dock{position:absolute;left:0;bottom:0;width:var(--dockW,58px);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:3px;z-index:6}
+body.playing #hand{position:relative;padding-left:var(--dockW,58px)}
+body.playing.multi.land #hand{padding-left:0}
+body.playing.multi.land #dock{left:auto;right:calc(100% + 6px)}
+#dock .btn{padding:3px 2px;font-size:min(.68rem,3vw);line-height:1.25;white-space:normal;text-align:center;border-radius:6px;background:rgba(7,12,23,.82)}
+#dock #menuBtn{font-size:1.05rem;padding:2px 0}
+#dock #paceBtn{word-break:keep-all}
+#dockInfo{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:min(.66rem,2.9vw);color:var(--muted);text-align:center}
+#dockInfo #roundInfo{margin:0;font-size:inherit}
+#dockInfo #rushBadge{font-size:.6rem;padding:1px 4px}
+#dockInfo #streakG{margin:0}
+body.playing.multi.land #myRow{position:relative}
+body.playing.multi.land #myRow #hdrLog{position:absolute;right:6px;top:-2px;max-width:60%;z-index:3}
+.menuSheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menuSheet .row .btn{padding:10px 6px;font-size:.92rem}
 </style>
 </head>
 <body>
@@ -680,6 +698,7 @@ body.playing.multi.land header #roundInfo{margin-right:0}
       <div id="myRow"><div id="myTaken"></div><div id="reachHint" hidden></div><div id="mySay"></div></div>
       <div id="stampBar" hidden></div>
       <div id="hand" aria-label="手札"></div>
+      <div id="dock" hidden><div id="dockInfo"></div><button class="btn" id="menuBtn" type="button" aria-label="メニュー">⚙</button></div>
     </section>
     <aside id="piles" aria-label="獲得札">
       <div><button class="btn" id="closePiles">卓に戻る</button></div>
@@ -1230,6 +1249,7 @@ function render(){
     const el=cardEl(i,{button:true,cls:(sel===i?"sel":"")+(can&&matches(i).length?" hint":""),on:()=>handClick(i)});
     el.disabled=!can; return el;
   }));
+  if(document.body.classList.contains("playing"))dockSync();
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   layoutMyTaken();fit();
@@ -1255,6 +1275,7 @@ function fit(){
   document.body.classList.toggle("land",land);
   /* 4人のときは自分の手札を少し小さくする */
   const hk=mp&&G&&G.np===4?.85:1;
+  const dockW=(land&&mp)?0:58;root.setProperty("--dockW",(land&&mp?62:58)+"px");
   if(land&&mp){
     root.setProperty("--hw",Math.floor(hk*Math.max(32,Math.min((w*.4)/hn,h*.15,56)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(28,Math.min(w*.054,h*.115,50)))+"px");
@@ -1273,10 +1294,10 @@ function fit(){
     }
     root.setProperty("--mptw",Math.floor(Math.max(17,mw))+"px");
   }else if(land){
-    root.setProperty("--hw",Math.floor(Math.max(36,Math.min(w/hn,h*.155,82)))+"px");
+    root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w-dockW)/hn,h*.155,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
   }else{
-    root.setProperty("--hw",Math.floor(hk*Math.max(42,Math.min((w-2)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
+    root.setProperty("--hw",Math.floor(hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66)))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
@@ -3964,6 +3985,38 @@ function openSettings(){
   o.addEventListener("click",e=>{if(e.target===o)o.remove();});
 }
 $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
+/*dock*/
+/* 対局中は、回数・速度ボタンを手札の左の「dock」に移す。対局が終わったら上の段に戻す */
+const DOCK=$("#dock"),HDR=$("header");
+function dockSync(){
+  const on=document.body.classList.contains("playing");
+  const info=$("#dockInfo"),ri=$("#roundInfo"),rb=$("#rushBadge"),pb=$("#paceBtn"),hl=$("#hdrLog");
+  if(on){
+    if(ri.parentNode!==info){info.append(ri,rb);}
+    if(pb.parentNode!==DOCK)DOCK.append(pb);
+    const land=document.body.classList.contains("land")&&document.body.classList.contains("multi");
+    const my=$("#myRow");if(land){if(hl.parentNode!==my)my.append(hl);}else if(hl.parentNode!==info)info.append(hl);
+    const hand=$("#hand");if(DOCK.parentNode!==hand)hand.prepend(DOCK);DOCK.hidden=false;
+  }else{
+    const h1=HDR.querySelector("h1");
+    if(ri.parentNode!==HDR)h1.after(ri,rb,hl);
+    if(pb.parentNode!==HDR)$("#bgmBtn").after(pb);
+    DOCK.hidden=true;
+  }
+}
+new MutationObserver(dockSync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+$("#menuBtn").onclick=()=>{
+  SFX.select&&SFX.select();
+  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","メニュー");
+  o.innerHTML=`<div class="sheet menuSheet"><h2>メニュー</h2><div class="row"></div><div class="row" style="grid-template-columns:1fr;margin-top:8px"><button class="btn primary" type="button">閉じる</button></div></div>`;
+  const row=o.querySelector(".row");
+  ["modeBtn","cpuBtn","styleBtn","tiltBtn","stampBtn","setBtn","quitBtn"].forEach(id=>{const src=$("#"+id);if(!src||src.hidden)return;
+    const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=src.textContent;b.onclick=()=>{o.remove();src.click();};row.append(b);});
+  o.querySelector(".primary").onclick=()=>o.remove();
+  o.onclick=e=>{if(e.target===o)o.remove();};
+  document.body.append(o);o.querySelector(".row .btn")?.focus();
+};
+
 $("#paceBtn").onclick=()=>{const keys=Object.keys(PACE);setPace(keys[(keys.indexOf(pace)+1)%keys.length]);SFX.select();};
 document.querySelectorAll("input[name=pace]").forEach(r=>r.onchange=()=>setPace(r.value));
 /* 自動モード（CPU戦だけ）: あなたの番も、演出のボタンも、自動で進める。最後の結果の画面で止まる */
