@@ -1323,9 +1323,9 @@ function fit(){
     root.setProperty("--tw",Math.floor(mp?Math.max(36,Math.min(w*.118,h*.072,58)):Math.max(25,Math.min(w*.102,h*.056,66)))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
-      /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
+      /* 文・手の行をなくしたぶん、札を約2割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
       const mc=document.querySelector("#mpBar .mp-cards");let ov=.25;
-      if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.09;ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
+      if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.2;ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
       root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");root.setProperty("--mpov",ov.toFixed(3));
       /* 取札が多くて3段以上になりそうな人だけ、多めに重ねて2段までに収める */
       const tw2=Math.floor(Math.max(30,mw)),k0=np===3?4:3;
@@ -1346,7 +1346,7 @@ function fit(){
     const size=Math.min(wSize,hSize);
     if(size>fw){fw=size;half=hf;}
   }
-  fw=Math.floor(Math.min(fw*(mp?1:.95),mp?(land?155:w*.17):190)); /* 3〜4人の縦：場の札は画面の幅の約17%まで */
+  fw=Math.floor(Math.min(fw*(mp?1:.95),mp?(land?155:w*.155):190)); /* 3〜4人の縦：場の札は画面の幅の約15%まで */
   const usedRows=Math.max(2,Math.ceil(n/(half*2)));
   const extraH=Math.max(0,f.clientHeight-fw*1.6*usedRows-8);
   const rowGap=Math.round(Math.min(34,Math.max(fgap,extraH/(usedRows+1.6))));
