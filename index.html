@@ -624,7 +624,7 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
   body.playing header{padding-bottom:2px}
 }
 /* 高さが少ない画面で一度だけ出す案内：相手の枠をタップすると取札を大きく見られる */
-#tapHint{position:fixed;left:50%;transform:translateX(-50%);z-index:45;max-width:min(92vw,26em);background:rgba(20,17,15,.94);color:#ffe9ad;border:1px solid rgba(242,193,78,.8);border-radius:10px;padding:6px 12px;font-size:min(.8rem,3.4vw);font-weight:700;line-height:1.45;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.55);animation:tapHintIn .3s ease-out}
+#tapHint{position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,26em);background:rgba(20,17,15,.94);color:#ffe9ad;border:1px solid rgba(242,193,78,.8);border-radius:10px;padding:6px 12px;font-size:min(.8rem,3.4vw);font-weight:700;line-height:1.45;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.55);animation:tapHintIn .3s ease-out}
 @keyframes tapHintIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
@@ -1232,12 +1232,13 @@ function showA2hs(){const el=$("#a2hs");if(!el)return;const ios=/iPhone|iPod/.te
 function maybeTapHint(mp){
   try{if(localStorage.getItem("hana-taphint"))return;}catch(e){return;}
   if($("#tapHint")||document.querySelector(".overlay")||!document.body.classList.contains("playing"))return;
+  if(document.querySelector("#mpSay.on")||document.querySelector("#say.on"))return; /* ふきだしが出ている間は待つ */
   if(!(window.innerHeight<=700&&window.innerHeight>window.innerWidth))return; /* 縦向きで高さが少ない画面だけ */
   const target=mp?$("#mpBar"):$("#oppTaken");if(!target||target.hidden)return;
   try{localStorage.setItem("hana-taphint","1");}catch(e){}
   const r=target.getBoundingClientRect(),t=document.createElement("div");t.id="tapHint";t.setAttribute("role","status");
   t.textContent=mp?"👆 CPUの枠をタップすると、取札を大きく見られるよ":"👆 相手の取札をタップすると、大きく見られるよ";
-  t.style.top=Math.round(r.bottom+6)+"px";document.body.append(t);
+  t.style.top=Math.round(r.bottom+(mp?72:6))+"px";document.body.append(t); /* CPUのふきだしと重ならない高さに出す */
   const close=()=>{t.remove();document.removeEventListener("pointerdown",close,true);};
   setTimeout(()=>document.addEventListener("pointerdown",close,true),300);setTimeout(close,5200);
 }
