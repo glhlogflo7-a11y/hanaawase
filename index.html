@@ -595,6 +595,12 @@ body.playing.land:not(.multi) #myRow{grid-column:1/3;grid-row:2;align-self:end;m
 body.playing.land:not(.multi) #hand{grid-column:3;grid-row:2;align-self:end;justify-self:end;padding-left:0;padding-top:0}
 body.playing.land:not(.multi) #msg{grid-column:2/4;grid-row:3}
 body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
+
+/* 自分の順位（3〜4人）：取札の枠の上のふち・左側 */
+#myRank{position:absolute;left:6px;top:-13px;z-index:5;background:rgba(20,17,15,.86);color:#f3ead6;border:1px solid rgba(214,174,82,.55);border-radius:8px;padding:1px 8px;font-weight:700;font-size:min(.7rem,2.9vw);line-height:1.3;pointer-events:none;white-space:nowrap}
+#myRank.top{color:#ffe38a;border-color:rgba(242,193,78,.85)}
+.mp-pill .mp-face.pop{animation:mpFacePop .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes mpFacePop{0%{transform:scale(.82)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -709,7 +715,7 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
         <div id="field" aria-label="場札"></div>
       </div>
       <div id="msg" role="status" aria-live="polite"></div>
-      <div id="myRow"><div id="myTaken"></div><div id="reachHint" hidden></div><div id="mySay"></div></div>
+      <div id="myRow"><div id="myTaken"></div><div id="reachHint" hidden></div><div id="myRank" hidden></div><div id="mySay"></div></div>
       <div id="stampBar" hidden></div>
       <div id="hand" aria-label="手札"></div>
       <div id="dock" hidden><div id="dockInfo"></div><button class="btn" id="menuBtn" type="button" aria-label="メニュー">⚙</button></div>
@@ -1221,8 +1227,18 @@ function cardEl(i,{button=false,cls="",on}={}){
 function msg(t){$("#msg").textContent=t;}
 
 /* ===== 描画 ===== */
-const mpTalk={p:-1,until:0},FACE_CACHE={};
-function faceNode(name){if(!FACE_CACHE[name]){const t=document.createElement("template");t.innerHTML=faceSVG(name);FACE_CACHE[name]=t.content.firstElementChild;}return FACE_CACHE[name].cloneNode(true);}
+const mpTalk={p:-1,until:0},mpMood={},mpMoodT={},FACE_CACHE={};
+/* 3〜4人：しゃべった内容に合わせて、CPUの顔を笑顔／悔し顔に少しの間だけ変える（Gemini案） */
+function faceNode(name,mood="normal"){const k=name+":"+mood;if(!FACE_CACHE[k]){const t=document.createElement("template");t.innerHTML=faceSVG(name,mood);FACE_CACHE[k]=t.content.firstElementChild;}return FACE_CACHE[k].cloneNode(true);}
+function curMpMood(p){const m=mpMood[p];return m&&Date.now()<m.until?m.mood:"normal";}
+function setMpMood(p,mood,dur=3200){
+  if(!G||!G.names||!G.names[p])return;
+  clearTimeout(mpMoodT[p]);
+  mpMood[p]={mood,until:mood==="normal"?0:Date.now()+dur};
+  const slot=document.querySelector(`#mpBar .mp-pill[data-p="${p}"] .mp-face`);
+  if(slot){slot.replaceChildren(faceNode(G.names[p],mood));slot.classList.remove("pop");void slot.offsetWidth;if(mood!=="normal")slot.classList.add("pop");}
+  if(mood!=="normal")mpMoodT[p]=setTimeout(()=>{if(mpMood[p]&&Date.now()>=mpMood[p].until-50){mpMood[p]={mood:"normal",until:0};const s=document.querySelector(`#mpBar .mp-pill[data-p="${p}"] .mp-face`);if(s&&G&&G.names&&G.names[p])s.replaceChildren(faceNode(G.names[p],"normal"));}},dur);
+}
 function isLandView(){return window.innerWidth>window.innerHeight*1.15&&window.innerHeight<680;}
 function render(){
   if(document.body.classList.contains("playing"))dockSync();
@@ -1241,7 +1257,7 @@ function render(){
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
       const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':""); /* リーチは文字を出さず、枠を赤く光らせて知らせる（名前を消さないため） */
       b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
-      b.querySelector(".mp-face").append(faceNode(G.names[p]));
+      b.querySelector(".mp-face").append(faceNode(G.names[p],curMpMood(p)));
       const box=b.querySelector(".mp-cards");
       const imp=sortIds(G.taken[p].filter(i=>CARDS[i].type!=="K"));
       imp.forEach(i=>box.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""})));
@@ -1271,6 +1287,9 @@ function render(){
     el.disabled=!can; return el;
   }));
   if(document.body.classList.contains("playing"))dockSync();
+  /* 3〜4人：自分の順位と、トップ（自分が1位なら2位）との点差を小さく出す */
+  const rk=$("#myRank");if(rk){rk.hidden=!mp;if(mp){const me=G.total[view],others=G.total.filter((v,i)=>i!==view),rank=1+others.filter(v=>v>me).length,mx=Math.max(...others);
+    rk.textContent=G.total.every(v=>v===me)?"全員同点":rank===1?`1位（2位と+${me-mx}文）`:`${rank}位（トップと${me-Math.max(...G.total)}文）`;rk.classList.toggle("top",rank===1&&me>mx);}}
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   layoutMyTaken();fit();
@@ -3360,6 +3379,8 @@ function mpSay(key,ctx,who){
   b.classList.add("on");
   lastSayAt=Date.now();clearTimeout(mpSayT);
   const dur=Math.round(Math.max(3200,Math.min(5200,2200+t.length*90))*Math.max(1,SPEED));
+  const mpMoodMap={yaku:"happy",koi:"happy",win:"happy",shobu:"happy",takebig:"happy",chance:"happy",block:"happy",reach:"happy",deckhit:"happy",koirisky:"happy",mp_yoko:"happy",pyaku:"mad",lose:"mad",ptake:"mad",pblock:"mad",pearly:"mad",pkoimany:"mad",mp_rivalyaku:"mad",mp_stolen:"mad",mp_last:"mad",mp_stopleader:"mad",miss:"mad"};
+  setMpMood(who,mpMoodMap[key]||"normal",dur);
   document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));pill.classList.add("talk");mpTalk.p=who;mpTalk.until=Date.now()+dur;
   mpSayT=setTimeout(()=>{b.classList.remove("on");mpTalk.until=0;document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));},dur);
   if(LOUD_SAY.has(key))charVoice(G.names[who],t);
@@ -3757,7 +3778,7 @@ function resume(){
   run(d.phase);
 }
 function toMenu(){
-  gameNo++;stampStop();netStop();G=null;document.body.classList.remove("playing","rush","multi","land");$("#rushFlash")?.remove();sakuraSync();bgmSync();
+  gameNo++;stampStop();netStop();G=null;Object.keys(mpMoodT).forEach(k=>clearTimeout(mpMoodT[k]));for(const k in mpMood)delete mpMood[k];document.body.classList.remove("playing","rush","multi","land");$("#rushFlash")?.remove();sakuraSync();bgmSync();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#piles").classList.remove("open");
   $("#menu").hidden=false;$("#game").hidden=true;$("#quitBtn").hidden=true;$("#pileBtn").hidden=true;$("#roundInfo").textContent="";showResume();fitMenu();
 }
