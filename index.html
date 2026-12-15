@@ -524,7 +524,9 @@ body.multi #myTaken .kasu-cnt{flex:none}
 /* 手札がなくなったら、手札の場所をあけて場を広げる */
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px} /* 取札の枠の上のふちに出して、カスの札や数にかぶらないようにする */
-.mp-pill.danger{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.7),0 0 10px rgba(255,75,55,.35)}
+.mp-pill.danger{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.7),0 0 10px rgba(255,75,55,.35);animation:mpDanger 1.1s ease-in-out infinite alternate}
+@keyframes mpDanger{from{box-shadow:0 0 0 1px rgba(255,107,87,.6),0 0 6px rgba(255,75,55,.25)}to{box-shadow:0 0 0 2px rgba(255,107,87,.95),0 0 16px rgba(255,75,55,.7)}}
+.mp-pill .mp-nm{min-width:3.2em;overflow:hidden;text-overflow:ellipsis}
 .mp-pill.turn.danger{border-color:var(--kin);box-shadow:0 0 0 1px var(--kin),0 0 12px rgba(255,107,87,.5)}
 .mp-tag.reach{background:#ff5a47;color:#fff}
 #mpLog{position:absolute;left:50%;top:4px;transform:translateX(-50%);max-width:92%;padding:2px 9px;border-radius:999px;background:rgba(7,12,23,.76);border:1px solid rgba(214,174,82,.45);color:#ffe9ad;font-size:min(.7rem,2.8vw);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5}
@@ -1237,7 +1239,7 @@ function render(){
       const pReach=!!reachText(pMine,pOpp)||pMine.filter(i=>CARDS[i].type==="T").length>=4||pMine.filter(i=>CARDS[i].type==="K").length>=9;
       const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"lt":"lb");
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
-      const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':"")+(pReach?'<span class="mp-tag reach">リーチ</span>':"");
+      const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':""); /* リーチは文字を出さず、枠を赤く光らせて知らせる（名前を消さないため） */
       b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
       b.querySelector(".mp-face").append(faceNode(G.names[p]));
       const box=b.querySelector(".mp-cards");
@@ -1323,7 +1325,12 @@ function fit(){
       /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
       const mc=document.querySelector("#mpBar .mp-cards");let ov=.25;
       if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.09;ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
-      root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");root.setProperty("--mpov",ov.toFixed(3));}
+      root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");root.setProperty("--mpov",ov.toFixed(3));
+      /* 取札が多くて3段以上になりそうな人だけ、多めに重ねて2段までに収める */
+      const tw2=Math.floor(Math.max(30,mw)),k0=np===3?4:3;
+      document.querySelectorAll("#mpBar .mp-pill").forEach(pl=>{const box=pl.querySelector(".mp-cards");if(!box)return;
+        const n=box.querySelectorAll(".card").length;pl.style.removeProperty("--mpov");
+        if(Math.ceil(n/k0)>2){const k2=Math.ceil(n/2),rr=(box.clientWidth-9)/tw2;pl.style.setProperty("--mpov",Math.min(.8,Math.max(ov,(k2-rr)/(k2-1)+.01)).toFixed(3));}});}
   }
   const hd=$("header");hd.classList.remove("tight");if(hd.offsetHeight>($("#quitBtn").offsetHeight||20)*1.7)hd.classList.add("tight");
   const f=$("#field"), n=Math.max(8,G&&G.field?G.field.length:8);
