@@ -3403,7 +3403,28 @@ const lineOf=(key,ctx={})=>{
 };
 let sayT=0,faceT=0;
 const VOICES={"あつし":{f:130,type:"square",d:.11,step:[0,-2,0,-3]},"たくや":{f:240,type:"sawtooth",d:.07,step:[0,4,2,7,3,5]},"ようへい":{f:118,type:"sawtooth",d:.13,step:[0,5,0,5,0,7]},"なごみ":{f:175,type:"triangle",d:.1,step:[0,2,4,2]},"彦アザ":{f:96,type:"sine",d:.2,step:[0,-1,-3]}};
+/* 声の種類：ピポパ（効果音の声）／しゃべる（スマホの読み上げ）／なし。最初はピポパ */
+let voiceMode=["beep","speak","off"].includes(store.get("hana-voice"))?store.get("hana-voice"):"beep";
+const VOICE_LABEL={beep:"声: ピポパ",speak:"声: しゃべる",off:"声: なし"};
+/* キャラごとの声の高さ(pitch)と速さ(rate)。1がふつう */
+const SPEAK={"なごみ":{pitch:.9,rate:1.12},"たくや":{pitch:1.05,rate:1.22},"あつし":{pitch:.8,rate:.95},"ようへい":{pitch:.65,rate:1.05},"彦アザ":{pitch:.75,rate:.88}};
+let jaVoice=null;
+function pickJaVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));jaVoice=vs.find(v=>/male|男|otoya|ichiro|keita|daichi|naoki|takumi|hattori/i.test(v.name)&&!/female|女/i.test(v.name))||vs[0]||null;}catch(e){}}
+try{if("speechSynthesis" in window){pickJaVoice();speechSynthesis.onvoiceschanged=pickJaVoice;}}catch(e){}
+function speakLine(name,text){
+  try{
+    if(!("speechSynthesis" in window)||muted)return;
+    const t=String(text).replace(/[【】「」『』]/g,"").replace(/〜/g,"ー").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").trim();if(!t)return;
+    speechSynthesis.cancel(); /* 前のセリフの途中でも、新しいセリフに切り替える（声が重ならないように） */
+    const u=new SpeechSynthesisUtterance(t),c=SPEAK[name]||{pitch:1,rate:1.05};
+    u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.pitch=c.pitch;u.rate=c.rate;u.volume=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function setVoiceMode(m){voiceMode=m;store.set("hana-voice",m);if(m!=="speak"){try{speechSynthesis.cancel();}catch(e){}}}
 function charVoice(name,text){
+  if(muted||voiceMode==="off")return;
+  if(voiceMode==="speak"){speakLine(name,text);return;}
   const V=VOICES[name];if(!V||muted)return;const n=Math.max(2,Math.min(6,Math.ceil(text.replace(/[…、。！？!?]/g,"").length/2)));
   for(let i=0;i<n;i++){const st=V.step[i%V.step.length],f=V.f*Math.pow(2,st/12)*(name==="たくや"?1+Math.random()*.06:1);tone(f,i*(V.d+.025),V.d,.05,V.type,f*(name==="彦アザ"?.96:1.03));}
 }
@@ -3423,7 +3444,7 @@ function showSayText(key,t){
   lastSayAt=Date.now();lastSayLoud=LOUD_SAY.has(key);
   clearTimeout(sayT);
   sayT=setTimeout(()=>{b.classList.remove("on","pop");},hold);
-  if(LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t);
+  if(voiceMode==="speak"||LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t);
 }
 let sayWho=1,mpSayT=0;
 /* 3〜4人練習：しゃべるCPUの枠の下に、ふきだしでセリフを出す（2人対戦より少なめ） */
@@ -3456,7 +3477,7 @@ function mpSay(key,ctx,who){
   setMpMood(who,mpMoodMap[key]||"normal",dur);
   document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));pill.classList.add("talk");mpTalk.p=who;mpTalk.until=Date.now()+dur;
   mpSayT=setTimeout(()=>{b.classList.remove("on");mpTalk.until=0;document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));},dur);
-  if(LOUD_SAY.has(key))charVoice(G.names[who],t);
+  if(voiceMode==="speak"||LOUD_SAY.has(key))charVoice(G.names[who],t);
 }
 function say(key,ctx={},who){
   if(G&&(G.mode==="cpu3"||G.mode==="cpu4")){mpSay(key,ctx,who);return;}
@@ -4031,7 +4052,10 @@ function openSettings(){
   sb.onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();syncStyleBtns();};
   tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
   syncStyleBtns();
-  row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"));
+  const vb=document.createElement("button");vb.className="btn";vb.textContent=VOICE_LABEL[voiceMode];
+  vb.onclick=()=>{const ks=["beep","speak","off"];setVoiceMode(ks[(ks.indexOf(voiceMode)+1)%3]);vb.textContent=VOICE_LABEL[voiceMode];SFX.select();
+    if(voiceMode==="speak")speakLine((G&&G.names&&G.names[1])||"なごみ","しゃべる声にしたぜ");};
+  row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"),vb);
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
