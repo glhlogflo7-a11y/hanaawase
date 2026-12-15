@@ -516,7 +516,7 @@ body.multi .strip{padding:4px 8px}
 /* 自分の取札（3〜4人）：重ねずに1段で並べ、多い時は札を小さくする */
 body.multi #myTaken .line{height:auto;align-items:center}
 body.multi #myTaken .set{flex:1 1 auto;gap:2px;min-width:0}
-body.multi #myTaken .set{gap:3px 0;flex-wrap:wrap}
+body.multi #myTaken .set{gap:3px 0;flex-wrap:nowrap}
 body.multi #myTaken .slot,body.multi #myTaken .set>.slot:last-of-type{flex:none;width:var(--mstep,var(--tw));min-width:0;overflow:visible}
 body.multi #myTaken .set>.slot:last-of-type{width:var(--mw,var(--tw))}
 body.multi #myTaken .slot .card{width:var(--mw,var(--tw));box-shadow:-2px 0 4px rgba(0,0,0,.45)}
@@ -565,9 +565,9 @@ body.playing.multi.land header #roundInfo{margin-right:0}
 [hidden]{display:none!important}
 
 /* 対局中：上の段をなくし、手札の左に「回数・⚙メニュー・速度」をまとめる */
-body.playing header{display:none}
+body.playing.multi header{display:none}
 #dock{position:absolute;left:0;bottom:0;width:var(--dockW,58px);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:3px;z-index:6}
-body.playing #hand{position:relative;padding-left:var(--dockW,58px)}
+body.playing.multi #hand{position:relative;padding-left:var(--dockW,58px)}
 body.playing.multi.land #hand{padding-left:0}
 body.playing.multi.land #dock{left:auto;right:calc(100% + 6px)}
 #dock .btn{padding:3px 2px;font-size:min(.68rem,3vw);line-height:1.25;white-space:normal;text-align:center;border-radius:6px;background:rgba(7,12,23,.82)}
@@ -589,9 +589,8 @@ body.playing.land:not(.multi) #oppRow{grid-column:1;grid-row:1;flex-direction:co
 body.playing.land:not(.multi) #oppFace{order:-1;flex:0 0 auto;height:min(78px,22vh);width:min(62px,100%);align-self:center}
 body.playing.land:not(.multi) #oppTaken{flex:1 1 auto;min-height:0;overflow:hidden}
 body.playing.land:not(.multi) .felt{grid-column:2/4;grid-row:1;min-height:0}
-body.playing.land:not(.multi) #myRow{grid-column:1/3;grid-row:2;align-self:end;min-width:0;position:relative;padding-right:calc(var(--dockW,58px) + 10px)}
+body.playing.land:not(.multi) #myRow{grid-column:1/3;grid-row:2;align-self:end;min-width:0}
 body.playing.land:not(.multi) #hand{grid-column:3;grid-row:2;align-self:end;justify-self:end;padding-left:0;padding-top:0}
-body.playing.land:not(.multi) #dock{left:auto;right:calc(100% + 6px)}
 body.playing.land:not(.multi) #msg{grid-column:2/4;grid-row:3}
 body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
 </style>
@@ -1295,7 +1294,7 @@ function fit(){
   document.body.classList.toggle("land",land);
   /* 4人のときは自分の手札を少し小さくする */
   const hk=mp&&G&&G.np===4?.85:1;
-  const dockW=(land&&mp)?0:58;root.setProperty("--dockW",(land&&mp?62:58)+"px");
+  const dockW=(mp&&!land)?58:0;root.setProperty("--dockW",(land&&mp?62:58)+"px");
   if(land&&mp){
     root.setProperty("--hw",Math.floor(hk*Math.max(32,Math.min((w*.4)/hn,h*.15,56)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(28,Math.min(w*.054,h*.115,50)))+"px");
@@ -1355,14 +1354,17 @@ function layoutMyTaken(){
   const n=set.querySelectorAll(".slot").length;
   set.style.removeProperty("--mw");set.style.removeProperty("--mstep");if(n<2)return;
   const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||48;
-  const W=set.clientWidth;if(W<40)return;
+  const W=set.clientWidth-2;if(W<40)return;
   const lay=m=>{ // m枚を1段に並べる時の札の幅と間隔
     if(m*tw+(m-1)*2<=W)return {w:tw,step:tw+2,ok:true};
     if(tw+(m-1)*tw*.75<=W)return {w:tw,step:(W-tw)/(m-1),ok:true};
     const w=W/(1+.75*(m-1));return {w,step:w*.75,ok:false};
   };
   let L=lay(n);
-  if(!L.ok)L=lay(Math.ceil(n/2)); // 4分の1重ねても入らない時は2段にする
+  if(!L.ok){ // 2段にはせず、もっと重ねて1段に収める（札の左3割は見えるようにする）
+    if(tw+(n-1)*tw*.3<=W)L={w:tw,step:(W-tw)/(n-1),ok:true};
+    else{const w=W/(1+.3*(n-1));L={w,step:w*.3,ok:true};}
+  }
   const w=L.w,step=L.step;
   set.style.setProperty("--mw",w.toFixed(1)+"px");set.style.setProperty("--mstep",step.toFixed(1)+"px");
 }
@@ -4009,7 +4011,7 @@ $("#setBtn").onclick=openSettings;$("#setBtn2").onclick=openSettings;
 /* 対局中は、回数・速度ボタンを手札の左の「dock」に移す。対局が終わったら上の段に戻す */
 const DOCK=$("#dock"),HDR=$("header"),DOCK_EL={info:$("#dockInfo"),ri:$("#roundInfo"),rb:$("#rushBadge"),pb:$("#paceBtn"),hl:$("#hdrLog")};
 function dockSync(){
-  const on=document.body.classList.contains("playing");
+  const on=document.body.classList.contains("playing")&&isMulti();
   const {info,ri,rb,pb,hl}=DOCK_EL;
   if(on){
     if(ri.parentNode!==info){info.append(ri,rb);}
