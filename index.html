@@ -3450,10 +3450,16 @@ const SPEAK={"なごみ":{pitch:.9,rate:1.12},"たくや":{pitch:1.05,rate:1.22}
 let jaVoice=null;
 function pickJaVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));jaVoice=vs.find(v=>/male|男|otoya|ichiro|keita|daichi|naoki|takumi|hattori/i.test(v.name)&&!/female|女/i.test(v.name))||vs[0]||null;}catch(e){}}
 try{if("speechSynthesis" in window){pickJaVoice();speechSynthesis.onvoiceschanged=pickJaVoice;}}catch(e){}
-function speakLine(name,text){
+/* しゃべりすぎ防止（Gemini案）：長いセリフ・続けざまのセリフは飛ばす。大事な場面のセリフはいつでもしゃべる */
+let lastSpeakAt=0;
+const PEAK_SAY=new Set(["yaku","pyaku","koi","shobu","win","lose","chance","mp_rivalyaku"]);
+function speakLine(name,text,force=false){
   try{
     if(!("speechSynthesis" in window)||muted)return;
     const t=String(text).replace(/[【】「」『』]/g,"").replace(/〜/g,"ー").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").trim();if(!t)return;
+    const now=Date.now();
+    if(!force&&(t.length>24||now-lastSpeakAt<1800))return; /* 飛ばしたセリフは音なし（ピポパに変えない） */
+    lastSpeakAt=now;
     speechSynthesis.cancel(); /* 前のセリフの途中でも、新しいセリフに切り替える（声が重ならないように） */
     const u=new SpeechSynthesisUtterance(t),c=SPEAK[name]||{pitch:1,rate:1.05};
     u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.pitch=c.pitch;u.rate=c.rate;u.volume=1;
@@ -3461,15 +3467,15 @@ function speakLine(name,text){
   }catch(e){}
 }
 function setVoiceMode(m){voiceMode=m;store.set("hana-voice",m);if(m!=="speak"){try{speechSynthesis.cancel();}catch(e){}}}
-function charVoice(name,text){
+function charVoice(name,text,forceSpeak=false){
   if(muted||voiceMode==="off")return;
-  if(voiceMode==="speak"){speakLine(name,text);return;}
+  if(voiceMode==="speak"){speakLine(name,text,forceSpeak);return;}
   const V=VOICES[name];if(!V||muted)return;const n=Math.max(2,Math.min(6,Math.ceil(text.replace(/[…、。！？!?]/g,"").length/2)));
   for(let i=0;i<n;i++){const st=V.step[i%V.step.length],f=V.f*Math.pow(2,st/12)*(name==="たくや"?1+Math.random()*.06:1);tone(f,i*(V.d+.025),V.d,.05,V.type,f*(name==="彦アザ"?.96:1.03));}
 }
 function quoteHTML(winner,ctx={}){
   const k=winner===1?"win":"lose",t=lineOf(k,ctx),id=++qSeq;
-  setTimeout(()=>charVoice(G.names[1],t),300);
+  setTimeout(()=>charVoice(G.names[1],t,true),300);
   return `<p class="quote" data-qseq="${id}">${faceSVG(G.names[1],winner===1?"happy":"mad")}<span>「${t}」</span></p>`;
 }
 function setMood(m){const o=$("#oppFace");if(!o||o.hidden||!G)return;o.innerHTML=faceSVG(G.names[1],m);}
@@ -3483,7 +3489,7 @@ function showSayText(key,t){
   lastSayAt=Date.now();lastSayLoud=LOUD_SAY.has(key);
   clearTimeout(sayT);
   sayT=setTimeout(()=>{b.classList.remove("on","pop");},hold);
-  if(voiceMode==="speak"||LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t);
+  if(voiceMode==="speak"||LOUD_SAY.has(key)||Math.random()<.35)charVoice(G.names[1],t,PEAK_SAY.has(key));
 }
 let sayWho=1,mpSayT=0;
 /* 3〜4人練習：しゃべるCPUの枠の下に、ふきだしでセリフを出す（2人対戦より少なめ） */
@@ -3516,7 +3522,7 @@ function mpSay(key,ctx,who){
   setMpMood(who,mpMoodMap[key]||"normal",dur);
   document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));pill.classList.add("talk");mpTalk.p=who;mpTalk.until=Date.now()+dur;
   mpSayT=setTimeout(()=>{b.classList.remove("on");mpTalk.until=0;document.querySelectorAll("#mpBar .mp-pill.talk").forEach(x=>x.classList.remove("talk"));},dur);
-  if(voiceMode==="speak"||LOUD_SAY.has(key))charVoice(G.names[who],t);
+  if(voiceMode==="speak"||LOUD_SAY.has(key))charVoice(G.names[who],t,PEAK_SAY.has(key));
 }
 function say(key,ctx={},who){
   if(G&&(G.mode==="cpu3"||G.mode==="cpu4")){mpSay(key,ctx,who);return;}
@@ -3772,7 +3778,7 @@ async function endRound(){
     if(last)clearSave();else saveGame("between");
     const big=`<div class="bigscore">${G.names.map((nm,i)=>`<div class="${winner===i?"win":""}"><b>${nm}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
     let mq="";if(winner!==null){const who=winner>0?winner:1+Math.floor(Math.random()*(G.np-1));sayWho=who;let t="";try{t=lineOf(winner>0?"win":"lose",{gain:Math.abs(s[winner]||0)});}finally{sayWho=1;}
-      if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>charVoice(G.names[who],t),300);}}
+      if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>charVoice(G.names[who],t,true),300);}}
     const multiRoundLbl=G.goal>0?`${G.round}戦目の結果（目標 ${G.goal}文）`:`${G.round}/${G.rounds}回戦の結果`;
     await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${mq}<p>${multiRoundLbl}${double?"（こいこい返し2倍あり）":""}</p>${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
     if(last){
@@ -4117,7 +4123,7 @@ function openSettings(){
   syncStyleBtns();
   const vb=document.createElement("button");vb.className="btn";vb.textContent=VOICE_LABEL[voiceMode];
   vb.onclick=()=>{const ks=["beep","speak","off"];setVoiceMode(ks[(ks.indexOf(voiceMode)+1)%3]);vb.textContent=VOICE_LABEL[voiceMode];SFX.select();
-    if(voiceMode==="speak")speakLine((G&&G.names&&G.names[1])||"なごみ","しゃべる声にしたぜ");};
+    if(voiceMode==="speak")speakLine((G&&G.names&&G.names[1])||"なごみ","しゃべる声にしたぜ",true);};
   const thb=document.createElement("button");thb.className="btn";
   const syncTh=()=>{thb.textContent=`卓: ${TABLE_THEMES[tableTheme]}`;};
   thb.onclick=()=>{const ks=Object.keys(TABLE_THEMES);setTableTheme(ks[(ks.indexOf(tableTheme)+1)%ks.length]);SFX.select();syncTh();};
