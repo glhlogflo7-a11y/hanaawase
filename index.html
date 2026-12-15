@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- ホーム画面に追加すると、ブラウザのバーなしの全画面で遊べる（iPhone/Android） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="花合わせ">
+<meta name="theme-color" content="#0f1a2e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>花合わせ2026 オンライン</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -601,6 +609,20 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
 #myRank.top{color:#ffe38a;border-color:rgba(242,193,78,.85)}
 .mp-pill .mp-face.pop{animation:mpFacePop .32s cubic-bezier(.2,1.5,.4,1)}
 @keyframes mpFacePop{0%{transform:scale(.82)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+
+#a2hs{margin:2px auto 0;max-width:30em;font-size:min(.74rem,3.2vw);color:#f3dc9b;background:rgba(7,12,23,.6);border:1px solid rgba(214,174,82,.45);border-radius:8px;padding:4px 10px;line-height:1.5}
+/* 縦向きで高さが少ない画面（iPhoneのSafariなど）：上下の余白をつめて、場・手札・取札に回す */
+@media (orientation:portrait) and (max-height:700px){
+  body.playing .table{gap:2px}
+  body.playing.multi .mp-pill{padding:2px 4px;gap:1px}
+  body.playing.multi .mp-pill .mp-top{font-size:.86em}
+  body.playing.multi .mp-pill .mp-face{width:1.45em;height:1.45em}
+  body.playing.multi .mp-cards{margin-top:1px;padding-block:2px}
+  body.playing .strip,body.playing.multi .strip{padding:2px 5px}
+  body.playing #hand{padding-top:2px}
+  #dock{gap:2px}#dock .btn{padding:2px 2px;font-size:min(.62rem,2.8vw)}#dock #menuBtn{font-size:.95rem;padding:1px 0}
+  body.playing header{padding-bottom:2px}
+}
 </style>
 </head>
 <body>
@@ -670,6 +692,7 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
     </fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
+    <p id="a2hs" hidden>📱 iPhoneは、下の「共有」ボタン →「ホーム画面に追加」で、<b>全画面で広く</b>遊べます</p>
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
@@ -1201,7 +1224,9 @@ function loadSave(){
   try{const d=JSON.parse(store.get("hana-save"));return d&&d.v===1&&d.G&&d.G.hands&&d.G.total?d:null;}catch(e){return null;}
 }
 const clearSave=()=>store.set("hana-save","");
-function showResume(){
+/* iPhoneのSafariで開いたとき（ホーム画面から開いていないとき）だけ、全画面で遊ぶ方法を案内する */
+function showA2hs(){const el=$("#a2hs");if(!el)return;const ios=/iPhone|iPod/.test(navigator.userAgent);const sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);el.hidden=!(ios&&!sa);}
+function showResume(){showA2hs();
   const d=loadSave(), b=$("#resumeBtn");b.parentElement.hidden=!d;
   if(d)b.textContent=d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
 }
