@@ -1288,6 +1288,8 @@ function isLightReachTarget(view,cardId){
 }
 
 /* 画面の大きさに合わせて札の幅を決める。場札は何枚でも2段(多いときは3段)に収める */
+/* 3〜4人の縦：場の上下に余白があるときは、その余白を使って手札と自分の取札を自動で少し大きくする */
+let fitBoost=1,fitPass=0,fitBase={hw:0,tw:0};
 function fit(){
   if($("#game")?.hidden!==false)return;
   const root=document.documentElement.style, w=$(".table").clientWidth, h=window.innerHeight;
@@ -1318,8 +1320,10 @@ function fit(){
     root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w*.45)/hn,h*.16,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
   }else{
-    root.setProperty("--hw",Math.floor(hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
-    root.setProperty("--tw",Math.floor(Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66)))+"px");
+    const hw0=hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)),tw0=Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66));
+    const bst=mp?fitBoost:1;fitBase={hw:hw0,tw:tw0};
+    root.setProperty("--hw",Math.floor(Math.min(hw0*bst,(w-2-dockW)/hn,66))+"px");
+    root.setProperty("--tw",Math.floor(Math.min(tw0*bst,70))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
       /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
@@ -1356,6 +1360,12 @@ function fit(){
   const colOrder=[];for(let k=0;k<half;k++){colOrder.push(half-k,half+2+k);}
   [...f.children].forEach((el,i)=>{const pos=i%(half*2);el.style.gridColumn=colOrder[pos];el.style.gridRow=Math.floor(i/(half*2))+1;});
   layoutMyTaken();
+  if(mp&&!land&&fitPass===0){
+    const base=1.6*(fitBase.hw+fitBase.tw);
+    const spare0=extraH+base*(fitBoost-1)-28; /* 大きくしない時の余白（少しは空けておく） */
+    const B=Math.min(1.18,Math.max(1,1+.6*spare0/base));
+    if(Math.abs(B-fitBoost)>.02){fitBoost=B;fitPass=1;try{fit();}finally{fitPass=0;}}
+  }else if(!(mp&&!land))fitBoost=1;
 }
 /* 自分の取札（3〜4人）：入る時は重ねない→入らない時は最大1/4まで重ねる→それでも入らない時は2段にする（必要なら小さく） */
 function layoutMyTaken(){
