@@ -626,6 +626,10 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
 /* 高さが少ない画面で一度だけ出す案内：相手の枠をタップすると取札を大きく見られる */
 #tapHint{position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,26em);background:rgba(20,17,15,.94);color:#ffe9ad;border:1px solid rgba(242,193,78,.8);border-radius:10px;padding:6px 12px;font-size:min(.8rem,3.4vw);font-weight:700;line-height:1.45;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.55);animation:tapHintIn .3s ease-out}
 @keyframes tapHintIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+
+.mp-pill .mp-face{position:relative;overflow:visible}
+.mp-pill .mp-face>.face{border-radius:4px;overflow:hidden}
+.mp-koi{position:absolute;right:-5px;bottom:-4px;z-index:2;min-width:1.05em;height:1.05em;border-radius:50%;background:#e8392b;color:#fff;font-size:.62em;font-weight:800;line-height:1.05em;text-align:center;box-shadow:0 0 0 1.5px #1a1410}
 </style>
 </head>
 <body>
@@ -1277,8 +1281,8 @@ function setMpMood(p,mood,dur=3200){
   clearTimeout(mpMoodT[p]);
   mpMood[p]={mood,until:mood==="normal"?0:Date.now()+dur};
   const slot=document.querySelector(`#mpBar .mp-pill[data-p="${p}"] .mp-face`);
-  if(slot){slot.replaceChildren(faceNode(G.names[p],mood));slot.classList.remove("pop");void slot.offsetWidth;if(mood!=="normal")slot.classList.add("pop");}
-  if(mood!=="normal")mpMoodT[p]=setTimeout(()=>{if(mpMood[p]&&Date.now()>=mpMood[p].until-50){mpMood[p]={mood:"normal",until:0};const s=document.querySelector(`#mpBar .mp-pill[data-p="${p}"] .mp-face`);if(s&&G&&G.names&&G.names[p])s.replaceChildren(faceNode(G.names[p],"normal"));}},dur);
+  if(slot){{const o=slot.querySelector(".face");if(o)o.replaceWith(faceNode(G.names[p],mood));else slot.prepend(faceNode(G.names[p],mood));}slot.classList.remove("pop");void slot.offsetWidth;if(mood!=="normal")slot.classList.add("pop");}
+  if(mood!=="normal")mpMoodT[p]=setTimeout(()=>{if(mpMood[p]&&Date.now()>=mpMood[p].until-50){mpMood[p]={mood:"normal",until:0};const s=document.querySelector(`#mpBar .mp-pill[data-p="${p}"] .mp-face`);if(s&&G&&G.names&&G.names[p]){const o=s.querySelector(".face");if(o)o.replaceWith(faceNode(G.names[p],"normal"));}}},dur);
 }
 function isLandView(){return window.innerWidth>window.innerHeight*1.15&&window.innerHeight<680;}
 function render(){
@@ -1296,9 +1300,9 @@ function render(){
       const pReach=!!reachText(pMine,pOpp)||pMine.filter(i=>CARDS[i].type==="T").length>=4||pMine.filter(i=>CARDS[i].type==="K").length>=9;
       const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"lt":"lb");
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
-      const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':""); /* リーチは文字を出さず、枠を赤く光らせて知らせる（名前を消さないため） */
-      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
-      b.querySelector(".mp-face").append(faceNode(G.names[p],curMpMood(p)));
+      const tags=""; /* 「こい」は顔写真の右下の小さな印にする（名前を切らないため）。親の表示はなし */ /* リーチは文字を出さず、枠を赤く光らせて知らせる（名前を消さないため） */
+      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face">${G.koi[p]?'<b class="mp-koi" aria-label="こいこい中">こ</b>':""}</span><span class="mp-nm">${G.names[p]}</span>${tags}${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
+      b.querySelector(".mp-face").prepend(faceNode(G.names[p],curMpMood(p)));
       const box=b.querySelector(".mp-cards");
       const imp=sortIds(G.taken[p].filter(i=>CARDS[i].type!=="K"));
       imp.forEach(i=>box.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""})));
