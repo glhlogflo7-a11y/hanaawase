@@ -525,21 +525,16 @@ body.multi #reachHint{bottom:auto;top:-13px}
 .mp-tag.reach{background:#ff5a47;color:#fff}
 #mpLog{position:absolute;left:50%;top:4px;transform:translateX(-50%);max-width:92%;padding:2px 9px;border-radius:999px;background:rgba(7,12,23,.76);border:1px solid rgba(214,174,82,.45);color:#ffe9ad;font-size:min(.7rem,2.8vw);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5}
 body.multi .strip.empty{display:flex;align-items:center;justify-content:center;min-height:30px;color:var(--muted);font-size:.76rem}
-/* 横向き（3〜4人）：CPUが卓を囲む。次の番の人が右、向かいが上、その次が左（反時計回り） */
-body.playing.multi.land .table{--sideW:clamp(118px,17vw,180px);display:grid;grid-template-columns:var(--sideW) minmax(0,1fr) auto var(--sideW);grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+/* 横向き（3〜4人）：場を広く使う。3人は左右に1人ずつ、4人は次の番の人が右、残りの2人は左に上下で並ぶ */
+body.playing.multi.land .table{--sideW:clamp(118px,17vw,180px);display:grid;grid-template-columns:var(--sideW) minmax(0,1fr) auto var(--sideW);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;gap:5px}
 body.playing.multi.land #mpBar{display:contents}
 body.playing.multi.land #mpBar .mp-arr{display:none}
 body.playing.multi.land .mp-pill{min-height:0;min-width:0;justify-content:flex-start;overflow:hidden}
 body.playing.multi.land .mp-pill.seat-l{grid-column:1;grid-row:1/3}
 body.playing.multi.land .mp-pill.seat-r{grid-column:4;grid-row:1/3}
-body.playing.multi.land .mp-pill.seat-t{grid-column:2/4;grid-row:1;flex-direction:row;align-items:center;gap:8px;padding:3px 6px}
-body.playing.multi.land .mp-pill.seat-t .mp-info{flex:none;display:flex;flex-direction:row;align-items:center;gap:10px}
-body.playing.multi.land .mp-pill.seat-t .mp-sub{gap:8px}
-body.playing.multi.land .mp-pill.seat-t .mp-cards{flex:1;flex-wrap:nowrap;overflow:hidden;margin-top:0;padding-block:2px;min-height:calc(var(--mptw,32px)*.58*1.6 + 4px)}
-body.playing.multi.land .mp-pill.seat-t .mp-cards .card{width:calc(var(--mptw,32px)*.58);margin-right:calc(var(--mptw,32px)*-.14)}
-body.playing.multi.land .mp-pill.seat-t .mp-face{width:1.4em;height:1.4em}
-body.playing.multi.land .felt{grid-column:2/4;grid-row:2;min-height:0}
-body.playing.multi.land.np3 .felt{grid-row:1/3}
+body.playing.multi.land .mp-pill.seat-lt{grid-column:1;grid-row:1}
+body.playing.multi.land .mp-pill.seat-lb{grid-column:1;grid-row:2}
+body.playing.multi.land .felt{grid-column:2/4;grid-row:1/3;min-height:0}
 body.playing.multi.land #myRow{grid-column:1/3;grid-row:3;align-self:end;min-width:0}
 body.playing.multi.land #myTaken{min-width:0}
 body.playing.multi.land #hand{grid-column:3/5;grid-row:3;align-self:end;justify-self:end;padding-top:0;min-height:0}
@@ -1198,7 +1193,7 @@ function render(){
       const p=(view+k)%np, b=document.createElement("button");
       const pMine=G.taken[p], pOpp=othersTaken(p);
       const pReach=!!reachText(pMine,pOpp)||pMine.filter(i=>CARDS[i].type==="T").length>=4||pMine.filter(i=>CARDS[i].type==="K").length>=9;
-      const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"t":"l");
+      const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"lt":"lb");
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
       const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':"")+(pReach?'<span class="mp-tag reach">リーチ</span>':"");
       b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}</div><div class="mp-sub"><span>${signed(G.total[p])}文</span><span>手${G.hands[p].length}</span></div></div><div class="mp-cards"></div>`;
@@ -1261,8 +1256,19 @@ function fit(){
     root.setProperty("--hw",Math.floor(Math.max(32,Math.min((w*.4)/hn,h*.15,56)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(28,Math.min(w*.054,h*.115,50)))+"px");
     let mw=Math.min(w*.06,h*.12,53);
-    const mc=document.querySelector("#mpBar .seat-l .mp-cards,#mpBar .seat-r .mp-cards");if(mc&&mc.clientWidth>40)mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*2));
-    root.setProperty("--mptw",Math.floor(Math.max(26,mw))+"px");
+    const mc=document.querySelector("#mpBar .seat-r .mp-cards");
+    if(mc&&mc.clientWidth>40){
+      let best=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*2));
+      /* 4人：左の2人は枠が半分の高さなので、取札が全部入る大きさにする */
+      const half=[...document.querySelectorAll("#mpBar .seat-lt,#mpBar .seat-lb")];
+      if(half.length&&G){
+        const cnt=Math.max(...half.map(x=>{const q=+x.dataset.p;return G.taken[q].filter(i=>CARDS[i].type!=="K").length+1;}));
+        const info=half[0].querySelector(".mp-info"),availH=half[0].clientHeight-(info?info.offsetHeight:30)-16;
+        for(let k=3;k<=12;k++){const s2=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const rows=Math.ceil(cnt/k);if(rows*(s2*1.6+3)<=availH||k===12){best=Math.min(best,s2);break;}}
+      }
+      mw=best;
+    }
+    root.setProperty("--mptw",Math.floor(Math.max(17,mw))+"px");
   }else if(land){
     root.setProperty("--hw",Math.floor(Math.max(36,Math.min(w/hn,h*.155,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
@@ -3265,12 +3271,10 @@ function mpSay(key,ctx,who){
   /* ふきだしは、しゃべったCPUの枠の「すぐ下」に出す（相手の取札をかくさない）。横並びの画面では枠の右に出す */
   const r=pill.getBoundingClientRect(),land=document.body.classList.contains("land");
   const W=Math.round(Math.min(innerWidth-16,land?220:Math.max(r.width+60,190)));
-  const seat=pill.classList.contains("seat-r")?"r":pill.classList.contains("seat-t")?"t":"l";
+  const onRight=pill.classList.contains("seat-r");
   let left,top;
-  if(land&&seat==="l"){left=r.right+4;top=r.top+4;}
-  else if(land&&seat==="r"){left=r.left-W-4;top=r.top+4;}
-  if(land&&seat!=="t"){const tp=document.querySelector("#mpBar .seat-t");if(tp)top=Math.max(top,tp.getBoundingClientRect().bottom+7);left=Math.max(4,left);}
-  else if(land){left=Math.min(Math.max(8,r.left+r.width/2-W/2),innerWidth-8-W);top=r.bottom+7;}
+  if(land&&onRight){left=Math.max(4,r.left-W-4);top=r.top+4;}
+  else if(land){left=r.right+4;top=r.top+4;}
   else{left=Math.min(Math.max(8,r.left),innerWidth-8-W);top=Math.max(...[...document.querySelectorAll("#mpBar .mp-pill")].map(x=>x.getBoundingClientRect().bottom),r.bottom)+7;}
   b.style.fontSize="";b.style.maxWidth="none";b.style.width=W+"px";b.style.left=Math.round(left)+"px";b.style.top=Math.round(top)+"px";
   if(top+b.offsetHeight>innerHeight-6)b.style.top=Math.max(4,Math.round(innerHeight-6-b.offsetHeight))+"px";
