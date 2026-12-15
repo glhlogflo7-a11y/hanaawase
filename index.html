@@ -523,7 +523,7 @@ body.multi #myTaken .slot .card{width:var(--mw,var(--tw));box-shadow:-2px 0 4px 
 body.multi #myTaken .kasu-cnt{flex:none}
 /* 手札がなくなったら、手札の場所をあけて場を広げる */
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
-body.multi #reachHint{bottom:auto;top:-13px}
+#reachHint{bottom:auto;top:-13px} /* 取札の枠の上のふちに出して、カスの札や数にかぶらないようにする */
 .mp-pill.danger{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.7),0 0 10px rgba(255,75,55,.35)}
 .mp-pill.turn.danger{border-color:var(--kin);box-shadow:0 0 0 1px var(--kin),0 0 12px rgba(255,107,87,.5)}
 .mp-tag.reach{background:#ff5a47;color:#fff}
