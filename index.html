@@ -380,6 +380,10 @@ body:not(.nolabel) #hand .card.hint:not(.sel){box-shadow:0 0 0 3px #ffe38a,0 0 1
 
 /* 連続チャンス中は画面を赤くする */
 body.rush{--ai-deep:#8f0d14;--ai:#a5161c;--line:rgba(255,224,150,.6);--muted:#ffd9c9}
+body.theme-urushi .felt{border-color:#9e7a2b;background:radial-gradient(circle at 22% 24%,rgba(255,220,120,.08) 0 1px,transparent 2px) 0 0/46px 46px,radial-gradient(circle at 74% 68%,rgba(255,220,120,.06) 0 1px,transparent 2px) 0 0/64px 64px,linear-gradient(180deg,#1c1a1d,#100f12);color:#f3e6c8}
+body.theme-sakura .felt{border-color:#5b372c;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.35),rgba(244,205,212,.22) 70%),#ecd6da repeating-linear-gradient(0deg,rgba(160,95,110,.08) 0 1px,transparent 1px 4px);color:#2d1a20}
+body.theme-momiji .felt{border-color:#4c1d12;background:radial-gradient(circle at 50% 40%,rgba(255,215,170,.16),rgba(92,28,14,.25) 85%),#b86f4c repeating-linear-gradient(0deg,rgba(70,22,10,.11) 0 1px,transparent 1px 4px);color:#24110b}
+body.theme-urushi #deckCount{color:#f5dea3;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 body.rush .felt{border-color:#4a0508;background-color:#d99a78}
 body.rush .strip{background:#a5161c}
 body.rush .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a}
@@ -473,6 +477,9 @@ body.mode3d #deckBack .card{box-shadow:0 2px 0 #1c2244,0 4px 0 #0e1124,0 6px 0 #
 .felt{transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s ease,border-color .35s ease}
 body.tilt3d .table{perspective:1050px;perspective-origin:50% 42%}
 body.tilt3d .felt{transform:rotateX(26deg) scale(.96);transform-origin:50% 62%;transform-style:preserve-3d;border:6px solid #4a1f1d;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,rgba(255,244,210,.26),rgba(20,10,6,.32) 85%),#c7b67c repeating-linear-gradient(0deg,rgba(70,54,20,.14) 0 1px,transparent 1px 4px);box-shadow:0 12px 0 #260f0e,0 24px 36px rgba(0,0,0,.72),inset 0 0 26px rgba(20,8,4,.36)}
+body.tilt3d.theme-urushi .felt{border-color:#a8822e;background:radial-gradient(ellipse at 50% 35%,rgba(255,225,140,.12),rgba(8,8,10,.78) 85%),#151417}
+body.tilt3d.theme-sakura .felt{border-color:#693d32;background:radial-gradient(ellipse at 50% 35%,rgba(255,245,248,.35),rgba(90,40,55,.22) 85%),#e8cfd4 repeating-linear-gradient(0deg,rgba(150,90,105,.08) 0 1px,transparent 1px 4px)}
+body.tilt3d.theme-momiji .felt{border-color:#582012;background:radial-gradient(ellipse at 50% 35%,rgba(255,210,160,.18),rgba(55,15,8,.36) 85%),#b26845 repeating-linear-gradient(0deg,rgba(70,22,10,.11) 0 1px,transparent 1px 4px)}
 body.tilt3d.rush .felt{border-color:#5a080c;background:radial-gradient(ellipse at 50% 35%,rgba(255,210,180,.22),rgba(40,4,4,.38) 85%),#d4906c repeating-linear-gradient(0deg,rgba(70,30,20,.14) 0 1px,transparent 1px 4px)}
 body.tilt3d #field .card{box-shadow:0 4px 0 #14110f,0 8px 14px rgba(0,0,0,.62);transform:translateZ(4px)}
 body.tilt3d #field .card.match{box-shadow:0 0 0 3px #fff,0 0 0 5px #1d4ed8,0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68);transform:translateZ(10px) translateY(-3px)}
@@ -693,15 +700,28 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
       <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
     </fieldset>
     <fieldset><legend>回数</legend>
-      <label class="opt"><input type="radio" name="rounds" value="1"><span>1回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
+      <label class="opt"><input type="radio" name="rounds" value="9"><span>9回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="12"><span>12回</span></label>
       <label class="opt" id="endlessOpt"><input type="radio" name="rounds" value="0"><span>勝ち抜き</span></label>
+      <label class="opt" id="goalOpt"><input type="radio" name="rounds" value="goal"><span>文数先取</span></label>
     </fieldset>
     <fieldset id="endlessOptSet" hidden><legend>勝ち抜き相手（500文開始）</legend>
       <label class="opt"><input type="radio" name="endlessopp" value="ladder" checked><span>順番に強くなる</span></label>
       <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
+    </fieldset>
+    <fieldset id="goalOptSet" hidden><legend>目標文数（先に到達で勝ち）</legend>
+      <label class="opt"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
+    </fieldset>
+    <fieldset id="tableThemeSet"><legend>卓のテーマ</legend>
+      <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span>畳（標準）</span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span>黒漆×金</span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="sakura"><span>桜の縁側</span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span>紅葉の茶室</span></label>
     </fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
@@ -1260,7 +1280,7 @@ function maybeTapHint(mp){
 }
 function showResume(){showA2hs();
   const d=loadSave(), b=$("#resumeBtn");b.parentElement.hidden=!d;
-  if(d)b.textContent=d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
+  if(d)b.textContent=d.G.goal>0?`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}戦目・目標${d.G.goal}文）`:d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
 }
 const ABORT=Symbol("abort");
 async function wait(ms){const n=gameNo;await new Promise(r=>setTimeout(r,ms*SPEED));if(n!==gameNo)throw ABORT;}
@@ -1301,7 +1321,7 @@ function render(){
   if(document.body.classList.contains("playing"))dockSync();
   sakuraSync();if(!G||!G.hands)return;
   const np=G.np||2, view=G.view, opp=(view+1)%np;
-  $("#roundInfo").innerHTML=(G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
+  $("#roundInfo").innerHTML=(G.goal>0?`${G.round}戦・目標${G.goal}文`:G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
   const mp=isMulti();document.body.classList.toggle("multi",mp);document.body.classList.toggle("np3",mp&&np===3);
   $("#oppRow").hidden=mp; $("#mpBar").hidden=!mp;
   if(mp){
@@ -2585,7 +2605,7 @@ async function playMatch(saved){
   let mid=saved==="turn";
   const first=!saved?1:saved==="between"?G.round+1:G.round;
   const LADDER=["なごみ","たくや","あつし","ようへい","彦アザ"];
-  for(G.round=first;G.endless||G.round<=G.rounds;G.round++){
+  for(G.round=first;G.endless||G.goal>0||G.round<=G.rounds;G.round++){
     if(!mid&&G.endless&&G.endlessOpp==="ladder"){
       const nextOpp=LADDER[Math.min(G.round-1,LADDER.length-1)];
       if(G.names[1]!==nextOpp){
@@ -3729,18 +3749,20 @@ async function endRound(){
       tr("役の文",G.taken.map(t=>yakuPoints(t)))+
       tr("役",y.map(yl=>yl.map(v=>v.name).join("<br>")||"なし"))+
       tr("今回の文",s.map(v=>signed(v)+"文"))+tr("通算",G.total.map(v=>signed(v)+"文"))+`</table>`;
-    const last=G.round>=G.rounds;
+    const last=G.goal>0?Math.max(...G.total)>=G.goal:G.round>=G.rounds;
     if(last)clearSave();else saveGame("between");
     const big=`<div class="bigscore">${G.names.map((nm,i)=>`<div class="${winner===i?"win":""}"><b>${nm}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
     let mq="";if(winner!==null){const who=winner>0?winner:1+Math.floor(Math.random()*(G.np-1));sayWho=who;let t="";try{t=lineOf(winner>0?"win":"lose",{gain:Math.abs(s[winner]||0)});}finally{sayWho=1;}
       if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>charVoice(G.names[who],t),300);}}
-    await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${mq}<p>${G.round}/${G.rounds}回戦の結果${double?"（こいこい返し2倍あり）":""}</p>${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
+    const multiRoundLbl=G.goal>0?`${G.round}戦目の結果（目標 ${G.goal}文）`:`${G.round}/${G.rounds}回戦の結果`;
+    await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${mq}<p>${multiRoundLbl}${double?"（こいこい返し2倍あり）":""}</p>${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":"次の回へ",true]]);
     if(last){
       SFX.clap();
       const order=[...Array(np).keys()].sort((a,b)=>G.total[b]-G.total[a]);
       const topT=G.total[order[0]], topW=order.filter(i=>G.total[i]===topT);
       const rankHtml=order.map((i,r)=>`<p style="margin:2px 0;font-weight:${r===0?700:400}">${r+1}位：${G.names[i]}（${signed(G.total[i])}文）</p>`).join("");
-      const again=await sheet(`<h2>${topW.length>1?"勝負は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${rankHtml}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+      const goalSub=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
+      const again=await sheet(`<h2>${topW.length>1?"勝負は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${goalSub}${rankHtml}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
       again?(G.mode==="cpu3"?startCpuMulti(3):G.mode==="cpu4"?startCpuMulti(4):start()):toMenu();
       throw ABORT;
     }
@@ -3769,7 +3791,7 @@ async function endRound(){
     render();
   }
   if(G.endless)G.bank+=s[0];
-  const last=G.endless?(G.bank<=0):(G.round>=G.rounds);
+  const last=G.goal>0?(Math.max(...G.total)>=G.goal):(G.endless?(G.bank<=0):(G.round>=G.rounds));
   if(G.endless){
     const cleared=G.bank>0?G.round:Math.max(0,G.round-1);
     const bestE=+store.get("hana-endless-best")||0;
@@ -3779,7 +3801,7 @@ async function endRound(){
   const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>${G.endless&&i===0?`持ち文 ${G.bank}文`:`通算 ${signed(G.total[i])}文`}</small></div>`).join("")}</div>`;
   const ladderNext=G.endless&&!last&&G.endlessOpp==="ladder"?` ／ 次戦：${["なごみ","たくや","あつし","ようへい","彦アザ"][Math.min(G.round,4)]}`:"";
   const endlessLine=G.endless?`<p style="color:#ffe38a;font-weight:700">残り持ち文：${G.bank}文（${signed(s[0])}文）${ladderNext}</p>`:"";
-  const roundTitle=G.endless?`勝ち抜き ${G.round}戦目の結果`:`${G.round}/${G.rounds}回戦の結果`;
+  const roundTitle=G.goal>0?`${G.round}戦目の結果（目標 ${G.goal}文）`:G.endless?`勝ち抜き ${G.round}戦目の結果`:`${G.round}/${G.rounds}回戦の結果`;
   await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner,{gain:Math.abs(s[0])}):""}<p>${roundTitle}${double?"（こいこい返しで2倍）":""}</p>${endlessLine}${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":(G.endless?"次の戦へ":"次の回へ"),true]]);
   if(last)resetRush();
   if(last){
@@ -3792,7 +3814,8 @@ async function endRound(){
       throw ABORT;
     }
     const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにドキドキモード</p>`:"";
-    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+    const goalNote=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
+    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
     again?start():toMenu();
     throw ABORT;
   }
@@ -3824,13 +3847,30 @@ try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"
 function setFace(){const o=$("#oppFace");o.hidden=!(G&&G.mode==="cpu");if(!o.hidden)o.innerHTML=faceSVG(G.names[1]);$("#say").classList.remove("on");}
 let gameMode=store.get("hana-mode")==="pvp"?"pvp":"cpu";
 let cpuLevel=store.get("hana-level")==="easy"?"easy":"normal";
+const TABLE_THEMES={tatami:"畳（標準）",urushi:"黒漆×金",sakura:"桜の縁側",momiji:"紅葉の茶室"};
+let tableTheme=TABLE_THEMES[store.get("hana-table")]?store.get("hana-table"):"tatami";
+function setTableTheme(t){
+  tableTheme=TABLE_THEMES[t]?t:"tatami";
+  store.set("hana-table",tableTheme);
+  document.body.classList.remove("theme-tatami","theme-urushi","theme-sakura","theme-momiji");
+  if(tableTheme!=="tatami")document.body.classList.add("theme-"+tableTheme);
+  const r=document.querySelector(`input[name=tabletheme][value="${tableTheme}"]`);if(r)r.checked=true;
+}
+setTableTheme(tableTheme);
+document.querySelectorAll("input[name=tabletheme]").forEach(r=>r.addEventListener("change",()=>{setTableTheme(r.value);SFX.select();}));
+{const gv=store.get("hana-goal");const gr=document.querySelector(`input[name=goalpts][value="${["100","200","300","500"].includes(gv)?gv:"300"}"]`);if(gr)gr.checked=true;}
+document.querySelectorAll("input[name=goalpts]").forEach(r=>r.addEventListener("change",()=>{store.set("hana-goal",r.value);SFX.select();}));
 function syncMenuOpts(){
   const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
   $("#npSet").hidden=net;$("#mpNote").hidden=!mpm;
-  const isCpuMode=gameMode==="cpu"&&!net&&!mpm, isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder";
+  const isCpuMode=gameMode==="cpu"&&!net&&!mpm;
   $("#endlessOpt").hidden=!isCpuMode;
+  $("#goalOpt").hidden=net;
   if(!isCpuMode&&choice("rounds")==="0"){const r3=document.querySelector("input[name=rounds][value=\"3\"]");if(r3)r3.checked=true;}
+  if(net&&choice("rounds")==="goal"){const r3=document.querySelector("input[name=rounds][value=\"3\"]");if(r3)r3.checked=true;}
+  const isEnd=isCpuMode&&choice("rounds")==="0", isLad=isEnd&&choice("endlessopp")==="ladder", isGoal=!net&&choice("rounds")==="goal";
   $("#endlessOptSet").hidden=!isEnd;
+  $("#goalOptSet").hidden=!isGoal;
   $("#charSet").hidden=!isCpuMode||isLad;
   $("#pstyleSet").hidden=!(isCpuMode||mpm);
   $("#cpuSet").hidden=!(isCpuMode||mpm);
@@ -3845,11 +3885,11 @@ document.querySelectorAll("input[name=play],input[name=np]").forEach(r=>r.addEve
 syncMenuOpts();
 function start(){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
-  const mode=gameMode, rds=+choice("rounds"), endless=mode==="cpu"&&rds===0;
+  const mode=gameMode, rv=choice("rounds"), isGoal=rv==="goal", goal=isGoal?(+choice("goalpts")||300):0, rds=isGoal?9999:(+rv), endless=!isGoal&&mode==="cpu"&&rds===0;
   const eOpp=endless?choice("endlessopp"):"fixed";
   const opp=endless&&eOpp==="ladder"?"なごみ":choice("char");
   const dokiP=(CHARS[opp]&&CHARS[opp].doki!=null)?CHARS[opp].doki:.4;
-  G={mode,level:cpuLevel,paceMode:mode==="cpu"?((choice("pstyle")==="real"||choice("pstyle")==="gachi")?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:endless?9999:rds,endless,endlessOpp:eOpp,bank:endless?500:0,names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
+  G={mode,level:cpuLevel,paceMode:mode==="cpu"?((choice("pstyle")==="real"||choice("pstyle")==="gachi")?"real":(Math.random()<dokiP?"doki":"real")):"doki",rounds:endless||isGoal?9999:rds,goal,endless,endlessOpp:eOpp,bank:endless?500:0,names:mode==="cpu"?["あなた",opp]:["プレイヤー1","プレイヤー2"],total:[0,0]};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -3901,12 +3941,12 @@ $("#startBtn").onclick=()=>{
 };
 function startCpuMulti(np){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
-  const rds=+choice("rounds")||3;
+  const rv=choice("rounds"), isGoal=rv==="goal", goal=isGoal?(+choice("goalpts")||300):0, rds=isGoal?9999:(+rv||3);
   const pool=["なごみ","たくや","あつし","ようへい","彦アザ"];
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const names=["あなた",...pool.slice(0,np-1)];
   const ps=choice("pstyle"), pace=(ps==="real"||ps==="gachi")?"real":"doki";
-  G={mode:"cpu"+np,np,level:cpuLevel,paceMode:pace,rounds:rds,endless:false,names,total:Array(np).fill(0)};
+  G={mode:"cpu"+np,np,level:cpuLevel,paceMode:pace,rounds:rds,goal,endless:false,names,total:Array(np).fill(0)};
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
   $("#menu").hidden=true;$("#game").hidden=false;$("#quitBtn").hidden=false;$("#pileBtn").hidden=false;
@@ -4055,7 +4095,11 @@ function openSettings(){
   const vb=document.createElement("button");vb.className="btn";vb.textContent=VOICE_LABEL[voiceMode];
   vb.onclick=()=>{const ks=["beep","speak","off"];setVoiceMode(ks[(ks.indexOf(voiceMode)+1)%3]);vb.textContent=VOICE_LABEL[voiceMode];SFX.select();
     if(voiceMode==="speak")speakLine((G&&G.names&&G.names[1])||"なごみ","しゃべる声にしたぜ");};
-  row.append(sb,tb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"),vb);
+  const thb=document.createElement("button");thb.className="btn";
+  const syncTh=()=>{thb.textContent=`卓: ${TABLE_THEMES[tableTheme]}`;};
+  thb.onclick=()=>{const ks=Object.keys(TABLE_THEMES);setTableTheme(ks[(ks.indexOf(tableTheme)+1)%ks.length]);SFX.select();syncTh();};
+  syncTh();
+  row.append(sb,tb,thb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"),vb);
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
