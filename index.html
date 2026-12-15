@@ -1318,8 +1318,9 @@ function fit(){
     root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w*.45)/hn,h*.16,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
   }else{
-    root.setProperty("--hw",Math.floor(hk*Math.max(42,Math.min((w-2-dockW)/hn,h*(mp?.102:.175),mp?58:180)))+"px");
-    root.setProperty("--tw",Math.floor(Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66)))+"px");
+    /* 3〜4人の縦：手札は画面の幅に合わせて大きく（360pxで約47px、430pxで約56px）。自分の取札は高さが少ない画面では低めに */
+    root.setProperty("--hw",Math.floor(mp?Math.max(42,Math.min((w-2-dockW)/hn,h*.102,w*.14)):Math.max(42,Math.min((w-2-dockW)/hn,h*.175,180)))+"px");
+    root.setProperty("--tw",Math.floor(mp?Math.max(36,Math.min(w*.118,h*.072,58)):Math.max(25,Math.min(w*.102,h*.056,66)))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
       /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
@@ -1345,7 +1346,7 @@ function fit(){
     const size=Math.min(wSize,hSize);
     if(size>fw){fw=size;half=hf;}
   }
-  fw=Math.floor(Math.min(fw*(mp?1:.95),mp?155:190));
+  fw=Math.floor(Math.min(fw*(mp?1:.95),mp?(land?155:w*.17):190)); /* 3〜4人の縦：場の札は画面の幅の約17%まで */
   const usedRows=Math.max(2,Math.ceil(n/(half*2)));
   const extraH=Math.max(0,f.clientHeight-fw*1.6*usedRows-8);
   const rowGap=Math.round(Math.min(34,Math.max(fgap,extraH/(usedRows+1.6))));
