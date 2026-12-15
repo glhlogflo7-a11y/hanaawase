@@ -623,6 +623,9 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
   #dock{gap:2px}#dock .btn{padding:2px 2px;font-size:min(.62rem,2.8vw)}#dock #menuBtn{font-size:.95rem;padding:1px 0}
   body.playing header{padding-bottom:2px}
 }
+/* 高さが少ない画面で一度だけ出す案内：相手の枠をタップすると取札を大きく見られる */
+#tapHint{position:fixed;left:50%;transform:translateX(-50%);z-index:45;max-width:min(92vw,26em);background:rgba(20,17,15,.94);color:#ffe9ad;border:1px solid rgba(242,193,78,.8);border-radius:10px;padding:6px 12px;font-size:min(.8rem,3.4vw);font-weight:700;line-height:1.45;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.55);animation:tapHintIn .3s ease-out}
+@keyframes tapHintIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -1226,6 +1229,18 @@ function loadSave(){
 const clearSave=()=>store.set("hana-save","");
 /* iPhoneのSafariで開いたとき（ホーム画面から開いていないとき）だけ、全画面で遊ぶ方法を案内する */
 function showA2hs(){const el=$("#a2hs");if(!el)return;const ios=/iPhone|iPod/.test(navigator.userAgent);const sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);el.hidden=!(ios&&!sa);}
+function maybeTapHint(mp){
+  try{if(localStorage.getItem("hana-taphint"))return;}catch(e){return;}
+  if($("#tapHint")||document.querySelector(".overlay")||!document.body.classList.contains("playing"))return;
+  if(!(window.innerHeight<=700&&window.innerHeight>window.innerWidth))return; /* 縦向きで高さが少ない画面だけ */
+  const target=mp?$("#mpBar"):$("#oppTaken");if(!target||target.hidden)return;
+  try{localStorage.setItem("hana-taphint","1");}catch(e){}
+  const r=target.getBoundingClientRect(),t=document.createElement("div");t.id="tapHint";t.setAttribute("role","status");
+  t.textContent=mp?"👆 CPUの枠をタップすると、取札を大きく見られるよ":"👆 相手の取札をタップすると、大きく見られるよ";
+  t.style.top=Math.round(r.bottom+6)+"px";document.body.append(t);
+  const close=()=>{t.remove();document.removeEventListener("pointerdown",close,true);};
+  setTimeout(()=>document.addEventListener("pointerdown",close,true),300);setTimeout(close,5200);
+}
 function showResume(){showA2hs();
   const d=loadSave(), b=$("#resumeBtn");b.parentElement.hidden=!d;
   if(d)b.textContent=d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
@@ -1315,6 +1330,7 @@ function render(){
   /* 3〜4人：自分の順位と、トップ（自分が1位なら2位）との点差を小さく出す */
   const rk=$("#myRank");if(rk){rk.hidden=!mp;if(mp){const me=G.total[view],others=G.total.filter((v,i)=>i!==view),rank=1+others.filter(v=>v>me).length,mx=Math.max(...others);
     rk.textContent=G.total.every(v=>v===me)?"全員同点":rank===1?`1位（2位と+${me-mx}文）`:`${rank}位（トップと${me-Math.max(...G.total)}文）`;rk.classList.toggle("top",rank===1&&me>mx);}}
+  maybeTapHint(mp);
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   layoutMyTaken();fit();
