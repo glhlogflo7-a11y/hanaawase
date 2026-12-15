@@ -267,6 +267,25 @@ body.t4 #charSet .opt span svg.face,body.t4 #charSet .opt span .face{width:min(1
 body.t4 .fan{height:64px}body.t4 .fan .card{width:36px}body.t4 #menu{gap:2px}body.t4 #menu fieldset legend{margin-bottom:2px;font-size:.72rem}body.t4 .btn.primary{padding:7px 20px;font-size:.9rem}body.t4 #menu .btn{padding:4px 10px;font-size:.78rem}
 @media (max-height:560px){.fan{height:72px}.fan .card{width:40px;margin:0 -4px}.opt span svg.face,.opt span .face{width:30px;height:32px}}
 #menu fieldset legend{margin-bottom:min(6px,.6vh)}
+/* 開始画面：項目名を左、ボタンを右に並べて短くする */
+#menu fieldset.row{display:grid;grid-template-columns:3.6em minmax(0,1fr);align-items:center;column-gap:6px}
+#menu fieldset.row[hidden]{display:none}
+#menu fieldset.row>legend{float:left;width:auto;margin:0!important;padding:0;text-align:right;font-size:.74rem;letter-spacing:.04em;line-height:1.2;white-space:nowrap}
+#menu fieldset.row>.opts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;min-width:0}
+#menu fieldset.row .opt span{padding-inline:min(11px,2.4vw)!important;white-space:nowrap;font-size:min(.95rem,3.6vw)}#menu fieldset.row{grid-template-columns:3em minmax(0,1fr)}
+#menu fieldset.row>legend{font-size:min(.74rem,3.1vw)}
+#menu #roundSet>.opts{flex-wrap:nowrap;gap:4px}#menu #roundSet .opt{flex:1 1 auto;min-width:0}#menu #roundSet .opt span{padding-inline:2px!important;font-size:min(.95rem,3.6vw)}
+#playSet .opt span{min-width:0!important;font-size:min(1rem,4vw)!important;padding-inline:14px}#npSet .opt span{min-width:56px}
+#tableThemeSet .opts{align-items:center;gap:10px}
+#tableThemeSet .opt span.chip{width:34px;height:34px;padding:0!important;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+#tableThemeSet .opt input:checked+span.chip{border-color:var(--kinari);box-shadow:0 0 0 2px var(--kin),inset 0 0 0 2px rgba(0,0,0,.25)}
+.chip-tatami{background:#b9a96a repeating-linear-gradient(90deg,rgba(80,70,30,.18) 0 1px,transparent 1px 4px)!important}
+.chip-urushi{background:radial-gradient(circle at 35% 35%,#e3b24a 0 3px,transparent 4px),#141215!important}
+.chip-sakura{background:radial-gradient(circle at 50% 50%,#fff 0 3px,#f2b8c6 4px 7px,transparent 8px),#ecd6da!important}
+.chip-momiji{background:radial-gradient(circle at 50% 50%,#d6452a 0 5px,transparent 6px),#b86f4c!important}
+#themeName{font-size:.8rem;color:var(--kin);white-space:nowrap}
+body.t3 #tableThemeSet .opt span.chip,body.t4 #tableThemeSet .opt span.chip{width:28px;height:28px}
+
 .nolabel #field .card.hint::after{display:none}
 body:not(.nolabel) #field .card.hint:not(.match){box-shadow:0 0 0 3px #ffe38a,0 0 14px 5px rgba(255,214,90,.9);animation:blink .8s ease-in-out infinite alternate}
 .card.pop{animation:pop .35s ease-out}
@@ -669,15 +688,15 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
   <main id="menu">
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
-    <fieldset id="playSet"><legend>遊び方</legend>
+    <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
-    </fieldset>
-    <fieldset id="npSet"><legend>人数（あなたも入れて）</legend>
+    </div></fieldset>
+    <fieldset id="npSet" class="row"><legend>人数</legend><div class="opts">
       <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
       <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
       <label class="opt"><input type="radio" name="np" value="4"><span>4人</span></label>
-    </fieldset>
+    </div></fieldset>
     <p id="mpNote" class="mp-note" hidden>対戦相手は毎回ランダムに決まります</p>
     <fieldset id="charSet"><legend>対戦相手</legend>
       <label class="opt"><input type="radio" name="char" value="なごみ" checked><span><i class="fc" data-n="なごみ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="なごみ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">なごみ</text></svg><small>光札好き</small><em class="stars" aria-label="強さ星1">★☆☆☆☆</em></span></label>
@@ -686,43 +705,43 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
       <label class="opt"><input type="radio" name="char" value="ようへい"><span><i class="fc" data-n="ようへい"></i><svg class="nm" viewBox="0 0 60 18" aria-label="ようへい" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="56" lengthAdjust="spacingAndGlyphs" fill="currentColor">ようへい</text></svg><small>攻め</small><em class="stars" aria-label="強さ星4">★★★★☆</em></span></label>
       <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
     </fieldset>
-    <fieldset id="styleSet"><legend>札の絵柄</legend>
+    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
-    </fieldset>
-    <fieldset id="pstyleSet"><legend>対局スタイル</legend>
+    </div></fieldset>
+    <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
-    </fieldset>
-    <fieldset id="cpuSet"><legend>CPUの強さ</legend>
+    </div></fieldset>
+    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
       <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
       <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
-    </fieldset>
-    <fieldset><legend>回数</legend>
+    </div></fieldset>
+    <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="9"><span>9回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="12"><span>12回</span></label>
       <label class="opt" id="endlessOpt"><input type="radio" name="rounds" value="0"><span>勝ち抜き</span></label>
-      <label class="opt" id="goalOpt"><input type="radio" name="rounds" value="goal"><span>文数先取</span></label>
-    </fieldset>
-    <fieldset id="endlessOptSet" hidden><legend>勝ち抜き相手（500文開始）</legend>
+      <label class="opt" id="goalOpt"><input type="radio" name="rounds" value="goal"><span>先取</span></label>
+    </div></fieldset>
+    <fieldset id="endlessOptSet" class="row" hidden><legend>相手</legend><div class="opts">
       <label class="opt"><input type="radio" name="endlessopp" value="ladder" checked><span>順番に強くなる</span></label>
       <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
-    </fieldset>
-    <fieldset id="goalOptSet" hidden><legend>目標文数（先に到達で勝ち）</legend>
+    </div></fieldset>
+    <fieldset id="goalOptSet" class="row" hidden><legend>目標</legend><div class="opts">
       <label class="opt" id="goal100"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
-    </fieldset>
-    <fieldset id="tableThemeSet"><legend>卓のテーマ</legend>
-      <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span>畳（標準）</span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span>黒漆×金</span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="sakura"><span>桜の縁側</span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span>紅葉の茶室</span></label>
-    </fieldset>
+    </div></fieldset>
+    <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
+      <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span class="chip chip-urushi" title="黒漆×金" aria-label="黒漆×金"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="sakura"><span class="chip chip-sakura" title="桜の縁側" aria-label="桜の縁側"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label><small id="themeName">畳（標準）</small>
+    </div></fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
     <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
@@ -3855,6 +3874,7 @@ function setTableTheme(t){
   document.body.classList.remove("theme-tatami","theme-urushi","theme-sakura","theme-momiji");
   if(tableTheme!=="tatami")document.body.classList.add("theme-"+tableTheme);
   const r=document.querySelector(`input[name=tabletheme][value="${tableTheme}"]`);if(r)r.checked=true;
+  const tn=document.querySelector("#themeName");if(tn)tn.textContent=TABLE_THEMES[tableTheme];
 }
 setTableTheme(tableTheme);
 document.querySelectorAll("input[name=tabletheme]").forEach(r=>r.addEventListener("change",()=>{setTableTheme(r.value);SFX.select();}));
