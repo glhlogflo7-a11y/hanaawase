@@ -633,6 +633,9 @@ body.playing.land:not(.multi) #stampBar{grid-column:1/-1;grid-row:4}
 
 /* 2人対戦：手札は重ねずに並べる */
 body.playing:not(.multi) #hand .card+.card{margin-left:3px}
+
+#installBtn{margin:2px auto 0;display:block;border-color:rgba(214,174,82,.7);color:#ffe9ad;background:rgba(7,12,23,.6);font-size:min(.82rem,3.5vw);padding:6px 14px}
+#installBtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -702,6 +705,7 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
     </fieldset>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
+    <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
     <p id="a2hs" hidden>📱 iPhoneは、下の「共有」ボタン →「ホーム画面に追加」で、<b>全画面で広く</b>遊べます</p>
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
@@ -1235,6 +1239,11 @@ function loadSave(){
 }
 const clearSave=()=>store.set("hana-save","");
 /* iPhoneのSafariで開いたとき（ホーム画面から開いていないとき）だけ、全画面で遊ぶ方法を案内する */
+/* Android（Chrome）：「ホーム画面に追加」ボタン。Chromeが追加できると知らせてくれたときだけ出す */
+let installEv=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;const b=$("#installBtn");if(b)b.hidden=false;});
+window.addEventListener("appinstalled",()=>{installEv=null;const b=$("#installBtn");if(b)b.hidden=true;});
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 function showA2hs(){const el=$("#a2hs");if(!el)return;const ios=/iPhone|iPod/.test(navigator.userAgent);const sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);el.hidden=!(ios&&!sa);}
 function maybeTapHint(mp){
   try{if(localStorage.getItem("hana-taphint"))return;}catch(e){return;}
@@ -4157,6 +4166,7 @@ $("#menuBtn").onclick=()=>{
   document.body.append(o);o.querySelector(".row .btn")?.focus();
 };
 
+$("#installBtn").onclick=async()=>{if(!installEv)return;const e=installEv;installEv=null;$("#installBtn").hidden=true;try{await e.prompt();await e.userChoice;}catch(x){}};
 $("#paceBtn").onclick=()=>{const keys=Object.keys(PACE);setPace(keys[(keys.indexOf(pace)+1)%keys.length]);SFX.select();};
 document.querySelectorAll("input[name=pace]").forEach(r=>r.onchange=()=>setPace(r.value));
 /* 自動モード（CPU戦だけ）: あなたの番も、演出のボタンも、自動で進める。最後の結果の画面で止まる */
