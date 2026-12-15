@@ -501,8 +501,8 @@ body.tilt3d #hand button.card:not(:disabled):hover{transform:translateY(-10px) s
 .mp-cards{display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;margin-top:2px;padding:3px calc(4px + var(--mptw,32px)*var(--mpov,.25)) 3px 4px;border-radius:4px;background:rgba(5,10,20,.62);min-height:calc(var(--mptw,32px)*1.6 + 6px)}
 .mp-cards .card{width:var(--mptw,32px);height:auto;aspect-ratio:5/8;border-radius:3px;border-width:1px;flex:none;margin-right:calc(var(--mptw,32px)*var(--mpov,.25)*-1);box-shadow:-2px 0 4px rgba(0,0,0,.6)}
 /* 3〜4人：カスの数は名前の下の行に出す（札の段を増やさない） */
-.mp-sub .mp-k{color:#f3dc9b;font-weight:700}
-.mp-sub .mp-k.done{color:var(--kin)}
+.mp-top .mp-k{margin-left:auto;flex:none;font-size:min(.68rem,2.7vw);color:#f3dc9b;font-weight:700}
+.mp-top .mp-k.done{color:var(--kin)}
 .mp-kasu.none{margin:auto;color:var(--muted);background:none;border:0}
 #mpSay{position:fixed;z-index:70;left:0;top:0;background:#fffbea;color:#2a2116;border:1.5px solid #d6ae52;border-radius:10px;padding:4px 7px 5px;font-size:.8rem;line-height:1.3;box-sizing:border-box;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
 #mpSay.on{opacity:1;transform:none}
@@ -1238,7 +1238,7 @@ function render(){
       const seat=np===3?(k===1?"r":"l"):(k===1?"r":k===2?"lt":"lb");
       b.type="button";b.className="mp-pill seat-"+seat+(G.turn===p?" turn":"")+(pReach?" danger":"")+(mpTalk.p===p&&Date.now()<mpTalk.until?" talk":"");b.dataset.p=String(p);
       const tags=(G.koi[p]?'<span class="mp-tag">こい</span>':"")+(pReach?'<span class="mp-tag reach">リーチ</span>':"");
-      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}</div><div class="mp-sub"><span>${signed(G.total[p])}文</span><span>手${G.hands[p].length}</span>${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
+      b.innerHTML=`<div class="mp-info"><div class="mp-top"><span class="mp-face"></span><span class="mp-nm">${G.names[p]}${G.dealer===p?"(親)":""}</span>${tags}${(()=>{const kc=G.taken[p].filter(i=>CARDS[i].type==="K").length;return `<span class="mp-k${kc>=10?" done":""}">カス${kc}</span>`;})()}</div></div><div class="mp-cards"></div>`;
       b.querySelector(".mp-face").append(faceNode(G.names[p]));
       const box=b.querySelector(".mp-cards");
       const imp=sortIds(G.taken[p].filter(i=>CARDS[i].type!=="K"));
@@ -1311,7 +1311,7 @@ function fit(){
       }
       mw=best;
     }
-    root.setProperty("--mptw",Math.floor(Math.max(17,mw))+"px");
+    root.setProperty("--mptw",Math.floor(Math.max(17,mw))+"px");root.setProperty("--mpov",".25");
   }else if(land){
     root.setProperty("--hw",Math.floor(Math.max(36,Math.min((w*.45)/hn,h*.16,82)))+"px");
     root.setProperty("--tw",Math.floor(Math.max(22,Math.min(w*.062,h*.072,42)))+"px");
@@ -1320,8 +1320,10 @@ function fit(){
     root.setProperty("--tw",Math.floor(Math.max(mp?36:25,Math.min(w*(mp?.14:.102),h*(mp?.082:.056),66)))+"px");
     if(mp){const np=G.np||4;let mw=Math.min(w/(np===3?6.4:8.3),h*.08,55);
       /* 相手の取札：1/4ずつ重ねて、1段に3枚(3人なら4枚)入る大きさにする */
-      const mc=document.querySelector("#mpBar .mp-cards");if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));}
-      root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");}
+      /* 文・手の行をなくしたぶん、札を約1割大きくして、少し多めに重ねて同じ枚数を1段に入れる */
+      const mc=document.querySelector("#mpBar .mp-cards");let ov=.25;
+      if(mc&&mc.clientWidth>40){const k=np===3?4:3;mw=Math.min(mw,(mc.clientWidth-9)/(1.25+.75*(k-1)));const big=mw*1.09;ov=Math.min(.42,Math.max(.25,((1+(k-1))-(mc.clientWidth-9)/big)/(k-1)+0.001));mw=big;}
+      root.setProperty("--mptw",Math.floor(Math.max(30,mw))+"px");root.setProperty("--mpov",ov.toFixed(3));}
   }
   const hd=$("header");hd.classList.remove("tight");if(hd.offsetHeight>($("#quitBtn").offsetHeight||20)*1.7)hd.classList.add("tight");
   const f=$("#field"), n=Math.max(8,G&&G.field?G.field.length:8);
@@ -1395,7 +1397,16 @@ function renderStrip(el,p){
     }
     el.append(row);return;
   }
-  for(const types of ["HT","SK"]){
+  /* 2人対戦の相手の取札：1段に収まるときは、札を大きくして1段で並べる（枠の高さは変えない） */
+  el.style.removeProperty("--tw");let groups=["HT","SK"];
+  if(el.id==="oppTaken"&&ids.length){
+    const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||40;
+    const big=(2*(tw*1.6+4)+1-4)/1.6,W=el.clientWidth-18;
+    const nk=ids.filter(i=>CARDS[i].type!=="K").length,kc=ids.length-nk,sets=["H","T","S","K"].filter(t=>ids.some(i=>CARDS[i].type===t)).length;
+    const need=nk*big*.5+(kc?big*(1+.3*(kc-1)):0)+8*(sets-1);
+    if(W>60&&need<=W){el.style.setProperty("--tw",big.toFixed(1)+"px");groups=["HTSK"];}
+  }
+  for(const types of groups){
     const row=document.createElement("div");row.className="line";
     for(const t of types){
       const list=sortIds(ids.filter(i=>CARDS[i].type===t));
