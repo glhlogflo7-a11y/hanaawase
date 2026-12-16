@@ -599,8 +599,12 @@ body:not(.multi) #myTaken .line.one .set>.slot:last-of-type{flex:0 0 var(--tw1)}
 body:not(.multi) #myTaken .line.one .slot .card{width:var(--tw1)}
 body:not(.multi) #myTaken .set.kasu .slot{flex-basis:calc(var(--tw1,var(--tw)) * .4)}
 body:not(.multi) #myTaken .line.one .set.kasu .slot:last-of-type{flex:0 0 var(--tw1)}
-body:not(.multi) #myTaken.dense .set.tan .slot{flex-basis:calc(var(--tw1,var(--tw)) * .4)}
-body:not(.multi) #myTaken.dense .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
+/* 自分の短冊は、取札の枠に入りきらないときに自動で重ねる（光・タネより先に短冊が重なる） */
+body:not(.multi) #myTaken .set.tan{flex-shrink:6}
+body:not(.multi) #myTaken .set.kasu{flex:0 0 auto;width:calc(var(--tw1,var(--tw)) * (1 + .4 * (var(--n,1) - 1)) + 2px)} /* カスの段は縮めない（はみ出さないように、短冊のほうを重ねる） */
+body:not(.multi) #myTaken .set.kasu .slot{flex-shrink:0}
+body:not(.multi) #myTaken .set.tan .slot{flex-shrink:4}
+body:not(.multi) #myTaken .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
 body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
 #oppTaken .kasu-cnt.opp-kasu.in-row{position:static;margin-left:auto;align-self:center} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
 body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
@@ -1689,7 +1693,7 @@ function renderStrip(el,p){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||parseFloat(getComputedStyle(el).getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const types=["H","T","S","K"].filter(x=>ids.some(i=>CARDS[i].type===x)),kc=ids.filter(i=>CARDS[i].type==="K").length;
     const dense=ids.length>=10;el.classList.toggle("dense",dense); /* 取札が多くなってきたら短冊も少し重ねる */
-    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?1+.4*(n-1):x==="S"&&dense?1+.4*(n-1):1+.55*(n-1));},0);
+    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?1+.4*(n-1):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
     if(W>60&&fitW>=t*1.08){
       const big=Math.min((H-4)/1.6,fitW);el.style.setProperty("--tw1",big.toFixed(1)+"px");
@@ -1698,7 +1702,7 @@ function renderStrip(el,p){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
         list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
-        if(x==="K"){const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
+        if(x==="K"){set.style.setProperty("--n",list.length);const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
         row.append(set);
       }
       el.append(row);return;
@@ -1710,7 +1714,7 @@ function renderStrip(el,p){
       const list=sortIds(ids.filter(i=>CARDS[i].type===t));
       const set=document.createElement("div");set.className="set"+(t==="K"?" kasu":t==="S"?" tan":"");
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
-      if(list.length){if(t==="K"){const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
+      if(list.length){if(t==="K"){set.style.setProperty("--n",list.length);const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
     }
     el.append(row);
   }
