@@ -587,8 +587,9 @@ body.multi #myTaken .kasu-cnt{flex:none}
 /* 手札がなくなったら、手札の場所をあけて場を広げる */
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px}
-#oppTaken .kasu-cnt.opp-kasu{position:static;margin-left:auto;align-self:center;white-space:nowrap;font-size:.78rem;padding:4px 9px}
-body:not(.multi) #reachHint{top:6px;right:8px} /* 2人戦：取札の枠の中の右上（場札の枠にかからない）。3〜4人戦は順位といっしょに上のふち */
+#oppTaken{position:relative}
+#oppTaken .kasu-cnt.opp-kasu{position:absolute;top:4px;right:5px;bottom:auto;white-space:nowrap;font-size:.72rem;padding:3px 8px;z-index:4} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
+body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
 /* 札の裏：卓のテーマに合わせた色 */
 body.theme-urushi{--bk1:#16110f;--bk2:#b98b2f}
 body.theme-sakura{--bk1:#8c3d55;--bk2:#5f2438}
@@ -1636,7 +1637,7 @@ function renderStrip(el,p){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const imp=ids.filter(i=>CARDS[i].type!=="K"),kc=ids.length-imp.length;
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
-    const W=el.clientWidth-18-(kc?78:0);
+    const W=el.clientWidth-18-(kc?24:0);
     let big=(H-4)/1.6,one=true;
     if(imp.length>1&&W>40){const fitW=(W-8*(sets-1))/((imp.length-sets)*.62+sets);if(fitW<t*1.25)one=false;else big=Math.min(big,fitW);} /* 重なりは4割まで */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
