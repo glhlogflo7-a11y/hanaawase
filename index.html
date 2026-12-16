@@ -589,7 +589,8 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px}
 #oppTaken{position:relative}
 #oppTaken .kasu-cnt.opp-kasu{position:absolute;top:3px;right:4px;bottom:auto;white-space:nowrap;font-size:.6rem;padding:2px 6px;z-index:4;background:rgba(16,20,32,.5);border-color:rgba(214,174,82,.45)} /* 半透明：札にかぶっても下が見える */
-#oppTaken .line{gap:4px} /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
+#oppTaken .line{gap:4px;transition:height .3s ease}
+body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
 #oppTaken .kasu-cnt.opp-kasu.in-row{position:static;margin-left:auto;align-self:center} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
 body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
 /* 札の裏：卓のテーマに合わせた色 */
@@ -1455,7 +1456,7 @@ function isLightReachTarget(view,cardId){
 
 /* 画面の大きさに合わせて札の幅を決める。場札は何枚でも2段(多いときは3段)に収める */
 /* 3〜4人の縦：場の上下に余白があるときは、その余白を使って手札と自分の取札を自動で少し大きくする */
-let fitCpuCap={key:"",cap:1.35},fitMyBoost=1,fitHandUse=0,fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0,fitCpuBoost=1,fitCpuBase={w:0,rows:1};
+let fitCpuCap={key:"",cap:1.35},fitOppBoost=1,oppGrowCap=1,fitMyBoost=1,fitHandUse=0,fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0,fitCpuBoost=1,fitCpuBase={w:0,rows:1};
 function fit(){
   if($("#game")?.hidden!==false)return;
   const root=document.documentElement.style, w=$(".table").clientWidth, h=window.innerHeight;
@@ -1559,18 +1560,24 @@ function fit(){
       Bt=Math.min(1.12,Math.max(1,1+.6*S/tB));left1=S-tB*(Bt-1);
     }
     const Bc=mp&&B>=1.179&&cpuBase>0?Math.min(roomy&&G&&G.np!==3?Math.max(1.15,fitCpuCap.cap):1.15,Math.max(1,1+.6*left1/cpuBase)):1;
-    if(!mp){ /* 2人：余白は①手札（手札が減ってきたとき）②自分の取札の順に使う */
-      const tBase=1.6*2*fitBase.tw,S=extraH+fitHandUse+tBase*(fitMyBoost-1)-28;
+    let Bo=1;
+    if(!mp){ /* 2人：余白は①手札（手札が減ってきたとき）②自分の取札 ③相手の取札（札が5枚以下のときだけ）の順に使う */
+      const oEl=$("#oppTaken"),oBase=oEl?oEl.offsetHeight/fitOppBoost:0;
+      const tBase=1.6*2*fitBase.tw,S=extraH+fitHandUse+tBase*(fitMyBoost-1)+oBase*(fitOppBoost-1)-28;
       const grow=1.6*Math.max(0,Math.min(fitBase.hw*B,fitLastFw||999)-fitBase.hw)*(fitHandUse>0||B>1?1:0);
-      Bt=Math.min(1.2,Math.max(1,1+.6*(S-Math.min(grow,1.6*fitBase.hw*.15))/tBase));
+      const S2=S-Math.min(grow,1.6*fitBase.hw*.15);
+      Bt=Math.min(1.2,Math.max(1,1+.6*S2/tBase));
+      const oi=G&&G.taken?((G.view||0)+1)%(G.np||2):1,nImp=G&&G.taken&&G.taken[oi]?G.taken[oi].filter(i=>CARDS[i].type!=="K").length:0;
+      if(oBase>20&&Bt>=1.19&&nImp<=5&&oppGrowCap>1.03)Bo=Math.min(oppGrowCap,Math.max(1,1+.6*(S2-tBase*(Bt-1))/oBase));
     }
-    if(Math.abs(B-fitBoost)>.02||Math.abs(Bc-fitCpuBoost)>.02||Math.abs(Bt-fitMyBoost)>.02){
+    if(Math.abs(B-fitBoost)>.02||Math.abs(Bc-fitCpuBoost)>.02||Math.abs(Bt-fitMyBoost)>.02||Math.abs(Bo-fitOppBoost)>.02){
+      if(!mp&&Math.abs(Bo-fitOppBoost)>.02&&G&&G.taken){fitOppBoost=Bo;renderStrip($("#oppTaken"),((G.view||0)+1)%(G.np||2));}
       const wq=q=>{const c=document.querySelector(q);return c?c.getBoundingClientRect().width:0;},pm=mp?wq("#myTaken .card"):0,pc=mp?wq("#mpBar .mp-cards .card"):0;
       fitBoost=B;fitCpuBoost=Bc;fitMyBoost=Bt;fitPass=1;try{fit();}finally{fitPass=0;}
       while(mp&&fitCpuBoost>1.151&&cpuRows()>rowsC){fitCpuBoost=Math.max(1.15,fitCpuBoost-.05);fitCpuCap.cap=fitCpuBoost;fitPass=1;try{fit();}finally{fitPass=0;}}
       if(mp)takenGrowAnim(pm,pc);
     }
-  }else if(land){fitBoost=1;fitCpuBoost=1;fitMyBoost=1;$("#myTaken").style.removeProperty("--tw");}
+  }else if(land){fitBoost=1;fitCpuBoost=1;fitMyBoost=1;fitOppBoost=1;$("#myTaken").style.removeProperty("--tw");}
 }
 /* 自分の取札（3〜4人）：入る時は重ねない→入らない時は最大1/4まで重ねる→それでも入らない時は2段にする（必要なら小さく） */
 /* 3〜4人：取札の大きさが変わったら、0.3秒でなめらかに変える */
@@ -1636,12 +1643,16 @@ function renderStrip(el,p){
   /* 2人対戦の相手の取札：カスは絵を出さず「カス n/10」の数字だけ。
      入るときは光・タネ・短冊を1段で大きく（枠の高さは2段のときと同じ）。札が多いときは2段（光タネ／短冊＋カスの数）にする */
   if(el.id==="oppTaken"){
-    const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const imp=ids.filter(i=>CARDS[i].type!=="K"),kc=ids.length-imp.length;
+    /* 札が5枚以下：場札の空きに合わせて枠を高く（fitOppBoost、最大1.25倍）／6枚以上：顔写真を細くして横はばを札に */
+    const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=(2*(t*1.6+4)+1)*(imp.length<=5?fitOppBoost:1);
+    $("#oppRow")?.classList.toggle("many",imp.length>=6);
+    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(2*(t*1.6+4)+1+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=(H-4)/1.6,one=true;
-    if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else big=Math.min(big,fitW);} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
+    let big=(H-4)/1.6,one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
+    else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set";
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});return set;};
