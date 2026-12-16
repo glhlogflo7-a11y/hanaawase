@@ -81,6 +81,11 @@ button.card:disabled{cursor:default;color:inherit}
 .card.dim{opacity:.45}
 #menu .title{white-space:nowrap;line-height:1.1}#menu .title small.sub{display:block;font-size:.42em;letter-spacing:.3em;color:var(--kin);margin-top:.15em}
 body.playing header #labelBtn,body.playing header #muteBtn,body.playing header #bgmBtn,body.playing header #fullBtn{display:none}
+/* 2人戦の上のバー：対局スタイル・CPU・速度・3D版・斜め3Dは「設定」にまとめる。設定とおわるは半透明で目立たせない */
+body.playing:not(.multi) header #modeBtn,body.playing:not(.multi) header #cpuBtn,body.playing:not(.multi) header #paceBtn,body.playing:not(.multi) header #styleBtn,body.playing:not(.multi) header #tiltBtn{display:none}
+body.playing:not(.multi) header #setBtn,body.playing:not(.multi) header #quitBtn,body.playing:not(.multi) header #stampBtn{opacity:.5;transition:opacity .2s}
+body.playing:not(.multi) header #setBtn:active,body.playing:not(.multi) header #quitBtn:active,body.playing:not(.multi) header #stampBtn:active{opacity:1}
+body.playing:not(.multi) header #roundInfo{opacity:.7}
 body.playing .wrap{padding-top:max(2px,env(safe-area-inset-top,0px));padding-bottom:max(2px,env(safe-area-inset-bottom,0px))}
 body.playing header{padding-top:0;padding-bottom:3px;gap:4px;justify-content:flex-end}
 body.playing #game{padding-top:2px}
