@@ -594,7 +594,7 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #oppTaken .line{gap:4px;transition:height .3s ease}
 #oppTaken .slot{position:relative}
 #oppTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 重なって見えない札も種類がわかる（半透明） */
-#oppTaken .kasu-cnt.opp-kasu.under{position:static;display:block;width:max-content;margin:2px auto 0;font-size:.6rem;padding:2px 8px}
+#oppTaken .kasu-cnt.opp-kasu.under{position:absolute;top:auto;bottom:3px;right:4px;font-size:.6rem;padding:2px 6px;background:rgba(16,20,32,.42);border-color:rgba(214,174,82,.4)} /* じゃまにならない右下のすみ・半透明 */
 /* 2人戦の自分の取札：1段のときは札を大きく（--tw1）・カスは少し多めに重ねる */
 body:not(.multi) #myTaken .line.one{gap:4px}
 body:not(.multi) #myTaken .line.one .slot{flex:0 1 calc(var(--tw1) + 2px)}
@@ -1586,7 +1586,7 @@ function fit(){
       const tBase=1.6*2*fitBase.tw,S=extraH+fitHandUse+tBase*(fitMyBoost-1)+oBase*(fitOppBoost-1)-28;
       const grow=1.6*Math.max(0,Math.min(fitBase.hw*B,fitLastFw||999)-fitBase.hw)*(fitHandUse>0||B>1?1:0);
       const S2=S-Math.min(grow,1.6*fitBase.hw*.15);
-      Bt=Math.min(1.8,Math.max(1,1+.6*S2/tBase)); /* 場札の空きは自分の取札だけに使う（最大1.8倍・手札の9割まで）。相手の枠は高くしない */
+      Bt=1; /* 場札の空きは自分の取札だけに使う（最大1.8倍・手札の9割まで）。相手の枠は高くしない */
       const oi=G&&G.taken?((G.view||0)+1)%(G.np||2):1,nImp=G&&G.taken&&G.taken[oi]?G.taken[oi].filter(i=>CARDS[i].type!=="K").length:0;
       if(false&&oBase>20&&Bt>=1.29&&nImp<=5&&oppGrowCap>1.03)Bo=Math.min(oppGrowCap,Math.max(1,1+.6*(S2-tBase*(Bt-1))/oBase));
     }
@@ -1634,6 +1634,9 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
 /* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
+/* 2人戦の取札の大きさは固定（自分＝場札の約1.15倍、相手＝約1倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
+function takenFixed(){return Math.min(document.documentElement.clientWidth*.174,innerHeight*.08);}
+function lockStripH(el,big){const cs=getComputedStyle(el),pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);el.style.minHeight=(big*1.6+6+(cs.boxSizing==="border-box"?pad:0)).toFixed(1)+"px";}
 function takenMax(f=1){return Math.max(36,(fitLastFw||70)*f);}
 function renderStrip(el,p){
   const ids=G.taken[p];
@@ -1673,8 +1676,8 @@ function renderStrip(el,p){
     {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(2*(t*1.6+4)+1+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=Math.min((H-(kc?22:4))/1.6,takenMax(.85)),one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
-    if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
+    let big=takenFixed(),one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set";
@@ -1682,7 +1685,7 @@ function renderStrip(el,p){
     const badge=()=>{const b=document.createElement("span");b.className="kasu-cnt opp-kasu"+(kc>=10?" done":"");b.textContent=`カス ${kc}/10`;return b;};
     if(one){
       el.style.setProperty("--tw",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line";row.style.height=(kc?Math.min(H-18,big*1.6+6):H).toFixed(1)+"px";
+      const row=document.createElement("div");row.className="line";row.style.height=(big*1.6+6).toFixed(1)+"px";lockStripH(el,big);
       ["H","T","S"].forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
       el.append(row);
       if(kc){const b=badge();b.classList.add("under");el.append(b);} /* カスの数は取札の下（半透明） */
@@ -1703,9 +1706,9 @@ function renderStrip(el,p){
     const dense=ids.length>=10;el.classList.toggle("dense",dense); /* 取札が多くなってきたら短冊も少し重ねる */
     const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?(n>=7?1.3:1+.4*(n-1)):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
-    if(W>60&&fitW>=t*1.08){
-      const big=Math.min((H-4)/1.6,fitW,takenMax(1.15));el.style.setProperty("--tw1",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line one";row.style.height=(Math.min(H,big*1.6+6)).toFixed(1)+"px"; /* 横はばで大きさが決まるときは、枠を札の高さまで低くして場札に回す */
+    if(true){
+      const big=takenFixed()*1.15;lockStripH(el,big);el.style.setProperty("--tw1",big.toFixed(1)+"px");
+      const row=document.createElement("div");row.className="line one";row.style.height=(big*1.6+6).toFixed(1)+"px"; /* 横はばで大きさが決まるときは、枠を札の高さまで低くして場札に回す */
       for(const x of types){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
