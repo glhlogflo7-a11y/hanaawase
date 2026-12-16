@@ -298,6 +298,8 @@ body.playing header{gap:4px;flex-wrap:wrap;justify-content:flex-end;padding-bott
 body.playing header h1{font-size:1rem;letter-spacing:.08em;white-space:nowrap}
 body.playing header .btn{padding:3px 3px;flex:0 1 auto;font-size:.68rem;white-space:nowrap}
 body.playing header.tight{gap:2px}body.playing header.tight .btn{font-size:.56rem;padding:2px 2px;letter-spacing:0}body.playing header.tight #roundInfo{font-size:.6rem}
+header.tight2{gap:1px}
+header.tight2 .btn{font-size:.5rem;padding:2px 1px}
 @media (max-width:400px){body.playing header{gap:3px}body.playing #roundInfo{font-size:.62rem}}
 @media (max-width:340px){body.playing #roundInfo{display:none}}
 body.playing #roundInfo{white-space:nowrap;font-size:.72rem}
@@ -597,6 +599,8 @@ body:not(.multi) #myTaken .line.one .set>.slot:last-of-type{flex:0 0 var(--tw1)}
 body:not(.multi) #myTaken .line.one .slot .card{width:var(--tw1)}
 body:not(.multi) #myTaken .set.kasu .slot{flex-basis:calc(var(--tw1,var(--tw)) * .4)}
 body:not(.multi) #myTaken .line.one .set.kasu .slot:last-of-type{flex:0 0 var(--tw1)}
+body:not(.multi) #myTaken.dense .set.tan .slot{flex-basis:calc(var(--tw1,var(--tw)) * .4)}
+body:not(.multi) #myTaken.dense .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
 body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
 #oppTaken .kasu-cnt.opp-kasu.in-row{position:static;margin-left:auto;align-self:center} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
 body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
@@ -725,7 +729,7 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
     <button class="btn" id="paceBtn"></button>
     <button class="btn" id="fullBtn" hidden>全画面</button>
     <button class="btn" id="styleBtn" aria-pressed="false">3D版</button>
-    <button class="btn" id="tiltBtn" aria-pressed="false">斜め3D視点</button>
+    <button class="btn" id="tiltBtn" aria-pressed="false" aria-label="斜め3D視点">斜め3D</button>
     <button class="btn" id="setBtn">設定</button>
     <button class="btn" id="stampBtn" hidden>スタンプ</button>
     <button class="btn" id="quitBtn" hidden>おわる</button>
@@ -1517,7 +1521,7 @@ function fit(){
         const n=box.querySelectorAll(".card").length;pl.style.removeProperty("--mpov");
         if(Math.ceil(n/k0)>2){const k2=Math.ceil(n/2),rr=(box.clientWidth-9)/tw2;pl.style.setProperty("--mpov",Math.min(.8,Math.max(ov,(k2-rr)/(k2-1)+.01)).toFixed(3));}});}
   }
-  const hd=$("header");hd.classList.remove("tight");if(hd.offsetHeight>($("#quitBtn").offsetHeight||20)*1.7)hd.classList.add("tight");
+  const hd=$("header");hd.classList.remove("tight","tight2");const hb=()=>hd.offsetHeight>($("#quitBtn").offsetHeight||20)*1.7;if(hb()){hd.classList.add("tight");if(hb())hd.classList.add("tight2");} /* 上のボタンは1行に収める（入らないときは文字とすき間を小さく） */
   const f=$("#field"), n=Math.max(8,G&&G.field?G.field.length:8);
   const fgap=w<600?3:5;f.style.gap=fgap+"px";
   /* 真ん中の列は山札用に空け、場札を左右に分けて並べる */
@@ -1573,7 +1577,7 @@ function fit(){
       const tBase=1.6*2*fitBase.tw,S=extraH+fitHandUse+tBase*(fitMyBoost-1)+oBase*(fitOppBoost-1)-28;
       const grow=1.6*Math.max(0,Math.min(fitBase.hw*B,fitLastFw||999)-fitBase.hw)*(fitHandUse>0||B>1?1:0);
       const S2=S-Math.min(grow,1.6*fitBase.hw*.15);
-      Bt=Math.min(1.3,Math.max(1,1+.6*S2/tBase)); /* 場札の空きは自分の取札だけに使う（最大1.3倍）。相手の枠は高くしない */
+      Bt=Math.min(1.8,Math.max(1,1+.6*S2/tBase)); /* 場札の空きは自分の取札だけに使う（最大1.8倍・手札の9割まで）。相手の枠は高くしない */
       const oi=G&&G.taken?((G.view||0)+1)%(G.np||2):1,nImp=G&&G.taken&&G.taken[oi]?G.taken[oi].filter(i=>CARDS[i].type!=="K").length:0;
       if(false&&oBase>20&&Bt>=1.29&&nImp<=5&&oppGrowCap>1.03)Bo=Math.min(oppGrowCap,Math.max(1,1+.6*(S2-tBase*(Bt-1))/oBase));
     }
@@ -1581,6 +1585,7 @@ function fit(){
       if(!mp&&Math.abs(Bo-fitOppBoost)>.02&&G&&G.taken){fitOppBoost=Bo;renderStrip($("#oppTaken"),((G.view||0)+1)%(G.np||2));}
       const wq=q=>{const c=document.querySelector(q);return c?c.getBoundingClientRect().width:0;},pm=mp?wq("#myTaken .card"):0,pc=mp?wq("#mpBar .mp-cards .card"):0;
       fitBoost=B;fitCpuBoost=Bc;fitMyBoost=Bt;fitPass=1;try{fit();}finally{fitPass=0;}
+      if(!mp&&G&&G.taken){renderStrip($("#myTaken"),G.view||0);} /* 自分の取札の大きさが変わったら、1段か2段かを選び直す */
       while(mp&&fitCpuBoost>1.151&&cpuRows()>rowsC){fitCpuBoost=Math.max(1.15,fitCpuBoost-.05);fitCpuCap.cap=fitCpuBoost;fitPass=1;try{fit();}finally{fitPass=0;}}
       if(mp)takenGrowAnim(pm,pc);
     }
@@ -1642,7 +1647,7 @@ function renderStrip(el,p){
     el.append(row);return;
   }
   /* 2人対戦の相手の取札：1段に収まるときは、札を大きくして1段で並べる（枠の高さは変えない） */
-  el.style.removeProperty("--tw");let groups=["HT","SK"];
+  if(!(el.id==="myTaken"&&!isMulti()))el.style.removeProperty("--tw");let groups=["HT","SK"];
   if(el.id==="oppTaken"){
     const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||40;
     el.style.setProperty("--tw",(tw*.968).toFixed(1)+"px"); /* 相手の取札（×0.968。前の×0.88より1割大きく） */
@@ -1679,18 +1684,19 @@ function renderStrip(el,p){
     return;
   }
   /* 2人対戦の自分の取札：入るときは1段で大きく（枠の高さは2段のときと同じ）。カスは少し多めに重ねる。入らないときは2段 */
-  if(el.id==="myTaken")el.style.removeProperty("--tw1");
+  if(el.id==="myTaken"){el.style.removeProperty("--tw1");el.classList.toggle("dense",!isMulti()&&ids.length>=10);}
   if(el.id==="myTaken"&&!isMulti()&&ids.length){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||parseFloat(getComputedStyle(el).getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const types=["H","T","S","K"].filter(x=>ids.some(i=>CARDS[i].type===x)),kc=ids.filter(i=>CARDS[i].type==="K").length;
-    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?1+.4*(n-1):1+.55*(n-1));},0);
+    const dense=ids.length>=10;el.classList.toggle("dense",dense); /* 取札が多くなってきたら短冊も少し重ねる */
+    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?1+.4*(n-1):x==="S"&&dense?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
     if(W>60&&fitW>=t*1.08){
       const big=Math.min((H-4)/1.6,fitW);el.style.setProperty("--tw1",big.toFixed(1)+"px");
       const row=document.createElement("div");row.className="line one";row.style.height=(Math.min(H,big*1.6+6)).toFixed(1)+"px"; /* 横はばで大きさが決まるときは、枠を札の高さまで低くして場札に回す */
       for(const x of types){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
-        const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":"");
+        const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
         list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
         if(x==="K"){const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
         row.append(set);
@@ -1702,7 +1708,7 @@ function renderStrip(el,p){
     const row=document.createElement("div");row.className="line";
     for(const t of types){
       const list=sortIds(ids.filter(i=>CARDS[i].type===t));
-      const set=document.createElement("div");set.className="set"+(t==="K"?" kasu":"");
+      const set=document.createElement("div");set.className="set"+(t==="K"?" kasu":t==="S"?" tan":"");
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
       if(list.length){if(t==="K"){const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
     }
@@ -4601,7 +4607,7 @@ function syncTilt(){
   const on=tilt3d;
   document.body.classList.toggle("tilt3d",on);
   const b=$("#tiltBtn");
-  if(b){b.textContent=on?"通常視点":"斜め3D視点";b.setAttribute("aria-pressed",String(on));}
+  if(b){b.textContent=on?"通常":"斜め3D";b.setAttribute("aria-pressed",String(on));}
 }
 function setCardStyle(st){
   cardStyle=st==="3d"?"3d":"classic";
