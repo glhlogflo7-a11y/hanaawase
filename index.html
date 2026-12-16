@@ -1409,7 +1409,7 @@ let fitMyBoost=1,fitHandUse=0,fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw
 function fit(){
   if($("#game")?.hidden!==false)return;
   const root=document.documentElement.style, w=$(".table").clientWidth, h=window.innerHeight;
-  const hgap=0;$("#hand").style.gap="0px";
+  $("#hand").style.gap="0px";
   const hn=G?handN():HAND, mp=isMulti(), land=window.innerWidth>window.innerHeight*1.15&&window.innerHeight<680;
   document.body.classList.toggle("land",land);
   /* 4人のときは自分の手札を少し小さくする */
@@ -2943,8 +2943,6 @@ function detectReach(p,took){
   }
   return null;
 }
-const isBlockingTake=(taker,took)=>!!detectBlock(taker,took);
-const justReachedTake=(p,took)=>!!detectReach(p,took);
 async function resolveCard(p,card,target,isFlip=false){
   const m=matches(card);
   if(isCpu(p)&&!isFlip)G.cpuMissThisTurn=false;
