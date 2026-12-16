@@ -595,8 +595,6 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #oppTaken .slot{position:relative}
 #oppTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 重なって見えない札も種類がわかる（半透明） */
 #oppTaken .kasu-cnt.opp-kasu.under{position:absolute;top:auto;bottom:3px;right:4px;font-size:.6rem;padding:2px 6px;background:rgba(16,20,32,.42);border-color:rgba(214,174,82,.4)} /* じゃまにならない右下のすみ・半透明 */
-.set.kasu.numonly{display:flex;align-items:center}
-.set.kasu.numonly .kasu-cnt{position:static;font-size:.72rem;padding:4px 8px}
 /* 2人戦の自分の取札：1段のときは札を大きく（--tw1）・カスは少し多めに重ねる */
 body:not(.multi) #myTaken .line.one{gap:4px}
 body:not(.multi) #myTaken .line.one .slot{flex:0 1 calc(var(--tw1) + 2px)}
@@ -608,6 +606,8 @@ body:not(.multi) #myTaken .line.one .set.kasu .slot:last-of-type{flex:0 0 var(--
 body:not(.multi) #myTaken .set.tan{flex-shrink:6}
 body:not(.multi) #myTaken .set.kasu{flex:0 0 auto;width:calc(var(--tw1,var(--tw)) * (1 + .4 * (var(--n,1) - 1)) + 2px)} /* カスの段は縮めない（はみ出さないように、短冊のほうを重ねる） */
 body:not(.multi) #myTaken .set.kasu .slot{flex-shrink:0}
+.set.kasu.numonly{display:flex;align-items:center}
+.set.kasu.numonly .kasu-cnt{position:static;font-size:.72rem;padding:4px 8px}
 body:not(.multi) #myTaken .set.tan .slot{flex-shrink:4}
 body:not(.multi) #myTaken .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
 body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
@@ -1512,8 +1512,9 @@ function fit(){
     /* 手札を多めに大きくし、自分の取札は手札より大きくしない（場＞手札＞自分の取札＞相手の取札） */
     /* 2人対戦：手札が減ってきたら、場の余白に合わせて手札だけ大きくする（重ねない） */
     const hcnt=Math.max(3,G&&G.hands&&G.hands[G.view]?G.hands[G.view].length:hn);
-    const hwB=mp?Math.min(hw0*Math.min(1.3,1+(bst-1)*1.6)*(G&&G.np===3?Math.min(1.15,hn/hcnt):1),(w-2-dockW)/(G&&G.np===3?hcnt:hn),G&&G.np===3&&fitLastFw?fitLastFw*.9:99,66):Math.max(hw0,Math.min(hw0*bst,(w-2-3*(hcnt-1))/hcnt,fitLastFw||999));
+    const hwB=mp?Math.min(hw0*Math.min(1.3,1+(bst-1)*1.6)*(G&&G.np===3?Math.min(1.15,hn/hcnt):1),(w-2-dockW)/(G&&G.np===3?hcnt:hn),G&&G.np===3&&fitLastFw?fitLastFw*.9:99,66):Math.max(hw0,Math.min((w-2-3*(hcnt-1))/hcnt,fitLastFw||hw0)); /* 2人：手札は場札と同じ大きさまで（入るだけ大きく） */
     fitHandUse=mp?0:1.6*(hwB-hw0); /* 場の札より大きくしない */
+    if(!mp&&fitLastFw)$("#hand").style.minHeight=Math.ceil(fitLastFw*1.6+4)+"px";else $("#hand").style.removeProperty("min-height"); /* 手札の段の高さは場札の高さで固定（手札が減っても画面がゆれない） */
     root.setProperty("--hw",Math.floor(hwB)+"px");
     root.setProperty("--tw",Math.floor(mp?Math.min(tw0*bst,hwB*.9,70):tw0)+"px");
     /* 2人対戦：自分の取札も、場の余白に合わせて少し大きくする（相手の取札は変えない） */
@@ -1586,7 +1587,7 @@ function fit(){
       const tBase=1.6*2*fitBase.tw,S=extraH+fitHandUse+tBase*(fitMyBoost-1)+oBase*(fitOppBoost-1)-28;
       const grow=1.6*Math.max(0,Math.min(fitBase.hw*B,fitLastFw||999)-fitBase.hw)*(fitHandUse>0||B>1?1:0);
       const S2=S-Math.min(grow,1.6*fitBase.hw*.15);
-      Bt=Math.min(1.8,Math.max(1,1+.6*S2/tBase)); /* 場札の空きは自分の取札だけに使う（最大1.8倍・手札の9割まで）。相手の枠は高くしない */
+      Bt=1; /* 場札の空きは自分の取札だけに使う（最大1.8倍・手札の9割まで）。相手の枠は高くしない */
       const oi=G&&G.taken?((G.view||0)+1)%(G.np||2):1,nImp=G&&G.taken&&G.taken[oi]?G.taken[oi].filter(i=>CARDS[i].type!=="K").length:0;
       if(false&&oBase>20&&Bt>=1.29&&nImp<=5&&oppGrowCap>1.03)Bo=Math.min(oppGrowCap,Math.max(1,1+.6*(S2-tBase*(Bt-1))/oBase));
     }
@@ -1633,6 +1634,11 @@ window.addEventListener("orientationchange",()=>setTimeout(fit,120));
 if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
+/* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
+/* 2人戦の大きさのバランス：手札＝場札 ＞ 自分の取札（場札の0.8倍）＞ 相手の取札（0.7倍）。取札は固定（自分＝0.8倍、相手＝0.7倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
+function takenFixed(){return Math.min(document.documentElement.clientWidth*.174,innerHeight*.08);}
+function lockStripH(el,big,rows=1){const cs=getComputedStyle(el),pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);el.style.minHeight=(rows*(big*1.6+6)+(rows-1)*1+(cs.boxSizing==="border-box"?pad:0)).toFixed(1)+"px";}
+function takenMax(f=1){return Math.max(36,(fitLastFw||70)*f);}
 function renderStrip(el,p){
   const ids=G.taken[p];
   el.className="strip"+(G.turn===p?" turn-now":"")+(isMulti()&&!ids.length?" empty":"");
@@ -1668,11 +1674,11 @@ function renderStrip(el,p){
     /* 札が5枚以下：場札の空きに合わせて枠を高く（fitOppBoost、最大1.25倍）／6枚以上：顔写真を細くして横はばを札に */
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=(2*(t*1.6+4)+1)*(imp.length<=5?fitOppBoost:1);
     $("#oppRow")?.classList.toggle("many",imp.length>=6);
-    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(2*(t*1.6+4)+1+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
+    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.7*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=(H-4)/1.6,one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
-    if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
+    let big=takenFixed()*.7,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;} /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set";
@@ -1680,12 +1686,14 @@ function renderStrip(el,p){
     const badge=()=>{const b=document.createElement("span");b.className="kasu-cnt opp-kasu"+(kc>=10?" done":"");b.textContent=`カス ${kc}/10`;return b;};
     if(one){
       el.style.setProperty("--tw",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line";row.style.height=H.toFixed(1)+"px";
+      const row=document.createElement("div");row.className="line";row.style.height=(big*1.6+6).toFixed(1)+"px";lockStripH(el,big);
       ["H","T","S"].forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
-      el.append(row);if(kc){const b=badge();b.classList.add("under");el.append(b);} /* カスの数は右下のすみ（半透明） */
+      el.append(row);
+      if(kc){const b=badge();b.classList.add("under");el.append(b);} /* カスの数は取札の下（半透明） */
     }else{
+      el.style.setProperty("--tw",big.toFixed(1)+"px");lockStripH(el,big,2);
       for(const types of [["H","T"],["S"]]){
-        const row=document.createElement("div");row.className="line";
+        const row=document.createElement("div");row.className="line";row.style.height=(big*1.6+6).toFixed(1)+"px";
         types.forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
         el.append(row);if(types[0]==="S"&&kc){const b=badge();b.classList.add("under");el.append(b);} /* 2段のときカスの数は下の段の右（上の段の札にかぶらない） */
       }
@@ -1698,12 +1706,17 @@ function renderStrip(el,p){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||parseFloat(getComputedStyle(el).getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const types=["H","T","S","K"].filter(x=>ids.some(i=>CARDS[i].type===x)),kc=ids.filter(i=>CARDS[i].type==="K").length;
     const dense=ids.length>=10;el.classList.toggle("dense",dense); /* 取札が多くなってきたら短冊も少し重ねる */
-    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?1+.4*(n-1):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
+    const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?(n>=7?1.3:1+.4*(n-1)):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
-    if(W>60&&fitW>=t*1.08){
-      const big=Math.min((H-4)/1.6,fitW);el.style.setProperty("--tw1",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line one";row.style.height=(Math.min(H,big*1.6+6)).toFixed(1)+"px"; /* 横はばで大きさが決まるときは、枠を札の高さまで低くして場札に回す */
-      for(const x of types){
+    if(true){
+      const big=takenFixed()*.8;el.style.setProperty("--tw1",big.toFixed(1)+"px");
+      /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊・カス） */
+      const two=units*big+4*(types.length-1)>W&&types.some(x=>x==="H"||x==="T")&&types.some(x=>x==="S"||x==="K");
+      const groups2=two?[types.filter(x=>x==="H"||x==="T"),types.filter(x=>x==="S"||x==="K")]:[types];
+      lockStripH(el,big,groups2.length);
+      for(const tg of groups2){
+      const row=document.createElement("div");row.className="line one";row.style.height=(big*1.6+6).toFixed(1)+"px";
+      for(const x of tg){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
         const onlyNum=x==="K"&&list.length>=7; /* カスが7枚以上になったら絵は出さず「カス n/10」の数字だけ */
@@ -1712,7 +1725,8 @@ function renderStrip(el,p){
         if(x==="K"){set.style.setProperty("--n",onlyNum?1:list.length);const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
         row.append(set);
       }
-      el.append(row);return;
+      el.append(row);}
+      return;
     }
   }
   for(const types of groups){
@@ -1720,10 +1734,8 @@ function renderStrip(el,p){
     for(const t of types){
       const list=sortIds(ids.filter(i=>CARDS[i].type===t));
       const set=document.createElement("div");set.className="set"+(t==="K"?" kasu":t==="S"?" tan":"");
-      const onlyNum=t==="K"&&list.length>=7;
-      if(!onlyNum)list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
-      if(onlyNum)set.classList.add("numonly");
-      if(list.length){if(t==="K"){set.style.setProperty("--n",onlyNum?1:list.length);const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
+      list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
+      if(list.length){if(t==="K"){set.style.setProperty("--n",list.length);const kc=document.createElement("span");kc.className="kasu-cnt"+(list.length>=10?" done":"");kc.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kc);}row.append(set);}
     }
     el.append(row);
   }
