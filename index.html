@@ -515,7 +515,7 @@ body{margin:0;font-size:14px}
 
 /* 3D版札・斜め3Dテーブル視点（3D版専用） */
 #tiltBtn{display:none}
-body.playing #tiltBtn{display:inline-block}
+body.playing #tiltBtn{display:none} /* 斜め3Dは設定の中へ */
 body.playing.tilt3d #tiltBtn{background:var(--kin);color:var(--sumi);border-color:var(--kin);font-weight:700}
 body.mode3d .card{border-radius:calc(var(--cw)*.08);box-shadow:0 3px 0 #14110f,0 5px 10px rgba(0,0,0,.55);filter:none}
 body.mode3d .card svg{border-radius:inherit}
@@ -1411,7 +1411,7 @@ function render(){
   if(document.body.classList.contains("playing"))dockSync();
   sakuraSync();if(!G||!G.hands)return;
   const np=G.np||2, view=G.view, opp=(view+1)%np;
-  $("#roundInfo").innerHTML=(G.goal>0?`${G.round}戦・目標${G.goal}文`:G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):"")+(G.mode==="cpu"?streakHTML():"");
+  $("#roundInfo").innerHTML=(G.goal>0?`${G.round}戦・目標${G.goal}文`:G.endless?`勝ち抜き ${G.round}戦・持${G.bank}文`:`${G.round}/${G.rounds}回`)+(G.mode==="net"?(G.code?` 部屋${G.code}`:" P2P対戦"):""); /* 上の連勝の丸は出さない */
   const mp=isMulti();document.body.classList.toggle("multi",mp);document.body.classList.toggle("np3",mp&&np===3);
   $("#oppRow").hidden=mp; $("#mpBar").hidden=!mp;
   if(mp){
@@ -1635,7 +1635,7 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
 /* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
-/* 2人戦の大きさのバランス：手札＝場札 ＞ 自分の取札（場札の0.88倍）＞ 相手の取札（0.77倍）。取札は固定（自分＝0.88倍、相手＝0.77倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
+/* 2人戦の大きさのバランス：手札＝場札 ＞ 自分の取札（場札の0.97倍）＞ 相手の取札（0.85倍）。取札は固定（自分＝0.97倍、相手＝0.85倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
 function takenFixed(){return Math.min(document.documentElement.clientWidth*.174,innerHeight*.08);}
 function lockStripH(el,big,rows=1){const cs=getComputedStyle(el),pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);el.style.minHeight=(rows*(big*1.6+6)+(rows-1)*1+(cs.boxSizing==="border-box"?pad:0)).toFixed(1)+"px";}
 function takenMax(f=1){return Math.max(36,(fitLastFw||70)*f);}
@@ -1674,10 +1674,10 @@ function renderStrip(el,p){
     /* 札が5枚以下：場札の空きに合わせて枠を高く（fitOppBoost、最大1.25倍）／6枚以上：顔写真を細くして横はばを札に */
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=(2*(t*1.6+4)+1)*(imp.length<=5?fitOppBoost:1);
     $("#oppRow")?.classList.toggle("many",imp.length>=6);
-    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.77*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
+    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.85*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=takenFixed()*.77,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;} /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    let big=takenFixed()*.85,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;} /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
     if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
@@ -1709,7 +1709,7 @@ function renderStrip(el,p){
     const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?(n>=7?1.3:1+.4*(n-1)):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
     if(true){
-      const big=takenFixed()*.88;el.style.setProperty("--tw1",big.toFixed(1)+"px");
+      const big=takenFixed()*.97;el.style.setProperty("--tw1",big.toFixed(1)+"px");
       /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊・カス） */
       const two=units*big+4*(types.length-1)>W&&types.some(x=>x==="H"||x==="T")&&types.some(x=>x==="S"||x==="K");
       const groups2=two?[types.filter(x=>x==="H"||x==="T"),types.filter(x=>x==="S"||x==="K")]:[types];
@@ -4415,11 +4415,11 @@ function openSettings(){
   const tb=document.createElement("button");tb.className="btn";
   const syncStyleBtns=()=>{
     sb.textContent=cardStyle==="3d"?"札: 3D版":"札: 元の絵柄";
-    tb.hidden=cardStyle!=="3d";
+    tb.hidden=false; /* 斜め3Dは設定から切りかえる（上のボタンからは外した） */
     tb.textContent=tilt3d?"視点: 斜め3D":"視点: 通常";
   };
   sb.onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();syncStyleBtns();};
-  tb.onclick=()=>{if(cardStyle!=="3d")return;tilt3d=!tilt3d;syncTilt();SFX.select();syncStyleBtns();};
+  tb.onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();syncStyleBtns();};
   syncStyleBtns();
   const vb=document.createElement("button");vb.className="btn";vb.textContent=VOICE_LABEL[voiceMode];
   vb.onclick=()=>{const ks=["beep","speak","off"];setVoiceMode(ks[(ks.indexOf(voiceMode)+1)%3]);vb.textContent=VOICE_LABEL[voiceMode];SFX.select();
