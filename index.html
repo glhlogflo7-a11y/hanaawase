@@ -486,6 +486,12 @@ body.rush .petal{background:radial-gradient(circle at 35% 35%,#fff6df,#ff9ebb 60
 #lightLvUp .lu-to{font-size:clamp(2.6rem,12vw,5.2rem);color:#fffbe6;letter-spacing:.1em;text-shadow:0 0 22px rgba(255,215,74,.98),4px 4px 0 var(--sumi);animation:luPop .55s .15s cubic-bezier(.2,1.3,.3,1) both}
 #lightLvUp .lu-cards{display:flex;justify-content:center;gap:6px;margin-top:2px}
 #lightLvUp .lu-cards .card{width:clamp(46px,11.5vw,72px);box-shadow:0 0 18px rgba(255,225,110,.85);border-radius:7px;animation:luCard .45s .2s both}
+.overlay.ask .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.overlay.ask .row .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:10px;border-width:2px;line-height:1.25;white-space:normal}
+.overlay.ask .row .btn b{font-size:1.05rem}.overlay.ask .row .btn strong{font-size:1.2rem;color:#fff}
+.overlay.ask .row .btn small{font-size:.68rem;opacity:.9;font-weight:400}.overlay.ask .kb-ic{font-size:1.15rem}
+.overlay.ask .btn.koi-go{border-color:#d98324;background:rgba(217,131,36,.22);color:#ffe2bf}
+.overlay.ask .btn.koi-stop{border-color:#3b9b5a;background:rgba(59,155,90,.24);color:#d8f5df}
 .koi-warn{margin:2px 0 6px;padding:6px 10px;border-radius:8px;background:rgba(244,82,60,.14);border:1px solid rgba(244,82,60,.45);color:#ffd5c2;font-size:.82rem;font-weight:700;line-height:1.35}
 #lightLvUp .lu-pt{font-size:17px;font-weight:900;color:#fff3b0;letter-spacing:.1em;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 @keyframes luArrow{0%{transform:translateX(-2px) scale(.95)}100%{transform:translateX(4px) scale(1.15)}}
@@ -708,7 +714,7 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
     <button class="btn" id="tiltBtn" aria-pressed="false">斜め3D視点</button>
     <button class="btn" id="setBtn">設定</button>
     <button class="btn" id="stampBtn" hidden>スタンプ</button>
-    <button class="btn" id="quitBtn" hidden>やめる</button>
+    <button class="btn" id="quitBtn" hidden>おわる</button>
   </header>
 
   <main id="menu">
@@ -797,8 +803,8 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
       </ul>
       <h4 class="rule-h">■ こいこいと文数の計算</h4>
       <ul class="rule-list">
-        <li>役がそろったら<strong class="hl">「こいこい（続ける）」</strong>か<strong class="hl">「勝負」</strong>を選びます。相手がこいこいした後に勝負すると<strong class="hl">2倍</strong>です。</li>
-        <li>誰も勝負せず手札がなくなると、札の文数（光20文・タネ10文・短冊5文・カス1文／計264文）から「（自分 − 相手）÷ 2 ＋ 自分の役 − 相手の役」で精算します。</li>
+        <li>役がそろったら<strong class="hl">「こいこい（続ける）」</strong>か<strong class="hl">「ここでやめる（点をもらう）」</strong>を選びます。相手がこいこいした後にやめると<strong class="hl">2倍</strong>です。</li>
+        <li>誰もやめずに手札がなくなると、札の文数（光20文・タネ10文・短冊5文・カス1文／計264文）から「（自分 − 相手）÷ 2 ＋ 自分の役 − 相手の役」で精算します。</li>
       </ul>
       <h4 class="rule-h">■ 役と文数一覧</h4>
       <table id="yakuTable"></table>
@@ -2857,7 +2863,7 @@ async function decide(p,canDraw){
     else if(G.hands[0].length>=4||yakuPoints(G.taken[0])<=50)say("pearly");
   }
   if(go)G.koi[p]=true;else{G.stopped=p;SFX.clap();}
-  await flowIn(go?"こいこい":"勝負",G.names[p]);
+  await flowIn(go?"こいこい":"ここでやめる",G.names[p]);
   return !go;
 }
 /* 出た札は場札と同じ大きさで、山札の下に出す。取れる場札を光らせ、そこへ運ぶ */
@@ -3873,9 +3879,15 @@ function askKoikoi(p){
   const list=findYaku(G.taken[p]).map(y=>`${y.name} ${y.pt}文`).join("　");
   const w=oppReachWarn(p);
   const kois=isMulti()?G.names.filter((_,q)=>q!==p&&G.koi[q]):[];
-  const kLine=kois.length?`<p style="color:#ffe38a;font-weight:700;margin:4px 0">⚡ 勝負で2倍対象：${kois.join("・")}</p>`:"";
-  const r=sheet(`<h2>${list}</h2>${kLine}${w?`<p class="koi-warn">⚠ 相手リーチ：あと1枚で ${w}</p>`:""}`,[["こいこい",true],["勝負",false]]);
-  $("#layer").firstElementChild.classList.add("ask");
+  const kLine=kois.length?`<p style="color:#ffe38a;font-weight:700;margin:4px 0">⚡ ここでやめると2倍もらえる相手：${kois.join("・")}</p>`:"";
+  /* ここでやめたら、もらえる文（相手がこいこい中なら2倍） */
+  const base=yakuPoints(G.taken[p]), np=G.np||2;
+  const gain=isMulti()?[...Array(np).keys()].filter(q=>q!==p).reduce((a,q)=>a+base*(G.koi[q]?2:1),0):base*(G.koi[1-p]?2:1);
+  const r=sheet(`<h2>${list}</h2>${kLine}${w?`<p class="koi-warn">⚠ 相手リーチ：あと1枚で ${w}</p>`:""}`,[["こいこい",true],["ここでやめる",false]]);
+  const ov=$("#layer").firstElementChild;ov.classList.add("ask");
+  const [bk,bs]=ov.querySelectorAll(".row button");
+  if(bk){bk.className="btn koi-go";bk.innerHTML=`<span class="kb-ic">▶</span><b>こいこい</b><small>続けて、もっと点をねらう<br>相手が先にやめると、相手の点が2倍</small>`;}
+  if(bs){bs.className="btn koi-stop";bs.innerHTML=`<span class="kb-ic">✋</span><b>ここでやめる</b><strong>＋${gain}文</strong><small>${gain>base*(np-1)?"相手がこいこい中なので2倍！<br>":""}この回はここで終わり</small>`;}
   return r;
 }
 /* CPUは公開されている情報だけで決める */
@@ -3949,7 +3961,7 @@ async function endRound(){
       const topT=G.total[order[0]], topW=order.filter(i=>G.total[i]===topT);
       const rankHtml=order.map((i,r)=>`<p style="margin:2px 0;font-weight:${r===0?700:400}">${r+1}位：${G.names[i]}（${signed(G.total[i])}文）</p>`).join("");
       const goalSub=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
-      const again=await sheet(`<h2>${topW.length>1?"勝負は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${goalSub}${rankHtml}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+      const again=await sheet(`<h2>${topW.length>1?"対局は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${goalSub}${rankHtml}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
       again?(G.mode==="cpu3"?startCpuMulti(3):G.mode==="cpu4"?startCpuMulti(4):start()):toMenu();
       throw ABORT;
     }
@@ -4002,7 +4014,7 @@ async function endRound(){
     }
     const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにドキドキモード</p>`:"";
     const goalNote=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
-    const again=await sheet(`<h2>${a===b?"勝負は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
+    const again=await sheet(`<h2>${a===b?"対局は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]]);
     again?start():toMenu();
     throw ABORT;
   }
@@ -4088,7 +4100,7 @@ function start(){
   run();
 }
 function run(saved){
-  playMatch(saved).catch(e=>{if(e!==ABORT){console.error(e);$("#msg").classList.add("err");msg("進行中にエラーが起きました。「やめる」を押してください。");}});
+  playMatch(saved).catch(e=>{if(e!==ABORT){console.error(e);$("#msg").classList.add("err");msg("進行中にエラーが起きました。「おわる」を押してください。");}});
 }
 function resetRush(){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;["hana-rush","hana-rushc","hana-rushpp"].forEach(k=>store.set(k,"0"));store.set("hana-rushp","0");document.body.classList.remove("rush");sakuraSync();}
 function resume(){
@@ -4150,8 +4162,8 @@ $("#cpu4Btn").onclick=()=>{goFull();startCpuMulti(4);};
 $("#stampBtn").onclick=()=>{$("#stampBar").hidden=!$("#stampBar").hidden;};
 
 $("#quitBtn").onclick=()=>{
-  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局をやめる確認");
-  o.innerHTML='<div class="sheet"><h2>対局をやめますか</h2><p>「中断する」「保存して終了」は、あとで続きから遊べます。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">中断する</button><button class="btn">保存して終了</button><button class="btn">終了する（保存を消す）</button></div></div>';
+  const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局をおわる確認");
+  o.innerHTML='<div class="sheet"><h2>対局をおわりますか</h2><p>「中断する」「保存して終了」は、あとで続きから遊べます。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">中断する</button><button class="btn">保存して終了</button><button class="btn">終了する（保存を消す）</button></div></div>';
   const [no,keep,saveEnd,end]=o.querySelectorAll("button");
   no.onclick=()=>o.remove();
   keep.onclick=()=>{o.remove();toMenu();};
