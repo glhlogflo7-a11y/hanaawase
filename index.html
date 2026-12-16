@@ -3721,7 +3721,7 @@ function worth(i,p){
 const best=(ids,p)=>ids.slice().sort((a,b)=>worth(b,p)-worth(a,p))[0];
 /* 達人: 見えていない札から相手の手を見積もり、次に取られそうな場札を減らし、自分の次の取りを残す */
 function lookAhead(c,got,p=1){
-  const np=G.np||2, opp=(p+1)%np;
+  const np=G.np||2, opp=(p+1)%np, opps=[...Array(np).keys()].filter(q=>q!==p);
   const field=got.length?G.field.filter(x=>!got.includes(x)):[...G.field,c];
   const known=new Set([...G.hands[p],...G.reserve[p],...G.field,...G.taken.flat(),c]);
   const unseen=CARDS.map(x=>x.id).filter(i=>!known.has(i)),n=unseen.length||1,h=Math.max(...G.hands.map((hs,q)=>q===p?0:hs.length));
@@ -3731,8 +3731,9 @@ function lookAhead(c,got,p=1){
   const rest=G.hands[p].filter(x=>x!==c);
   for(const m in byMonth){
     const k=unseen.filter(i=>monthOf(i)===+m).length;
-    const val=Math.max(...byMonth[m].map(i=>worth(i,opp)));
-    threat+=pHave(k)*val;
+    /* 3〜4人：次の1人だけでなく、相手全員に取られる心配を足す（2人は今までと同じ） */
+    if(np>2){for(const q of opps){const hq=G.hands[q].length;if(!hq)continue;let qq=1;for(let j=0;j<hq;j++)qq*=Math.max(0,(n-k-j))/(n-j);threat+=(1-qq)*Math.max(...byMonth[m].map(i=>worth(i,q)));}}
+    else threat+=pHave(k)*Math.max(...byMonth[m].map(i=>worth(i,opp)));
     draw+=k/n*Math.max(...byMonth[m].map(i=>worth(i,p)))*.5;
     if(rest.some(x=>monthOf(x)===+m))keep+=Math.max(...byMonth[m].map(i=>worth(i,p)))*(1-pHave(k))*.6;
   }
@@ -3889,9 +3890,13 @@ function cpuKoikoi(p){
   const danger=lightDanger||SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>theirs.includes(i)).length===s.ids.length-1);
   const enough=G.hands[p].length+G.reserve[p].length>=2, C=charOf(p);
   if(C.master){
-    const cnt=t=>theirs.filter(i=>CARDS[i].type===t).length;
-    const thAkaAo=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>theirs.includes(x)));
-    const near=danger||cnt("T")>=4||cnt("S")>=(thAkaAo?5:4)||cnt("K")>=9;
+    /* 3〜4人：相手の取札を合計せず、1人ずつ「あと少しで役」かを見る（2人は今までと同じ） */
+    const opps=isMulti()?[...Array(G.np).keys()].filter(q=>q!==p).map(q=>G.taken[q]):[theirs];
+    const nearOf=th=>{const cnt=t=>th.filter(i=>CARDS[i].type===t).length;
+      const thAkaAo=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>th.includes(x)));
+      const dg=SETS.some(s=>!s.ids.some(i=>mine.includes(i))&&s.ids.filter(i=>th.includes(i)).length===s.ids.length-1);
+      return dg||cnt("T")>=4||cnt("S")>=(thAkaAo?5:4)||cnt("K")>=9;};
+    const near=(isMulti()?lightDanger:danger)||opps.some(nearOf);
     return !near&&yakuPoints(mine)<55&&enough;
   }
   const maxOpp=Math.max(...G.total.filter((_,q)=>q!==p));
