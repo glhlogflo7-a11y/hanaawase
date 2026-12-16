@@ -2280,11 +2280,11 @@ function rushStep(red){
   redPending=red;document.body.classList.remove("rush");sakuraSync();
 }
 function flashPrecursor(){
-  const n=gameNo, d=1700*SPEED;
+  const n=gameNo, d=1700*.8*FX_HS();
   return new Promise(res=>{
     const f=document.createElement("div");f.id="rushFlash";f.className="precursor";
     document.body.append(f);
-    tone(125,0,.32*SPEED,.04,"sine",92);
+    tone(125,0,.32*.8*FX_HS(),.04,"sine",92);
     setTimeout(()=>{f.remove();if(n===gameNo)res();},d);
   });
 }
@@ -2484,7 +2484,7 @@ async function lottery(win,label){
     else if(win&&label==="rushin"){res.innerHTML=`<b class="win red">連チャン突入！</b>`;document.body.classList.add("rush");[0,.12,.24,.36].forEach((t,i)=>tone(660*Math.pow(1.26,i),t,.2,.12,"triangle"));}
     else if(win){res.innerHTML=`<b class="win">BONUS!</b>`;[0,.12,.24,.36].forEach((t,i)=>tone(660*Math.pow(1.26,i),t,.2,.12,"triangle"));}
     else{res.innerHTML=`<b class="lose">残念…</b><small>あー、惜しかった！</small>`;tone(330,0,.25,.1,"sine",220);tone(262,.25,.4,.1,"sine",180);}
-    await wait(goko?1800:1300);
+    await fxWait(goko?1800:1300);
   }finally{L.remove();document.body.classList.remove("shake");lotSkip=false;lotWake=[];}
 }
 async function lotLamp(st,win){
@@ -2544,7 +2544,7 @@ async function lotCard(st,win){
   }else{tone(280,0,.22,.1,"triangle");}
   await lw(950);
 }
-function beatLater(t){setTimeout(()=>{if(!lotSkip)beat();},t*1000*SPEED);}
+function beatLater(t){setTimeout(()=>{if(!lotSkip)beat();},t*1000*.8*FX_HS());}
 async function lotSlot(st,win,label){
   const L=lightIds(),pick=()=>CARDS[Math.random()*48|0].id;
   const K=shuffle(CARDS.filter(c=>c.type==="K").map(c=>c.id));
@@ -2577,7 +2577,7 @@ async function lotSlot(st,win,label){
   st.innerHTML=`<div class="reels five">${goal.map(()=>`<div class="reel"></div>`).join("")}</div><div class="lot-line"></div>`;
   const reels=[...st.querySelectorAll(".reel")],spin=reels.map(()=>true);
   const tick=()=>{reels.forEach((r,i)=>{if(spin[i])r.innerHTML=svgFor(CARDS[pick()]);});};
-  const iv=setInterval(tick,Math.max(30,70*SPEED));tick();
+  const iv=setInterval(tick,Math.max(30,70*.8*FX_HS()));tick();
   try{
     for(let i=0;i<N;i++){
       if(i===N-1){
@@ -2609,7 +2609,10 @@ async function lotSlot(st,win,label){
   await lw(850);
 }
 /* 文字が流れる演出は「速い」設定でも読める速さを保つ */
-const bannerK=()=>Math.max(SPEED,.9*(window.__hanaSpeed||1));
+/* 演出（カットイン・花火・昇格チャンス・ルーレット・くじ・文字流し）は、ゲーム速度にかかわらず「ふつう」の速さで固定 */
+const FX_HS=()=>(window.__hanaSpeed||1);
+const bannerK=()=>.9*FX_HS();
+function fxWait(ms){const n=gameNo;return new Promise(r=>setTimeout(r,ms*.8*FX_HS())).then(()=>{if(n!==gameNo)throw ABORT;});}
 function flowIn(name,sub,rainbow){
   const n=gameNo;
   return new Promise(res=>{
@@ -2857,7 +2860,7 @@ async function playMatch(saved){
         if(doPromo){
           /* まず通常の「三光」文字流しを出し、流れた直後に割り込みで昇格チャンスへ */
           await flowIn(LIGHT.sanko.name,`${G.names[G.chance.player]}のチャンス`);
-          await wait(Math.round(1200*Math.max(1,bannerK())));
+          await fxWait(1200);
           const finalKey=await runPromotionFlow(key,key==="sanko");
           if(finalKey==="goko")await fireworks();
           sakuraSync();
@@ -2871,7 +2874,7 @@ async function playMatch(saved){
           if(key==="hanabi"&&!red){await fireworks();const qm=G.mode==="net"?(Math.random()<.5?1:0):(G.qMode??0);if(qm){SFX.pon();await flowIn("？？？","",qm===2);}else{await flowIn(LIGHT[pickFlowLight()].name,`${G.names[G.chance.player]}のチャンス`);}}
           if(show)await lottery(true,red?"red":key);
           /* 赤い連続チャンス中は、何の役かを伏せる */
-          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(!entered){if(useFw)await fireworks();else await flashRush();}const rainbowRed=LIGHT[key]&&key!=="sanko"&&Math.random()<(key==="goko"?0.35:0.20);SFX.pon();await flowRed("？？？",`${G.names[G.chance.player]}のチャンス`,rainbowRed);if(G.mode!=="net"&&LIGHT[key]&&Math.random()<(key==="sanko"?0.35:0.38)){await wait(Math.round(1200*Math.max(1,bannerK())));const finalKey=await runPromotionFlow(key,key==="sanko");if(finalKey==="goko")await fireworks();sakuraSync();}}
+          if(red){const useFw=key==="hanabi"||(LIGHT[key]&&Math.random()<(key==="goko"||key==="shiko"?0.75:0.45));if(!entered){if(useFw)await fireworks();else await flashRush();}const rainbowRed=LIGHT[key]&&key!=="sanko"&&Math.random()<(key==="goko"?0.35:0.20);SFX.pon();await flowRed("？？？",`${G.names[G.chance.player]}のチャンス`,rainbowRed);if(G.mode!=="net"&&LIGHT[key]&&Math.random()<(key==="sanko"?0.35:0.38)){await fxWait(1200);const finalKey=await runPromotionFlow(key,key==="sanko");if(finalKey==="goko")await fireworks();sakuraSync();}}
           else if(key==="hanabi"){}
           else if(key==="mystery"){SFX.pon();await flowIn("？？？","",G.mode!=="net"&&G.qMode===2);if(wasForced)await lottery(true,"mystery");}
           else await flowIn(LIGHT[key].name,`${G.names[G.chance.player]}のチャンス`);
@@ -3824,7 +3827,7 @@ function cpuMove(p=1){
 /* ===== 花火 ===== */
 function fireworks(){
   if(noBonusMode&&!previewBusy)return Promise.resolve();
-  const n=gameNo, is3d=cardStyle==="3d", fk=Math.max(1,SPEED), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
+  const n=gameNo, is3d=cardStyle==="3d", fk=Math.min(1,FX_HS()), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="hanabi";b.setAttribute("aria-label","花火。タップで閉じる");
     let closed=false, raf=0;
@@ -4270,7 +4273,7 @@ async function previewEffect(kind,lotType){
     }else if(kind==="promote"){
       const demoTarget=["ameshiko","shiko","goko"][Math.random()*3|0];
       await flowIn(LIGHT.sanko.name,"チャンス");
-      await wait(Math.round(1200*Math.max(1,bannerK())));
+      await fxWait(1200);
       await runPromotionFlow(demoTarget,false);
       if(demoTarget==="goko")await fireworks();
     }else if(kind==="goko"||kind==="shiko"||kind==="ameshiko"||kind==="sanko"){
