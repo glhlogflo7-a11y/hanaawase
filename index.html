@@ -1631,7 +1631,7 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
 /* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
-function takenMax(){return Math.max(36,(fitLastFw||70)*.8);}
+function takenMax(){return Math.max(36,(fitLastFw||70)*1);}
 function renderStrip(el,p){
   const ids=G.taken[p];
   el.className="strip"+(G.turn===p?" turn-now":"")+(isMulti()&&!ids.length?" empty":"");
