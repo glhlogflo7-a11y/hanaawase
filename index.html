@@ -588,7 +588,8 @@ body.multi #myTaken .kasu-cnt{flex:none}
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px}
 #oppTaken{position:relative}
-#oppTaken .kasu-cnt.opp-kasu{position:absolute;top:3px;right:4px;bottom:auto;white-space:nowrap;font-size:.6rem;padding:2px 6px;z-index:4}
+#oppTaken .kasu-cnt.opp-kasu{position:absolute;top:3px;right:4px;bottom:auto;white-space:nowrap;font-size:.6rem;padding:2px 6px;z-index:4;background:rgba(16,20,32,.5);border-color:rgba(214,174,82,.45)} /* 半透明：札にかぶっても下が見える */
+#oppTaken .line{gap:4px} /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
 #oppTaken .kasu-cnt.opp-kasu.in-row{position:static;margin-left:auto;align-self:center} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
 body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
 /* 札の裏：卓のテーマに合わせた色 */
@@ -1638,9 +1639,9 @@ function renderStrip(el,p){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const imp=ids.filter(i=>CARDS[i].type!=="K"),kc=ids.length-imp.length;
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
-    const W=el.clientWidth-18-(kc?16:0);
+    const W=el.clientWidth-18;
     let big=(H-4)/1.6,one=true;
-    if(imp.length>1&&W>40){const fitW=(W-8*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else big=Math.min(big,fitW);} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
+    if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else big=Math.min(big,fitW);} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set";
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});return set;};
