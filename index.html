@@ -557,7 +557,12 @@ body.multi #myTaken .slot .card{width:var(--mw,var(--tw));box-shadow:-2px 0 4px 
 body.multi #myTaken .kasu-cnt{flex:none}
 /* 手札がなくなったら、手札の場所をあけて場を広げる */
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
-#reachHint{bottom:auto;top:-13px} /* 取札の枠の上のふちに出して、カスの札や数にかぶらないようにする */
+#reachHint{bottom:auto;top:-13px}
+body:not(.multi) #reachHint{top:6px;right:8px} /* 2人戦：取札の枠の中の右上（場札の枠にかからない）。3〜4人戦は順位といっしょに上のふち */
+/* 札の裏：卓のテーマに合わせた色 */
+body.theme-urushi{--bk1:#16110f;--bk2:#b98b2f}
+body.theme-sakura{--bk1:#8c3d55;--bk2:#5f2438}
+body.theme-momiji{--bk1:#7c2a16;--bk2:#4b160b} /* 取札の枠の上のふちに出して、カスの札や数にかぶらないようにする */
 .mp-pill.danger{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.7),0 0 10px rgba(255,75,55,.35);animation:mpDanger 1.1s ease-in-out infinite alternate}
 @keyframes mpDanger{from{box-shadow:0 0 0 1px rgba(255,107,87,.6),0 0 6px rgba(255,75,55,.25)}to{box-shadow:0 0 0 2px rgba(255,107,87,.95),0 0 16px rgba(255,75,55,.7)}}
 .mp-pill .mp-nm{min-width:3.2em;overflow:hidden;text-overflow:ellipsis}
@@ -1060,7 +1065,7 @@ function svgFor(c){
   const s=`<svg viewBox="0 0 100 160" aria-hidden="true"><g clip-path="url(#clip${c.id})">${body}</g><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${badge}</g><rect x="3.5" y="3.5" width="93" height="153" rx="7" fill="none" stroke="${c.type==="H"?"#e2b13c":c.type==="T"?"#3e9b4f":c.type==="S"?"#7d52c0":C.border}" stroke-width="7"/>${c.type==="H"?`<rect x="1.2" y="1.2" width="97.6" height="157.6" rx="8" fill="none" stroke="#fff3b0" stroke-width="1.6"/>`:""}<rect x="7" y="7" width="86" height="146" rx="5" fill="none" stroke="${C.ink}" stroke-width="1"/></svg>`;
   svgCache.set(ck,s);return s;
 }
-const BACK=`<svg viewBox="0 0 100 160" aria-hidden="true"><rect width="100" height="160" rx="8" fill="#222a55"/><rect x="3" y="3" width="94" height="154" rx="6" fill="none" stroke="#14172e" stroke-width="6"/></svg>`;
+const BACK=`<svg viewBox="0 0 100 160" aria-hidden="true"><rect width="100" height="160" rx="8" fill="#222a55" style="fill:var(--bk1,#222a55)"/><rect x="3" y="3" width="94" height="154" rx="6" fill="none" stroke="#14172e" stroke-width="6" style="stroke:var(--bk2,#14172e)"/></svg>`; /* 札の裏の色は卓のテーマに合わせる（--bk1/--bk2） */
 /* clipPath の定義は、常に描画される場所に一度だけ置く */
 const svgUse=svgFor;
 document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${CARDS.map(c=>`<clipPath id="clip${c.id}"><rect width="100" height="160" rx="8"/></clipPath>`).join("")}</svg>`);
@@ -1551,9 +1556,13 @@ function renderStrip(el,p){
   }
   /* 2人対戦の相手の取札：1段に収まるときは、札を大きくして1段で並べる（枠の高さは変えない） */
   el.style.removeProperty("--tw");let groups=["HT","SK"];
+  if(el.id==="oppTaken"){
+    const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||40;
+    el.style.setProperty("--tw",(tw*.88).toFixed(1)+"px"); /* 相手の取札は少し小さめ（×0.88）にして、場札の画面を広く */
+  }
   if(el.id==="oppTaken"&&ids.length){
     const tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||40;
-    const big=(2*(tw*1.6+4)+1-4)/1.6,W=el.clientWidth-18;
+    const big=(2*(tw*1.6+4)+1-4)/1.6*.88,W=el.clientWidth-18; /* 少し小さめ（×0.88）にして、場札の画面を広く */
     const nk=ids.filter(i=>CARDS[i].type!=="K").length,kc=ids.length-nk,sets=["H","T","S","K"].filter(t=>ids.some(i=>CARDS[i].type===t)).length;
     const need=nk*big*.5+(kc?big*(1+.3*(kc-1)):0)+8*(sets-1);
     if(W>60&&need<=W){el.style.setProperty("--tw",big.toFixed(1)+"px");groups=["HTSK"];}
