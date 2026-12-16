@@ -592,6 +592,9 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #oppTaken{position:relative}
 #oppTaken .kasu-cnt.opp-kasu{position:absolute;top:3px;right:4px;bottom:auto;white-space:nowrap;font-size:.6rem;padding:2px 6px;z-index:4;background:rgba(16,20,32,.5);border-color:rgba(214,174,82,.45)} /* 半透明：札にかぶっても下が見える */
 #oppTaken .line{gap:4px;transition:height .3s ease}
+#oppTaken .slot{position:relative}
+#oppTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 重なって見えない札も種類がわかる（半透明） */
+#oppTaken .kasu-cnt.opp-kasu.under{position:static;display:block;width:max-content;margin:2px auto 0;font-size:.6rem;padding:2px 8px}
 /* 2人戦の自分の取札：1段のときは札を大きく（--tw1）・カスは少し多めに重ねる */
 body:not(.multi) #myTaken .line.one{gap:4px}
 body:not(.multi) #myTaken .line.one .slot{flex:0 1 calc(var(--tw1) + 2px)}
@@ -1631,7 +1634,7 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
 /* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
-function takenMax(){return Math.max(36,(fitLastFw||70)*1);}
+function takenMax(f=1){return Math.max(36,(fitLastFw||70)*f);}
 function renderStrip(el,p){
   const ids=G.taken[p];
   el.className="strip"+(G.turn===p?" turn-now":"")+(isMulti()&&!ids.length?" empty":"");
@@ -1670,18 +1673,19 @@ function renderStrip(el,p){
     {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(2*(t*1.6+4)+1+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=Math.min((H-4)/1.6,takenMax()),one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    let big=Math.min((H-(kc?22:4))/1.6,takenMax(.85)),one=true;const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
     if(imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set";
-      list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});return set;};
+      list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));const tl=document.createElement("span");tl.className="tl";tl.textContent={H:"光",T:"タネ",S:"短"}[x];slot.append(tl);set.append(slot);});return set;};
     const badge=()=>{const b=document.createElement("span");b.className="kasu-cnt opp-kasu"+(kc>=10?" done":"");b.textContent=`カス ${kc}/10`;return b;};
     if(one){
       el.style.setProperty("--tw",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line";row.style.height=H.toFixed(1)+"px";
+      const row=document.createElement("div");row.className="line";row.style.height=(kc?Math.min(H-18,big*1.6+6):H).toFixed(1)+"px";
       ["H","T","S"].forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
-      if(kc)row.append(badge());el.append(row);
+      el.append(row);
+      if(kc){const b=badge();b.classList.add("under");el.append(b);} /* カスの数は取札の下（半透明） */
     }else{
       for(const types of [["H","T"],["S"]]){
         const row=document.createElement("div");row.className="line";
@@ -1700,7 +1704,7 @@ function renderStrip(el,p){
     const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?(n>=7?1.3:1+.4*(n-1)):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
     if(W>60&&fitW>=t*1.08){
-      const big=Math.min((H-4)/1.6,fitW,takenMax());el.style.setProperty("--tw1",big.toFixed(1)+"px");
+      const big=Math.min((H-4)/1.6,fitW,takenMax(1.15));el.style.setProperty("--tw1",big.toFixed(1)+"px");
       const row=document.createElement("div");row.className="line one";row.style.height=(Math.min(H,big*1.6+6)).toFixed(1)+"px"; /* 横はばで大きさが決まるときは、枠を札の高さまで低くして場札に回す */
       for(const x of types){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
