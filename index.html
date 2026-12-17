@@ -83,9 +83,10 @@ button.card:disabled{cursor:default;color:inherit}
 body.playing header #labelBtn,body.playing header #muteBtn,body.playing header #bgmBtn,body.playing header #fullBtn{display:none}
 /* 2人戦の上のバー：対局スタイル・CPU・速度・3D版・斜め3Dは「設定」にまとめる。設定とおわるは半透明で目立たせない */
 body.playing:not(.multi) header #modeBtn,body.playing:not(.multi) header #cpuBtn,body.playing:not(.multi) header #styleBtn,body.playing:not(.multi) header #tiltBtn{display:none}
-body.playing:not(.multi) header #setBtn,body.playing:not(.multi) header #quitBtn,body.playing:not(.multi) header #stampBtn,body.playing:not(.multi) header #paceBtn{opacity:.5;transition:opacity .2s}
-body.playing:not(.multi) header #setBtn:active,body.playing:not(.multi) header #quitBtn:active,body.playing:not(.multi) header #stampBtn:active,body.playing:not(.multi) header #paceBtn:active{opacity:1}
+body.playing:not(.multi) header #setBtn,body.playing:not(.multi) header #quitBtn,body.playing:not(.multi) header #stampBtn{opacity:.5;transition:opacity .2s}
+body.playing:not(.multi) header #setBtn:active,body.playing:not(.multi) header #quitBtn:active,body.playing:not(.multi) header #stampBtn:active{opacity:1}
 body.playing:not(.multi) header #roundInfo{opacity:.7}
+body.playing:not(.multi) header #paceBtn{opacity:1;background:var(--panel,#1b2236)} /* 対戦速度のボタンは半透明にしない */
 /* 上の行は場札の画面（フェルト）の上のすみに重ねる（場所をとらない） */
 body.playing:not(.multi) header{position:fixed;left:0;right:0;top:var(--hdrTop,60px);z-index:30;height:0;padding:0 22px;border:0;background:none;overflow:visible;flex-wrap:nowrap;align-items:flex-start;pointer-events:none}
 body.playing:not(.multi) header .btn,body.playing:not(.multi) header #roundInfo,body.playing:not(.multi) header #rushBadge{pointer-events:auto}
