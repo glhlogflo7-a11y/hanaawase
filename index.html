@@ -635,7 +635,8 @@ body:not(.multi) #myTaken .set.tan .slot{flex-shrink:4}
 body:not(.multi) #myTaken .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
 /* 自分の取札も、光・タネ・短冊を全部少し重ねる（約30%・相手と同じ） */
 body:not(.multi) #myTaken .line.one .set:not(.kasu){gap:0}
-body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot{flex:0 4 calc(var(--tw1) * .7);min-width:calc(var(--tw1) * .6)}
+body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot{flex:0 4 calc(var(--tw1) * .9);min-width:calc(var(--tw1) * .6)} /* ふだんは10%だけ重ねる */
+body:not(.multi) #myTaken .line.one.ov40 .set:not(.kasu) .slot{flex-basis:calc(var(--tw1) * .6)} /* 6枚のときは40%重ねて1段 */
 body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot:last-of-type{flex:0 0 var(--tw1)}
 body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot:not(:first-child) .card:not(.new){box-shadow:-2px 0 5px rgba(0,0,0,.65)}
 body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
@@ -1745,13 +1746,13 @@ function renderStrip(el,p){
       /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊・カス） */
       /* カスは札を並べず、枠の右下に「カス n/10」の数字だけ（相手と同じ）。光・タネ・短冊は最大40%まで重ねて1段。入らないときは2段（光・タネ／短冊） */
       const tN=types.filter(x=>x!=="K"),uN=tN.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+1+.6*(n-1);},0);
-      const two=el.dataset.two==="1"||uN*big+4*(tN.length-1)>W&&tN.some(x=>x==="H"||x==="T")&&tN.includes("S");el.dataset.two=two?"1":""; /* 一度2段になったら、その回は2段のまま */
+      const nC=ids.length-kc;const two=el.dataset.two==="1"||(nC>=7||uN*big+4*(tN.length-1)>W)&&tN.some(x=>x==="H"||x==="T")&&tN.includes("S"); /* 5枚まで10%・6枚は40%で1段・7枚から2段 */el.dataset.two=two?"1":""; /* 一度2段になったら、その回は2段のまま */
       const groups2=two?[tN.filter(x=>x==="H"||x==="T"),["S"]]:[tN];
       if(kc){const kb=document.createElement("span");kb.className="kasu-cnt my-kasu"+(kc>=10?" done":"");kb.textContent=`カス ${kc}/10`;el.append(kb);}
       lockStripH(el,big,groups2.length);
       for(const tg of groups2){
       const row=document.createElement("div");row.className="line one";row.style.height=(big*1.6+6).toFixed(1)+"px";
-      {const uR=tg.reduce((a,x)=>a+1+.6*(ids.filter(i=>CARDS[i].type===x).length-1),0);if(uR*big+4*(tg.length-1)>W)row.classList.add("squeeze");} /* 2段でも入らないときだけ40%より重ねる（はみ出さない） */
+      if(!two&&nC>=6)row.classList.add("ov40");{const uR=tg.reduce((a,x)=>a+1+.6*(ids.filter(i=>CARDS[i].type===x).length-1),0);if(uR*big+4*(tg.length-1)>W)row.classList.add("squeeze");} /* 2段でも入らないときだけ40%より重ねる（はみ出さない） */
       for(const x of tg){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
