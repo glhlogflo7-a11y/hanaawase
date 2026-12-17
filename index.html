@@ -758,6 +758,14 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
 
 #installBtn{margin:2px auto 0;display:block;border-color:rgba(214,174,82,.7);color:#ffe9ad;background:rgba(7,12,23,.6);font-size:min(.82rem,3.5vw);padding:6px 14px}
 #installBtn[hidden]{display:none}
+/* 見た目アップ（Gemini案・CSSのみ／札の大きさ・重ね方は変更なし） */
+body:not(.mode3d) .card.ty-H:not(.sel):not(.hint){box-shadow:0 0 0 1.2px rgba(246,214,122,.9),0 0 8px 1px rgba(255,214,90,.42),0 2px 4px rgba(0,0,0,.45);filter:none}
+body.mode3d .card.ty-H:not(.sel):not(.hint){box-shadow:0 0 0 1.4px rgba(246,214,122,.92),0 0 10px 2px rgba(255,214,90,.48),0 3px 0 #14110f,0 6px 12px rgba(0,0,0,.58)}
+@keyframes newPulse{0%,100%{box-shadow:-2px 0 6px rgba(0,0,0,.62),0 0 0 2px #ffe38a,0 0 7px 2px rgba(255,210,80,.62)}50%{box-shadow:-2px 0 6px rgba(0,0,0,.62),0 0 0 2px #fff1b8,0 0 13px 4px rgba(255,218,100,.88)}}
+.slot .card.new,.set.kasu .slot .card.new{animation:newPulse 1.8s ease-in-out infinite}
+body.mode3d .card:not(.sel):not(.hint):not(.ty-H):not(.new){box-shadow:0 2px 0 #2a2118,0 4px 0 #120e0b,0 7px 14px rgba(0,0,0,.56)}
+body.mode3d .slot .card:not(.new):not(.ty-H):not(.sel),body.mode3d .group .card:not(.new):not(.ty-H):not(.sel){box-shadow:0 1px 0 #2a2118,0 2px 0 #120e0b,0 3px 6px rgba(0,0,0,.42)}
+.felt{box-shadow:inset 0 0 38px rgba(24,14,6,.34),inset 0 2px 6px rgba(0,0,0,.26)}
 </style>
 </head>
 <body>
