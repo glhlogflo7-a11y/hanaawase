@@ -1717,6 +1717,7 @@ function renderStrip(el,p){
   }
   /* 2人対戦の自分の取札：入るときは1段で大きく（枠の高さは2段のときと同じ）。カスは少し多めに重ねる。入らないときは2段 */
   if(el.id==="myTaken"){el.style.removeProperty("--tw1");el.classList.toggle("dense",!isMulti()&&ids.length>=10);}
+  if(el.id==="myTaken"&&!isMulti()&&!ids.length)lockStripH(el,takenFixed()*.97,1); /* 取札が空のときも1段ぶんの高さ（前の回の2段ぶんが残って枠が大きくならない） */
   if(el.id==="myTaken"&&!isMulti()&&ids.length){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||parseFloat(getComputedStyle(el).getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const types=["H","T","S","K"].filter(x=>ids.some(i=>CARDS[i].type===x)),kc=ids.filter(i=>CARDS[i].type==="K").length;
