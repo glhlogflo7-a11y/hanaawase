@@ -231,6 +231,11 @@ body.promo-shake2 .wrap{animation:promoShake2 .13s linear infinite}
 #oppRow{position:relative;display:flex;gap:4px;align-items:stretch}
 #oppRow #oppTaken{flex:1;min-width:0}
 #oppFace{flex:0 0 62px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#000}
+#oppRow.faceicon #oppFace,#oppRow.faceghost #oppFace{position:absolute;flex:none;pointer-events:none}
+#oppRow.faceicon #oppFace{right:6px;top:6px;width:38px;height:38px!important;border-radius:50%;z-index:6;border:2px solid rgba(214,174,82,.8)} /* 1段に入らないとき：顔は右上の小さな丸いアイコン */
+#oppRow.faceghost #oppFace{right:0;top:0;width:62px;height:100%!important;opacity:.28;z-index:0} /* 1段に入らないとき：顔は半透明で札のうしろ */
+#oppRow.faceghost #oppTaken{position:relative;z-index:1;background:transparent}
+#oppRow.faceicon #oppTaken,#oppRow.faceghost #oppTaken{flex:1 1 auto}
 #oppFace svg,#oppFace .face{display:block;width:100%;height:100%}.face{display:block;position:relative;overflow:hidden;background:#111}.face img,.opt span .face img{display:block;width:100%;height:100%;margin:0;border-radius:0;object-fit:cover;object-position:center 18%}.face.face-happy{box-shadow:inset 0 0 0 2px #ffd84d,0 0 10px rgba(255,216,77,.65)}.face.face-happy img{filter:brightness(1.08) saturate(1.15)}.face.face-mad{box-shadow:inset 0 0 0 2px #ff3b30,0 0 10px rgba(255,59,48,.7);animation:faceShake .25s ease-in-out 2}.face.face-mad img{filter:contrast(1.15) saturate(1.25)}@keyframes faceShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
 #say{position:absolute;right:70px;top:6px;max-width:min(62%,300px);background:#fff8dc;color:#14110f;border:2px solid #14110f;border-radius:11px;padding:3px 10px;font-weight:700;font-size:min(.8rem,3.2vw);line-height:1.3;box-shadow:0 3px 10px rgba(0,0,0,.42);opacity:0;transform:scale(.88) translateX(6px);transform-origin:100% 50%;transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:8}
 #say::before{content:"";position:absolute;right:-9px;top:9px;border:5px solid transparent;border-left:8px solid #14110f;border-right:0}
@@ -1545,7 +1550,7 @@ function fit(){
     const hcnt=Math.max(3,G&&G.hands&&G.hands[G.view]?G.hands[G.view].length:hn);
     const hwB=mp?Math.min(hw0*Math.min(1.3,1+(bst-1)*1.6)*(G&&G.np===3?Math.min(1.15,hn/hcnt):1),(w-2-dockW)/(G&&G.np===3?hcnt:hn),G&&G.np===3&&fitLastFw?fitLastFw*.9:99,66):Math.max(hw0,Math.min((w-2-3*(hcnt-1))/hcnt,takenFixed())); /* 2人：手札は場札と同じ大きさまで（固定の目安 takenFixed で決める＝場札の枚数で変わらない） */
     fitHandUse=mp?0:1.6*(hwB-hw0); /* 場の札より大きくしない */
-    if(!mp){$("#hand").style.minHeight=Math.ceil(takenFixed()*1.6+4)+"px";if(!G||!G.taken||!G.taken.some(t=>t.length)){lockStripH($("#myTaken"),takenFixed()*.945,1);lockStripH($("#oppTaken"),takenFixed()*.935,1);const fc0=$("#oppFace");if(fc0)fc0.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";$("#myTaken").dataset.two="";$("#myTaken").dataset.kn="";$("#oppTaken").dataset.two="";}}else $("#hand").style.removeProperty("min-height"); /* 手札の段の高さは場札の高さで固定（手札が減っても画面がゆれない） */
+    if(!mp){$("#hand").style.minHeight=Math.ceil(takenFixed()*1.6+4)+"px";if(!G||!G.taken||!G.taken.some(t=>t.length)){lockStripH($("#myTaken"),takenFixed()*.945,1);lockStripH($("#oppTaken"),takenFixed()*.935,1);const fc0=$("#oppFace");if(fc0)fc0.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";$("#myTaken").dataset.two="";$("#myTaken").dataset.kn="";$("#oppTaken").dataset.two="";$("#oppTaken").dataset.face="";}}else $("#hand").style.removeProperty("min-height"); /* 手札の段の高さは場札の高さで固定（手札が減っても画面がゆれない） */
     root.setProperty("--hw",Math.floor(hwB)+"px");
     root.setProperty("--tw",Math.floor(mp?Math.min(tw0*bst,hwB*.9,70):tw0)+"px");
     /* 2人対戦：自分の取札も、場の余白に合わせて少し大きくする（相手の取札は変えない） */
@@ -1710,7 +1715,11 @@ function renderStrip(el,p){
     $("#oppRow")?.classList.toggle("many",imp.length>=6);
     {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
-    const W=el.clientWidth-18;
+    const row0=$("#oppRow"),FM="icon"; /* 1段に入らないときは顔写真を小さく（icon＝右上の丸いアイコン／ghost＝半透明で札のうしろ） */
+    row0?.classList.remove("faceicon","faceghost");if(!imp.length)el.dataset.face="";
+    let W=el.clientWidth-18;
+    {const bigF=takenFixed()*.935,uw=st=>["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+st*(n-1):0);},0)*bigF+4*(sets-1);
+     if(imp.length&&(el.dataset.face==="1"||uw(.55)>W)){row0?.classList.add(FM==="ghost"?"faceghost":"faceicon");row0?.classList.remove("many");const W2=el.clientWidth-18;if(el.dataset.face==="1"||uw(.55)<=W2){W=W2;el.dataset.face="1";}else row0?.classList.remove("faceicon","faceghost");}}
     let big=takenFixed()*.935,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;}if(el.dataset.two==="1"&&imp.length)one=false;el.dataset.two=one?"":"1"; /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
     if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
