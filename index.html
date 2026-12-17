@@ -1650,7 +1650,7 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
 const signed=n=>(n>0?"+":"")+n;
 /* 2人戦の取札の札は、場札の札の8割より大きくしない（少ないときにデカくなりすぎないように） */
-/* 2人戦の大きさのバランス：手札＝場札 ＞ 自分の取札（場札の0.97倍）＞ 相手の取札（1倍）。取札は固定（自分＝0.97倍、相手＝1倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
+/* 2人戦の大きさのバランス：手札＝場札 ＞ 自分の取札（場札の0.97倍）＞ 相手の取札（0.935倍）。取札は固定（自分＝0.97倍、相手＝0.935倍）。札の数や場札の空きでは変えない（画面がゆれないように） */
 function takenFixed(){return Math.min(document.documentElement.clientWidth*.174,innerHeight*.08);}
 function lockStripH(el,big,rows=1){const cs=getComputedStyle(el),pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);el.style.minHeight=(rows*(big*1.6+6)+(rows-1)*1+(cs.boxSizing==="border-box"?pad:0)).toFixed(1)+"px";}
 function takenMax(f=1){return Math.max(36,(fitLastFw||70)*f);}
@@ -1689,10 +1689,10 @@ function renderStrip(el,p){
     /* 札が5枚以下：場札の空きに合わせて枠を高く（fitOppBoost、最大1.25倍）／6枚以上：顔写真を細くして横はばを札に */
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=(2*(t*1.6+4)+1)*(imp.length<=5?fitOppBoost:1);
     $("#oppRow")?.classList.toggle("many",imp.length>=6);
-    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*1*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
+    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=takenFixed()*1,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;} /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    let big=takenFixed()*.935,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;} /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
     if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
