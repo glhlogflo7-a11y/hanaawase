@@ -600,16 +600,17 @@ body.multi #myTaken .kasu-cnt{flex:none}
 body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px}
 #oppTaken{position:relative;overflow:hidden} /* 札が枠をはみ出して相手の顔写真にかぶるのを防止（Gemini） */
+#oppTaken .set{gap:0}
+#oppTaken .set .slot{flex:0 4 calc(var(--tw) * .7)} /* 相手の取札（光・タネ・短冊）は少し重ねて表示（約30%重なり） */
+#oppTaken .set .slot:last-of-type{flex:0 0 var(--tw)} /* 右端の札は縮めず全幅表示 */
+#oppTaken .set .slot:not(:first-child) .card:not(.new){box-shadow:-2px 0 5px rgba(0,0,0,.65)}
+#oppTaken .set.tan{flex-shrink:6}
+#oppTaken .set.tane{flex-shrink:8}
+#oppTaken .set.tane .slot{flex-shrink:6} /* 枠がいっぱいになりそうなときは、まずタネをさらに重ねる */
 #oppTaken .set.tane .slot:last-of-type{flex:0 0 var(--tw)} /* 右端のタネ札は縮めず、前の札だけを重ねる */
-#oppTaken .set.tan{gap:0;flex-shrink:6}
-#oppTaken .set.tan .slot{flex:0 4 calc(var(--tw) * .7)} /* 相手の短冊は少し重ねて表示（約30%重なり・Gemini） */
-#oppTaken .set.tan .slot:last-of-type{flex:0 0 var(--tw)}
-#oppTaken .set.tan .slot:not(:first-child) .card:not(.new){box-shadow:-2px 0 5px rgba(0,0,0,.65)}
 #oppTaken .kasu-cnt.opp-kasu{position:absolute;top:3px;right:4px;bottom:auto;white-space:nowrap;font-size:.6rem;padding:2px 6px;z-index:4;background:rgba(16,20,32,.5);border-color:rgba(214,174,82,.45)} /* 半透明：札にかぶっても下が見える */
 #oppTaken .line{gap:4px;transition:height .3s ease}
 #oppTaken .slot{position:relative}
-#oppTaken .set.tane{flex-shrink:8}
-#oppTaken .set.tane .slot{flex-shrink:6} /* 枠がいっぱいになりそうなときは、まずタネを少し重ねる */
 #oppTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 重なって見えない札も種類がわかる（半透明） */
 #oppTaken .kasu-cnt.opp-kasu.under{position:absolute;top:auto;bottom:3px;right:4px;font-size:.6rem;padding:2px 6px;background:rgba(16,20,32,.42);border-color:rgba(214,174,82,.4)} /* じゃまにならない右下のすみ・半透明 */
 /* 2人戦の自分の取札：1段のときは札を大きく（--tw1）・カスは少し多めに重ねる */
