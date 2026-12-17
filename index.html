@@ -226,6 +226,10 @@ body.promo-shake2 .wrap{animation:promoShake2 .13s linear infinite}
 .lot-yokoku.rb,#lot .lot-res b.rb{background:linear-gradient(90deg,#ff3b3b,#ffb300,#ffe600,#3bd16f,#36a3ff,#a86bff,#ff3b9d,#ff3b3b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;background-size:200% 100%;filter:drop-shadow(0 0 10px rgba(255,255,255,.7));animation:respop .5s cubic-bezier(.2,1.6,.4,1),rainbow 1s linear infinite}
 .reels.five{gap:4px;padding:6px}.reels.five .reel{width:min(60px,calc((100vw - 64px)/5))}
 .reels{max-width:calc(100vw - 16px)}
+/* リーチになったらリールを画面いっぱい近くまで広げて、札を大きく見せる */
+#lot .reels.five .reel{transition:width .35s ease}
+#lot .lot-stage.reach .reels.five{gap:3px;padding:5px;max-width:calc(100vw - 12px)}
+#lot .lot-stage.reach .reels.five .reel{width:min(96px,calc((100vw - 42px)/5))}
 #lot .lot-res b.rb{font-size:min(2.6rem,11vw);white-space:nowrap}
 #lot.goko .reels{border-color:#fff;animation:hueb 1s linear infinite}
 
@@ -878,7 +882,7 @@ body.mode3d .slot .card:not(.new):not(.ty-H):not(.sel),body.mode3d .group .card:
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1217-25 ・ 12月17日(木) 23:57 公開</p>
+    <p id="verStamp">版 1218-01 ・ 12月18日(金) 07:33 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2704,28 +2708,29 @@ async function lotSlot(st,win,label){
   const K=shuffle(CARDS.filter(c=>c.type==="K").map(c=>c.id));
   const noRain=shuffle(L.filter(i=>CARDS[i].key!=="rain")),rain=L.find(i=>CARDS[i].key==="rain");
   const extraYaku=["ino","aotan","akatan","kusa"].map(k=>SETS.find(y=>y.key===k)?.ids).filter(Boolean);
+  /* リーチの札は必ず1つの役だけでそろえる（五光=光5枚、四光・三光=雨なし、雨四光=雨＋光3枚） */
+  const yakuOrder={
+    goko:()=>[...L],
+    shiko:()=>[noRain[0],noRain[1],noRain[2],K[0],noRain[3]],
+    ameshiko:()=>[noRain[0],rain,noRain[1],K[0],noRain[2]],
+    sanko:()=>[noRain[0],noRain[1],K[0],K[1],noRain[2]],
+  };
   let goal,hitSet;
   if(!win){
     const nl=Math.random()<.5?1:2;
-    goal=shuffle([...shuffle(L).slice(0,nl),...K.slice(0,5-nl)]);
+    goal=shuffle([...noRain.slice(0,nl),...K.slice(0,5-nl)]);
     if(CARDS[goal[4]].type==="H"){const ki=goal.findIndex(id=>CARDS[id].type!=="H");[goal[4],goal[ki]]=[goal[ki],goal[4]];}
-    hitSet=new Set(L);
-  }else if(label==="goko"){
-    goal=[...L];hitSet=new Set(L);
-  }else if((label==="mystery"||label==="rushin"||label==="red")&&extraYaku.length&&Math.random()<.55){
-    const yIds=shuffle([...extraYaku[Math.random()*extraYaku.length|0]]);
+    hitSet=new Set(noRain);
+  }else if(yakuOrder[label]){
+    goal=yakuOrder[label]();
+    hitSet=new Set(goal.filter(id=>CARDS[id].type==="H"));
+  }else{
+    /* 連チャン・赤・？？？・花火：どれか1つの役の札だけでリーチ（役の札をまとめて並べ、最後の1枚を右端で止める） */
+    const pools=[...extraYaku,noRain.slice(0,3),noRain.slice(0,4),[noRain[0],noRain[1],noRain[2],rain],L];
+    const yIds=shuffle([...pools[Math.random()*pools.length|0]]);
     hitSet=new Set(yIds);
     const pad=K.slice(0,5-yIds.length);
-    const head=shuffle([...yIds.slice(0,-1),...pad]);
-    goal=[...head,yIds[yIds.length-1]];
-  }else if(label==="shiko"){
-    goal=[noRain[0],K[0],noRain[1],noRain[2],noRain[3]];hitSet=new Set(noRain);
-  }else if(label==="ameshiko"){
-    const a=[noRain[0],noRain[1],noRain[2],rain];
-    goal=[a[0],K[0],a[3],a[1],a[2]];hitSet=new Set(a);
-  }else{
-    const s=label==="sanko"?noRain.slice(0,3):shuffle(L).slice(0,3);
-    goal=[s[0],K[0],s[1],K[1],s[2]];hitSet=new Set(s);
+    goal=[...yIds.slice(0,-1),...pad,yIds[yIds.length-1]];
   }
   const N=goal.length;
   st.innerHTML=`<div class="reels five">${goal.map(()=>`<div class="reel"></div>`).join("")}</div><div class="lot-line"></div>`;
