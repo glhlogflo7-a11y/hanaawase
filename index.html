@@ -1539,7 +1539,7 @@ function fit(){
     const hcnt=Math.max(3,G&&G.hands&&G.hands[G.view]?G.hands[G.view].length:hn);
     const hwB=mp?Math.min(hw0*Math.min(1.3,1+(bst-1)*1.6)*(G&&G.np===3?Math.min(1.15,hn/hcnt):1),(w-2-dockW)/(G&&G.np===3?hcnt:hn),G&&G.np===3&&fitLastFw?fitLastFw*.9:99,66):Math.max(hw0,Math.min((w-2-3*(hcnt-1))/hcnt,takenFixed())); /* 2人：手札は場札と同じ大きさまで（固定の目安 takenFixed で決める＝場札の枚数で変わらない） */
     fitHandUse=mp?0:1.6*(hwB-hw0); /* 場の札より大きくしない */
-    if(!mp){$("#hand").style.minHeight=Math.ceil(takenFixed()*1.6+4)+"px";if(!G||!G.taken||!G.taken.some(t=>t.length)){lockStripH($("#myTaken"),takenFixed()*.97,1);lockStripH($("#oppTaken"),takenFixed()*.935,1);const fc0=$("#oppFace");if(fc0)fc0.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";$("#myTaken").dataset.two="";$("#oppTaken").dataset.two="";}}else $("#hand").style.removeProperty("min-height"); /* 手札の段の高さは場札の高さで固定（手札が減っても画面がゆれない） */
+    if(!mp){$("#hand").style.minHeight=Math.ceil(takenFixed()*1.6+4)+"px";if(!G||!G.taken||!G.taken.some(t=>t.length)){lockStripH($("#myTaken"),takenFixed()*1.16,1);lockStripH($("#oppTaken"),takenFixed()*1.13,1);const fc0=$("#oppFace");if(fc0)fc0.style.height=Math.round(takenFixed()*1.13*1.6+6+8)+"px";$("#myTaken").dataset.two="";$("#oppTaken").dataset.two="";}}else $("#hand").style.removeProperty("min-height"); /* 手札の段の高さは場札の高さで固定（手札が減っても画面がゆれない） */
     root.setProperty("--hw",Math.floor(hwB)+"px");
     root.setProperty("--tw",Math.floor(mp?Math.min(tw0*bst,hwB*.9,70):tw0)+"px");
     /* 2人対戦：自分の取札も、場の余白に合わせて少し大きくする（相手の取札は変えない） */
@@ -1702,10 +1702,10 @@ function renderStrip(el,p){
     /* 札が5枚以下：場札の空きに合わせて枠を高く（fitOppBoost、最大1.25倍）／6枚以上：顔写真を細くして横はばを札に */
     const t=parseFloat(el.style.getPropertyValue("--tw"))||40,H=(2*(t*1.6+4)+1)*(imp.length<=5?fitOppBoost:1);
     $("#oppRow")?.classList.toggle("many",imp.length>=6);
-    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*.935*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
+    {const fc=$("#oppFace");if(fc){fc.style.alignSelf="center";fc.style.height=Math.round(takenFixed()*1.13*1.6+6+8)+"px";}} /* 顔写真は枠が高くなっても今の大きさのまま */
     const sets=["H","T","S"].filter(x=>imp.some(i=>CARDS[i].type===x)).length;
     const W=el.clientWidth-18;
-    let big=takenFixed()*.935,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;}if(el.dataset.two==="1"&&imp.length)one=false;el.dataset.two=one?"":"1"; /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
+    let big=takenFixed()*1.13,one=true;{const hasHT=imp.some(i=>CARDS[i].type!=="S"),hasS=imp.some(i=>CARDS[i].type==="S");const u=["H","T","S"].reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+.55*(n-1):0);},0);if(hasHT&&hasS&&u*big+4*(sets-1)>W)one=false;}if(el.dataset.two==="1"&&imp.length)one=false;el.dataset.two=one?"":"1"; /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊） */const cap0=(2*(t*1.6+4)+1-4)/1.6;oppGrowCap=1;
     if(false&&imp.length>1&&W>40){const fitW=(W-4*(sets-1))/((imp.length-sets)*.55+sets);if(fitW<t*1.08)one=false;else{big=Math.min(big,fitW);oppGrowCap=Math.max(1,Math.min(1.25,fitW/cap0));}} /* 重なりは45%まで。2段より大きくなるときだけ1段 */
     else if(imp.length<=1)oppGrowCap=1.25; /* oppGrowCap：枠を高くしたとき札が大きくなれる限度（横はばで決まるときは1＝高くしても意味がない） */
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
@@ -1730,7 +1730,7 @@ function renderStrip(el,p){
   }
   /* 2人対戦の自分の取札：入るときは1段で大きく（枠の高さは2段のときと同じ）。カスは少し多めに重ねる。入らないときは2段 */
   if(el.id==="myTaken"){el.style.removeProperty("--tw1");el.classList.toggle("dense",!isMulti()&&ids.length>=10);}
-  if(el.id==="myTaken"&&!isMulti()&&!ids.length){lockStripH(el,takenFixed()*.97,1);return;} /* 取札が空のときは1段ぶんの高さだけ（空の段を2つ作らない＝1枚目を取ったときに枠の高さが変わらない） */ /* 取札が空のときも1段ぶんの高さ（前の回の2段ぶんが残って枠が大きくならない） */
+  if(el.id==="myTaken"&&!isMulti()&&!ids.length){lockStripH(el,takenFixed()*1.16,1);return;} /* 取札が空のときは1段ぶんの高さだけ（空の段を2つ作らない＝1枚目を取ったときに枠の高さが変わらない） */ /* 取札が空のときも1段ぶんの高さ（前の回の2段ぶんが残って枠が大きくならない） */
   if(el.id==="myTaken"&&!isMulti()&&ids.length){
     const t=parseFloat(el.style.getPropertyValue("--tw"))||parseFloat(getComputedStyle(el).getPropertyValue("--tw"))||40,H=2*(t*1.6+4)+1;
     const types=["H","T","S","K"].filter(x=>ids.some(i=>CARDS[i].type===x)),kc=ids.filter(i=>CARDS[i].type==="K").length;
@@ -1738,7 +1738,7 @@ function renderStrip(el,p){
     const units=types.reduce((a,x)=>{const n=ids.filter(i=>CARDS[i].type===x).length;return a+(x==="K"?(n>=7?1.3:1+.4*(n-1)):x==="S"?1+.4*(n-1):1+.55*(n-1));},0);
     const W=el.clientWidth-18,fitW=(W-4*(types.length-1))/units;
     if(true){
-      const big=takenFixed()*.97;el.style.setProperty("--tw1",big.toFixed(1)+"px");
+      const big=takenFixed()*1.16;el.style.setProperty("--tw1",big.toFixed(1)+"px");
       /* 大きさは変えない。1段に入りきらないときは2段（光・タネ／短冊・カス） */
       const two=el.dataset.two==="1"||units*big+4*(types.length-1)>W&&types.some(x=>x==="H"||x==="T")&&types.some(x=>x==="S"||x==="K");el.dataset.two=two?"1":""; /* 一度2段になったら、その回は2段のまま（1段と2段を行ったり来たりしない） */
       const groups2=two?[types.filter(x=>x==="H"||x==="T"),types.filter(x=>x==="S"||x==="K")]:[types];
