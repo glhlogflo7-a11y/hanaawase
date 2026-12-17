@@ -1741,7 +1741,8 @@ function renderStrip(el,p){
       for(const x of tg){
         const list=sortIds(ids.filter(i=>CARDS[i].type===x));
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
-        const onlyNum=x==="K"&&list.length>=7; /* カスが7枚以上になったら絵は出さず「カス n/10」の数字だけ */
+        const kasuOver=x==="K"&&tg.reduce((a,t2)=>{const m=ids.filter(i=>CARDS[i].type===t2).length;return a+(t2==="K"?1+.4*(m-1):t2==="S"?1+.4*(m-1):1+.55*(m-1));},0)*big+4*(tg.length-1)>W;
+        const onlyNum=x==="K"&&(list.length>=7||kasuOver); /* カスが7枚以上、または枠に収まらないときは絵を出さず「カス n/10」の表示だけ */
         if(!onlyNum)list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
         if(onlyNum)set.classList.add("numonly");
         if(x==="K"){set.style.setProperty("--n",onlyNum?1:list.length);const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
