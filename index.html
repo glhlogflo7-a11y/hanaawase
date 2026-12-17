@@ -612,6 +612,8 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #oppTaken .line{gap:4px;transition:height .3s ease}
 #oppTaken .slot{position:relative}
 #oppTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 重なって見えない札も種類がわかる（半透明） */
+body:not(.multi) #myTaken .slot{position:relative}
+body:not(.multi) #myTaken .tl{position:absolute;left:2px;top:2px;z-index:3;font-size:.58rem;font-weight:700;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(16,20,32,.5);color:rgba(255,255,255,.82);pointer-events:none;white-space:nowrap} /* 自分の取札の種類ラベル（相手と同じ） */
 #oppTaken .kasu-cnt.opp-kasu.under{position:absolute;top:auto;bottom:3px;right:4px;font-size:.6rem;padding:2px 6px;background:rgba(16,20,32,.42);border-color:rgba(214,174,82,.4)} /* じゃまにならない右下のすみ・半透明 */
 /* 2人戦の自分の取札：1段のときは札を大きく（--tw1）・カスは少し多めに重ねる */
 body:not(.multi) #myTaken .line.one{gap:4px}
@@ -1748,7 +1750,7 @@ function renderStrip(el,p){
         const set=document.createElement("div");set.className="set"+(x==="K"?" kasu":x==="S"?" tan":"");
         const kasuOver=x==="K"&&tg.reduce((a,t2)=>{const m=ids.filter(i=>CARDS[i].type===t2).length;return a+(t2==="K"?1+.4*(m-1):t2==="S"?1+.4*(m-1):1+.55*(m-1));},0)*big+4*(tg.length-1)>W;
         const onlyNum=x==="K"&&(list.length>=7||kasuOver); /* カスが7枚以上、または枠に収まらないときは絵を出さず「カス n/10」の表示だけ */
-        if(!onlyNum)list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));set.append(slot);});
+        if(!onlyNum)list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));const lb={H:"光",T:"タネ",S:"短"}[x];if(lb){const tl=document.createElement("span");tl.className="tl";tl.textContent=lb;slot.append(tl);}set.append(slot);}); /* 自分の取札にも半透明の種類ラベル */
         if(onlyNum)set.classList.add("numonly");
         if(x==="K"){set.style.setProperty("--n",onlyNum?1:list.length);const kb=document.createElement("span");kb.className="kasu-cnt"+(list.length>=10?" done":"");kb.textContent=list.length<3?`${list.length}/10`:`カス ${list.length}/10`;set.append(kb);}
         row.append(set);
