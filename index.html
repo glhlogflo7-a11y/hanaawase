@@ -82,9 +82,9 @@ button.card:disabled{cursor:default;color:inherit}
 #menu .title{white-space:nowrap;line-height:1.1}#menu .title small.sub{display:block;font-size:.42em;letter-spacing:.3em;color:var(--kin);margin-top:.15em}
 body.playing header #labelBtn,body.playing header #muteBtn,body.playing header #bgmBtn,body.playing header #fullBtn{display:none}
 /* 2人戦の上のバー：対局スタイル・CPU・速度・3D版・斜め3Dは「設定」にまとめる。設定とおわるは半透明で目立たせない */
-body.playing:not(.multi) header #modeBtn,body.playing:not(.multi) header #cpuBtn,body.playing:not(.multi) header #paceBtn,body.playing:not(.multi) header #styleBtn,body.playing:not(.multi) header #tiltBtn{display:none}
-body.playing:not(.multi) header #setBtn,body.playing:not(.multi) header #quitBtn,body.playing:not(.multi) header #stampBtn{opacity:.5;transition:opacity .2s}
-body.playing:not(.multi) header #setBtn:active,body.playing:not(.multi) header #quitBtn:active,body.playing:not(.multi) header #stampBtn:active{opacity:1}
+body.playing:not(.multi) header #modeBtn,body.playing:not(.multi) header #cpuBtn,body.playing:not(.multi) header #styleBtn,body.playing:not(.multi) header #tiltBtn{display:none}
+body.playing:not(.multi) header #setBtn,body.playing:not(.multi) header #quitBtn,body.playing:not(.multi) header #stampBtn,body.playing:not(.multi) header #paceBtn{opacity:.5;transition:opacity .2s}
+body.playing:not(.multi) header #setBtn:active,body.playing:not(.multi) header #quitBtn:active,body.playing:not(.multi) header #stampBtn:active,body.playing:not(.multi) header #paceBtn:active{opacity:1}
 body.playing:not(.multi) header #roundInfo{opacity:.7}
 /* 上の行は場札の画面（フェルト）の上のすみに重ねる（場所をとらない） */
 body.playing:not(.multi) header{position:fixed;left:0;right:0;top:var(--hdrTop,60px);z-index:30;height:0;padding:0 22px;border:0;background:none;overflow:visible;flex-wrap:nowrap;align-items:flex-start;pointer-events:none}
@@ -831,6 +831,12 @@ body.playing:not(.multi) #hand .card+.card{margin-left:3px}
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
+    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span class="chip chip-urushi" title="黒漆×金" aria-label="黒漆×金"></span></label>
@@ -1371,7 +1377,7 @@ const PACE={slow:{label:"ゆっくり",k:1.6},normal:{label:"ふつう",k:.8},fa
 let pace="normal"; /* ゲームを開いたときは、速度はいつも「ふつう」から始める */
 function setPace(key){
   pace=key;SPEED=(window.__hanaSpeed||1)*PACE[key].k;store.set("hana-pace",key);
-  $("#paceBtn").textContent=`速度:${PACE[key].label}`;$("#paceBtn").setAttribute("aria-label",`演出の速さ ${PACE[key].label}`);
+  $("#paceBtn").textContent=`対戦速度:${PACE[key].label}`;$("#paceBtn").setAttribute("aria-label",`対戦速度 ${PACE[key].label}`);
   const r=document.querySelector(`input[name=pace][value=${key}]`);if(r)r.checked=true;
 }
 /* 中断の保存: 番の始まりと回の区切りで、この端末のブラウザに残す */
