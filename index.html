@@ -601,7 +601,9 @@ body.playing.multi.handEmpty #hand{min-height:0;padding-top:0}
 #reachHint{bottom:auto;top:-13px}
 #oppTaken{position:relative;overflow:hidden} /* 札が枠をはみ出して相手の顔写真にかぶるのを防止（Gemini） */
 #oppTaken .set{gap:0}
-#oppTaken .set .slot{flex:0 4 calc(var(--tw) * .7)} /* 相手の取札（光・タネ・短冊）は少し重ねて表示（約30%重なり） */
+#oppTaken .set .slot{flex:0 4 calc(var(--tw) * .9);min-width:calc(var(--tw) * .55)} /* 相手の取札はふだん10%だけ重ねる */
+#oppTaken .line.ov45 .set .slot{flex-basis:calc(var(--tw) * .55)} /* 10%で入らないときは45%重ねて1段 */
+#oppTaken .line.squeeze .set .slot{min-width:0} /* 2段でも入らないときだけ、はみ出さないようにもっと重ねる */
 #oppTaken .set .slot:last-of-type{flex:0 0 var(--tw)} /* 右端の札は縮めず全幅表示 */
 #oppTaken .set .slot:not(:first-child) .card:not(.new){box-shadow:-2px 0 5px rgba(0,0,0,.65)}
 #oppTaken .set.tan{flex-shrink:6}
@@ -1715,17 +1717,18 @@ function renderStrip(el,p){
     const mkSet=x=>{const list=sortIds(imp.filter(i=>CARDS[i].type===x));if(!list.length)return null;
       const set=document.createElement("div");set.className="set"+(x==="T"?" tane":x==="S"?" tan":"");
       list.forEach(i=>{const slot=document.createElement("div");slot.className="slot";slot.append(cardEl(i,{cls:G.last[p].includes(i)?"new":""}));const tl=document.createElement("span");tl.className="tl";tl.textContent={H:"光",T:"タネ",S:"短"}[x];slot.append(tl);set.append(slot);});return set;};
+    const fitsO=(g,st)=>g.reduce((a,x)=>{const n=imp.filter(i=>CARDS[i].type===x).length;return a+(n?1+st*(n-1):0);},0)*big+4*(g.filter(x=>imp.some(i=>CARDS[i].type===x)).length-1)<=W;
     const badge=()=>{const b=document.createElement("span");b.className="kasu-cnt opp-kasu"+(kc>=10?" done":"");b.textContent=`カス ${kc}/10`;return b;};
     if(one){
       el.style.setProperty("--tw",big.toFixed(1)+"px");
-      const row=document.createElement("div");row.className="line";row.style.height=(big*1.6+6).toFixed(1)+"px";lockStripH(el,big);
+      const row=document.createElement("div");row.className="line"+(fitsO(["H","T","S"],.9)?"":" ov45");row.style.height=(big*1.6+6).toFixed(1)+"px";lockStripH(el,big);
       ["H","T","S"].forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
       el.append(row);
       if(kc){const b=badge();b.classList.add("under");el.append(b);} /* カスの数は取札の下（半透明） */
     }else{
       el.style.setProperty("--tw",big.toFixed(1)+"px");lockStripH(el,big,2);
       for(const types of [["H","T"],["S"]]){
-        const row=document.createElement("div");row.className="line";row.style.height=(big*1.6+6).toFixed(1)+"px";
+        const row=document.createElement("div");row.className="line"+(fitsO(types,.9)?"":fitsO(types,.55)?" ov45":" ov45 squeeze");row.style.height=(big*1.6+6).toFixed(1)+"px";
         types.forEach(x=>{const st=mkSet(x);if(st)row.append(st);});
         el.append(row);if(types[0]==="S"&&kc){const b=badge();b.classList.add("under");el.append(b);} /* 2段のときカスの数は下の段の右（上の段の札にかぶらない） */
       }
