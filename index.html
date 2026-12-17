@@ -628,6 +628,11 @@ body:not(.multi) #myTaken .set.kasu .slot{flex-shrink:0}
 .set.kasu.numonly .kasu-cnt{position:static;font-size:.72rem;padding:4px 8px}
 body:not(.multi) #myTaken .set.tan .slot{flex-shrink:4}
 body:not(.multi) #myTaken .set.tan .slot:last-of-type{flex:0 0 var(--tw1,var(--tw))}
+/* 自分の取札も、光・タネ・短冊を全部少し重ねる（約30%・相手と同じ） */
+body:not(.multi) #myTaken .line.one .set:not(.kasu){gap:0}
+body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot{flex:0 4 calc(var(--tw1) * .7)}
+body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot:last-of-type{flex:0 0 var(--tw1)}
+body:not(.multi) #myTaken .line.one .set:not(.kasu) .slot:not(:first-child) .card:not(.new){box-shadow:-2px 0 5px rgba(0,0,0,.65)}
 body.playing:not(.land) #oppRow.many #oppFace{flex-basis:44px} /* 相手の札が6枚以上：顔写真を細く */ /* 光・タネ・短冊のまとまりの間のすき間（8px→4px） */
 #oppTaken .kasu-cnt.opp-kasu.in-row{position:static;margin-left:auto;align-self:center} /* 相手のカスの数は右上の角に小さく（横はばを札に使う） */
 body:not(.multi) #reachHint{top:-38px;right:auto;left:50%;transform:translateX(-50%)} /* 2人戦：場札の画面の中の下のまん中（取札にも場札の枠にもかからない）。3〜4人戦は順位といっしょに上のふち */
