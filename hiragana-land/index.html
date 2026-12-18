@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-04">
+<meta name="app-version" content="1218-05">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +17,12 @@
   --ui:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
-body{display:flex;justify-content:center}
-#app{width:100%;max-width:520px;min-height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
+/* 1218-05: 画面の高さに しばらず、下まで すべるように（align-items:flex-start） */
+body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;min-height:100dvh}
+/* 1218-05: もじたたきの はたけを たたいている あいだは ページが うごかない */
+#wField{touch-action:none}
+#app{width:100%;max-width:520px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow-x:hidden;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 button{font-family:var(--ui);color:var(--ink);border:none;cursor:pointer;touch-action:manipulation}
 .top{display:flex;align-items:center;gap:8px;padding:10px 12px}
 .top h1{flex:1;margin:0;font-size:20px;text-align:center}
@@ -154,7 +157,7 @@ html,body{transition:background-color .3s}
 .bubble{position:relative;background:var(--card);border:3px solid var(--accent);border-radius:18px;padding:6px 12px;font-size:14px;line-height:1.45;margin-bottom:6px;max-width:330px;text-align:left;box-shadow:0 3px 0 var(--line)}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--accent);border-bottom:0}
 .nm-h{color:#ff6b8b}.nm-p{color:#e0a100}
-.cheer{position:fixed;left:50%;bottom:10px;transform:translate(-50%,140%);z-index:26;display:flex;align-items:flex-end;gap:6px;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.4,.6,1);width:max-content;max-width:96vw}
+.cheer{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:26;display:flex;align-items:flex-end;gap:6px;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.4,.6,1);width:max-content;max-width:96vw}
 .cheer.on{transform:translate(-50%,0)}
 .cheer #cheerChars{display:flex;align-items:flex-end}
 .cheer svg{width:58px;height:58px;flex:none}
@@ -497,7 +500,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-04";
+const VERSION="1218-05";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
