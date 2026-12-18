@@ -1183,6 +1183,192 @@ body:not(.playing) header{border-bottom-color:rgba(214,174,82,.42)}
 .overlay.res-lose .sheet h2{
   color:#dce6f5;text-shadow:0 2px 8px rgba(0,0,0,.9);
 }
+/* ===== 役ごとの色分けカットイン＆豪華絢爛 五光・四光＆深緑UI統一（Gemini案 版1218-07）===== */
+#resumeBtn{
+  min-width:200px;
+  background:linear-gradient(180deg,#165944 0%,#0b3b2c 60%,#07251c 100%);
+  border:2px solid #e6be5c;border-radius:999px;color:#fff7df;
+  box-shadow:0 4px 14px rgba(8,48,34,.55),0 0 0 2px rgba(10,18,14,.68),inset 0 1px 0 rgba(205,255,232,.36);
+  letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.8);
+}
+#charSet .opt input:checked+span em.stars{
+  color:#4a1f08;text-shadow:0 1px 0 rgba(255,248,210,.55);
+}
+.overlay.ask{
+  background:linear-gradient(180deg,rgba(10,36,28,.97),rgba(6,22,17,.98));
+  border-bottom:3px solid #f0c450;
+  box-shadow:0 10px 30px rgba(0,0,0,.78);
+}
+.overlay.ask h2{
+  color:#fff2bd;text-shadow:0 2px 6px rgba(0,0,0,.85);
+}
+.overlay.ask .btn.koi-go{
+  background:linear-gradient(180deg,rgba(195,120,26,.42),rgba(115,62,10,.52));
+  border-color:#f2b84b;color:#fff0cc;
+  box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,235,175,.3);
+}
+.overlay.ask .btn.koi-stop{
+  background:linear-gradient(180deg,rgba(32,124,84,.48),rgba(14,68,46,.58));
+  border-color:#68d391;color:#e6ffef;
+  box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(200,255,225,.28);
+}
+#cutin:not(.goko):not(.shiko){
+  background:radial-gradient(circle at 50% 48%,rgba(24,18,10,.45),rgba(4,6,10,.78) 82%);
+}
+#cutin:not(.goko):not(.shiko) .band{
+  position:relative;overflow:hidden;padding:20px 12px 18px;gap:8px;
+  background:linear-gradient(90deg,rgba(6,34,25,.95) 0%,rgba(16,74,56,.97) 28%,rgba(7,38,28,.98) 50%,rgba(16,74,56,.97) 72%,rgba(6,34,25,.95) 100%);
+  border-block:4px solid #f0c450;
+  box-shadow:0 0 0 2px #3b2408,0 0 38px rgba(240,196,80,.48),inset 0 0 0 2px rgba(255,240,185,.28),inset 0 0 26px rgba(0,0,0,.55);
+}
+#cutin:not(.goko):not(.shiko) .band::before{
+  content:"";position:absolute;inset:-20% auto -20% -35%;width:30%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,248,205,.52),transparent);
+  transform:skewX(-24deg);animation:yokokuFlash .95s ease-out .15s both;
+}
+#cutin:not(.goko):not(.shiko).yk-akatan .band{
+  background:linear-gradient(90deg,rgba(78,10,12,.96) 0%,rgba(168,24,28,.97) 28%,rgba(92,12,14,.98) 50%,rgba(168,24,28,.97) 72%,rgba(78,10,12,.96) 100%);
+  box-shadow:0 0 0 2px #3d0808,0 0 42px rgba(255,95,70,.65),inset 0 0 0 2px rgba(255,235,180,.32),inset 0 0 26px rgba(0,0,0,.5);
+}
+#cutin:not(.goko):not(.shiko).yk-aotan .band{
+  background:linear-gradient(90deg,rgba(10,24,62,.96) 0%,rgba(24,68,148,.97) 28%,rgba(12,30,78,.98) 50%,rgba(24,68,148,.97) 72%,rgba(10,24,62,.96) 100%);
+  box-shadow:0 0 0 2px #091533,0 0 42px rgba(96,170,255,.65),inset 0 0 0 2px rgba(220,240,255,.32),inset 0 0 26px rgba(0,0,0,.5);
+}
+#cutin:not(.goko):not(.shiko).yk-kusa .band{
+  background:linear-gradient(90deg,rgba(52,22,86,.96) 0%,rgba(84,38,132,.96) 32%,rgba(22,82,58,.97) 68%,rgba(10,44,32,.96) 100%);
+  box-shadow:0 0 0 2px #1c102e,0 0 42px rgba(175,130,255,.55),inset 0 0 0 2px rgba(245,230,255,.3),inset 0 0 26px rgba(0,0,0,.5);
+}
+#cutin:not(.goko):not(.shiko).yk-ino .band{
+  background:linear-gradient(90deg,rgba(84,22,8,.96) 0%,rgba(196,68,18,.97) 30%,rgba(128,36,10,.98) 50%,rgba(196,68,18,.97) 70%,rgba(84,22,8,.96) 100%);
+  border-color:#ffe082;
+  box-shadow:0 0 0 2px #421004,0 0 46px rgba(255,155,55,.72),inset 0 0 0 2px rgba(255,240,185,.35),inset 0 0 26px rgba(0,0,0,.48);
+}
+#cutin:not(.goko):not(.shiko).yk-sanko .band{
+  background:linear-gradient(90deg,rgba(46,28,6,.96) 0%,rgba(154,102,18,.97) 30%,rgba(40,24,6,.98) 50%,rgba(154,102,18,.97) 70%,rgba(46,28,6,.96) 100%);
+  border-color:#fff2a8;
+  box-shadow:0 0 0 2px #4a2a04,0 0 54px rgba(255,215,80,.88),inset 0 0 0 2px rgba(255,248,205,.42),inset 0 0 26px rgba(0,0,0,.45);
+}
+#cutin:not(.goko):not(.shiko).yk-ameshiko .band{
+  background:linear-gradient(90deg,rgba(24,16,66,.96) 0%,rgba(88,36,142,.97) 30%,rgba(22,38,94,.98) 50%,rgba(88,36,142,.97) 70%,rgba(24,16,66,.96) 100%);
+  border-color:#fff2b2;
+  box-shadow:0 0 0 2px #1c1042,0 0 56px rgba(175,120,255,.82),inset 0 0 0 2px rgba(245,230,255,.4),inset 0 0 26px rgba(0,0,0,.45);
+}
+#cutin:not(.goko):not(.shiko) .band>span{
+  display:inline-block;padding:3px 18px;border-radius:999px;
+  font-family:var(--mincho);font-weight:800;font-size:min(1rem,4vw);letter-spacing:.16em;
+  background:linear-gradient(180deg,rgba(26,18,12,.92),rgba(12,8,6,.95));
+  border:1.5px solid #f0c450;color:#fff2bd;
+  box-shadow:0 3px 10px rgba(0,0,0,.65);
+}
+#cutin:not(.goko):not(.shiko) .band>span:last-child{
+  background:linear-gradient(180deg,#fff3be 0%,#d99c26 100%);
+  color:#2b1404;border-color:#fff8d6;font-size:min(1.1rem,4.4vw);font-weight:900;
+}
+#cutin:not(.goko):not(.shiko) strong{
+  font-size:clamp(2.8rem,13.5vw,5.4rem);letter-spacing:.1em;
+  background:linear-gradient(180deg,#fffbe0 0%,#f7cf5d 45%,#c58316 82%,#fff1a8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.4px #2a1204;text-shadow:none;
+  filter:drop-shadow(0 3px 0 #1c0c04) drop-shadow(0 0 16px rgba(255,205,70,.85)) drop-shadow(0 6px 12px rgba(0,0,0,.92));
+}
+#cutin:not(.goko):not(.shiko) .card{
+  width:clamp(54px,13.5vw,82px);border-radius:5px;
+  box-shadow:0 0 0 2px rgba(246,214,122,.85),0 0 16px rgba(255,215,85,.55),0 6px 14px rgba(0,0,0,.78);
+}
+#cutin.goko,#lightLvUp.lv-goko{
+  background:radial-gradient(circle at 50% 42%,rgba(255,235,140,.35),rgba(48,18,78,.58) 46%,rgba(6,4,12,.96) 85%);
+}
+#cutin.shiko,#lightLvUp.lv-shiko{
+  background:radial-gradient(circle at 50% 42%,rgba(255,190,75,.38),rgba(128,18,14,.62) 48%,rgba(12,4,4,.96) 86%);
+}
+.goko-rays.r2{
+  inset:-45%;opacity:.75;
+  background:repeating-conic-gradient(from 10deg,rgba(255,245,175,.18) 0deg 5deg,transparent 5deg 18deg);
+  animation:gokoSpinRev 22s linear infinite;
+}
+#cutin.goko .goko-rays.r2,#lightLvUp.lv-goko .goko-rays.r2{
+  background:repeating-conic-gradient(from 10deg,rgba(255,110,170,.2) 0deg 6deg,rgba(96,195,255,.2) 6deg 12deg,rgba(255,235,120,.24) 12deg 18deg,transparent 18deg 30deg);
+}
+#cutin.shiko .goko-rays.r2,#lightLvUp.lv-shiko .goko-rays.r2{
+  background:repeating-conic-gradient(from 10deg,rgba(255,140,40,.26) 0deg 7deg,rgba(235,45,30,.22) 7deg 14deg,transparent 14deg 26deg);
+}
+.goko-ring{
+  position:absolute;left:50%;top:42%;width:min(94vw,460px);aspect-ratio:1/1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;
+  border:6px solid rgba(255,230,120,.72);
+  box-shadow:0 0 38px rgba(255,210,70,.85),0 0 76px rgba(255,120,180,.52),inset 0 0 36px rgba(255,235,140,.42);
+  animation:gokoRingPulse 2.2s ease-in-out infinite alternate;
+}
+#cutin.goko .goko-ring,#lightLvUp.lv-goko .goko-ring{
+  border-color:rgba(255,245,180,.85);
+  box-shadow:0 0 28px rgba(255,230,110,.95),0 0 58px rgba(255,95,180,.62),0 0 92px rgba(90,195,255,.48),inset 0 0 42px rgba(255,240,160,.45);
+}
+#cutin.shiko .goko-ring,#lightLvUp.lv-shiko .goko-ring{
+  border-color:rgba(255,165,65,.85);
+  box-shadow:0 0 32px rgba(255,120,30,.95),0 0 68px rgba(225,28,28,.72),inset 0 0 40px rgba(255,160,55,.45);
+}
+.goko-flash{
+  position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 44%,rgba(255,253,230,.98),rgba(255,215,90,.6) 45%,transparent 78%);
+  animation:cfFlash .68s ease-out both;
+}
+.goko-hero{
+  position:relative;z-index:2;display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;
+  line-height:.98;animation:gokoHeroIn .52s .08s cubic-bezier(.16,1.32,.32,1) both;
+}
+.goko-hero strong,.goko-hero b{
+  font-family:var(--mincho);font-weight:900;letter-spacing:.08em;text-shadow:none;
+  background:linear-gradient(180deg,#fffce2 0%,#ffe066 42%,#c98512 78%,#fff5ba 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.6px #2d1204;
+  filter:drop-shadow(0 3px 0 #1f0a04) drop-shadow(0 0 20px rgba(255,220,90,.96)) drop-shadow(0 6px 14px rgba(0,0,0,.95));
+}
+.goko-hero strong{font-size:clamp(2.8rem,13vw,4.6rem)}
+.goko-hero b{font-size:clamp(1.45rem,6.4vw,2.4rem)}
+#cutin.goko .goko-hero strong,#lightLvUp.lv-goko .goko-hero strong{
+  filter:drop-shadow(0 3px 0 #1f0a2e) drop-shadow(0 0 18px rgba(255,235,120,1)) drop-shadow(0 0 34px rgba(255,105,190,.78)) drop-shadow(0 6px 16px rgba(0,0,0,.95));
+}
+#cutin.shiko .goko-hero strong,#lightLvUp.lv-shiko .goko-hero strong,
+#cutin.shiko .goko-hero b,#lightLvUp.lv-shiko .goko-hero b{
+  background:linear-gradient(180deg,#fff7cc 0%,#ffb030 38%,#dc2626 76%,#ffe082 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #2e0604) drop-shadow(0 0 18px rgba(255,115,35,.98)) drop-shadow(0 6px 16px rgba(0,0,0,.95));
+}
+.goko-byobu{
+  border:3px solid #fff0a6;
+  box-shadow:0 0 0 3px #6b4208,0 0 48px rgba(255,218,90,.95),0 16px 38px rgba(0,0,0,.85);
+}
+#cutin.goko .goko-byobu,#lightLvUp.lv-goko .goko-byobu{
+  box-shadow:0 0 0 3px #fff,0 0 34px rgba(255,225,100,1),0 0 68px rgba(255,105,190,.62),0 16px 38px rgba(0,0,0,.88);
+}
+.goko-byobu img{max-height:36vh;width:100%;object-fit:contain;background:#0a0705}
+.goko-say .goko-bbl{
+  background:linear-gradient(180deg,rgba(28,19,12,.94),rgba(14,9,6,.96));
+  color:#fff5d6;border:2px solid #f0c450;
+  box-shadow:0 6px 22px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,235,175,.28);
+}
+.goko-say .goko-bbl small{color:#f6d365}
+@keyframes gokoSpinRev{to{transform:rotate(-360deg)}}
+@keyframes gokoRingPulse{
+  from{transform:translate(-50%,-50%) scale(.95);opacity:.78}
+  to{transform:translate(-50%,-50%) scale(1.06);opacity:1}
+}
+@keyframes gokoHeroIn{
+  0%{opacity:0;transform:scale(1.65)}
+  68%{opacity:1;transform:scale(.95)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media (orientation:landscape){
+  #cutin.goko,#lightLvUp.lv-goko,#cutin.shiko,#lightLvUp.lv-shiko{gap:5px;padding:8px}
+  .goko-hero strong{font-size:min(2.4rem,10vh)}
+  .goko-hero b{font-size:min(1.2rem,5.5vh)}
+  .goko-byobu{width:min(68vw,380px)}
+  .goko-byobu img{max-height:38vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .goko-flash{display:none}
+  .goko-hero{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -1276,7 +1462,7 @@ body:not(.playing) header{border-bottom-color:rgba(214,174,82,.42)}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-06 ・ 12月18日(金) 20:15 公開</p>
+    <p id="verStamp">版 1218-07 ・ 12月18日(金) 20:50 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2336,6 +2522,7 @@ function cutin(y,player){
   return new Promise(res=>{
     const big=y.pt>=50, ultra=y.pt>=100, royal=y.pt>=150||y.key==="goko", isGoko=y.key==="goko", isShiko=y.key==="shiko", isByobu=isGoko||isShiko;
     const b=document.createElement("button");b.id="cutin";
+    if(y.key)b.classList.add("yk-"+y.key);
     if(big)b.classList.add("big");
     if(ultra)b.classList.add("ultra");
     if(royal)b.classList.add("royal");
@@ -2344,7 +2531,7 @@ function cutin(y,player){
     b.setAttribute("aria-label",`${G.names[player]} ${y.name} ${y.pt}文。タップで閉じる`);
     if(isByobu){
       const gs=lightSayInfo(y.key,player), imgSrc=isGoko?GOKO_BYOBU:SHIKO_BYOBU, ttl=isGoko?"五光達成！":"四光達成！";
-      b.innerHTML=`<div class="goko-rays"></div><div class="goko-who-badge">${G.names[player]} ${ttl}</div><div class="goko-say"><div class="goko-face">${faceSVG(gs.name,player===0?"mad":"happy")}</div><div class="goko-bbl"><small>${gs.name}</small>${gs.text}</div></div><div class="goko-byobu"><img src="${imgSrc}" alt="${y.name} ${y.pt}文"></div><span class="goko-tap">タップして進む</span>`;
+      b.innerHTML=`<div class="goko-rays"></div><div class="goko-rays r2"></div><div class="goko-ring"></div><div class="goko-flash"></div><div class="goko-who-badge">${G.names[player]} ${ttl}</div><div class="goko-hero"><strong>${y.name}</strong><b>${y.pt}文</b></div><div class="goko-say"><div class="goko-face">${faceSVG(gs.name,player===0?"mad":"happy")}</div><div class="goko-bbl"><small>${gs.name}</small>${gs.text}</div></div><div class="goko-byobu"><img src="${imgSrc}" alt="${y.name} ${y.pt}文"></div><span class="goko-tap">◇ タップして進む ◇</span>`;
     }else{
       b.innerHTML=`<div class="band"><span>${G.names[player]}</span><strong>${y.name}</strong><div class="row">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span>${y.pt}文</span></div>`;
     }
@@ -2386,7 +2573,7 @@ function lightLevelUp(prevKey,y,player){
     b.setAttribute("aria-label",`${G?.names?.[player]||"あなた"} ${LIGHT[prevKey].name}から${y.name}へランクアップ ${y.pt}文。タップで閉じる`);
     if(isByobu){
       const gs=lightSayInfo(y.key,player), imgSrc=isGoko?GOKO_BYOBU:SHIKO_BYOBU;
-      b.innerHTML=`<div class="goko-rays"></div><div class="goko-who-badge">${G?.names?.[player]||"あなた"} ${LIGHT[prevKey].name} ➔ ${y.name} 昇格！</div><div class="goko-say"><div class="goko-face">${faceSVG(gs.name,player===0?"mad":"happy")}</div><div class="goko-bbl"><small>${gs.name}</small>${gs.text}</div></div><div class="goko-byobu"><img src="${imgSrc}" alt="${y.name} ${y.pt}文"></div><span class="goko-tap">タップして進む</span>`;
+      b.innerHTML=`<div class="goko-rays"></div><div class="goko-rays r2"></div><div class="goko-ring"></div><div class="goko-flash"></div><div class="goko-who-badge">${G?.names?.[player]||"あなた"} ${LIGHT[prevKey].name} ➔ ${y.name} 昇格！</div><div class="goko-hero"><strong>${y.name}</strong><b>${y.pt}文</b></div><div class="goko-say"><div class="goko-face">${faceSVG(gs.name,player===0?"mad":"happy")}</div><div class="goko-bbl"><small>${gs.name}</small>${gs.text}</div></div><div class="goko-byobu"><img src="${imgSrc}" alt="${y.name} ${y.pt}文"></div><span class="goko-tap">◇ タップして進む ◇</span>`;
     }else{
       b.innerHTML=`<div class="lu-band"><span class="lu-who">${G?.names?.[player]||"あなた"}</span><span class="lu-badge">${tier===3?"最高ランク到達！":tier===2?"超ランクアップ！":"ランクアップ！"}</span><div class="lu-rank"><span class="lu-from">${LIGHT[prevKey].name}</span><span class="lu-arrow">➔</span><span class="lu-to">${y.name}</span></div><div class="lu-cards">${y.ids.map(i=>`<div class="card">${svgUse(CARDS[i])}</div>`).join("")}</div><span class="lu-pt">${y.pt}文</span></div>`;
     }
