@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>check 1218-06</title>
+<style>body{font:13px sans-serif;margin:8px;background:#ddd}iframe{border:2px solid #333;background:#fff;display:block}.box{display:inline-block;vertical-align:top;margin:4px}pre{white-space:pre-wrap;font-size:12px;margin:2px;max-width:370px}</style></head><body>
+<div id="row"></div>
+<script>
+const KEY="hiraganaland_v1";const params=new URLSearchParams(location.search);
+const themes=(params.get("t")||"pastel,himawari,yumekawa,mori").split(",");
+const W=+(params.get("w")||360),H=+(params.get("h")||640),name=params.get("name")||"";
+const extra=params.get("x")||"";
+(async()=>{for(const t of themes){
+  let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  s.theme=t;s.sound=false;localStorage.setItem(KEY,JSON.stringify(s));
+  localStorage.setItem("hiragana_land_child_name",name);localStorage.setItem("hiragana_land_child_suffix",name?"ちゃん":"");
+  const box=document.createElement("div");box.className="box";const f=document.createElement("iframe");f.width=W;f.height=H;f.src="check-app-1218-06.html";
+  const pre=document.createElement("pre");box.appendChild(f);box.appendChild(pre);document.getElementById("row").appendChild(box);
+  await new Promise(r=>f.onload=r);await new Promise(r=>setTimeout(r,600));
+  const w=f.contentWindow,d=w.document,q=s=>d.querySelector(s);
+  if(extra==="adult"){w.eval('openAdult();setDraftSuffix&&setDraftSuffix("ちゃん")');}
+  const r=e=>e?e.getBoundingClientRect():null;
+  const menu=[...d.querySelectorAll("#s-home .menu button")].map(b=>Math.round(r(b).bottom));
+  const btns=[...d.querySelectorAll(".top .icon-btn")].filter(b=>b.offsetParent).map(b=>{const x=r(b);return Math.round(x.left)+"-"+Math.round(x.right)});
+  pre.textContent=t+" "+W+"x"+H+"\nscrollW="+d.documentElement.scrollWidth+" clientW="+d.documentElement.clientWidth+" scrollH="+d.documentElement.scrollHeight+
+   "\nbtns "+btns.join(" ")+"\nmenu bottoms "+menu.join(",")+"\nbubble "+Math.round(r(q("#homeBubble")).height)+" duo "+Math.round(r(q("#s-home .duo")).height)+" title "+Math.round(r(q("#s-home .title")).height);
+}})();
+</script></body></html>
