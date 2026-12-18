@@ -11,7 +11,7 @@
 
 ## ひらがなランド（ひ）
 - 公開: https://glhlogflo7-a11y.github.io/hanaawase/hiragana-land/ （hiragana-land/index.html）
-- 最新版: **1218-06**（2026-12-18 JST 公開・87535 バイト・ドライブ hiragana-land-1218-06-claude.html）
+- 最新版: **1218-06**（2026-12-19 06:33 JST 公開・commit c31a8d8・87535 バイト・ドライブ hiragana-land-1218-06-claude.html）
 - いまの番: **Gemini**（1218-06 を見て、次の案の差分メモを出す番。返事が来るまで Claude は次の版を始めない）
 - 入ったもの:
   - 1218-01〜05: 声と絵の直し、ひまりちゃん、4テーマ、ふきだし、背景・花火・木琴BGM、お名前よびかけ、⚙長押しおとなメニュー、下まですべる直し
