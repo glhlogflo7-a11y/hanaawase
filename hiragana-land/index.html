@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#FFF9F0">
-<meta name="app-version" content="1218-01">
+<meta name="theme-color" content="#FFFBF4">
+<meta name="app-version" content="1218-02">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,10 +129,16 @@ button{font-family:var(--ui);color:var(--ink);border:none;cursor:pointer;touch-a
 .toast.on{display:block;animation:popin .3s cubic-bezier(.3,1.6,.6,1)}
 
 /* ===== 1218-01: themes ===== */
-:root,.theme-pastel{--bg:#FFF9F0;--card:#FFFFFF;--ink:#4A3B32;--accent:#FF8FA3;--accent-sub:#74C0FC}
-.theme-himawari{--bg:#FFFBEB;--card:#FFFFFF;--ink:#3E2723;--accent:#FFB703;--accent-sub:#38BDF8}
-.theme-yumekawa{--bg:#FDF2F8;--card:#FFFFFF;--ink:#4C1D95;--accent:#C084FC;--accent-sub:#F472B6}
-.theme-mori{--bg:#F0FDF4;--card:#FFFFFF;--ink:#14532D;--accent:#4ADE80;--accent-sub:#FBBF24}
+:root,.theme-pastel{--bg:#FFFBF4;--card:#FFFFFF;--ink:#432818;--accent:#FF7B92;--accent-sub:#52A3FF;--line:#E6CBB5}
+.theme-himawari{--bg:#FFFDF0;--card:#FFFFFF;--ink:#38220F;--accent:#FF9E00;--accent-sub:#0284C7;--line:#FCD34D}
+.theme-yumekawa{--bg:#FAF5FF;--card:#FFFFFF;--ink:#3B0764;--accent:#D946EF;--accent-sub:#8B5CF6;--line:#E9D5FF}
+.theme-mori{--bg:#F4FBF7;--card:#FFFFFF;--ink:#064E3B;--accent:#16A34A;--accent-sub:#D97706;--line:#BBF7D0}
+/* 1218-02: Geminiのボタンのふち・かげ（字の色は今のまま） */
+body.theme-pastel .btn{box-shadow:0 4px 0 #E2B29F;border:2px solid #5C3D2E}
+body.theme-himawari .btn{box-shadow:0 4px 0 #D97706;border:2.5px solid #451A03}
+body.theme-yumekawa .btn{box-shadow:0 4px 0 #A21CAF;border:2px solid #4C1D95}
+body.theme-mori .btn{box-shadow:0 4px 0 #15803D;border:2px solid #064E3B}
+body[class*="theme-"] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 /* Gemini memo names (same values) */
 .theme-pastel,.theme-himawari,.theme-yumekawa,.theme-mori{--bg-main:var(--bg);--bg-card:var(--card);--text-main:var(--ink)}
 html,body{transition:background-color .3s}
@@ -162,6 +168,21 @@ html,body{transition:background-color .3s}
 @keyframes hintpulse{50%{transform:scale(1.08)}}
 .postag{display:inline-block;font-size:15px;font-weight:700;color:#fff;background:#ff6b8b;border-radius:999px;padding:3px 12px;margin:-6px 0 12px}
 .ver{color:var(--sub);font-size:12px;text-align:center;margin-top:14px}
+
+/* ===== 1218-02: Geminiの ひまりちゃん（3つの表情＋ひまわり回転） ===== */
+.himari-wrap{display:inline-block;width:100px;height:100px;flex:none;line-height:0}
+.himari-wrap svg{width:100%;height:100%}
+.duo .himari-wrap{animation:bob 2.6s ease-in-out infinite}
+.cheer .himari-wrap{width:58px;height:58px}
+.cheer.on .himari-wrap svg{animation:hop .7s ease 2}
+.cheer.on .himari-wrap+svg{animation-delay:.1s}
+.himari-wrap .face-normal,.himari-wrap .face-happy,.himari-wrap .face-cheer{display:none}
+.himari-normal .face-normal,.himari-happy .face-happy,.himari-cheer .face-cheer{display:inline}
+.himari-wrap .himawari-spin{transform-origin:94px 28px;transform-box:view-box;animation:pinBounce 2s ease-in-out infinite}
+.himari-wrap.is-spin .himawari-spin{animation:fastSpin .7s linear 2}
+@keyframes pinBounce{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(5deg) scale(1.05)}}
+@keyframes fastSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.himari-wrap .himawari-spin,.duo .himari-wrap{animation:none}}
 </style>
 </head>
 <body>
@@ -178,23 +199,102 @@ html,body{transition:background-color .3s}
     <div class="hero">
       <div class="bubble" id="homeBubble"><div><b class="nm-h">ひまり</b>「やっほー！ひまりだよ！きょうも いっしょに あそぼうね！」</div><div><b class="nm-p">ひよこ</b>「ピヨピヨ！どの あそびにする？」</div></div>
       <div class="duo">
-      <svg class="himari" id="himariSvg" viewBox="0 0 120 120" aria-hidden="true">
-        <ellipse cx="60" cy="114" rx="30" ry="4" fill="#000" opacity=".07"/>
-        <ellipse cx="60" cy="60" rx="35" ry="31" fill="#6b4226"/>
-        <path d="M34 114Q35 86 60 84Q85 86 86 114Z" fill="#ff9fb8"/>
-        <path d="M50 85L60 95L70 85Q60 82 50 85Z" fill="#fff"/>
-        <circle cx="35" cy="102" r="6" fill="#ffe0c7"/><circle cx="85" cy="102" r="6" fill="#ffe0c7"/>
-        <ellipse cx="60" cy="60" rx="26" ry="25" fill="#ffe0c7"/>
-        <path d="M33 60Q32 27 60 27Q88 27 87 60Q81 47 71 51Q65 41 57 50Q45 45 33 60Z" fill="#6b4226"/>
-        <ellipse cx="50" cy="61" rx="3.6" ry="4.6" fill="#3d3a4f"/><ellipse cx="70" cy="61" rx="3.6" ry="4.6" fill="#3d3a4f"/>
-        <circle cx="51.2" cy="59.2" r="1.4" fill="#fff"/><circle cx="71.2" cy="59.2" r="1.4" fill="#fff"/>
-        <circle cx="42" cy="70" r="5" fill="#ff8fab" opacity=".5"/><circle cx="78" cy="70" r="5" fill="#ff8fab" opacity=".5"/>
-        <path d="M53 71Q60 79 67 71Z" fill="#ff7a8a"/>
-        <g transform="translate(83 37)">
-          <g fill="#ffc93c"><ellipse rx="3.4" ry="7" transform="translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(45) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(90) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(135) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(180) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(225) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(270) translate(0 -6)"/><ellipse rx="3.4" ry="7" transform="rotate(315) translate(0 -6)"/></g>
-          <circle r="5" fill="#8b5a2b"/><circle cx="-1.5" cy="-1.5" r="1.4" fill="#b07a45"/>
-        </g>
-      </svg>
+      <div class="himari-wrap himari-normal" id="himariChar">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-label="ひまりちゃん" role="img">
+    <defs><linearGradient id="hmHair" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#704222"/><stop offset="100%" stop-color="#4A250D"/></linearGradient><linearGradient id="hmSkin" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFF5EC"/><stop offset="100%" stop-color="#FFE7D4"/></linearGradient><linearGradient id="hmDress" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFD338"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
+    <!-- 後ろ髪（ツインテール） -->
+    <g class="hm-back-hair">
+      <circle cx="28" cy="65" r="13" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" />
+      <path d="M22 55 Q14 68 22 75 Q32 75 32 62 Z" fill="url(#hmHair)" />
+      <circle cx="31" cy="54" r="3.5" fill="#FF6B8B" />
+      <circle cx="92" cy="65" r="13" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" />
+      <path d="M98 55 Q106 68 98 75 Q88 75 88 62 Z" fill="url(#hmHair)" />
+      <circle cx="89" cy="54" r="3.5" fill="#38BDF8" />
+    </g>
+    <!-- 体・服 -->
+    <g class="hm-body">
+      <rect x="53" y="78" width="14" height="10" rx="4" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" />
+      <path d="M26 84 Q20 78 18 72 C16 67 22 65 25 71 L33 80 Z" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M85 80 Q93 74 97 66 C100 62 105 66 101 72 C96 80 91 88 88 88 Z" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M38 84 Q38 80 44 80 L76 80 Q82 80 82 84 L80 110 Q80 114 60 114 Q40 114 40 110 Z" fill="url(#hmDress)" stroke="#4A250D" stroke-width="2" />
+      <path d="M48 80 Q60 88 72 80" fill="#FFFFFF" stroke="#4A250D" stroke-width="1.8" />
+      <circle cx="60" cy="86" r="3" fill="#FF5252" />
+      <circle cx="60" cy="99" r="3" fill="#92400E" />
+      <circle cx="60" cy="94" r="2" fill="#FBBF24" />
+      <circle cx="64" cy="97" r="2" fill="#FBBF24" />
+      <circle cx="62" cy="102" r="2" fill="#FBBF24" />
+      <circle cx="58" cy="102" r="2" fill="#FBBF24" />
+      <circle cx="56" cy="97" r="2" fill="#FBBF24" />
+    </g>
+    <!-- 顔 -->
+    <g class="hm-face-base">
+      <circle cx="60" cy="52" r="28" fill="url(#hmSkin)" stroke="#4A250D" stroke-width="2" />
+      <ellipse cx="39" cy="58" rx="5" ry="3" fill="#FF9E9E" opacity="0.75" />
+      <ellipse cx="81" cy="58" rx="5" ry="3" fill="#FF9E9E" opacity="0.75" />
+      <circle cx="31" cy="52" r="3.5" fill="#FFE7D4" stroke="#4A250D" stroke-width="1.5" />
+      <circle cx="89" cy="52" r="3.5" fill="#FFE7D4" stroke="#4A250D" stroke-width="1.5" />
+    </g>
+    <!-- 前髪 -->
+    <g class="hm-front-hair">
+      <path d="M32 40 C34 26 46 22 60 22 C74 22 86 26 88 40 C80 34 72 35 69 39 C62 34 56 34 53 39 C47 34 39 34 32 40 Z" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" stroke-linejoin="round" />
+      <path d="M40 37 Q46 28 51 34" fill="none" stroke="#8B5A2B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M70 37 Q76 28 81 34" fill="none" stroke="#8B5A2B" stroke-width="1.2" stroke-linecap="round" />
+    </g>
+    <!-- 表情1：ふつう -->
+    <g class="face-normal">
+      <path d="M43 44 Q49 41 53 45" fill="none" stroke="#4A250D" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M67 45 Q71 41 77 44" fill="none" stroke="#4A250D" stroke-width="1.8" stroke-linecap="round" />
+      <ellipse cx="49" cy="51.5" rx="3.5" ry="4.5" fill="#361B09" />
+      <ellipse cx="71" cy="51.5" rx="3.5" ry="4.5" fill="#361B09" />
+      <circle cx="50" cy="49.5" r="1.4" fill="#FFFFFF" />
+      <circle cx="72" cy="49.5" r="1.4" fill="#FFFFFF" />
+      <circle cx="48" cy="53.5" r="0.7" fill="#FFFFFF" />
+      <circle cx="70" cy="53.5" r="0.7" fill="#FFFFFF" />
+      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M55 62 Q60 67 65 62" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+    </g>
+    <!-- 表情2：うれしい -->
+    <g class="face-happy">
+      <path d="M42 42 Q49 37 53 42" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <path d="M67 42 Q71 37 78 42" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <path d="M44 52 Q49 45 54 52" fill="none" stroke="#361B09" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M66 52 Q71 45 76 52" fill="none" stroke="#361B09" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M53 61 Q60 72 67 61 Z" fill="#FF5E62" stroke="#4A250D" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M55 61 Q60 65 65 61" fill="#FF9494" />
+    </g>
+    <!-- 表情3：おうえん -->
+    <g class="face-cheer">
+      <path d="M42 41 Q49 36 53 41" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <path d="M67 41 Q71 36 78 41" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="49" cy="51" rx="4" ry="5" fill="#361B09" />
+      <ellipse cx="71" cy="51" rx="4" ry="5" fill="#361B09" />
+      <circle cx="50.2" cy="49" r="1.5" fill="#FFFFFF" />
+      <circle cx="72.2" cy="49" r="1.5" fill="#FFFFFF" />
+      <circle cx="47.5" cy="53" r="0.9" fill="#FFFFFF" />
+      <circle cx="69.5" cy="53" r="0.9" fill="#FFFFFF" />
+      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
+      <ellipse cx="60" cy="63" rx="4.5" ry="5.5" fill="#FF5E62" stroke="#4A250D" stroke-width="1.5" />
+    </g>
+    <!-- ひまわりのヘアピン -->
+    <g class="himawari-pin">
+      <g class="himawari-spin">
+        <path d="M83 25 Q75 19 80 13 Q88 19 83 25 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1.2" />
+        <path d="M88 15 Q95 8 100 15 Q93 21 88 15 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1.2" />
+        <circle cx="94" cy="18" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="104" cy="22" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="104" cy="32" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="98" cy="38" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="88" cy="36" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="84" cy="28" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="88" cy="20" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="94" cy="28" r="5.5" fill="#78350F" stroke="#451A03" stroke-width="1.2" />
+        <circle cx="94" cy="28" r="2.5" fill="#B45309" />
+      </g>
+      <path d="M78 32 Q74 36 71 34" stroke="#FF5252" stroke-width="2" stroke-linecap="round" fill="none" />
+    </g>
+  </svg>
+      </div>
       <svg class="mascot" id="chickSvg" viewBox="0 0 120 120" aria-hidden="true">
         <ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".07"/>
         <path d="M60 14c-4-8 4-12 6-6 3-6 10-2 5 5" fill="#ffc94d"/>
@@ -310,7 +410,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-01";
+const VERSION="1218-02";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -376,19 +476,31 @@ function addStamp(n=1){
   if(Math.floor(save.stamps/5)>before&&Math.floor(save.stamps/5)<=STICKERS.length){
     const st=STICKERS[Math.floor(save.stamps/5)-1];
     setTimeout(()=>{fanfare();toast("✨ あたらしい シール "+st+" ゲット！ ✨",2400,true);confetti(24);
-      cheer([["h","わあ！あたらしい シールが ふえたよ！"],["p","キラキラで かわいいピヨ！"]],2600);},500);
+      cheer([["h","わぁ！さいごまで できたね！シール ゲット！"],["p","がんばったピヨ！キラキラシールだピヨ！"]],2600,"happy",true);},500);
   }
 }
 /* ひまり＆ひよこの ふきだし（こえは ださない） */
 let cheerT=null;
-function cheer(lines,ms=2300){
-  const el=$("cheer");
+function cheer(lines,ms=2300,face="happy",spin=false){
+  const el=$("cheer");setFace(face,spin);
   $("cheerText").innerHTML=lines.map(([w,t])=>"<div><b class='"+(w==="h"?"nm-h":"nm-p")+"'>"+(w==="h"?"ひまり":"ひよこ")+"</b>「"+t+"」</div>").join("");
   el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
-  clearTimeout(cheerT);cheerT=setTimeout(()=>el.classList.remove("on"),ms);
+  clearTimeout(cheerT);cheerT=setTimeout(()=>{el.classList.remove("on");setFace("normal");},ms);
 }
-function hideCheer(){clearTimeout(cheerT);$("cheer").classList.remove("on");}
-(function(){const c=$("cheerChars");[$("himariSvg"),$("chickSvg")].forEach(s=>{const n=s.cloneNode(true);n.removeAttribute("id");n.removeAttribute("class");c.appendChild(n);});})();
+function hideCheer(){clearTimeout(cheerT);$("cheer").classList.remove("on");setFace("normal");}
+(function(){const c=$("cheerChars");
+  /* ひまりちゃん: コピーは色の名前(id)を -c に変えて、ホームが かくれても 色が きえないようにする */
+  const hm=$("himariChar").cloneNode(true);hm.id="himariCheer";
+  hm.querySelectorAll("[id]").forEach(e=>{e.id=e.id+"-c";});
+  hm.querySelectorAll("[fill]").forEach(e=>{const f=e.getAttribute("fill");if(f.indexOf("url(#")===0)e.setAttribute("fill",f.replace(/url\(#(\w+)\)/,"url(#$1-c)"));});
+  c.appendChild(hm);
+  const n=$("chickSvg").cloneNode(true);n.removeAttribute("id");n.removeAttribute("class");c.appendChild(n);})();
+/* 表情: normal / happy / cheer、spin=true で ひまわり クルクル */
+let faceT=null;
+function setFace(face,spin){["himariChar","himariCheer"].forEach(id=>{const w=$(id);if(!w)return;
+  w.classList.remove("himari-normal","himari-happy","himari-cheer");w.classList.add("himari-"+(face||"normal"));
+  w.classList.remove("is-spin");if(spin){void w.offsetWidth;w.classList.add("is-spin");}});
+  clearTimeout(faceT);if(spin)faceT=setTimeout(()=>["himariChar","himariCheer"].forEach(id=>$(id)&&$(id).classList.remove("is-spin")),1500);}
 function updateStamp(){$("stampCount").textContent=save.stamps;}
 function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");}
 
@@ -411,7 +523,7 @@ function go(name){
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();go(b.dataset.go);}));
 $("homeBtn").onclick=()=>{sfx.tap();closeAll();go("home");};
 const THEMES=[["pastel","パステル"],["himawari","ひまわり"],["yumekawa","ゆめかわ"],["mori","もり"]];
-const THEME_BG={pastel:"#FFF9F0",himawari:"#FFFBEB",yumekawa:"#FDF2F8",mori:"#F0FDF4"};
+const THEME_BG={pastel:"#FFFBF4",himawari:"#FFFDF0",yumekawa:"#FAF5FF",mori:"#F4FBF7"};
 function applyTheme(){
   if(!THEME_BG[save.theme])save.theme="pastel";
   [document.documentElement,document.body].forEach(el=>{THEMES.forEach(([n])=>el.classList.remove("theme-"+n));el.classList.add("theme-"+save.theme);});
@@ -503,7 +615,7 @@ function checkTrace(){
     res.textContent=great?"💮":"⭕";res.className="result show";
     $("trMsg").textContent=great?"はなまる！ じょうず！":"できたね！";
     sfx.ok();say(great?"はなまる":"できたね");
-    cheer(great?[["h","すごーい！ぴかぴかの はなまるだよ！"],["p","ピヨ〜！てんさいだピヨ！"]]:[["h","じょうず！もういっかい かいてみる？"],["p","いいかんじピヨ！"]]);
+    cheer(great?[["h","さいごまで できたね！はなまるーー！"],["p","がんばったピヨ！ぴかぴかピヨ！"]]:[["h","じょうず！もういっかい かいてみる？"],["p","いいかんじピヨ！"]],2300,"happy",great);
     if(!save.traced[k]){save.traced[k]=1;}
     addStamp(1);confetti(great?16:8);
     $("trCount").textContent=(trIndex+1)+" / "+KANA.length+" ⭐";
@@ -554,7 +666,7 @@ function answer(btn,o){
     document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
     qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},1100);
   }else{btn.classList.add("ng");sfx.ng();quiz.miss=true;say("おしい");
-    cheer([["h","おしい！つぎは できるよ！"],["p","こっちかな？ピヨ！"]],2000);
+    cheer([["h","おしい！つぎは できるよ！"],["p","こっちかな？ピヨ！"]],2000,"cheer");
     document.querySelectorAll(".choice").forEach(b=>{if(b.textContent===k){b.classList.remove("hintme");void b.offsetWidth;b.classList.add("hintme");}});}
 }
 function endQuiz(){
@@ -563,7 +675,8 @@ function endQuiz(){
   $("rText").innerHTML=QN+"もん中 <b>"+s+"</b>もん せいかい！<br><span style='font-size:20px'>"+(s>=9?"すごい！ めいじんだね":s>=6?"よく できました":"また やってみよう")+"</span>";
   $("ov2").classList.add("on");sfx.stamp();if(s>=6)confetti(20);
   say(s+"もん せいかい");
-  cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
+  if(s===QN)cheer([["h","ぜんぶ できたね！すごーーい！てんさい！"],["p","がんばったピヨ！ピヨピヨだいせいかい！"]],2800,"happy",true);
+  else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
   $("rAgain").onclick=()=>{$("ov2").classList.remove("on");startQuiz();};
 }
 $("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");};
@@ -589,7 +702,7 @@ $("wStart").onclick=()=>{
   const t=KANA[rnd(KANA.length)];$("wTarget").textContent=t;
   wk={target:t,score:0,left:W_TIME,timers:[],mole:Array(9).fill(null),hits:0};
   say("「"+kk(t)+"」を たたこう");
-  cheer([["h","よーい、スタート！どんどん たたこう！"]],1800);
+  cheer([["h","よーい、スタート！どんどん たたこう！"]],1800,"cheer");
   wk.tick=setInterval(()=>{wk.left--;$("wTime").textContent=wk.left;if(wk.left<=0)stopWhack(true);},1000);
   setTimeout(spawn,900);
 };
@@ -627,7 +740,7 @@ function stopWhack(show){
   $("rPic").textContent=best&&sc>0?"🏆":sc>=60?"🌟":"😊";
   $("rText").innerHTML="<b>"+sc+"</b> てん！"+(best&&sc>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
   $("ov2").classList.add("on");sfx.stamp();if(sc>=60)confetti(20);say(sc+"てん");
-  cheer([["h","おつかれさま！いっぱい たたけたね！"]],2400);
+  cheer([["h","さいごまで できたね！いっぱい たたけた！"],["p","がんばったピヨ！ピヨピヨたいこだね！"]],2600);
   $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();};
 }
 
