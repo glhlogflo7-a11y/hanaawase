@@ -1369,6 +1369,78 @@ body:not(.playing) header{border-bottom-color:rgba(214,174,82,.42)}
   .goko-flash{display:none}
   .goko-hero{opacity:1;transform:none}
 }
+/* ===== スマホ幅360＆横画面はみ出し対策＋負け画面微調整（Gemini案 版1218-07基準）===== */
+/* 1. 負け画面：月夜背景の上でサブボタンと詳細リンクを見やすく */
+.overlay.res-lose .sheet .btn:not(.primary){
+  background:rgba(18,28,48,.62);
+  border-color:rgba(165,190,225,.55);
+  color:#e6eef9;
+}
+.overlay.res-lose .sheet .detail summary{
+  color:#cbd8ec;
+  opacity:.92;
+}
+
+/* 2. 幅360〜400px 縦画面：スコア折り返し防止・カス多枚数カットイン・こいこいボタン保険 */
+@media (max-width:400px){
+  .overlay:not(.ask){padding-inline:10px}
+  .overlay:not(.ask) .sheet{padding:16px 12px;gap:10px}
+  .sheet h2{font-size:min(1.45rem,6.4vw)}
+  .quote span{text-align:left;font-size:.92rem;line-height:1.45}
+  .bigscore{gap:8px}
+  .bigscore>div{min-width:0;padding:7px 5px}
+  .bigscore strong{font-size:clamp(1.35rem,7vw,2rem);white-space:nowrap}
+  .bigscore small{font-size:.82rem}
+  .overlay.ask .row .btn{min-width:0}
+  #cutin:not(.goko):not(.shiko) .band{padding:14px 8px;gap:6px}
+  #cutin:not(.goko):not(.shiko) .row{gap:5px}
+  #cutin:not(.goko):not(.shiko) .card{width:clamp(44px,12.5vw,58px)}
+}
+
+/* 3. 横画面（高さ360px前後）：カットイン・五光四光・昇格・結果画面・伏せ札めくりを収める */
+/* Claude: スマホの横向き（高さ600px以下）だけに効かせる。タブレット・パソコンの横画面は今までどおり（vhで自動に合う） */
+@media (orientation:landscape) and (max-height:600px){
+  /* 通常役カットイン（1218-07追加分の横画面縮小） */
+  #cutin:not(.goko):not(.shiko) .band{padding:10px;gap:4px}
+  #cutin:not(.goko):not(.shiko) .band>span{padding:2px 12px;font-size:min(.85rem,3.6vh)}
+  #cutin:not(.goko):not(.shiko) .band>span:last-child{font-size:min(.95rem,4vh)}
+  #cutin:not(.goko):not(.shiko) strong{font-size:clamp(1.7rem,9vh,3rem)}
+  #cutin:not(.goko):not(.shiko) .row{gap:5px}
+  #cutin:not(.goko):not(.shiko) .card{width:min(54px,13vh)}
+
+  /* 五光・四光（達成＆昇格）：顔・ふきだし・屏風をさらに少し締めて2行セリフでも収める */
+  #cutin.goko,#lightLvUp.lv-goko,#cutin.shiko,#lightLvUp.lv-shiko{gap:4px;padding:6px 8px}
+  .goko-who-badge{font-size:11px;padding:2px 12px}
+  .goko-hero strong{font-size:min(2rem,8.5vh)}
+  .goko-hero b{font-size:min(1.05rem,4.8vh)}
+  .goko-say{gap:8px;max-width:min(92vw,420px)}
+  .goko-say .goko-face{width:38px;height:38px;border-width:2px}
+  .goko-say .goko-bbl{padding:4px 10px;font-size:12px;line-height:1.3}
+  .goko-say .goko-bbl small{font-size:10px;margin-bottom:1px}
+  .goko-byobu{width:min(58vw,340px)}
+  .goko-byobu img{max-height:30vh}
+  .goko-tap{font-size:11px;padding:3px 14px}
+
+  /* 通常昇格帯（三光→雨四光など） */
+  #lightLvUp .lu-band{padding:10px;gap:5px}
+  #lightLvUp .lu-who,#lightLvUp .lu-badge{font-size:12px}
+  #lightLvUp .lu-from,#lightLvUp .lu-arrow{font-size:clamp(1.2rem,5.5vh,2rem)}
+  #lightLvUp .lu-to{font-size:clamp(1.8rem,8.5vh,3.2rem)}
+  #lightLvUp .lu-cards .card{width:min(54px,13vh)}
+  #lightLvUp .lu-pt{font-size:14px}
+
+  /* 勝ち・負け結果画面 */
+  .overlay:not(.ask){padding-block:8px}
+  .overlay:not(.ask) .sheet{padding:12px 16px;gap:8px}
+  .sheet h2{font-size:min(1.35rem,5.8vh)}
+  .bigscore strong{font-size:clamp(1.3rem,6.5vh,1.9rem);white-space:nowrap}
+
+  /* 抽選：伏せ札めくり＆リーチ文字の縦はみ出し防止 */
+  .lcard{width:min(130px,28vh)}
+  .lc-aura{width:min(220px,55vh)}
+  .lc-front .lc-k{font-size:min(2rem,8.5vh)}
+  .lot-stage.reach .reels::after{font-size:min(1.8rem,7.5vh);top:-1.55em}
+}
 </style>
 </head>
 <body>
@@ -1462,7 +1534,7 @@ body:not(.playing) header{border-bottom-color:rgba(214,174,82,.42)}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-07 ・ 12月18日(金) 20:50 公開</p>
+    <p id="verStamp">版 1218-08 ・ 12月18日(金) 22:40 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
