@@ -1731,6 +1731,154 @@ body.playing.multi .mp-pill:not(.turn):not(.danger):not(.talk){border-color:rgba
 body.playing .strip.turn-now{border-color:var(--shu);box-shadow:inset 0 0 0 1px var(--shu),0 2px 8px rgba(0,0,0,.4)}
 body.rush.playing .strip{background:#a5161c;border-color:var(--line)}
 body.rush.playing .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a,0 2px 8px rgba(0,0,0,.4)}
+
+/* ===== 花15：設定画面リニューアル（基準 版1218-12）===== */
+/* Claude: 既存の .overlay:not(.ask) .sheet（0,3,0）に負けないよう .overlay をつけた */
+.overlay .sheet.setp{
+  max-height:88vh;
+  max-height:88dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  gap:10px;
+  padding:14px 14px 16px;
+  justify-items:stretch;
+}
+.setp-summary{
+  font-size:.76rem;
+  color:#fff3c4;
+  background:rgba(20,16,14,.85);
+  border:1px solid rgba(230,190,92,.45);
+  border-radius:8px;
+  padding:6px 10px;
+  text-align:center;
+  letter-spacing:.05em;
+}
+.setp-cat{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:.82rem;
+  font-weight:700;
+  color:#e6be5c;
+  margin:6px 0 2px;
+  letter-spacing:.08em;
+}
+.setp-cat::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,rgba(230,190,92,.45),transparent);
+}
+.setp-presets{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  padding:5px 5px 0; /* Claude: ✓ の丸がはみ出して切れないように */
+}
+.setp-presets button{padding:9px 2px;font-size:min(.8rem,3.4vw);line-height:1.25}
+.setp .fb{padding:5px 5px 0}
+.setp-presets button,
+.setp .fb button,
+.setp .row button{
+  position:relative;
+  border-radius:8px;
+  border:1px solid rgba(230,190,92,.4);
+  background:rgba(28,22,19,.88);
+  color:#f3ead6;
+  transition:transform .12s,box-shadow .15s;
+}
+.setp-presets button.on,
+.setp .fb button.on,
+.setp .row button.on{
+  background:linear-gradient(180deg,#f5d882 0%,#d6a844 100%);
+  color:#14100e;
+  border-color:#fff3c4;
+  font-weight:800;
+  box-shadow:0 0 10px rgba(230,190,92,.45);
+}
+.setp-presets button.on::after,
+.setp .fb button.on::after{
+  content:"✓";
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  width:15px;
+  height:15px;
+  line-height:15px;
+  border-radius:50%;
+  background:#14100e;
+  color:#fff3c4;
+  border:1px solid #e6be5c;
+  font-size:.62rem;
+  text-align:center;
+}
+.setp-sws{display:grid}
+.setp-toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 4px;
+  border-bottom:1px solid rgba(230,190,92,.18);
+  text-align:left;
+  cursor:pointer;
+}
+.setp-toggle-row[hidden]{display:none}
+.setp-toggle-label b{
+  display:block;
+  font-size:.86rem;
+  color:#fff3c4;
+}
+.setp-toggle-label small{
+  display:block;
+  font-size:.7rem;
+  color:#c8beaa;
+  margin-top:1px;
+}
+.setp-sw{
+  width:44px;
+  height:24px;
+  border-radius:999px;
+  border:1px solid rgba(230,190,92,.5);
+  background:#2a2420;
+  position:relative;
+  flex:none;
+  padding:0;
+}
+.setp-sw::after{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#bfb5a2;
+  transition:transform .18s,background .18s;
+}
+.setp-sw.on{
+  background:linear-gradient(180deg,#e6be5c,#b88c2e);
+  border-color:#fff3c4;
+}
+.setp-sw.on::after{
+  transform:translateX(20px);
+  background:#fff8dc;
+}
+.sheet.setp .btn-back-table{
+  margin-top:6px;
+  min-width:190px;
+  padding:10px 26px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#df4630 0%,#a91d14 60%,#7f110b 100%);
+  border:2px solid #f5cf6b;
+  color:#fff7df;
+  font-weight:700;
+  letter-spacing:.1em;
+  box-shadow:0 4px 14px rgba(180,28,16,.45);
+}
+body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
+@media (prefers-reduced-motion:reduce){.setp-sw::after,.setp-presets button{transition:none}}
 </style>
 </head>
 <body>
@@ -1825,7 +1973,7 @@ body.rush.playing .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1p
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-12 ・ 12月19日(土) 19:15 公開</p>
+    <p id="verStamp">版 1218-13 ・ 12月19日(土) 19:53 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -5430,24 +5578,79 @@ function restartRoundWithBonus(key){
   document.body.classList.remove("shake");
   run("restart");
 }
+/* 花15: おすすめ設定（見た目・音・省エネだけ切りかえる。遊び方・確率は変えない） */
+const SET_PRESETS=[
+  ["std","標準（推奨）",{style:"3d",tilt:false,eco:false,sound:true}],
+  ["lite","軽量・省エネ",{style:"classic",tilt:false,eco:true}],
+  ["max","演出最大",{style:"3d",tilt:true,eco:false,sound:true}]
+];
+function setEco(v){ecoMode=!!v;store.set("hana-eco",ecoMode?"1":"0");document.body.classList.toggle("eco",ecoMode);sakuraSync();}
+function presetNow(){
+  const m=SET_PRESETS.find(([,,p])=>cardStyle===p.style&&tilt3d===p.tilt&&ecoMode===p.eco&&(p.sound==null||muted===!p.sound));
+  return m?m[0]:null;
+}
+function applyPreset(key){
+  const m=SET_PRESETS.find(x=>x[0]===key);if(!m)return;const p=m[2];
+  if(cardStyle!==p.style)setCardStyle(p.style);
+  if(tilt3d!==p.tilt){tilt3d=p.tilt;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);}
+  if(ecoMode!==p.eco)setEco(p.eco);
+  if(p.sound!=null&&muted===p.sound){muted=!p.sound;store.set("hana-mute",muted?"1":"0");toggles();bgmSync();}
+}
+function setSummaryText(){
+  const k=presetNow(),n=k?SET_PRESETS.find(x=>x[0]===k)[1]:"カスタム";
+  return `現在：${n}｜${cardStyle==="3d"?"3D版":"元の絵柄"}｜音${muted?"OFF":"ON"}`;
+}
 function openSettings(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","設定");
   const playing=document.body.classList.contains("playing");
   const net=G&&G.mode==="net";
   o.innerHTML=`<div class="sheet setp"><h2>設定</h2>
-    ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
-    <div class="row" id="spBtns"></div>
+    <div class="setp-summary" id="spSum" aria-live="polite"></div>
+    <div class="setp-cat">⭐ おすすめ設定</div>
+    <div class="setp-presets" id="spPresets"></div>
+    <div class="setp-cat">🎨 見た目・卓</div>
+    <div class="row" id="spLook"></div>
+    <div class="setp-sws" id="spLookSw"></div>
+    <div class="setp-cat">🔊 音・演出</div>
+    <div class="row" id="spSnd"></div>
+    <div class="setp-sws" id="spSndSw"></div>
     <details class="bonusDet" id="aiDet"><summary>AIセリフ設定（Gemini API）</summary>
       <div class="aiRow"><input class="aiKey" id="aiKeyIn" type="password" placeholder="Gemini APIキー（未入力でもOK）" autocomplete="off"><button class="btn" id="aiTogBtn" type="button"></button><button class="btn" id="aiTestBtn" type="button">テスト</button><button class="btn" id="aiUrlBtn" type="button">自動ON用URLコピー</button></div>
       <p class="aiNote" id="aiCnt"></p><p class="aiNote" id="aiMsg">未入力時はオフラインのAI風セリフで動きます。キーはこの端末内にのみ保存されます。</p>
     </details>
+    <div class="setp-cat">⚙ 遊び方・確率</div>
+    ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
+    <div class="row" id="spBtns"></div>
+    <div class="setp-sws" id="spPlaySw"></div>
     <details class="bonusDet" id="bonusDet"><summary id="bonusSum">ボーナス・演出</summary>
       <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
       <div class="fbacts" id="fbActs"></div>
       <div class="fbnow" id="fbNow"></div>
     </details>
-    <div class="row"><button class="btn primary" id="spClose">閉じる</button></div></div>`;
+    <div class="row"><button class="btn primary btn-back-table" id="spClose">${playing?"卓に戻る":"閉じる"}</button></div></div>`;
   document.body.append(o);
+  /* 花15: スイッチ・まとめ表示・おすすめ。どこを押しても全部を新しい状態に合わせる */
+  const spSyncs=[];
+  const spRefresh=()=>{spSyncs.forEach(f=>f());};
+  const mkSw=(label,note,get,toggle,show)=>{
+    const r=document.createElement("div");r.className="setp-toggle-row";
+    r.innerHTML=`<span class="setp-toggle-label"><b></b>${note?"<small></small>":""}</span><button type="button" class="setp-sw" role="switch"></button>`;
+    r.querySelector("b").textContent=label;if(note)r.querySelector("small").textContent=note;
+    const b=r.querySelector(".setp-sw");b.setAttribute("aria-label",label);
+    const sync=()=>{const on=!!get();b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on));if(show)r.hidden=!show();};
+    r.onclick=()=>{toggle();sync();};
+    spSyncs.push(sync);sync();return r;
+  };
+  const sumEl=o.querySelector("#spSum");
+  spSyncs.push(()=>{sumEl.textContent=setSummaryText();});
+  const prWrap=o.querySelector("#spPresets");
+  SET_PRESETS.forEach(([k,n])=>{
+    const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=n;b.dataset.preset=k;
+    b.onclick=()=>{applyPreset(k);SFX.select();};
+    prWrap.append(b);
+  });
+  spSyncs.push(()=>{const k=presetNow();prWrap.querySelectorAll("button").forEach(b=>{const on=b.dataset.preset===k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});});
+  o.addEventListener("click",()=>{spRefresh();setTimeout(spRefresh,60);});
   if(!playing){
     const po=o.querySelector("#spPlayOpts");
     const mb=document.createElement("button");mb.className="btn";
@@ -5487,7 +5690,20 @@ function openSettings(){
   const syncTh=()=>{thb.textContent=`卓: ${TABLE_THEMES[tableTheme]}`;};
   thb.onclick=()=>{const ks=Object.keys(TABLE_THEMES);setTableTheme(ks[(ks.indexOf(tableTheme)+1)%ks.length]);SFX.select();syncTh();};
   syncTh();
-  row.append(sb,tb,thb,mk("labelBtn"),mk("muteBtn"),mk("bgmBtn"),mk("paceBtn"),vb);
+  /* 花15: 見出しごとに分ける。ON/OFF はスイッチ、3つ以上から選ぶものはボタンのまま */
+  o.querySelector("#spLook").append(sb,thb);
+  const lookSw=o.querySelector("#spLookSw");
+  lookSw.append(
+    mkSw("視点：斜め3D","",()=>tilt3d,()=>tb.onclick()),
+    mkSw("札の目印","",()=>!document.body.classList.contains("nolabel"),()=>$("#labelBtn").click())
+  );
+  o.querySelector("#spSnd").append(vb);
+  const sndSw=o.querySelector("#spSndSw");
+  sndSw.append(
+    mkSw("音（効果音・声）","",()=>!muted,()=>$("#muteBtn").click()),
+    mkSw("曲（BGM）","",()=>bgmOn,()=>{$("#bgmBtn").click();SFX.select();})
+  );
+  row.append(mk("paceBtn"));
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
@@ -5506,24 +5722,16 @@ function openSettings(){
     lb.onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();syncLb();};
     syncLb();syncPs();row.append(lb,pb,mi);
   }
-  const ab=document.createElement("button");ab.className="btn";
-  const syncAuto=()=>{ab.textContent=autoOn?"自動モード: 入":"自動モード: 切";ab.hidden=gameMode!=="cpu"&&!(G&&G.mode==="cpu");};
-  ab.onclick=()=>{setAuto(!autoOn);SFX.select();syncAuto();};syncAuto();
-  const eb=document.createElement("button");eb.className="btn";
-  const syncEco=()=>{eb.textContent=ecoMode?"省エネ演出: 入":"省エネ演出: 切";};
-  eb.onclick=()=>{ecoMode=!ecoMode;store.set("hana-eco",ecoMode?"1":"0");document.body.classList.toggle("eco",ecoMode);sakuraSync();SFX.select();syncEco();};
-  syncEco();
-  row.append(ab,eb);
+  sndSw.append(mkSw("省エネ演出","動きを軽くして電池を節約",()=>ecoMode,()=>{setEco(!ecoMode);SFX.select();}));
+  o.querySelector("#spPlaySw").append(mkSw("自動モード","",()=>autoOn,()=>{setAuto(!autoOn);SFX.select();},()=>!(gameMode!=="cpu"&&!(G&&G.mode==="cpu"))));
   if(canFull()){
-    const fb=document.createElement("button");fb.className="btn";
-    const syncFullBtn=()=>{fb.textContent=playing?(isFull()?"全画面 切":"全画面"):`全画面 ${fullOn?"入":"切"}`;};
-    syncFullBtn();
-    fb.onclick=()=>{
-      if(playing){$("#fullBtn").click();setTimeout(syncFullBtn,300);}
-      else{fullOn=!fullOn;store.set("hana-full",fullOn?"1":"0");fullLabel();SFX.select();syncFullBtn();if(!fullOn&&isFull()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}}
-    };
-    row.append(fb);
+    const fsw=mkSw(playing?"全画面":"全画面で遊ぶ","",()=>playing?isFull():fullOn,()=>{
+      if(playing){$("#fullBtn").click();setTimeout(spRefresh,300);}
+      else{fullOn=!fullOn;store.set("hana-full",fullOn?"1":"0");fullLabel();SFX.select();if(!fullOn&&isFull()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}}
+    });
+    lookSw.append(fsw);
   }
+  spRefresh();
   let selBonus=forceNext||"goko";
   const acts=o.querySelector("#fbActs");
   const bNext=document.createElement("button");bNext.className="btn";
@@ -5691,12 +5899,14 @@ function renderFan(){
 function syncTilt(){
   const on=tilt3d;
   document.body.classList.toggle("tilt3d",on);
+  if(window.__hanaStyleReady)store.set("hana-tilt",on?"1":"0"); /* 花15: 札の絵柄・視点も保存 */
   const b=$("#tiltBtn");
   if(b){b.textContent=on?"通常":"斜め3D";b.setAttribute("aria-pressed",String(on));}
 }
 function setCardStyle(st){
   cardStyle=st==="3d"?"3d":"classic";
   document.body.classList.toggle("mode3d",cardStyle==="3d");
+  if(window.__hanaStyleReady)store.set("hana-cardstyle",cardStyle);
   const sb=$("#styleBtn");
   if(sb){sb.textContent=cardStyle==="3d"?"通常絵柄":"3D版";sb.setAttribute("aria-pressed",String(cardStyle==="3d"));}
   const r=document.querySelector(`input[name=cardstyle][value="${cardStyle}"]`);if(r)r.checked=true;
@@ -5719,7 +5929,10 @@ document.querySelectorAll("input[name=pstyle]").forEach(r=>r.onchange=()=>{apply
 applyCpuLevel(cpuLevel);
 document.querySelectorAll("input[name=cpulevel]").forEach(r=>r.onchange=()=>{applyCpuLevel(r.value);SFX.select();});
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
-setCardStyle("classic");
+/* 花15: 前回の札の絵柄・視点を読みこむ（保存が無ければ今までどおり元の絵柄・通常視点） */
+tilt3d=store.get("hana-tilt")==="1";
+setCardStyle(store.get("hana-cardstyle")==="3d"?"3d":"classic");
+window.__hanaStyleReady=true;
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 </script>
 </body>
