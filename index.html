@@ -1647,6 +1647,90 @@ body.eco .card.hana13-hit::before{display:none}
   body.hana13-big-reach::after{opacity:.8}
   .card.hana13-hit::before{display:none}
 }
+
+/* ===== 花14：合う札の視認性強化＆点数・名前バー黒漆金箔化（基準 版1218-11）===== */
+/* 1. 合う札（全5卓でクッキリ見やすいクリーム金＋締め影＋金光彩） */
+@keyframes hana14MatchPulse{
+  0%,100%{
+    box-shadow:
+      0 0 0 2.5px #fff3c4,
+      0 0 0 4px rgba(20,16,14,.72),
+      0 0 12px 3px rgba(230,190,92,.68);
+  }
+  50%{
+    box-shadow:
+      0 0 0 3px #fff8dc,
+      0 0 0 4.5px rgba(20,16,14,.78),
+      0 0 20px 6px rgba(230,190,92,.92);
+  }
+}
+.card.match{
+  animation:hana14MatchPulse 1.4s ease-in-out infinite;
+}
+body.eco .card.match{
+  animation:none;
+  box-shadow:
+    0 0 0 2.5px #fff3c4,
+    0 0 0 4px rgba(20,16,14,.72),
+    0 0 12px 3px rgba(230,190,92,.72);
+}
+@media (prefers-reduced-motion: reduce){
+  .card.match{
+    animation:none;
+    box-shadow:
+      0 0 0 2.5px #fff3c4,
+      0 0 0 4px rgba(20,16,14,.72),
+      0 0 12px 3px rgba(230,190,92,.72);
+  }
+}
+
+/* 2. 対局中の点数・名前バー（黒漆×金箔） */
+body.playing header{
+  background:linear-gradient(180deg,rgba(26,20,17,.94) 0%,rgba(20,16,14,.97) 100%);
+  border-bottom:1.5px solid rgba(230,190,92,.58);
+  box-shadow:0 2px 10px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,243,196,.18);
+  color:#fff3c4;
+}
+body.playing .strip{
+  background:linear-gradient(180deg,rgba(26,20,17,.9) 0%,rgba(20,16,14,.94) 100%);
+  border:1px solid rgba(230,190,92,.48);
+  box-shadow:inset 0 0 0 1px rgba(255,243,196,.12),0 2px 8px rgba(0,0,0,.4);
+  color:#fff3c4;
+}
+body.playing .strip b,
+body.playing .strip strong,
+body.playing #roundInfo{
+  color:#fff3c4;
+  text-shadow:0 1px 2px rgba(0,0,0,.85);
+}
+
+/* ---- 花14 組み込み時の調整（Claude追加） ---- */
+/* 場の合う札：前からある白＋青の輪より強くして、止めたときもクリーム金にする */
+@keyframes hana14MatchPulse3d{
+  0%,100%{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4px rgba(20,16,14,.72),0 0 12px 3px rgba(230,190,92,.68),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+  50%{box-shadow:0 0 0 3px #fff8dc,0 0 0 4.5px rgba(20,16,14,.78),0 0 20px 6px rgba(230,190,92,.92),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+}
+body.tilt3d #field .card.match{animation-name:hana14MatchPulse3d}
+body.eco #field .card.match{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4px rgba(20,16,14,.72),0 0 12px 3px rgba(230,190,92,.72)}
+body.eco.tilt3d #field .card.match{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4px rgba(20,16,14,.72),0 0 12px 3px rgba(230,190,92,.72),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+@media (prefers-reduced-motion:reduce){
+  #field .card.match{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4px rgba(20,16,14,.72),0 0 12px 3px rgba(230,190,92,.72)}
+  body.tilt3d #field .card.match{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4px rgba(20,16,14,.72),0 0 12px 3px rgba(230,190,92,.72),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+}
+/* CPU戦の上の段は高さ0で卓のすみに浮いているので、線や影は引かず、回数とボタンの札を黒漆×金にする */
+body.playing:not(.multi) header{background:none;border-bottom:0;box-shadow:none}
+body.playing:not(.multi) header #roundInfo{opacity:1;background:linear-gradient(180deg,rgba(26,20,17,.94) 0%,rgba(20,16,14,.97) 100%);border:1px solid rgba(230,190,92,.55);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+body.playing:not(.multi) header .btn,
+body.playing:not(.multi) header #paceBtn,
+body.playing:not(.multi) header #setBtn,
+body.playing:not(.multi) header #quitBtn{background:linear-gradient(180deg,rgba(26,20,17,.94) 0%,rgba(20,16,14,.97) 100%);border-color:rgba(230,190,92,.55);color:#fff3c4}
+/* 3〜4人戦の名前・点数の札も黒漆に（手番・ピンチ・しゃべり中の光はそのまま） */
+body.playing.multi .mp-pill:not(.turn){background:linear-gradient(180deg,rgba(26,20,17,.92) 0%,rgba(20,16,14,.95) 100%)}
+body.playing.multi .mp-pill:not(.turn):not(.danger):not(.talk){border-color:rgba(230,190,92,.45)}
+/* 取札の枠：手番の朱の枠と、連チャン中の赤い枠は前のまま残す */
+body.playing .strip.turn-now{border-color:var(--shu);box-shadow:inset 0 0 0 1px var(--shu),0 2px 8px rgba(0,0,0,.4)}
+body.rush.playing .strip{background:#a5161c;border-color:var(--line)}
+body.rush.playing .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1px #ffe38a,0 2px 8px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -1741,7 +1825,7 @@ body.eco .card.hana13-hit::before{display:none}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-11 ・ 12月19日(土) 18:50 公開</p>
+    <p id="verStamp">版 1218-12 ・ 12月19日(土) 19:15 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
