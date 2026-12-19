@@ -83,6 +83,18 @@ button{font-family:var(--ui);color:var(--ink);border:none;cursor:pointer;touch-a
 .msg{min-height:28px;text-align:center;font-size:18px;margin:10px 0 6px;font-weight:700}
 .tr-btns{display:flex;gap:8px;justify-content:center}
 .tr-btns .btn{flex:1;padding:12px 4px;font-size:17px}
+/* 1218-07 ひ9: 書きはじめの ★ と にじいろペンの キラキラ（Geminiの差分メモ） */
+.trace-start-star{position:absolute;left:26%;top:28%;transform:translate(-50%,-50%);font-size:clamp(22px,6vw,32px);line-height:1;color:#FACC15;text-shadow:0 0 8px rgba(250,204,21,.9),0 0 3px #92400E,1px 1px 0 #78350F,-1px -1px 0 #78350F,1px -1px 0 #78350F,-1px 1px 0 #78350F;pointer-events:none;z-index:3;animation:traceStarPulse 1.35s ease-in-out infinite}
+.trace-start-star.is-hidden{opacity:0;animation:none}
+@keyframes traceStarPulse{0%,100%{transform:translate(-50%,-50%) scale(.92) rotate(-6deg);filter:brightness(1)}50%{transform:translate(-50%,-50%) scale(1.18) rotate(8deg);filter:brightness(1.15)}}
+.trace-spark-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;border-radius:24px}
+.trace-spark{position:absolute;font-size:16px;line-height:1;pointer-events:none;transform:translate(-50%,-50%);animation:traceSparkFade .55s ease-out forwards}
+@keyframes traceSparkFade{0%{opacity:1;transform:translate(-50%,-50%) scale(.75) rotate(0deg)}100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-18px))) scale(1.25) rotate(45deg)}}
+.pen-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px auto 0;width:100%;max-width:300px}
+.pen-btn{padding:8px 10px;min-height:42px;border-radius:999px;border:2px solid var(--line,#E6CBB5);background:var(--bg-card,#FFFFFF);color:var(--text-main,#38220F);font-size:.92rem;font-weight:bold;cursor:pointer;white-space:nowrap}
+.pen-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
+html.theme-yumekawa .pen-btn.is-active,body.theme-yumekawa .pen-btn.is-active{background:#E879F9;color:#38220F}
+@media (prefers-reduced-motion:reduce){.trace-start-star{animation:none}.trace-spark{animation-duration:.25s}}
 
 /* quiz */
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub);margin-bottom:6px}
@@ -467,6 +479,12 @@ html,body{max-width:100%;overflow-x:clip}
     <div class="padwrap" id="padwrap">
       <canvas id="pad"></canvas>
       <div class="result" id="trResult"></div>
+      <div id="traceStartStar" class="trace-start-star is-hidden" aria-hidden="true">★</div>
+      <div id="traceSparkLayer" class="trace-spark-layer" aria-hidden="true"></div>
+    </div>
+    <div class="pen-toggle" role="radiogroup" aria-label="ペンのいろ">
+      <button type="button" class="pen-btn is-active" data-pen="rainbow" aria-pressed="true">🌈 にじいろ</button>
+      <button type="button" class="pen-btn" data-pen="normal" aria-pressed="false">🖍 ふつう</button>
     </div>
     <div class="msg" id="trMsg"></div>
     <div class="tr-btns">
@@ -569,7 +587,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-06";
+const VERSION="1218-07";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -648,8 +666,8 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[
 function toast(t,ms=1200,sparkle=false){const el=$("toast");el.textContent=t;el.classList.toggle("sparkle",!!sparkle);el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),ms);}
 /* 1218-03: ごほうび花火。おなじくらいの演出が 1.2びょう いないに かさならないように する */
 let lastFx={t:0,lv:0};const FXLV={small:1,big:2,super:3};
-function reward(level,sound){const lv=FXLV[level]||1,now=Date.now();
-  if(now-lastFx.t<1200&&lastFx.lv>=lv)return;lastFx={t:now,lv};
+function reward(level,sound,force){const lv=FXLV[level]||1,now=Date.now();
+  if(!force&&now-lastFx.t<1200&&lastFx.lv>=lv)return;lastFx={t:now,lv};
   try{window.playRewardFX&&window.playRewardFX(level);}catch(e){}if(sound)se(sound);}
 function confetti(n=14){const em=["🌸","⭐","🎉","💖","✨"];for(let i=0;i<n;i++){const s=document.createElement("div");s.className="confetti";s.textContent=em[rnd(em.length)];s.style.left=rnd(96)+"vw";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
 function addStamp(n=1){
@@ -696,8 +714,9 @@ function go(name){
   $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
-  if(name==="trace")setupTrace();
+  if(name==="trace"){setPenMode("rainbow");setupTrace();}
   if(name==="quiz")startQuiz();
+  if(name==="home"){quizStreak=0;renderHomeBubble();}
   if(name==="whack")resetWhack();
   if(name==="book")buildBook();
   window.scrollTo(0,0);
@@ -737,9 +756,34 @@ $("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").classList.rem
 /* ===== trace ===== */
 let trIndex=0,strokes=[],drawing=null,padSize=300,dpr=1,judged=false;
 const pad=$("pad"),pctx=pad.getContext("2d");
+/* ===== 1218-07 ひ9: 書きはじめの ★ ＆ にじいろペン（Geminiの差分メモ） =====
+   ★の いちは この字の かきかた（Klee One・まんなか・0.78ばい）に あわせて 1かくめの かきはじめに おきなおした */
+const TRACE_STARTS={"あ":[0.28,0.37],"い":[0.25,0.33],"う":[0.41,0.25],"え":[0.41,0.27],"お":[0.24,0.45],"か":[0.21,0.47],"き":[0.28,0.42],"く":[0.61,0.25],"け":[0.30,0.28],"こ":[0.34,0.34],"さ":[0.24,0.43],"し":[0.37,0.26],"す":[0.21,0.41],"せ":[0.18,0.52],"そ":[0.33,0.30],"た":[0.22,0.42],"ち":[0.24,0.42],"つ":[0.20,0.47],"て":[0.21,0.41],"と":[0.39,0.27],"な":[0.23,0.39],"に":[0.29,0.28],"ぬ":[0.29,0.32],"ね":[0.35,0.26],"の":[0.50,0.35],"は":[0.28,0.29],"ひ":[0.24,0.32],"ふ":[0.46,0.28],"へ":[0.21,0.59],"ほ":[0.27,0.29],"ま":[0.29,0.38],"み":[0.32,0.32],"む":[0.23,0.45],"め":[0.31,0.31],"も":[0.43,0.24],"や":[0.19,0.53],"ゆ":[0.25,0.37],"よ":[0.52,0.43],"ら":[0.42,0.27],"り":[0.36,0.28],"る":[0.32,0.33],"れ":[0.34,0.27],"ろ":[0.32,0.32],"わ":[0.35,0.25],"を":[0.27,0.35],"ん":[0.48,0.27]};
+const SPARK_CHARS=["★","✦","♪"];
+let penMode="rainbow",rainbowHue=0,lastSparkTime=0;
+function updatePenButtons(){document.querySelectorAll(".pen-btn").forEach(b=>{const a=b.dataset.pen===penMode;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+function setPenMode(m){penMode=m==="normal"?"normal":"rainbow";updatePenButtons();}
+function showStartStar(ch){const st=$("traceStartStar");if(!st)return;const pos=TRACE_STARTS[ch];
+  if(!pos){st.classList.add("is-hidden");return;}
+  st.style.left=(pos[0]*100).toFixed(1)+"%";st.style.top=(pos[1]*100).toFixed(1)+"%";st.classList.remove("is-hidden");}
+function hideStartStar(){const st=$("traceStartStar");if(st)st.classList.add("is-hidden");}
+/* にじいろの ときは つぎの いろ（色相）を かえす。ふつうの ときは null */
+function nextHue(){if(penMode!=="rainbow")return null;rainbowHue=(rainbowHue+5)%360;return rainbowHue;}
+function resetRainbowHue(){rainbowHue=0;}
+/* ゆびが うごいている あいだだけ 70ミリびょう ごとに 小さな キラキラ（すぐ きえる） */
+function spawnTraceSpark(x,y){
+  if(penMode!=="rainbow")return;const now=Date.now();if(now-lastSparkTime<70)return;lastSparkTime=now;
+  const layer=$("traceSparkLayer");if(!layer||layer.childElementCount>12)return;
+  const sp=document.createElement("span");sp.className="trace-spark";sp.textContent=SPARK_CHARS[rnd(SPARK_CHARS.length)];
+  sp.style.left=x+"px";sp.style.top=y+"px";sp.style.color="hsl("+rainbowHue+", 95%, 56%)";
+  sp.style.setProperty("--sx",Math.round((Math.random()-0.5)*28)+"px");sp.style.setProperty("--sy",Math.round(-10-Math.random()*18)+"px");
+  layer.appendChild(sp);setTimeout(()=>sp.remove(),580);}
+function clearSparks(){const l=$("traceSparkLayer");if(l)l.innerHTML="";}
+document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);}));
+window.traceEnhance={TRACE_STARTS,getPenMode:()=>penMode,setPenMode,showStartStar,hideStartStar,spawnTraceSpark,resetRainbowHue};
 function setupTrace(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
-  const h=window.innerHeight-260;
+  const h=window.innerHeight-312;
   padSize=Math.max(220,Math.min(w,h));
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   pad.width=padSize*dpr;pad.height=padSize*dpr;pad.style.width=padSize+"px";pad.style.height=padSize+"px";
@@ -748,6 +792,7 @@ function setupTrace(){
 }
 function loadKana(){
   strokes=[];judged=false;$("trMsg").textContent="";$("trResult").className="result";
+  resetRainbowHue();clearSparks();showStartStar(KANA[trIndex]);
   $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
   drawPad();say(kk(KANA[trIndex]));
 }
@@ -763,12 +808,20 @@ function drawPad(){
   pctx.beginPath();pctx.moveTo(s/2,12);pctx.lineTo(s/2,s-12);pctx.moveTo(12,s/2);pctx.lineTo(s-12,s/2);pctx.stroke();pctx.setLineDash([]);
   pctx.fillStyle="#e3dcef";drawGlyph(pctx,s,KANA[trIndex],"show");
   pctx.strokeStyle="#5b5bd6";pctx.lineCap="round";pctx.lineJoin="round";pctx.lineWidth=s*0.065;
-  strokes.forEach(st=>{pctx.beginPath();st.forEach((p,i)=>{const x=p[0]*s,y=p[1]*s;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});if(st.length===1)pctx.lineTo(st[0][0]*s+0.1,st[0][1]*s);pctx.stroke();});
+  strokes.forEach(st=>{
+    if(st[0][2]==null){pctx.strokeStyle="#5b5bd6";pctx.beginPath();st.forEach((p,i)=>{const x=p[0]*s,y=p[1]*s;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});if(st.length===1)pctx.lineTo(st[0][0]*s+0.1,st[0][1]*s);pctx.stroke();return;}
+    /* にじいろ: 1くかんずつ いろを かえて かく（みための キャンバスだけ。はんていには つかわない） */
+    if(st.length===1){pctx.strokeStyle="hsl("+st[0][2]+", 92%, 58%)";pctx.beginPath();pctx.moveTo(st[0][0]*s,st[0][1]*s);pctx.lineTo(st[0][0]*s+0.1,st[0][1]*s);pctx.stroke();return;}
+    for(let i=1;i<st.length;i++){const a=st[i-1],b=st[i];pctx.strokeStyle="hsl("+b[2]+", 92%, 58%)";pctx.beginPath();pctx.moveTo(a[0]*s,a[1]*s);pctx.lineTo(b[0]*s,b[1]*s);pctx.stroke();}
+  });
 }
 function ptFromEvent(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+function ptWithHue(e){const p=ptFromEvent(e);p.push(nextHue());return p;}
 pad.addEventListener("pointerdown",e=>{e.preventDefault();if(judged){strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";}
-  pad.setPointerCapture(e.pointerId);drawing=[ptFromEvent(e)];strokes.push(drawing);drawPad();});
-pad.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=ptFromEvent(e),l=drawing[drawing.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>0.004){drawing.push(p);drawPad();}});
+  hideStartStar();
+  try{pad.setPointerCapture(e.pointerId);}catch(_){}drawing=[ptWithHue(e)];strokes.push(drawing);drawPad();});
+pad.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=ptFromEvent(e),l=drawing[drawing.length-1];
+  if(Math.hypot(p[0]-l[0],p[1]-l[1])>0.004){p.push(nextHue());drawing.push(p);drawPad();const r=pad.getBoundingClientRect();spawnTraceSpark(e.clientX-r.left,e.clientY-r.top);}});
 const endStroke=()=>{drawing=null;};
 pad.addEventListener("pointerup",endStroke);pad.addEventListener("pointercancel",endStroke);
 
@@ -808,16 +861,22 @@ function checkTrace(){
   window.__lastJudge=r;
 }
 $("trCheck").onclick=checkTrace;
-$("trClear").onclick=()=>{sfx.tap();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";drawPad();};
+$("trClear").onclick=()=>{sfx.tap();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();showStartStar(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
 $("trPrev").onclick=()=>{sfx.tap();trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
 $("trNext").onclick=()=>{sfx.tap();trIndex=(trIndex+1)%KANA.length;loadKana();};
 
 /* ===== quiz ===== */
 const QN=10;let quiz=null;
+/* 1218-07 ひ11: いっかいめで あたった れんぞくの かず */
+let quizStreak=0;
+const STREAK_MSG={
+  3:{himari:"すごいぞ！ 3もん れんぞく せいかい！",chick:"ピヨピヨ！ その ちょうしだピヨ！",voice:"3もんれんぞく！すごい！",fx:"small",sound:"ok"},
+  5:{himari:"やったー！ 5もん れんぞく だいはくしゅ！",chick:"てんさい ピヨ！ キラキラ ピヨ！",voice:"5もんれんぞく！すごーい！",fx:"big",sound:"sparkle"}};
+function getStreakMessage(n){return STREAK_MSG[n]||null;}
 function startQuiz(){
   closeAll();
-  stopQuiz();
+  stopQuiz();quizStreak=0;
   quiz={list:shuffle(KANA.slice()).slice(0,QN),i:0,score:0,miss:false,res:[],timers:[]};
   showQ();
 }
@@ -841,13 +900,19 @@ function answer(btn,o){
   const k=quiz.list[quiz.i];
   if(btn.classList.contains("ok")||btn.classList.contains("ng"))return;
   if(o===k){
-    btn.classList.add("ok");say("せいかい");reward("small","ok");
-    cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);
+    btn.classList.add("ok");
+    let sm=null;
+    if(!quiz.miss){quizStreak++;
+      /* シールが もらえる ときと、さいごの 10もんめ（けっかの おいわい）は いままでの おいわいを さきに */
+      const sticker=Math.floor((save.stamps+1)/5)>Math.floor(save.stamps/5)&&Math.floor((save.stamps+1)/5)<=STICKERS.length;
+      if(!sticker&&quiz.i<QN-1)sm=getStreakMessage(quizStreak);}
+    if(sm){say(sm.voice);reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
+    else{say("せいかい");reward("small","ok");cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);}
     if(!quiz.miss){quiz.score++;addStamp(1);}
     quiz.res[quiz.i]=!quiz.miss;
     document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
-    qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},1100);
-  }else{btn.classList.add("ng");sfx.ng();quiz.miss=true;say("おしい");
+    qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},sm?2400:1100);
+  }else{btn.classList.add("ng");sfx.ng();quiz.miss=true;quizStreak=0;say("おしい");
     cheer([["h","おしい！ つぎは できるよ！"],["p","こっちかな？ ピヨ！"]],2000,"cheer");
     document.querySelectorAll(".choice").forEach(b=>{if(b.textContent===k){b.classList.remove("hintme");void b.offsetWidth;b.classList.add("hintme");}});}
 }
@@ -1166,9 +1231,16 @@ function buildBook(){
 
 /* ===== start ===== */
 /* ===== 1218-04: お名前よびかけ ＆ おとなメニュー ===== */
-function renderHomeBubble(){
-  const c=callName();const NAME_TOKEN="\u0001";
-  $("homeBubble").innerHTML="<div><b class='nm-h'>ひまり</b>「"+nameHTML(c?"やっほー！ "+NAME_TOKEN+"、 きょうも いっしょに あそぼうね！":"やっほー！ ひまりだよ！ きょうも いっしょに あそぼうね！",c)+"」</div><div><b class='nm-p'>ひよこ</b>「ピヨピヨ！ どの あそびに する？」</div>";
+/* 1218-07 ひ11: じかんで あいさつを かえる（あさ 5〜10じ・ひる 11〜17じ・よる 18〜4じ。スマホの とけいで きめる） */
+function getTimeSlot(d){const h=(d||new Date()).getHours();if(h>=5&&h<=10)return"morning";if(h>=11&&h<=17)return"day";return"evening";}
+function getGreetingParts(hasName,d){const slot=getTimeSlot(d);
+  if(slot==="morning")return{slot,lead:"おはよう！ ",tail:hasName?" きょうも いっしょに あそぼうね！":"ひまりだよ！ きょうも いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};
+  if(slot==="day")return{slot,lead:"こんにちは！ ",tail:hasName?" きょうも いっしょに あそぼうね！":"ひまりだよ！ きょうも いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};
+  return{slot,lead:"こんばんは！ ",tail:hasName?" いっしょに あそぼうね！":"ひまりだよ！ いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};}
+window.himariTalk={getTimeSlot,getGreetingParts,getStreakMessage};
+function renderHomeBubble(d){
+  const c=callName();const NAME_TOKEN="\u0001";const g=getGreetingParts(!!c,d);
+  $("homeBubble").innerHTML="<div><b class='nm-h'>ひまり</b>「"+nameHTML(c?g.lead+NAME_TOKEN+"、"+g.tail:g.lead+g.tail,c)+"」</div><div><b class='nm-p'>ひよこ</b>「"+nameHTML(g.chick,c)+"」</div>";
 }
 let holdT=null,holdXY=[0,0],draftSuffix="";
 const adultBtn=$("adultBtn");
@@ -1216,7 +1288,7 @@ renderHomeBubble();
 document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
-window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;drawPad();}});
+window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length)hideStartStar();drawPad();}});
 </script>
 </body>
 </html>
