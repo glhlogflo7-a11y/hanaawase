@@ -1879,6 +1879,109 @@ body.rush.playing .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1p
 }
 body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
 @media (prefers-reduced-motion:reduce){.setp-sw::after,.setp-presets button{transition:none}}
+/* ===== 花16：タイトル画面の自動記憶バッジ・相手紹介・モード説明（基準 版1218-13）===== */
+.hana16-mem-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin:4px auto 6px;
+  padding:3px 12px;
+  border-radius:999px;
+  background:rgba(20,16,14,.86);
+  border:1px solid rgba(230,190,92,.45);
+  color:#e6be5c;
+  font-size:.7rem;
+  letter-spacing:.06em;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.hana16-opp-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:6px 0 4px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(28,22,19,.92) 0%,rgba(20,16,14,.96) 100%);
+  border:1px solid rgba(230,190,92,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,243,196,.1),0 3px 10px rgba(0,0,0,.4);
+  text-align:left;
+}
+.hana16-opp-avatar{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1.5px solid #e6be5c;
+  background:#1c1613;
+  object-fit:cover;
+  flex:none;
+}
+.hana16-opp-body{
+  min-width:0;
+  flex:1;
+}
+.hana16-opp-head{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:6px;
+  line-height:1.25;
+}
+.hana16-opp-name{
+  font-size:.86rem;
+  font-weight:700;
+  color:#fff3c4;
+}
+.hana16-opp-rank{
+  font-size:.72rem;
+  color:#e6be5c;
+  letter-spacing:.03em;
+}
+.hana16-opp-bio{
+  margin-top:2px;
+  font-size:.74rem;
+  line-height:1.35;
+  color:#e8dfc8;
+}
+.hana16-mode-desc{
+  margin:6px 0 4px;
+  padding:6px 10px;
+  border-radius:8px;
+  background:rgba(20,16,14,.86);
+  border:1px solid rgba(230,190,92,.42);
+  color:#fff3c4;
+  font-size:.74rem;
+  line-height:1.35;
+  text-align:center;
+  letter-spacing:.03em;
+}
+.hana16-opp-card,
+.hana16-mode-desc{
+  transition:opacity .15s ease;
+}
+body.eco .hana16-opp-card,
+body.eco .hana16-mode-desc{
+  transition:none;
+}
+@media (prefers-reduced-motion: reduce){
+  .hana16-opp-card,
+  .hana16-mode-desc{
+    transition:none;
+  }
+}
+/* 花16（Claudeの足し）：タイトルの並びになじませる・1画面に入れる */
+#menu .hana16-mem-badge{justify-self:center;margin-block:0}
+#menu .hana16-opp-card,#menu .hana16-mode-desc{width:100%;max-width:min(96vw,440px);margin:0 auto;box-sizing:border-box}
+.hana16-opp-card[hidden],.hana16-mode-desc[hidden]{display:none!important}
+.hana16-opp-rank b{font-weight:400;color:#e8dfc8;margin-left:4px}
+.hana16-mode-desc small{display:block;margin-top:1px;font-size:.66rem;color:#e8dfc8;letter-spacing:.02em}
+.hana16-opp-card.hana16-dim,.hana16-mode-desc.hana16-dim{opacity:.35}
+body.eco .hana16-dim{opacity:1!important}
+@media (prefers-reduced-motion: reduce){.hana16-dim{opacity:1!important}}
+@media (max-height:640px){#menu .hana16-opp-card{padding:5px 8px;gap:8px}.hana16-opp-avatar{width:30px;height:30px}#menu .hana16-mode-desc{padding:4px 8px}}
+body.t2 #menu .hana16-opp-card{padding:5px 8px}body.t2 .hana16-opp-avatar{width:32px;height:32px}body.t2 #menu .hana16-mode-desc{padding:4px 8px}
+body.t3 .hana16-opp-avatar{width:28px;height:28px}body.t3 .hana16-opp-bio{font-size:.7rem}body.t3 #menu .hana16-mode-desc small{display:none}
+body.t4 .hana16-opp-avatar{display:none}body.t4 #menu .hana16-opp-card{padding:3px 8px}body.t4 .hana16-opp-head{display:inline-flex;margin-right:6px}body.t4 .hana16-opp-bio{display:inline;font-size:.68rem}body.t4 #menu .hana16-mode-desc{padding:3px 8px;font-size:.68rem}body.t4 .hana16-mem-badge{padding:1px 10px;font-size:.62rem}
 </style>
 </head>
 <body>
@@ -1905,6 +2008,7 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
   <main id="menu">
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
+    <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
@@ -1922,6 +2026,7 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
       <label class="opt"><input type="radio" name="char" value="ようへい"><span><i class="fc" data-n="ようへい"></i><svg class="nm" viewBox="0 0 60 18" aria-label="ようへい" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="56" lengthAdjust="spacingAndGlyphs" fill="currentColor">ようへい</text></svg><small>攻め</small><em class="stars" aria-label="強さ星4">★★★★☆</em></span></label>
       <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
     </fieldset>
+    <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
@@ -1931,6 +2036,7 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </div></fieldset>
+    <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
     <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
       <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
       <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
@@ -1973,7 +2079,7 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-13 ・ 12月19日(土) 20:02 公開</p>
+    <p id="verStamp">版 1218-14 ・ 12月19日(土) 20:38 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -5393,6 +5499,78 @@ setTableTheme(tableTheme);
 document.querySelectorAll("input[name=tabletheme]").forEach(r=>r.addEventListener("change",()=>{setTableTheme(r.value);SFX.select();}));
 {const gv=store.get("hana-goal");const gr=document.querySelector(`input[name=goalpts][value="${["100","200","300","500"].includes(gv)?gv:"300"}"]`);if(gr)gr.checked=true;}
 document.querySelectorAll("input[name=goalpts]").forEach(r=>r.addEventListener("change",()=>{store.set("hana-goal",r.value);SFX.select();}));
+/* ===== 花16：相手のひとこと紹介・対局スタイルの説明（文は実際の強さ設定と動きに合わせた） ===== */
+const HANA16_RANK=["","やさしめ","ふつう","手ごわい","強敵","最強"];
+const HANA16_BIO={
+  "なごみ":"光札が大好き！まずはここから",
+  "たくや":"気分で打つおおざっぱ派。こいこい多め",
+  "あつし":"守りがかたい堅実派。早めに上がる",
+  "ようへい":"役をねらって一直線！こいこい強気",
+  "彦アザ":"見えない札まで読み、危ない時はやめる達人"
+};
+const HANA16_MODE={
+  doki:"🔥 光チャンス・連チャンあり！盛り上がり重視",
+  real:"🎴 光チャンス・連チャンは控えめ。ほどよい引きと駆け引き",
+  gachi:"🏯 補正・ボーナス・連チャンなし！完全ランダムの真剣勝負"
+};
+const HANA16_KEY="hana-title-prefs";
+function hana16Save(){
+  try{store.set(HANA16_KEY,JSON.stringify({v:1,char:choice("char"),rounds:choice("rounds"),endlessopp:choice("endlessopp")}));}catch(e){}
+}
+function hana16Load(){
+  let d=null;try{d=JSON.parse(store.get(HANA16_KEY)||"null");}catch(e){d=null;}
+  if(!d||typeof d!=="object"||d.v!==1)return;
+  const pick=(n,v,ok)=>{if(typeof v!=="string"||!ok.includes(v))return;const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
+  pick("char",d.char,Object.keys(CHARS));
+  pick("rounds",d.rounds,["3","6","9","12","0","goal"]);
+  pick("endlessopp",d.endlessopp,["ladder","fixed"]);
+}
+function hana16Esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let hana16Last="";
+function hana16Flash(el){
+  if(!el||ecoMode)return;
+  try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;}catch(e){}
+  el.classList.add("hana16-dim");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("hana16-dim")));
+}
+function hana16Sync(){
+  const oc=document.getElementById("hana16Opp"), md=document.getElementById("hana16Mode"), cs=document.getElementById("charSet"), ps=document.getElementById("pstyleSet");
+  if(!oc||!md||!cs||!ps)return;
+  let name="なごみ";try{name=choice("char");}catch(e){}
+  const C=CHARS[name]||CHARS["なごみ"], star=C.star||1, easy=cpuLevel==="easy";
+  oc.hidden=cs.hidden;
+  if(!oc.hidden){
+    const src=(typeof FACE_PHOTOS!=="undefined"&&FACE_PHOTOS[name])||"";
+    const k="o:"+name+":"+easy;
+    if(oc.dataset.k!==k){
+      oc.innerHTML=(src?`<img class="hana16-opp-avatar" src="${src}" alt="">`:"")+
+        `<div class="hana16-opp-body"><div class="hana16-opp-head"><span class="hana16-opp-name">${hana16Esc(name)}</span>`+
+        `<span class="hana16-opp-rank" aria-label="強さ星${star} ${HANA16_RANK[star]||""}">${"★".repeat(star)}${"☆".repeat(5-star)} ${HANA16_RANK[star]||""}${easy?"<b>（CPU強さ「やさしい」で手かげん中）</b>":""}</span></div>`+
+        `<div class="hana16-opp-bio">${hana16Esc(HANA16_BIO[name]||C.tag||"")}</div></div>`;
+      if(oc.dataset.k)hana16Flash(oc);
+      oc.dataset.k=k;
+    }
+  }
+  md.hidden=ps.hidden;
+  if(!md.hidden){
+    let v="doki";try{v=choice("pstyle");}catch(e){}
+    if(!HANA16_MODE[v])v="doki";
+    let sub="";
+    if(v==="doki"){
+      const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
+      const lad=gameMode==="cpu"&&!mpm&&choice("rounds")==="0"&&choice("endlessopp")==="ladder";
+      if(!mpm&&gameMode==="cpu"){
+        if(lad)sub="相手ごとの割合で、対局ごとにドキドキかリアル寄りが決まります";
+        else{const dp=Math.round(((C.doki!=null)?C.doki:.4)*100);sub=`${name}戦は対局ごとに、${dp}%でドキドキ・${100-dp}%でリアル寄り`;}
+      }
+    }
+    const k="m:"+v+":"+sub;
+    if(md.dataset.k!==k){
+      md.innerHTML=hana16Esc(HANA16_MODE[v])+(sub?`<small>${hana16Esc(sub)}</small>`:"");
+      if(md.dataset.k)hana16Flash(md);
+      md.dataset.k=k;
+    }
+  }
+}
 function syncMenuOpts(){
   const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
   $("#npSet").hidden=net;$("#mpNote").hidden=!mpm;
@@ -5411,6 +5589,7 @@ function syncMenuOpts(){
   $("#pstyleSet").hidden=!(isCpuMode||mpm);
   $("#cpuSet").hidden=!(isCpuMode||mpm);
   $("#charSet").hidden=$("#charSet").hidden||net||mpm;
+  hana16Sync();
 }
 document.querySelectorAll("input[name=rounds],input[name=endlessopp]").forEach(r=>r.addEventListener("change",()=>{syncMenuOpts();SFX.select();fitMenu();}));
 /* 遊び方・人数：前回のものを覚えておく */
@@ -5418,6 +5597,9 @@ document.querySelectorAll("input[name=rounds],input[name=endlessopp]").forEach(r
  const pr=document.querySelector(`input[name=play][value="${pv==="net"?"net":"cpu"}"]`);if(pr)pr.checked=true;
  const nr=document.querySelector(`input[name=np][value="${["2","3","4"].includes(nv)?nv:"2"}"]`);if(nr)nr.checked=true;}
 document.querySelectorAll("input[name=play],input[name=np]").forEach(r=>r.addEventListener("change",()=>{store.set("hana-play",choice("play"));store.set("hana-np",choice("np"));syncMenuOpts();SFX.select();fitMenu();}));
+/* 花16：対戦相手・回数・勝ち抜きの相手も前回のものを覚えておく（ほかの項目は前から別々に覚えている） */
+hana16Load();
+document.querySelectorAll("input[name=char],input[name=rounds],input[name=endlessopp]").forEach(r=>r.addEventListener("change",()=>{hana16Save();hana16Sync();requestAnimationFrame(fitMenu);}));
 syncMenuOpts();
 function start(){
   gameNo++;audio();resetRush();$("#msg").classList.remove("err");
@@ -5863,7 +6045,7 @@ function showModeInfo(){
 }
 $("#modeBtn").onclick=()=>{SFX.select();showModeInfo();};
 function syncCpuBtn(){const cb=$("#cpuBtn");if(!cb)return;const on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));cb.hidden=!on;if(on){const t=cpuLevel==="easy"?"CPU:やさしい":"CPU:ふつう";if(cb.textContent!==t)cb.textContent=t;}}
-function applyCpuLevel(v){cpuLevel=v==="easy"?"easy":"normal";store.set("hana-level",cpuLevel);if(G)G.level=cpuLevel;const r=document.querySelector(`input[name=cpulevel][value=${cpuLevel}]`);if(r)r.checked=true;syncCpuBtn();}
+function applyCpuLevel(v){cpuLevel=v==="easy"?"easy":"normal";store.set("hana-level",cpuLevel);if(G)G.level=cpuLevel;const r=document.querySelector(`input[name=cpulevel][value=${cpuLevel}]`);if(r)r.checked=true;syncCpuBtn();try{hana16Sync();}catch(e){}}
 $("#cpuBtn").onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();};
 function autoTick(){
   try{
@@ -5923,6 +6105,7 @@ function applyPstyle(v,fromInit){
   noBonusMode=v==="gachi";
   store.set("hana-nobonus",noBonusMode?"1":"0");
   if(noBonusMode){rush.left=0;rush.count=0;rush.pending=false;rush.pp=0;store.set("hana-rush","0");store.set("hana-rushc","0");store.set("hana-rushp","0");store.set("hana-rushpp","0");document.body.classList.remove("rush");sakuraSync();}
+  try{hana16Sync();}catch(e){}
   if(G&&G.mode==="cpu"){if(v==="real"||v==="gachi")G.paceMode="real";else{const dp=(CHARS[G.names[1]]&&CHARS[G.names[1]].doki!=null)?CHARS[G.names[1]].doki:.4;G.paceMode=Math.random()<dp?"doki":"real";}if(!fromInit&&G.hands)render();}
 }
 {const sv=store.get("hana-pstyle");applyPstyle(sv==="gachi"||store.get("hana-nobonus")==="1"?"gachi":(sv==="real"?"real":"doki"),true);}
