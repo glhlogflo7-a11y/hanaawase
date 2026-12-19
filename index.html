@@ -1969,19 +1969,26 @@ body.eco .hana16-mode-desc{
     transition:none;
   }
 }
-/* 花16（Claudeの足し）：タイトルの並びになじませる・1画面に入れる */
-#menu .hana16-mem-badge{justify-self:center;margin-block:0}
+/* 花16（Claudeの足し）：タイトルの並びになじませる・1画面に入れる（増える高さをできるだけ小さく） */
+#menu .hana16-mem-badge{justify-self:center;margin:calc(-1*clamp(4px,1.1vh,10px) + 2px) 0 0;padding:1px 10px;font-size:.64rem}
 #menu .hana16-opp-card,#menu .hana16-mode-desc{width:100%;max-width:min(96vw,440px);margin:0 auto;box-sizing:border-box}
+#menu .hana16-opp-card{padding:5px 8px;gap:8px}
+#menu .hana16-opp-card .hana16-opp-avatar{width:32px;height:32px}
+#menu .hana16-mode-desc{padding:4px 8px}
 .hana16-opp-card[hidden],.hana16-mode-desc[hidden]{display:none!important}
 .hana16-opp-rank b{font-weight:400;color:#e8dfc8;margin-left:4px}
 .hana16-mode-desc small{display:block;margin-top:1px;font-size:.66rem;color:#e8dfc8;letter-spacing:.02em}
 .hana16-opp-card.hana16-dim,.hana16-mode-desc.hana16-dim{opacity:.35}
 body.eco .hana16-dim{opacity:1!important}
 @media (prefers-reduced-motion: reduce){.hana16-dim{opacity:1!important}}
-@media (max-height:640px){#menu .hana16-opp-card{padding:5px 8px;gap:8px}.hana16-opp-avatar{width:30px;height:30px}#menu .hana16-mode-desc{padding:4px 8px}}
-body.t2 #menu .hana16-opp-card{padding:5px 8px}body.t2 .hana16-opp-avatar{width:32px;height:32px}body.t2 #menu .hana16-mode-desc{padding:4px 8px}
-body.t3 .hana16-opp-avatar{width:28px;height:28px}body.t3 .hana16-opp-bio{font-size:.7rem}body.t4 #menu .hana16-mode-desc small{display:none}
-body.t4 .hana16-opp-avatar{display:none}body.t4 #menu .hana16-opp-card{padding:3px 8px}body.t4 .hana16-opp-head{display:inline-flex;margin-right:6px}body.t4 .hana16-opp-bio{display:inline;font-size:.68rem}body.t4 #menu .hana16-mode-desc{padding:3px 8px;font-size:.68rem}body.t4 .hana16-mem-badge{padding:1px 10px;font-size:.62rem}
+@media (max-height:640px){#menu .hana16-opp-card .hana16-opp-avatar{width:26px;height:26px}#menu .hana16-mode-desc small{display:none}}
+body.t2 #menu .hana16-opp-card .hana16-opp-avatar{width:28px;height:28px}body.t2 #menu .hana16-mode-desc small{display:none}
+body.t3 #menu .hana16-opp-card,body.t4 #menu .hana16-opp-card{padding:3px 8px}
+body.t3 #menu .hana16-opp-card .hana16-opp-avatar,body.t4 #menu .hana16-opp-card .hana16-opp-avatar{display:none}
+body.t3 .hana16-opp-head,body.t4 .hana16-opp-head{display:inline-flex;margin-right:6px}
+body.t3 .hana16-opp-bio,body.t4 .hana16-opp-bio{display:inline;font-size:.7rem}
+body.t3 #menu .hana16-mode-desc,body.t4 #menu .hana16-mode-desc{padding:2px 8px;font-size:.7rem}
+body.t4 #menu .hana16-mem-badge{padding:0 8px;font-size:.6rem}
 </style>
 </head>
 <body>
