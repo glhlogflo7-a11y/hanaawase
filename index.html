@@ -1550,6 +1550,103 @@ body.mode3d.theme-momiji:not(.rush) #deckCount,
 body.tilt3d.theme-momiji:not(.rush) #deckCount{
   color:#f5e4c8;text-shadow:0 1px 3px rgba(0,0,0,.9);
 }
+/* ===== 花13：設定・親決め・こいこい黒漆金箔＆札合わせ光＆大役リーチ控えめフチ（Gemini案・基準 版1218-10）===== */
+/* 1. 黒漆×金箔パネル：設定と親決めだけ（オーナーの選択。勝ち・負けの結果画面の背景絵はそのまま） */
+.overlay .sheet.setp,
+.overlay.hana13-oya .sheet{
+  background:linear-gradient(180deg,rgba(26,20,17,.96) 0%,rgba(20,16,14,.98) 100%);
+  border:1.5px solid rgba(230,190,92,.58);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,243,196,.18),
+    inset 0 0 24px rgba(0,0,0,.55),
+    0 10px 30px rgba(0,0,0,.65);
+  color:#fff3c4;
+}
+.setp h3{
+  color:#e6be5c;
+  letter-spacing:.12em;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+.setp .fb button.on{
+  background:linear-gradient(180deg,#f2d27a 0%,#d8ae4e 100%);
+  color:#14100e;
+  border-color:#fff3c4;
+  box-shadow:0 0 8px rgba(230,190,92,.35);
+}
+/* 親決め：選べる伏せ札に控えめな金の細枠（Claude追加・札の大きさは変えない） */
+.overlay.hana13-oya button.card:not(:disabled){
+  box-shadow:0 0 0 1.5px rgba(230,190,92,.75),0 0 8px 1px rgba(230,190,92,.3);
+}
+
+/* 2. こいこい/勝負パネルの金箔二重枠＆ほのかな光彩（枠が字にくっつかないよう内側に少し余白：Claude追加） */
+.overlay.ask .sheet{
+  padding:10px 12px;
+  border-radius:12px;
+  border:2px solid rgba(230,190,92,.78);
+  box-shadow:
+    inset 0 0 0 2px rgba(20,16,14,.85),
+    inset 0 0 0 3px rgba(230,190,92,.35),
+    0 0 22px rgba(230,190,92,.22),
+    0 12px 32px rgba(0,0,0,.72);
+}
+
+/* 3. 札が合ったときの控えめな金色パチッ光彩 */
+@keyframes hana13MatchPulse{
+  0%{box-shadow:0 0 0 2px rgba(255,243,196,.85),0 0 10px 2px rgba(230,190,92,.45)}
+  50%{box-shadow:0 0 0 3px rgba(255,243,196,.95),0 0 18px 5px rgba(230,190,92,.65)}
+  100%{box-shadow:0 0 0 2px rgba(255,243,196,.85),0 0 10px 2px rgba(230,190,92,.45)}
+}
+.card.match{
+  animation:hana13MatchPulse 1.5s ease-in-out infinite;
+}
+/* 斜め3Dでは札の厚みの影を残す（Claude追加） */
+@keyframes hana13MatchPulse3d{
+  0%{box-shadow:0 0 0 2px rgba(255,243,196,.85),0 0 10px 2px rgba(230,190,92,.45),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+  50%{box-shadow:0 0 0 3px rgba(255,243,196,.95),0 0 18px 5px rgba(230,190,92,.65),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+  100%{box-shadow:0 0 0 2px rgba(255,243,196,.85),0 0 10px 2px rgba(230,190,92,.45),0 6px 0 #14110f,0 12px 18px rgba(0,0,0,.68)}
+}
+body.tilt3d #field .card.match{
+  animation-name:hana13MatchPulse3d;
+}
+.card.hana13-hit::before{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:12px;
+  pointer-events:none;
+  border:2px solid rgba(255,243,196,.85);
+  box-shadow:0 0 16px rgba(230,190,92,.65);
+  animation:hana13HitRing .42s ease-out forwards;
+}
+@keyframes hana13HitRing{
+  0%{opacity:.9;transform:scale(.92)}
+  100%{opacity:0;transform:scale(1.16)}
+}
+
+/* 4. 大役リーチ（五光・四光・雨四光）時の画面フチ控えめオーラ（連チャン中は非表示） */
+body.hana13-big-reach:not(.rush)::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:40;
+  box-shadow:
+    inset 0 0 26px 4px rgba(230,190,92,.34),
+    inset 0 0 54px 6px rgba(124,25,25,.22);
+  animation:hana13ReachEdge 2.4s ease-in-out infinite;
+}
+@keyframes hana13ReachEdge{
+  0%,100%{opacity:.55}
+  50%{opacity:1}
+}
+/* 省エネ・動きを減らす設定では動かさない（Claude追加） */
+body.eco .card.match,body.eco.hana13-big-reach::after{animation:none!important}
+body.eco .card.hana13-hit::before{display:none}
+@media (prefers-reduced-motion:reduce){
+  .card.match,body.hana13-big-reach::after{animation:none!important}
+  body.hana13-big-reach::after{opacity:.8}
+  .card.hana13-hit::before{display:none}
+}
 </style>
 </head>
 <body>
@@ -1644,7 +1741,7 @@ body.tilt3d.theme-momiji:not(.rush) #deckCount{
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-10 ・ 12月19日(土) 18:27 公開</p>
+    <p id="verStamp">版 1218-11 ・ 12月19日(土) 18:50 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2296,12 +2393,25 @@ function render(){
     rk.textContent=G.total.every(v=>v===me)?"全員同点":rank===1?`1位（2位と+${me-mx}文）`:`${rank}位（トップと${me-Math.max(...G.total)}文）`;rk.classList.toggle("top",rank===1&&me>mx);}}
   maybeTapHint(mp);
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
+  document.body.classList.toggle("hana13-big-reach",document.body.classList.contains("playing")&&hana13BigReach(view));
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   layoutMyTaken();fit();
   const pilesEl=$("#piles");
   for(let p=0;p<np;p++){let el=$("#pile"+p);if(!el){el=document.createElement("div");el.className="pile";el.id="pile"+p;pilesEl.append(el);}renderPile(el,p);}
   for(let p=np;p<4;p++){$("#pile"+p)?.remove();}
   syncPileTabs();
+}
+/* 花13: 自分が五光・四光・雨四光のあと1枚（まだ取れる光札が残っている）か。reachText と同じ数え方 */
+function hana13BigReach(view){
+  if(noBonusMode||!G||!G.taken||!G.taken[view]||G.turn==null||G.stopped!=null)return false;
+  const has=new Set(G.taken[view]), opp=new Set(othersTaken(view));
+  const nr=HIKARI.filter(i=>i!==RAIN), gotNR=nr.filter(i=>has.has(i)).length, gotR=has.has(RAIN);
+  const availNR=nr.filter(i=>!has.has(i)&&!opp.has(i)).length, availR=!gotR&&!opp.has(RAIN);
+  if(gotNR===4&&!gotR&&availR)return true;            /* 五光 */
+  if(gotNR===3&&gotR&&availNR>=1)return true;          /* 五光 */
+  if(gotNR===3&&!gotR&&(availNR>=1||availR))return true; /* 四光・雨四光 */
+  if(gotNR===2&&gotR&&availNR>=1)return true;          /* 雨四光 */
+  return false;
 }
 /* ② 自分が「五光・四光・雨四光」のあと1枚（リーチ）状態のときだけ、場の当たり光札を判定 */
 function isLightReachTarget(view,cardId){
@@ -2781,7 +2891,7 @@ async function chooseDealer(){
   do{pool=shuffle([...CARDS.keys()]).slice(0,8);}while(new Set(pool.map(monthOf)).size<8);
   const picks=Array(np).fill(null), n=gameNo;let localPick=null;
   await new Promise(done=>{
-    const o=document.createElement("div");o.className="overlay";
+    const o=document.createElement("div");o.className="overlay hana13-oya";
     o.innerHTML=`<div class="sheet"><h2>親決め</h2><p id="dmsg" role="status"></p><div class="row" id="dcards"></div><div class="row" id="dnext"></div></div>`;
     $("#layer").replaceChildren(o);
     const m=o.querySelector("#dmsg"), box=o.querySelector("#dcards");
@@ -3857,7 +3967,7 @@ async function decide(p,canDraw){
   return !go;
 }
 /* 出た札は場札と同じ大きさで、山札の下に出す。取れる場札を光らせ、そこへ運ぶ */
-function markTargets(ids){ids.forEach(i=>$(`#field [data-id="${i}"]`)?.classList.add("target"));}
+function markTargets(ids){ids.forEach(i=>{const el=$(`#field [data-id="${i}"]`);if(!el)return;el.classList.add("target","hana13-hit");setTimeout(()=>el.classList.remove("hana13-hit"),450);});}
 /* ③ 光札や役が絡むアツい山札めくり判定 */
 function isHotDeckFlip(p,d){
   if(noBonusMode)return false;
@@ -4005,7 +4115,7 @@ async function flyToPile(p,ids){
   const els=ids.map(i=>document.querySelector(`#layer .overlap[data-id="${i}"]`)||document.querySelector(`#field [data-id="${i}"], #reveal [data-id="${i}"], #hand [data-id="${i}"]`)).filter(Boolean);
   if(!els.length)return;
   const dur=480*SPEED,anims=[];
-  els.forEach((el,k)=>{const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.classList.remove("target","hint","match","pop");
+  els.forEach((el,k)=>{const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.classList.remove("target","hint","match","pop","hana13-hit");
     Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:0,zIndex:60,pointerEvents:"none"});
     $("#layer").appendChild(c);el.style.visibility="hidden";
     const dx=g.left+12+k*(tw*.7)-r.left,dy=g.top+g.height/2-tw*.8-r.top,sc=tw/r.width;
@@ -4913,6 +5023,7 @@ function cpuKoikoi(p){
 
 /* ===== 結果 ===== */
 async function endRound(){
+  document.body.classList.remove("hana13-big-reach");
   if(isMulti()){
     const np=G.np, st=G.stopped, double=st!=null&&G.koi.some((k,q)=>q!==st&&k);
     let s;
@@ -5105,7 +5216,7 @@ function resume(){
   run(d.phase);
 }
 function toMenu(){
-  gameNo++;redPending=false;stampStop();netStop();G=null;Object.keys(mpMoodT).forEach(k=>clearTimeout(mpMoodT[k]));for(const k in mpMood)delete mpMood[k];document.body.classList.remove("playing","rush","multi","land");$("#rushFlash")?.remove();sakuraSync();bgmSync();
+  gameNo++;redPending=false;stampStop();netStop();G=null;Object.keys(mpMoodT).forEach(k=>clearTimeout(mpMoodT[k]));for(const k in mpMood)delete mpMood[k];document.body.classList.remove("playing","rush","multi","land","hana13-big-reach");$("#rushFlash")?.remove();sakuraSync();bgmSync();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#piles").classList.remove("open");
   $("#menu").hidden=false;$("#game").hidden=true;$("#quitBtn").hidden=true;$("#pileBtn").hidden=true;$("#roundInfo").textContent="";showResume();fitMenu();
 }
