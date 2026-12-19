@@ -1973,7 +1973,7 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-13 ・ 12月19日(土) 19:53 公開</p>
+    <p id="verStamp">版 1218-13 ・ 12月19日(土) 20:02 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -5690,7 +5690,8 @@ function openSettings(){
   const syncTh=()=>{thb.textContent=`卓: ${TABLE_THEMES[tableTheme]}`;};
   thb.onclick=()=>{const ks=Object.keys(TABLE_THEMES);setTableTheme(ks[(ks.indexOf(tableTheme)+1)%ks.length]);SFX.select();syncTh();};
   syncTh();
-  /* 花15: 見出しごとに分ける。ON/OFF はスイッチ、3つ以上から選ぶものはボタンのまま */
+  /* 花15: 見出しごとに分ける。ON/OFF はスイッチ、名前で選ぶものはボタンのまま */
+  spSyncs.push(syncStyleBtns,syncTh,()=>{vb.textContent=VOICE_LABEL[voiceMode];}); /* おすすめを押した時も札・卓・声の字を合わせる */
   o.querySelector("#spLook").append(sb,thb);
   const lookSw=o.querySelector("#spLookSw");
   lookSw.append(
