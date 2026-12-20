@@ -2139,7 +2139,7 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
 .hana18-mine:empty+.hana18-warn{border-left:0;padding-left:0}
 body.multi .hana18-assist{top:24px}
 body.playing.multi.land .hana18-assist{top:3px}
-body.tilt3d .hana18-assist{transform:translateX(-50%) translateZ(4px)}
+body.tilt3d .hana18-assist{transform:translateX(-50%) translateZ(4px) rotateX(-26deg);transform-origin:50% 0}
 #hand .card .hana18-star{position:absolute;top:2px;left:2px;z-index:4;width:clamp(13px,calc(var(--hw)*.3),18px);height:clamp(13px,calc(var(--hw)*.3),18px);display:flex;align-items:center;justify-content:center;font-size:clamp(9px,calc(var(--hw)*.21),13px);line-height:1;font-style:normal;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3b2c12,#100c07);color:#ffd95a;border:1px solid #e2bd55;box-shadow:0 0 5px 1px rgba(255,205,80,.7);pointer-events:none;animation:hana18Twinkle 1.5s ease-in-out infinite alternate}
 @keyframes hana18Twinkle{from{box-shadow:0 0 3px 0 rgba(255,205,80,.45);filter:brightness(.92)}to{box-shadow:0 0 8px 2px rgba(255,215,100,.9);filter:brightness(1.15)}}
 body.hana18-off .hana18-assist,body.hana18-off #hand .hana18-star{display:none!important}
@@ -6497,5 +6497,6 @@ $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.
 })();
 </script>
 </body>
+</html>
 </html>
 </html>
