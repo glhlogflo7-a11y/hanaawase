@@ -1989,6 +1989,144 @@ body.t3 .hana16-opp-head,body.t4 .hana16-opp-head{display:inline-flex;margin-rig
 body.t3 .hana16-opp-bio,body.t4 .hana16-opp-bio{display:inline;font-size:.7rem}
 body.t3 #menu .hana16-mode-desc,body.t4 #menu .hana16-mode-desc{padding:2px 8px;font-size:.7rem}
 body.t4 #menu .hana16-mem-badge{padding:0 8px;font-size:.6rem}
+/* ===== 花17：いつもの設定バー＆タイトル選択中✓マーク統一（基準 版1218-14）===== */
+.hana17-fav-bar{
+  margin:4px 0 6px;
+  padding:6px 8px;
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(28,22,19,.92) 0%,rgba(20,16,14,.96) 100%);
+  border:1px solid rgba(230,190,92,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,243,196,.1),0 3px 10px rgba(0,0,0,.38);
+}
+.hana17-fav-title{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-bottom:5px;
+  font-size:.72rem;
+  font-weight:700;
+  color:#e6be5c;
+  letter-spacing:.08em;
+}
+.hana17-fav-title::before,
+.hana17-fav-title::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(230,190,92,.45),transparent);
+}
+.hana17-fav-row{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:6px;
+}
+.hana17-fav-load,
+.hana17-fav-save{
+  border-radius:8px;
+  padding:6px 8px;
+  line-height:1.25;
+  text-align:center;
+  cursor:pointer;
+  transition:transform .12s,box-shadow .15s,background .15s;
+}
+.hana17-fav-load{
+  background:linear-gradient(180deg,#f5d882 0%,#d6a844 100%);
+  border:1px solid #fff3c4;
+  color:#14100e;
+  font-weight:800;
+  box-shadow:0 0 10px rgba(230,190,92,.35);
+}
+.hana17-fav-load:disabled{
+  background:rgba(28,22,19,.75);
+  border-color:rgba(230,190,92,.28);
+  color:#9d9382;
+  box-shadow:none;
+  cursor:default;
+}
+.hana17-fav-load-main{
+  display:block;
+  font-size:.78rem;
+}
+.hana17-fav-load-sub{
+  display:block;
+  margin-top:2px;
+  font-size:.66rem;
+  font-weight:600;
+  opacity:.88;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.hana17-fav-save{
+  background:rgba(28,22,19,.9);
+  border:1px solid rgba(230,190,92,.5);
+  color:#fff3c4;
+  font-size:.76rem;
+  font-weight:700;
+}
+.hana17-fav-save.saved{
+  background:linear-gradient(180deg,#e6be5c,#b88c2e);
+  border-color:#fff3c4;
+  color:#14100e;
+}
+/* 狭い画面（t3・t4）はコンパクトに詰める */
+body.t3 .hana17-fav-bar,
+body.t4 .hana17-fav-bar{
+  margin:2px 0 4px;
+  padding:4px 6px;
+}
+body.t3 .hana17-fav-title,
+body.t4 .hana17-fav-title{
+  display:none;
+}
+/* タイトル画面の選択中ボタンに✓マークを統一（設定画面の花15と同テイスト） */
+.hana17-title-check{
+  position:relative;
+  overflow:visible;
+}
+.hana17-title-check.on::after{
+  content:"✓";
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  width:15px;
+  height:15px;
+  line-height:15px;
+  border-radius:50%;
+  background:#14100e;
+  color:#fff3c4;
+  border:1px solid #e6be5c;
+  font-size:.62rem;
+  font-weight:800;
+  text-align:center;
+  pointer-events:none;
+}
+body.eco .hana17-fav-load,
+body.eco .hana17-fav-save{
+  transition:none;
+}
+@media (prefers-reduced-motion: reduce){
+  .hana17-fav-load,
+  .hana17-fav-save{
+    transition:none;
+  }
+}
+/* 花17 組み込み調整（Claude）：タイトルの列にそろえる・字をそろえる・✓を札や字の上に */
+#menu .hana17-fav-bar{width:100%;max-width:min(96vw,440px);margin:0 auto;box-sizing:border-box}
+#menu .hana17-fav-load,#menu .hana17-fav-save{font-family:inherit;min-width:0;min-height:38px}
+#menu .hana17-fav-load:not(:disabled):active,#menu .hana17-fav-save:active{transform:scale(.97)}
+body.eco #menu .hana17-fav-load:active,body.eco #menu .hana17-fav-save:active{transform:none}
+#menu .hana17-title-check.on::after{z-index:2;line-height:13px;box-sizing:content-box}
+body.t3 #menu .hana17-fav-bar,body.t4 #menu .hana17-fav-bar{margin:0 auto}
+body.t4 #menu .hana17-fav-load,body.t4 #menu .hana17-fav-save{min-height:34px;padding:3px 6px}
+body.t4 #menu .hana17-fav-load-sub{margin-top:0}
+/* 画面に入りきらない時（t1〜）は見出しを隠して詰める（まさみさんの選択：あ①）。「はじめる」は指で押せる高さを残す */
+body.t1 .hana17-fav-title{display:none}
+body.t1 #menu .hana17-fav-bar{padding:4px 6px}
+body.t1 #menu .hana17-fav-load,body.t1 #menu .hana17-fav-save{min-height:36px;padding:3px 6px}
+body.t4 #startBtn{min-height:44px;font-size:1rem}
+.hana17-title-check.on::after{content:"✓";content:"✓"/""}
 </style>
 </head>
 <body>
@@ -2016,6 +2154,13 @@ body.t4 #menu .hana16-mem-badge{padding:0 8px;font-size:.6rem}
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
+    <div class="hana17-fav-bar" id="hana17Fav">
+      <div class="hana17-fav-title">★ いつもの設定</div>
+      <div class="hana17-fav-row">
+        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
+        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
+      </div>
+    </div>
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
@@ -2086,7 +2231,7 @@ body.t4 #menu .hana16-mem-badge{padding:0 8px;font-size:.6rem}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-14 ・ 12月19日(土) 20:38 公開</p>
+    <p id="verStamp">版 1218-15 ・ 12月20日(日) 14:36 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -5577,6 +5722,7 @@ function hana16Sync(){
       md.dataset.k=k;
     }
   }
+  try{hana17Checks();}catch(e){}
 }
 function syncMenuOpts(){
   const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
@@ -6124,6 +6270,85 @@ document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{se
 tilt3d=store.get("hana-tilt")==="1";
 setCardStyle(store.get("hana-cardstyle")==="3d"?"3d":"classic");
 window.__hanaStyleReady=true;
+/* ===== 花17：いつもの設定の保存・呼び出し ＋ 選んでいるボタンに✓（基準 版1218-14）=====
+   保存するのはタイトル画面で選べて、前から復元できる項目だけ（遊び方・人数・相手・絵柄・スタイル・強さ・回数・勝ち抜きの相手・目標・卓）。
+   対戦速度は「開いたときはいつもふつう」の決まりなので入れない。オンラインの部屋番号なども入れない。呼び出しても対局は始めない。 */
+const HANA17_KEY="hana-title-fav";
+const HANA17_OK={play:["cpu","net"],np:["2","3","4"],cardstyle:["classic","3d"],pstyle:["doki","real","gachi"],cpulevel:["easy","normal"],rounds:["3","6","9","12","0","goal"],endlessopp:["ladder","fixed"],goalpts:["100","200","300","500"],tabletheme:Object.keys(TABLE_THEMES)};
+function hana17Checks(){
+  document.querySelectorAll("#menu .opt").forEach(l=>{
+    const i=l.querySelector("input"),sp=l.querySelector("span");
+    if(!i||(sp&&sp.classList.contains("chip")))return; /* 卓のチップは前からの金の輪で十分 */
+    l.classList.add("hana17-title-check");
+    l.classList.toggle("on",i.checked);
+  });
+}
+function hana17Now(){
+  const d={v:1};
+  for(const n of ["play","np","char","cardstyle","pstyle","cpulevel","rounds","endlessopp","goalpts","tabletheme"]){try{d[n]=choice(n);}catch(e){}}
+  return d;
+}
+function hana17Read(){
+  let d=null;try{d=JSON.parse(store.get(HANA17_KEY)||"null");}catch(e){d=null;}
+  return d&&typeof d==="object"&&d.v===1?d:null;
+}
+function hana17Label(d){
+  const ST={doki:"ドキドキ",real:"リアル寄り",gachi:"ガチリアル"};
+  const net=d.play==="net", np=+d.np||2, mpm=!net&&np>2;
+  const end=!net&&!mpm&&d.rounds==="0", lad=end&&d.endlessopp==="ladder";
+  const r=d.rounds==="goal"?`先取${d.goalpts||300}文`:(d.rounds==="0"?(net||mpm?"3回":"勝ち抜き"):`${d.rounds||3}回`);
+  const a=[];
+  if(net)a.push("オンライン");
+  else if(mpm)a.push(`${np}人`);
+  else a.push(lad?"順番に強くなる":(CHARS[d.char]?d.char:"なごみ"));
+  if(!net)a.push(ST[d.pstyle]||"ドキドキ");
+  a.push(r);
+  if(!net&&d.cpulevel==="easy")a.push("やさしい");
+  return a.join("・");
+}
+function hana17Paint(){
+  const b=document.getElementById("hana17Load"),sub=document.getElementById("hana17Sub");if(!b||!sub)return;
+  const d=hana17Read();
+  b.disabled=!d;
+  sub.textContent=d?hana17Label(d):"未保存（右のボタンで登録）";
+  b.setAttribute("aria-label",d?"いつもの設定を呼び出す："+sub.textContent:"いつもの設定は未保存です");
+}
+function hana17Apply(){
+  const d=hana17Read();if(!d)return;
+  const ok=(n)=>typeof d[n]==="string"&&HANA17_OK[n].includes(d[n]);
+  const radio=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
+  if(ok("play"))radio("play",d.play);
+  if(ok("np"))radio("np",d.np);
+  store.set("hana-play",choice("play"));store.set("hana-np",choice("np"));
+  if(typeof d.char==="string"&&CHARS[d.char])radio("char",d.char);
+  if(ok("rounds"))radio("rounds",d.rounds);
+  if(ok("endlessopp"))radio("endlessopp",d.endlessopp);
+  if(ok("goalpts")){radio("goalpts",d.goalpts);store.set("hana-goal",d.goalpts);}
+  if(ok("cardstyle"))setCardStyle(d.cardstyle);
+  if(ok("cpulevel"))applyCpuLevel(d.cpulevel);
+  if(ok("pstyle"))applyPstyle(d.pstyle);
+  if(ok("tabletheme"))setTableTheme(d.tabletheme);
+  syncMenuOpts();          /* 人数・遊び方に合わない回数などはここで今までどおり直る */
+  hana16Save();            /* 花16の自動記憶（hana-title-prefs）もそろえる */
+  if(choice("goalpts"))store.set("hana-goal",choice("goalpts"));
+  hana16Sync();hana17Checks();
+  try{SFX.select();}catch(e){}
+  requestAnimationFrame(fitMenu);
+}
+let hana17Timer=0;
+function hana17SaveNow(){
+  try{store.set(HANA17_KEY,JSON.stringify(hana17Now()));}catch(e){}
+  hana17Paint();
+  const s=document.getElementById("hana17Save");
+  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="今の設定を保存";},1200);}
+  try{SFX.select();}catch(e){}
+}
+{const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
+ if(lb)lb.addEventListener("click",hana17Apply);
+ if(sb)sb.addEventListener("click",hana17SaveNow);}
+document.getElementById("menu").addEventListener("change",()=>hana17Checks());
+hana17Paint();hana17Checks();
+requestAnimationFrame(fitMenu);
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 </script>
 </body>
