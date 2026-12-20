@@ -2127,6 +2127,35 @@ body.t1 #menu .hana17-fav-bar{padding:4px 6px}
 body.t1 #menu .hana17-fav-load,body.t1 #menu .hana17-fav-save{min-height:36px;padding:3px 6px}
 body.t4 #startBtn{min-height:44px;font-size:1rem}
 .hana17-title-check.on::after{content:"✓";content:"✓"/""}
+
+/* ===== 花18：狙える役アシスト（黒漆の1行帯・手札の金の★・相手の警告）と詳細設定の折りたたみ（基準 版1218-15）===== */
+.hana18-assist{position:absolute;left:50%;top:3px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 10px);box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:1px 9px;border-radius:7px;background:linear-gradient(180deg,rgba(32,26,22,.94),rgba(12,10,9,.94));border:1px solid rgba(214,174,82,.72);box-shadow:inset 0 1px 0 rgba(255,236,180,.12),0 2px 8px rgba(0,0,0,.45);color:#f6dc8c;font-size:min(.74rem,3.05vw);line-height:1.35;font-weight:700;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+.hana18-assist[hidden]{display:none!important}
+.hana18-mine{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hana18-mine:empty,.hana18-warn:empty{display:none}
+.hana18-mine b{color:#ffd95a;text-shadow:0 0 6px rgba(255,205,80,.65);margin-right:2px}
+.hana18-mine small{font-size:.86em;color:#d8c28a;font-weight:600}
+.hana18-warn{flex:none;font-size:.9em;font-weight:600;color:#f3c1a8;padding:0 6px;border-left:1px solid rgba(214,174,82,.45);opacity:.9}
+.hana18-mine:empty+.hana18-warn{border-left:0;padding-left:0}
+body.multi .hana18-assist{top:24px}
+body.playing.multi.land .hana18-assist{top:3px}
+body.tilt3d .hana18-assist{transform:translateX(-50%) translateZ(4px) rotateX(-26deg);transform-origin:50% 0}
+#hand .card .hana18-star{position:absolute;top:2px;left:2px;z-index:4;width:clamp(13px,calc(var(--hw)*.3),18px);height:clamp(13px,calc(var(--hw)*.3),18px);display:flex;align-items:center;justify-content:center;font-size:clamp(9px,calc(var(--hw)*.21),13px);line-height:1;font-style:normal;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3b2c12,#100c07);color:#ffd95a;border:1px solid #e2bd55;box-shadow:0 0 5px 1px rgba(255,205,80,.7);pointer-events:none;animation:hana18Twinkle 1.5s ease-in-out infinite alternate}
+@keyframes hana18Twinkle{from{box-shadow:0 0 3px 0 rgba(255,205,80,.45);filter:brightness(.92)}to{box-shadow:0 0 8px 2px rgba(255,215,100,.9);filter:brightness(1.15)}}
+body.hana18-off .hana18-assist,body.hana18-off #hand .hana18-star{display:none!important}
+body.eco #hand .card .hana18-star{animation:none!important;box-shadow:0 0 0 1px rgba(20,16,14,.8)}
+@media (prefers-reduced-motion:reduce){#hand .card .hana18-star{animation:none!important}}
+/* 詳細設定（タイトル） */
+#menu details.hana18-adv{width:100%;max-width:min(96vw,440px);margin:0 auto;box-sizing:border-box;text-align:center;padding:0;font-size:inherit;line-height:1.3;border:1px solid rgba(214,174,82,.45);border-radius:9px;background:linear-gradient(180deg,rgba(28,23,20,.84),rgba(12,10,9,.84))}
+#menu details.hana18-adv>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:2px 10px;color:#f2d78a;font-weight:700;font-size:min(.86rem,3.5vw);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#menu details.hana18-adv>summary::-webkit-details-marker{display:none}
+.hana18-adv-now{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:.82em;color:#cdb98a}
+.hana18-adv-ar{flex:none;font-size:.78em;color:#d4af37}
+#menu details.hana18-adv[open]>summary{border-bottom:1px solid rgba(214,174,82,.3)}
+#menu details.hana18-adv[open] .hana18-adv-now{display:none}
+.hana18-adv-body{display:grid;gap:clamp(4px,1.1vh,8px);padding:6px 6px 8px}
+body.t2 .hana18-adv-body,body.t3 .hana18-adv-body,body.t4 .hana18-adv-body{gap:3px;padding:4px 4px 5px}
+body.t3 #menu details.hana18-adv>summary,body.t4 #menu details.hana18-adv>summary{min-height:32px}
 </style>
 </head>
 <body>
@@ -2179,20 +2208,12 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
       <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
     </fieldset>
     <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
-    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
-      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
-    </div></fieldset>
     <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </div></fieldset>
     <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
-    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
-      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
-    </div></fieldset>
     <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
@@ -2211,6 +2232,16 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
+    <details class="hana18-adv" id="hana18Adv"><summary><span class="hana18-adv-t">詳細設定</span><span class="hana18-adv-now" id="hana18AdvNow"></span><span class="hana18-adv-ar" aria-hidden="true">▼</span></summary>
+    <div class="hana18-adv-body">
+    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
+    </div></fieldset>
+    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
+      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
+    </div></fieldset>
     <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
       <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
       <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
@@ -2224,6 +2255,7 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
       <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
+    </div></details>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
     <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
@@ -2231,7 +2263,7 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-15 ・ 12月20日(日) 14:36 公開</p>
+    <p id="verStamp">版 1218-16 ・ 12月20日(日) 15:10 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2270,6 +2302,7 @@ body.t4 #startBtn{min-height:44px;font-size:1rem}
       <div id="oppRow"><div id="oppTaken"></div><div id="oppFace" hidden></div><div id="say"></div></div>
       <div class="felt">
         <div id="mpLog" hidden></div>
+        <div id="hana18Assist" class="hana18-assist" hidden><span class="hana18-mine" id="hana18Mine"></span><span class="hana18-warn" id="hana18Warn" aria-hidden="true"></span></div>
         <div id="deck"><div id="deckBack"></div><span id="deckCount"></span><div id="drawn"></div></div>
         <div id="field" aria-label="場札"></div>
       </div>
@@ -2882,7 +2915,8 @@ function render(){
   const rk=$("#myRank");if(rk){rk.hidden=!mp;if(mp){const me=G.total[view],others=G.total.filter((v,i)=>i!==view),rank=1+others.filter(v=>v>me).length,mx=Math.max(...others);
     rk.textContent=G.total.every(v=>v===me)?"全員同点":rank===1?`1位（2位と+${me-mx}文）`:`${rank}位（トップと${me-Math.max(...G.total)}文）`;rk.classList.toggle("top",rank===1&&me>mx);}}
   maybeTapHint(mp);
-  const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt;rh.textContent=rt;}
+  const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt||hana18On;rh.textContent=rt;}
+  hana18Paint(view);
   document.body.classList.toggle("hana13-big-reach",document.body.classList.contains("playing")&&hana13BigReach(view));
   const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
   layoutMyTaken();fit();
@@ -3777,6 +3811,86 @@ let lastFlowSpecial=false;
 /* 赤い連続チャンス: 花火・？？？のいずれかが出た次の回の始めに？？？と抽選演出。当たると画面が赤く点滅して1〜9回続けて赤い回。対局をまたいでも持ち越す */
 let ecoMode=store.get("hana-eco")==="1", noBonusMode=store.get("hana-nobonus")==="1";
 if(ecoMode)document.body.classList.add("eco");
+/* ===== 花18：狙える役アシスト（基準 版1218-15）=====
+   役の決まりは findYaku・reachText と同じ（このゲームの光役・赤短・青短・草短・猪鹿蝶）。数えるのは取った札だけ。
+   相手の警告は相手が取った札（見えている札）だけで決める。相手の手札・山札は見ない。表示だけで、遊び方・確率は変えない。 */
+let hana18On=store.get("hana-assist")!=="0";
+document.body.classList.toggle("hana18-off",!hana18On);
+const HANA18_SHORT={crane:"松の鶴",curtain:"桜の幕",moon:"芒の月",rain:"柳の雨",phoenix:"桐の鳳凰",boar:"猪",deer:"鹿",butterfly:"蝶"};
+function hana18Short(i){const c=CARDS[i];if(HANA18_SHORT[c.key])return HANA18_SHORT[c.key];if(c.type==="S")return MONTHS[c.m-1]+(c.key==="akaji"?"の赤短":c.key==="ao"?"の青短":"の短冊");return c.name;}
+function hana18Reach(ids,oppIds=[]){
+  const has=new Set(ids),opp=new Set(oppIds),out=[];
+  const nr=HIKARI.filter(i=>i!==RAIN),gotNR=nr.filter(i=>has.has(i)).length,gotR=has.has(RAIN);
+  const freeNR=nr.filter(i=>!has.has(i)&&!opp.has(i)),availR=!gotR&&!opp.has(RAIN);
+  const L=(k,miss)=>out.push({key:k,name:LIGHT[k].name,pt:LIGHT[k].pt,miss});
+  if(gotNR===4&&!gotR&&availR)L("goko",[RAIN]);
+  else if(gotNR===3&&gotR&&freeNR.length)L("goko",freeNR);
+  else if(gotNR===3&&!gotR){if(freeNR.length)L("shiko",freeNR);if(availR)L("ameshiko",[RAIN]);}
+  else if(gotNR===2&&!gotR&&freeNR.length)L("sanko",freeNR);
+  else if(gotNR===2&&gotR&&freeNR.length)L("ameshiko",freeNR);
+  for(const st of SETS){const miss=st.ids.filter(i=>!has.has(i));if(miss.length===1&&!opp.has(miss[0]))out.push({key:st.key,name:st.name,pt:st.pt,miss});}
+  return out;
+}
+function hana18Set(v){
+  hana18On=!!v;store.set("hana-assist",hana18On?"1":"0");
+  document.body.classList.toggle("hana18-off",!hana18On);
+  if(G&&G.hands&&document.body.classList.contains("playing"))render();
+}
+function hana18Paint(view){
+  const band=document.getElementById("hana18Assist"),mine=document.getElementById("hana18Mine"),warn=document.getElementById("hana18Warn");
+  document.querySelectorAll("#hand .hana18-star").forEach(x=>x.remove());
+  document.querySelectorAll("#hand .card.hana18-need").forEach(x=>{x.classList.remove("hana18-need");if(x.dataset.id!=null)x.setAttribute("aria-label",CARDS[+x.dataset.id].name);});
+  if(!band||!mine||!warn)return;
+  if(!hana18On||!G||!G.taken||!G.taken[view]||G.turn==null){band.hidden=true;mine.textContent="";warn.textContent="";return;}
+  const np=G.np||2,handIds=new Set(G.hideHand?[]:(G.hands[view]||[]));
+  let items=hana18Reach(G.taken[view],othersTaken(view));
+  items=[...items.filter(it=>it.miss.some(i=>handIds.has(i))),...items.filter(it=>!it.miss.some(i=>handIds.has(i)))];
+  mine.replaceChildren();
+  if(items.length){
+    const it=items[0],b=document.createElement("b");b.textContent="★";
+    mine.append(b,`${it.name}まであと1枚（${it.miss.map(hana18Short).join("か")}）`);
+    if(items.length>1){const sm=document.createElement("small");sm.textContent=` ほか${items.length-1}役`;mine.append(sm);}
+  }
+  let w="";
+  for(let k=1;k<np&&!w;k++){const p=(view+k)%np,r=hana18Reach(G.taken[p]||[],othersTaken(p));if(r.length)w=`⚠ ${np>2?G.names[p]:"相手"} ${r[0].name}に注意`;}
+  warn.textContent=w;
+  band.hidden=!items.length&&!w;
+  if(!band.hidden)requestAnimationFrame(hana18Place);
+  const need=new Set(items.flatMap(it=>it.miss));
+  if(need.size&&!G.hideHand)document.querySelectorAll("#hand .card[data-id]").forEach(el=>{
+    const id=+el.dataset.id;if(!need.has(id))return;
+    el.classList.add("hana18-need");
+    const st=document.createElement("i");st.className="hana18-star";st.setAttribute("aria-hidden","true");st.textContent="★";el.append(st);
+    const nm=items.filter(it=>it.miss.includes(id)).map(it=>it.name).join("・");
+    el.setAttribute("aria-label",`${CARDS[id].name}（${nm}まであと1枚の札）`);
+  });
+}
+/* 2人戦は上の段（回数・対戦速度・設定・おわる）が卓の上のすみに浮いているので、帯はそのすぐ下に置く */
+function hana18Place(){
+  const band=document.getElementById("hana18Assist");if(!band||band.hidden)return;
+  if(document.body.classList.contains("multi")){band.style.top="";return;}
+  const f=document.querySelector(".felt");if(!f)return;
+  const fr=f.getBoundingClientRect();
+  const bs=["roundInfo","paceBtn","setBtn","quitBtn","stampBtn","rushBadge"].map(id=>document.getElementById(id)).filter(e=>e&&e.offsetParent!==null&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.bottom>fr.top&&r.top<fr.top+70&&r.right>fr.left&&r.left<fr.right);
+  const t=bs.length?Math.max(...bs.map(r=>r.bottom))-fr.top:0;
+  const k=f.offsetHeight?fr.height/f.offsetHeight:1;
+  band.style.top=(t>0?Math.round(t/(k||1)+3):3)+"px";
+}
+addEventListener("resize",()=>requestAnimationFrame(hana18Place));
+/* 詳細設定（タイトル）：しまった項目の今の値を見出しに出す。開け閉めのあとは画面の詰め方を測り直す */
+function hana18AdvPaint(){
+  const n=document.getElementById("hana18AdvNow");if(!n)return;
+  const lab=nm=>{const r=document.querySelector(`#hana18Adv input[name=${nm}]:checked`);const sp=r&&r.parentElement.querySelector("span");return sp?(sp.getAttribute("aria-label")||sp.textContent).trim():"";};
+  const cs=document.getElementById("cpuSet"),a=[lab("cardstyle")];
+  if(cs&&!cs.hidden)a.push("強さ"+lab("cpulevel"));
+  a.push("速度"+lab("pace"),lab("tabletheme").replace(/（標準）/,""));
+  n.textContent=a.filter(Boolean).join("・");
+}
+{const ad=document.getElementById("hana18Adv");
+ if(ad){ad.addEventListener("toggle",()=>{const ar=ad.querySelector(".hana18-adv-ar");if(ar)ar.textContent=ad.open?"▲":"▼";hana18AdvPaint();if(typeof fitMenu==="function")requestAnimationFrame(fitMenu);});}
+ const mn=document.getElementById("menu");if(mn){mn.addEventListener("change",()=>setTimeout(hana18AdvPaint,0));mn.addEventListener("click",()=>setTimeout(hana18AdvPaint,30));}
+}
+setTimeout(hana18AdvPaint,0);
 const rush={left:0,count:0,pp:0};
 let streak=0,streakNew=-1;/* 連勝ゲージ(CPU戦だけ): 勝つと+1、負けると-1、5で満タン→次の回が赤い連チャン確定 */
 function streakHTML(){if(noBonusMode)return "";const f=streak>=5;return `<span id="streakG" class="${f?"full":streak===4?"four":""}" title="連勝ゲージ">${[0,1,2,3,4].map(i=>`<i class="${i<streak?"on":""}${i===streakNew?" n":""}"></i>`).join("")}</span>`;}
@@ -6031,7 +6145,8 @@ function openSettings(){
   const lookSw=o.querySelector("#spLookSw");
   lookSw.append(
     mkSw("視点：斜め3D","",()=>tilt3d,()=>tb.onclick()),
-    mkSw("札の目印","",()=>!document.body.classList.contains("nolabel"),()=>$("#labelBtn").click())
+    mkSw("札の目印","",()=>!document.body.classList.contains("nolabel"),()=>$("#labelBtn").click()),
+    mkSw("狙える役アシスト","あと1枚の役と手札の★を出す",()=>hana18On,()=>{hana18Set(!hana18On);SFX.select();})
   );
   o.querySelector("#spSnd").append(vb);
   const sndSw=o.querySelector("#spSndSw");
