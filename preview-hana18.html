@@ -6474,7 +6474,7 @@ $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.
  if(q.get("style")==="3d")setTimeout(()=>setCardStyle("3d"),200);
  if(q.get("m")==="1")setInterval(()=>{let e=document.getElementById("__m");if(!e){e=document.createElement("div");e.id="__m";e.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:2px 4px";document.body.append(e);}
   const sb=document.getElementById("startBtn"),hs=document.querySelectorAll("#hand .hana18-star"),b=document.getElementById("hana18Assist");
-  e.textContent=`t=${(document.body.className.match(/\bt[1-4]\b/g)||["-"]).join()} start=${sb.offsetHeight}px sh=${document.documentElement.scrollHeight}/${innerHeight} band=${b&&!b.hidden?b.getBoundingClientRect().height.toFixed(0)+"x"+b.getBoundingClientRect().width.toFixed(0):"-"} star=${hs.length?hs[0].getBoundingClientRect().width.toFixed(0):"-"}`;},400);
+  e.textContent=`p=${typeof hana18Place} top=${(document.getElementById("hana18Assist")||{}).style?document.getElementById("hana18Assist").style.top:""} t=${(document.body.className.match(/\bt[1-4]\b/g)||["-"]).join()} start=${sb.offsetHeight}px sh=${document.documentElement.scrollHeight}/${innerHeight} band=${b&&!b.hidden?b.getBoundingClientRect().height.toFixed(0)+"x"+b.getBoundingClientRect().width.toFixed(0):"-"} star=${hs.length?hs[0].getBoundingClientRect().width.toFixed(0):"-"}`;},400);
  if(!sc)return;
  setAuto(false);
  setTimeout(async()=>{document.getElementById("startBtn").click();
