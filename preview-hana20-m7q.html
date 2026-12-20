@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="ja">
-<head>
+<head><script>window.__errs=[];addEventListener("error",e=>__errs.push(String(e.message)));addEventListener("unhandledrejection",e=>{if(typeof e.reason!=="symbol")__errs.push("rej:"+String(e.reason&&e.reason.message||e.reason))});
+(function(){const ce=console.error;console.error=function(...a){__errs.push("ce:"+a.map(x=>x&&x.message||x).join(" "));return ce.apply(this,a);};})();
+setInterval(()=>{let d=document.getElementById("dbg20");if(!d){d=document.createElement("div");d.id="dbg20";d.style.cssText="position:fixed;top:0;left:0;z-index:99;background:#000c;color:#0f0;font:10px monospace;padding:1px 3px;pointer-events:none";document.body&&document.body.append(d);}
+const sb=document.getElementById("startBtn"),rb=document.getElementById("resumeBtn"),f=document.getElementById("hana20Foot");
+d.textContent=`dbg t=${[...document.body.classList].filter(c=>/^t\d$/.test(c)).join("")||"-"} sh=${document.documentElement.scrollHeight} ih=${innerHeight} start=${sb?Math.round(sb.getBoundingClientRect().height):0} res=${rb&&rb.offsetParent?Math.round(rb.getBoundingClientRect().height):0} foot=${f?Math.round(f.getBoundingClientRect().top):0} err=${__errs.length} ${__errs.slice(0,2).join("/").slice(0,80)}`;},500);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ホーム画面に追加すると、ブラウザのバーなしの全画面で遊べる（iPhone/Android） -->
