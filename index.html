@@ -2187,6 +2187,16 @@ body.t3 #menu .hana20-foot #startBtn,body.t4 #menu .hana20-foot #startBtn{min-he
 body.t4 #menu .hana20-foot #resumeBtn{min-height:30px;font-size:.78rem}
 body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
 #menu.hana20-measure details[open]>:not(summary){display:none!important}
+/* ===== 花21：山札の裏を朱赤（えんじ）×金の縁＋重なった厚み、「山24」を金の字で少し大きく（オーナーの選択・基準 版1218-18）
+   変えるのは山札の色・縁・厚みの影と、数の字だけ。山札の大きさ・場所、手札の裏、遊び方はそのまま。光る動きは付けない（省エネ・動きを減らす設定も同じ見た目）。 */
+#deck #deckBack,#reveal .face.back{--bk1:#9e2219;--bk2:#d6ad4c}
+#deck #deckBack .card{filter:none;box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(36,10,6,.55),0 2px 0 1px #5c120c,0 3px 0 1px #d6ad4c,0 5px 0 1px #5c120c,0 6px 0 1px #b48a35,0 8px 0 1px #4a0e09,0 11px 12px 1px rgba(0,0,0,.6)}
+#deck #deckBack[data-n="mid"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(36,10,6,.55),0 2px 0 1px #5c120c,0 3px 0 1px #d6ad4c,0 5px 0 1px #4a0e09,0 8px 10px 1px rgba(0,0,0,.55)}
+#deck #deckBack[data-n="few"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(36,10,6,.55),0 2px 0 1px #4a0e09,0 5px 8px 1px rgba(0,0,0,.5)}
+#deck #deckBack .card svg rect+rect,#reveal .face.back svg rect+rect{stroke-width:4}
+#deck #deckBack .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 30% 18%,rgba(255,236,200,.22),rgba(255,236,200,0) 55%)}
+#deck #deckCount{margin-top:6px;padding:1px 7px;border-radius:999px;white-space:nowrap;font-size:.9rem;font-weight:800;letter-spacing:.03em;line-height:1.25;color:#f3d27a;background:rgba(16,11,8,.86);border:1px solid rgba(214,173,76,.9);text-shadow:0 1px 2px rgba(0,0,0,.95);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+@media (max-height:740px){#deck #deckCount{margin-top:5px;font-size:.82rem;padding:0 6px}}
 </style>
 </head>
 <body>
@@ -2935,7 +2945,7 @@ function render(){
   const ml=$("#mpLog");if(ml){ml.hidden=!(mp&&G.lastAct);if(!ml.hidden)ml.textContent=G.lastAct;}
   const hl=$("#hdrLog");if(hl){hl.hidden=!(mp&&G.lastAct&&isLandView());hl.textContent=hl.hidden?"":G.lastAct;}
   renderStrip($("#myTaken"),view);
-  $("#deckBack").replaceChildren(...(G.deck.length?[cardEl(null)]:[]));
+  $("#deckBack").replaceChildren(...(G.deck.length?[cardEl(null)]:[]));$("#deckBack").dataset.n=G.deck.length>=12?"many":G.deck.length>=4?"mid":"few"; /* 花21: 残りの枚数で厚みを変える */
   $("#deckCount").textContent=`山${G.deck.length}`;
   const sel=G.selected, targets=G.choice?G.choice.ids:(sel!=null?matches(sel):[]);
   const canTake=new Set(G.awaiting&&G.turn===view&&!G.hideHand&&sel==null&&!G.choice?G.hands[view].flatMap(matches):[]);
