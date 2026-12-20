@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ja">
-<head><script>(function(){var L=[];function add(t){L.push(String(t).slice(0,200));var e=document.getElementById("dbg17");if(e)e.textContent="DBG "+L.join(" || ");}
-window.addEventListener("error",function(e){add("ERR "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno)},true);
+<head><script>(function(){var L=[];function add(t){L.push(String(t).slice(0,200));var e=document.getElementById("dbg17");if(e)e.textContent=L.slice(-4).join(" || ");}
+window.addEventListener("error",function(e){add("ERR "+e.message+" @"+e.lineno)},true);
 window.addEventListener("unhandledrejection",function(e){add("REJ "+(e.reason&&e.reason.message||e.reason))});
-var ce=console.error,cw=console.warn;console.error=function(){add("CE "+[].join.call(arguments," "));return ce.apply(console,arguments)};console.warn=function(){add("CW "+[].join.call(arguments," "));return cw.apply(console,arguments)};
-window.__dbgInfo=function(){var b=document.getElementById("startBtn").getBoundingClientRect();add("cls="+document.body.className+" start="+Math.round(b.height)+"x"+Math.round(b.width)+" top="+Math.round(b.top)+" sh="+document.documentElement.scrollHeight+" ih="+innerHeight)};
-setInterval(function(){var e=document.getElementById("dbg17");if(e&&!e.dataset.i){e.dataset.i=1;}},1000);
+var ce=console.error;console.error=function(){add("CE "+[].join.call(arguments," "));return ce.apply(console,arguments)};
+window.__dbgInfo=function(){var b=document.getElementById("startBtn").getBoundingClientRect();add("cls="+document.body.className.replace(/theme-\S+|eco/g,"")+" start="+Math.round(b.height)+" bottom="+Math.round(b.bottom)+" sh="+document.documentElement.scrollHeight+" ih="+innerHeight)};
+addEventListener("load",function(){setTimeout(__dbgInfo,1500)});
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2127,6 +2127,12 @@ body.eco #menu .hana17-fav-load:active,body.eco #menu .hana17-fav-save:active{tr
 body.t3 #menu .hana17-fav-bar,body.t4 #menu .hana17-fav-bar{margin:0 auto}
 body.t4 #menu .hana17-fav-load,body.t4 #menu .hana17-fav-save{min-height:34px;padding:3px 6px}
 body.t4 #menu .hana17-fav-load-sub{margin-top:0}
+/* 画面に入りきらない時（t1〜）は見出しを隠して詰める（まさみさんの選択：あ①）。「はじめる」は指で押せる高さを残す */
+body.t1 .hana17-fav-title{display:none}
+body.t1 #menu .hana17-fav-bar{padding:4px 6px}
+body.t1 #menu .hana17-fav-load,body.t1 #menu .hana17-fav-save{min-height:36px;padding:3px 6px}
+body.t4 #startBtn{min-height:40px}
+.hana17-title-check.on::after{content:"✓";content:"✓"/""}
 </style>
 </head>
 <body>
@@ -2231,7 +2237,7 @@ body.t4 #menu .hana17-fav-load-sub{margin-top:0}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="dbg17" style="font-size:10px;color:#fff;word-break:break-all">DBG</p><button id="dbgBtn" onclick="__dbgInfo()" style="font-size:10px">dbg</button><p id="verStamp">版 1218-15 ・ 12月20日(日) HHMM 公開</p>
+    <p id="verStamp">版 1218-15 ・ 12月20日(日) HHMM 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6351,5 +6357,5 @@ hana17Paint();hana17Checks();
 requestAnimationFrame(fitMenu);
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 </script>
-</body>
+<div id="dbg17" onclick="__dbgInfo()" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#000c;color:#0f0;font:10px monospace;padding:2px;word-break:break-all">DBG</div></body>
 </html>
