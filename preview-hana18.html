@@ -3855,6 +3855,7 @@ function hana18Paint(view){
   for(let k=1;k<np&&!w;k++){const p=(view+k)%np,r=hana18Reach(G.taken[p]||[],othersTaken(p));if(r.length)w=`⚠ ${np>2?G.names[p]:"相手"} ${r[0].name}に注意`;}
   warn.textContent=w;
   band.hidden=!items.length&&!w;
+  if(!band.hidden)requestAnimationFrame(hana18Place);
   const need=new Set(items.flatMap(it=>it.miss));
   if(need.size&&!G.hideHand)document.querySelectorAll("#hand .card[data-id]").forEach(el=>{
     const id=+el.dataset.id;if(!need.has(id))return;
@@ -3864,6 +3865,18 @@ function hana18Paint(view){
     el.setAttribute("aria-label",`${CARDS[id].name}（${nm}まであと1枚の札）`);
   });
 }
+/* 2人戦は上の段（回数・対戦速度・設定・おわる）が卓の上のすみに浮いているので、帯はそのすぐ下に置く */
+function hana18Place(){
+  const band=document.getElementById("hana18Assist");if(!band||band.hidden)return;
+  if(document.body.classList.contains("multi")){band.style.top="";return;}
+  const f=document.querySelector(".felt");if(!f)return;
+  const fr=f.getBoundingClientRect();
+  const bs=["roundInfo","paceBtn","setBtn","quitBtn","stampBtn","rushBadge"].map(id=>document.getElementById(id)).filter(e=>e&&e.offsetParent!==null&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.bottom>fr.top&&r.top<fr.top+70&&r.right>fr.left&&r.left<fr.right);
+  const t=bs.length?Math.max(...bs.map(r=>r.bottom))-fr.top:0;
+  const k=f.offsetHeight?fr.height/f.offsetHeight:1;
+  band.style.top=(t>0?Math.round(t/(k||1)+3):3)+"px";
+}
+addEventListener("resize",()=>requestAnimationFrame(hana18Place));
 /* 詳細設定（タイトル）：しまった項目の今の値を見出しに出す。開け閉めのあとは画面の詰め方を測り直す */
 function hana18AdvPaint(){
   const n=document.getElementById("hana18AdvNow");if(!n)return;
@@ -6484,4 +6497,5 @@ $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.
 })();
 </script>
 </body>
+</html>
 </html>
