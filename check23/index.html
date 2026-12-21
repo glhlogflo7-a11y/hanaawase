@@ -2246,7 +2246,7 @@ body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
     <section class="hana23-sec" id="hana23Quick" aria-labelledby="hana23HQuick">
     <div class="hana23-h" id="hana23HQuick" role="heading" aria-level="2"><span>すぐ遊ぶ</span></div>
-    <p class="hana20-net-note" id="hana20NetNote" hidden>🌐 オンライン対戦を選んでいます（下の「その他」で切りかえ）</p>
+    <p class="hana20-net-note" id="hana20NetNote" hidden>🌐 オンライン対戦を選択中（下の「その他」で変更）</p>
     <fieldset id="npSet" class="row"><legend>人数</legend><div class="opts">
       <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
       <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
@@ -6593,7 +6593,7 @@ addEventListener('load',()=>setTimeout(()=>{
   if(q.get('koda')==='1'){document.getElementById('hana18Adv').open=true;}
   if(q.get('net')==='1'){const r=document.querySelector('input[name=play][value=net]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}
   if(q.get('auto')==='1'){
-    for(const [n,v] of [['pace','ultra'],['rounds','3']]){const r=document.querySelector(`input[name=${n}][value="${v}"]`);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}
+    for(const [n,v] of [['play','cpu'],['pace','ultra'],['rounds','3']]){const r=document.querySelector(`input[name=${n}][value="${v}"]`);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}
     setTimeout(()=>{try{setAuto(true);}catch(e){__errs.push('setAuto '+e.message);}document.getElementById('startBtn').click();},300);
   }
   setTimeout(()=>{requestAnimationFrame(()=>{fitMenu();const s=q.get('scroll');if(s)scrollTo(0,s==='bottom'?1e6:+s);});},200);
