@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>check25</title>
+<style>body{background:#333;color:#fff;font:12px sans-serif;margin:4px}#wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.box{background:#111;padding:2px}.box b{display:block;font-size:11px}iframe{border:0;display:block;background:#000}pre{white-space:pre-wrap;font-size:11px;max-width:1900px;margin:4px 0}</style></head><body>
+<div id="wrap"></div><pre id="rep">running...</pre>
+<script>
+const P=new URLSearchParams(location.search),S=P.get("s")||"title",F=P.get("f")||"g.html";
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+const rep=[];
+function vis(el){const st=el.ownerDocument.defaultView.getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
+function measure(w,label,opt={}){
+  const d=w.document,vw=w.innerWidth,vh=w.innerHeight,out=[];
+  const root=opt.root?d.querySelector(opt.root):d.querySelector("#menu");
+  if(!root){out.push("root missing "+opt.root);return out;}
+  const over=[],trunc=[];
+  root.querySelectorAll("*").forEach(el=>{
+    if(el.closest(".fan")||el.closest("[hidden]")||el.closest("details:not([open])>*:not(summary)"))return;
+    if(!vis(el))return;
+    const r=el.getBoundingClientRect();
+    if(r.right>vw+1||r.left<-1)over.push((el.id||el.className||el.tagName)+":"+Math.round(r.left)+"-"+Math.round(r.right));
+    if(el.matches(".opt span,.hana25-open-now,.hana17-fav-load-main,.hana17-fav-load-sub,.hana17-fav-save,button,legend,h2,.setp-summary")&&el.scrollWidth>el.clientWidth+1&&w.getComputedStyle(el).overflow!=="visible")trunc.push((el.id||el.textContent.trim().slice(0,14))+"("+el.scrollWidth+">"+el.clientWidth+")");
+    // text wrapped onto 2 lines check for selected
+  });
+  out.push("はみ出し:"+(over.length?over.slice(0,8).join(" | "):"0"));
+  out.push("字の切れ:"+(trunc.length?trunc.slice(0,8).join(" | "):"0"));
+  const ml=d.querySelector(".hana17-fav-load-main");if(ml&&vis(ml)){const lh=parseFloat(w.getComputedStyle(ml).lineHeight)||16;out.push("呼び出す行数:"+Math.round(ml.getBoundingClientRect().height/lh));}
+  if(opt.sheet){const sh=d.querySelector(opt.sheet);if(sh){const h=sh.querySelector("h2"),a=sh.getBoundingClientRect(),b=h.getBoundingClientRect();out.push(`見出し上端 h2=${Math.round(b.top)} 板=${Math.round(a.top)} scrollTop=${sh.scrollTop} 板高=${Math.round(a.height)}/${vh} 中身=${sh.scrollHeight}`);}}
+  if(opt.title){const f=d.querySelector("#hana20Foot"),q=d.querySelector("#hana23Quick");const ft=f.getBoundingClientRect().top;out.push(`すぐ遊ぶ下端=${Math.round(q.getBoundingClientRect().bottom)} 下固定の上=${Math.round(ft)} 1画面=${q.getBoundingClientRect().bottom<=ft+1?"入る":"入らない"} tクラス=${[...d.body.classList].filter(c=>/^t\d$/.test(c)).join(",")||"なし"}`);
+    out.push("相手:"+(d.querySelector("#hana25OppBtn").hidden?"(隠れ)":d.querySelector("#hana25OppNow").textContent)+" / ルール:"+d.querySelector("#hana25RuleNow").textContent);}
+  out.push("JSエラー:"+(w.__errs.length?w.__errs.join(" ; "):"0"));
+  return out;
+}
+function setR(w,n,v){const r=w.document.querySelector(`input[name=${n}][value="${v}"]`);r.checked=true;r.dispatchEvent(new w.Event("change",{bubbles:true}));}
+async function frame(label,wd,ht,setup,opt){
+  localStorage.clear();
+  const box=document.createElement("div");box.className="box";box.innerHTML=`<b>${label} ${wd}x${ht}</b>`;
+  const f=document.createElement("iframe");f.width=wd;f.height=ht;f.src=F+"?"+Math.random();box.append(f);document.getElementById("wrap").append(box);
+  await new Promise(r=>f.onload=r);await sleep(900);
+  const w=f.contentWindow;
+  try{if(setup)await setup(w);}catch(e){w.__errs.push("setup:"+e.message);}
+  await sleep(700);
+  rep.push("■"+label+" "+wd+"x"+ht+"\n  "+measure(w,label,opt||{}).join("\n  "));
+  document.getElementById("rep").textContent=rep.join("\n");
+  return w;
+}
+const resume=w=>{const rb=w.document.getElementById("resumeBtn");rb.parentElement.hidden=false;rb.textContent="続きから遊ぶ（7/9回戦）";w.fitMenu();};
+const openOpp=w=>w.document.getElementById("hana25OppBtn").click();
+const openRule=w=>w.document.getElementById("hana25RuleBtn").click();
+const pick=w=>{setR(w,"char","あつし");setR(w,"pstyle","real");setR(w,"rounds","9");};
+(async()=>{
+ const T={title:1,sheet:".hana25-sheet:not([hidden])"};
+ if(S==="title"){
+  await frame("タイトル",360,640,pick,{title:1});
+  await frame("タイトル 続きから",360,740,w=>{pick(w);resume(w);},{title:1});
+  await frame("タイトル",412,860,w=>{pick(w);resume(w);},{title:1});
+  await frame("タイトル 高さ740",412,740,w=>{pick(w);resume(w);},{title:1});
+  await frame("横向き",740,360,w=>{pick(w);resume(w);},{title:1});
+  await frame("オンライン",360,640,w=>{setR(w,"play","net");},{title:1});
+  await frame("勝ち抜き",360,640,w=>{setR(w,"rounds","0");},{title:1});
+  await frame("3人",360,640,w=>{setR(w,"np","3");setR(w,"rounds","goal");},{title:1});
+ }
+ if(S==="opp"){
+  const o={sheet:"#hana25PopOpp .hana25-sheet",root:"#hana25PopOpp"};
+  await frame("相手",360,640,w=>{pick(w);openOpp(w);},o);
+  await frame("相手 やさしい",412,860,w=>{pick(w);setR(w,"cpulevel","easy");openOpp(w);},o);
+  await frame("相手 横",740,360,w=>{pick(w);openOpp(w);},o);
+  await frame("相手 勝ち抜き順番",360,640,w=>{setR(w,"rounds","0");openOpp(w);},o);
+  await frame("相手 3人",360,640,w=>{setR(w,"np","3");openOpp(w);},o);
+  await frame("相手 360x740",360,740,w=>{pick(w);openOpp(w);},o);
+ }
+ if(S==="rule"){
+  const o={sheet:"#hana25PopRule .hana25-sheet",root:"#hana25PopRule"};
+  await frame("ルール",360,640,w=>{pick(w);openRule(w);},o);
+  await frame("ルール 勝ち抜き",412,860,w=>{setR(w,"rounds","0");openRule(w);},o);
+  await frame("ルール 先取",360,740,w=>{setR(w,"rounds","goal");openRule(w);},o);
+  await frame("ルール 横",740,360,w=>{pick(w);openRule(w);},o);
+  await frame("ルール オンライン",360,640,w=>{setR(w,"play","net");openRule(w);},o);
+ }
+ if(S==="set"){
+  const o={sheet:".overlay .sheet.setp",root:".overlay"};
+  await frame("設定",360,640,w=>w.document.getElementById("setBtn2").click(),o);
+  await frame("設定",412,860,w=>w.document.getElementById("setBtn2").click(),o);
+  await frame("設定 横",740,360,w=>w.document.getElementById("setBtn2").click(),o);
+ }
+ if(S==="close"){ // 開いて選んで閉じる → タイトルの字が変わるか、保存・呼び出し
+  await frame("閉じた後",360,640,async w=>{openOpp(w);await sleep(200);w.document.querySelector('#charSet input[value="彦アザ"]').click();w.document.querySelector('#cpuSet input[value="easy"]').click();await sleep(100);w.document.querySelector("#hana25PopOpp .hana25-close").click();await sleep(100);openRule(w);await sleep(200);w.document.querySelector('#roundSet input[value="12"]').click();w.document.querySelector('#paceSet input[value="fast"]').click();await sleep(100);w.document.querySelector("#hana25PopRule").dispatchEvent(new w.MouseEvent("click",{bubbles:true}));await sleep(100);w.document.getElementById("hana17Save").click();await sleep(100);w.document.querySelector('#charSet input[value="なごみ"]').click();await sleep(100);w.document.getElementById("hana17Load").click();},{title:1});
+ }
+ if(S==="auto"){
+  localStorage.clear();localStorage.setItem("hana-auto","1");
+  const box=document.createElement("div");box.className="box";box.innerHTML="<b>自動対局 超高速</b>";
+  const f=document.createElement("iframe");f.width=412;f.height=860;f.src=F+"?"+Math.random();box.append(f);document.getElementById("wrap").append(box);
+  await new Promise(r=>f.onload=r);await sleep(900);const w=f.contentWindow;
+  setR(w,"rounds","3");setR(w,"pace","ultra");setR(w,"pstyle","doki");
+  w.document.getElementById("startBtn").click();
+  const t0=Date.now();let done=false;
+  while(Date.now()-t0<240000){await sleep(2000);
+    const txt=[...w.document.querySelectorAll(".overlay")].map(o=>o.textContent).join(" ");
+    if(txt.includes("もう一度")){done=true;break;}
+    document.getElementById("rep").textContent="自動対局中 "+Math.round((Date.now()-t0)/1000)+"秒 "+(w.document.getElementById("roundInfo")||{}).textContent+" err="+w.__errs.length;}
+  document.getElementById("rep").textContent=`自動対局: ${done?"最後の結果まで進んだ":"時間切れ"} ${Math.round((Date.now()-t0)/1000)}秒 JSエラー:${w.__errs.length?w.__errs.join(";"):"0"}`;
+ }
+ document.getElementById("rep").textContent+="\nDONE";
+})();
+</script></body></html>
