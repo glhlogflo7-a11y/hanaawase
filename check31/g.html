@@ -2351,12 +2351,13 @@ body.t3 #menu .hana31-tabs .hana28-tab{min-height:40px;padding:3px 2px}
 body.t4 #menu .hana31-tabs .hana28-tab{min-height:36px;padding:2px}
 body.t4 #menu .hana31-tab-sub{font-size:.6rem}
 #menu .hana31-fav{position:relative;margin-bottom:2px}
-#menu .hana31-fav .hana17-fav-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding-inline:0}
+#menu .hana31-fav .hana17-fav-row{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:min(8px,2vw);padding-inline:0}
 #menu .hana31-fav .hana17-fav-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px}
 #menu .hana31-fav .hana17-fav-load:not(:disabled){background:linear-gradient(180deg,#fff3b0 0%,#f2cf62 45%,#c8952a 100%);color:#2a1806;border-color:#fff0a0}
-#menu .hana31-fav .hana17-fav-load .hana17-fav-load-main{font-size:min(.86rem,3.6vw);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#menu .hana31-fav .hana17-fav-load{padding-inline:4px}
+#menu .hana31-fav .hana17-fav-load .hana17-fav-load-main{font-size:min(.86rem,3.3vw);letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #menu .hana31-fav .hana17-fav-load-sub{display:block;font-size:min(.68rem,2.8vw);font-weight:700;letter-spacing:0;opacity:.85;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menu .hana31-fav .hana17-fav-save{min-height:44px;font-size:min(.84rem,3.5vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .hana31-fav .hana17-fav-save{min-height:44px;padding-inline:4px;letter-spacing:0;font-size:min(.84rem,3.3vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu .hana31-diff{position:absolute;right:2px;top:-1.35em;margin:0;font-size:min(.72rem,3vw);font-weight:800;color:#ffd75e;letter-spacing:.04em;text-shadow:0 1px 2px #000;pointer-events:none}
 #menu .hana31-diff[hidden]{display:none}
 #menu #hana28P0{padding-top:1.2em}
@@ -6966,13 +6967,16 @@ setTimeout(()=>{const h=new URLSearchParams(location.hash.slice(1));
  const ck=q=>{const r=document.querySelector(q);if(r)r.click();};
  if(h.get("fav")){$("#hana17Save").click();setTimeout(()=>{ck('input[name=pstyle][value=real]');},300);}
  if(h.get("mute")){if(!muted)$("#muteBtn").click();}
+ if(h.get("unmute")){if(muted)$("#muteBtn").click();if(!bgmOn)$("#bgmBtn").click();if(voiceMode==="off")setVoiceMode("beep");}
  if(h.get("np"))ck(`input[name=np][value="${h.get("np")}"]`);
  if(h.get("tilt"))ck('input[name=hana31tilt][value=tilt]');
  if(h.get("t"))hana28Tab(+h.get("t"));
- if(h.get("auto")){setAuto(true);ck('input[name=rounds][value="3"]');ck('input[name=pace][value=ultra]');setTimeout(()=>$("#startBtn").click(),300);}
- const rep=()=>{let d=document.getElementById("__rep");if(!d){d=document.createElement("div");d.id="__rep";d.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;background:#c00;color:#fff;font:10px monospace;max-width:100%;pointer-events:none";document.body.append(d);}
-  d.textContent="ERR:"+__errs.length+" "+__errs.join("|").slice(0,160)+" W:"+(document.documentElement.scrollWidth>innerWidth+1?"OVER"+document.documentElement.scrollWidth:"ok")+" "+[...document.body.classList].filter(c=>/^t\d$/.test(c)).join("")+(h.get("auto")?" sheet:"+(document.querySelector(".sheet h2,#sheet h2")||{}).textContent:"");};
- setTimeout(rep,900);setInterval(rep,3000);
+ if(h.get("auto")){setAuto(true);ck('input[name=play][value=cpu]');ck('input[name=np][value="2"]');ck('input[name=rounds][value="3"]');ck('input[name=pace][value=ultra]');setTimeout(()=>$("#startBtn").click(),300);}
+ const rep=()=>{let d=document.getElementById("__rep");if(!d){d=document.createElement("div");d.id="__rep";d.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;background:#c00;color:#fff;font:10px monospace;max-width:100%;pointer-events:none;white-space:normal";document.body.append(d);}
+  let st="";try{st=` m:${+muted} b:${+bgmOn} v:${voiceMode} vol:${hanaVol.bgm}/${hanaVol.sfx}/${hanaVol.voice} e:${+ecoMode} tl:${+tilt3d} nl:${+document.body.classList.contains("nolabel")}`;}catch(e){}
+  const sh=[...document.querySelectorAll("h2")].filter(x=>x.offsetParent).map(x=>x.textContent).join("/");
+  d.textContent="ERR:"+__errs.length+" "+__errs.join("|").slice(0,160)+" W:"+(document.documentElement.scrollWidth>innerWidth+1?"OVER"+document.documentElement.scrollWidth:"ok")+" "+[...document.body.classList].filter(c=>/^t\d$/.test(c)).join("")+st+(h.get("auto")?" G:"+(G?G.round+"/"+(G.rounds||""):"-")+" h2:"+sh.slice(0,40):"");};
+ setTimeout(rep,900);setInterval(rep,2000);
 },700);
 </script></body>
 </html>
