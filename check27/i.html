@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#333;color:#fff;font:11px sans-serif}.w{display:inline-block;vertical-align:top;margin:4px;overflow:hidden}.w iframe{border:0;transform-origin:0 0}.w p{margin:0;height:28px;overflow:hidden}</style></head><body><div id="b"></div><script>
+const sc=0.5,W=412,H=860;
+const S=new URLSearchParams(location.search).get('set')?[['set',['SET']],['set3d',['cardstyle=3d','tabletheme=ai','SET']]]:[['net',['play=net']],['np3',['np=3']],['endless',['rounds=0']],['fixed',['rounds=0','endlessopp=fixed']],['goal',['rounds=goal']],['gachi',['pstyle=gachi','char=ようへい','cpulevel=easy']]];
+S.forEach(([nm,acts])=>{const d=document.createElement('div');d.className='w';d.style.width=W*sc+'px';d.style.height=H*sc+30+'px';d.innerHTML=`<p>${nm}</p>`;const f=document.createElement('iframe');f.src='g.html?v='+Date.now()+nm;f.width=W;f.height=H;f.style.transform=`scale(${sc})`;d.append(f);document.getElementById('b').append(d);
+f.onload=()=>setTimeout(async()=>{const Wn=f.contentWindow,D=f.contentDocument;
+ for(const a of acts){ if(a==='SET')D.getElementById('setBtn2').click(); else if(a==='SAVE')D.getElementById('hana17Save').click(); else if(a==='LOAD')D.getElementById('hana17Load').click(); else {const[k,v]=a.split('=');const r=D.querySelector(`input[name=${k}][value="${v}"]`);r.click();} await new Promise(r=>setTimeout(r,300));}
+ await new Promise(r=>setTimeout(r,800));
+ const ch=x=>{const r=D.querySelector(`input[name=${x}]:checked`);return r?r.value:'-'};
+ const vis=id=>{const e=D.getElementById(id);return e&&e.offsetParent?'1':'0'};
+ d.querySelector('p').textContent=`${nm} err${Wn.__errs.length} need${Math.round(D.documentElement.scrollHeight)} ch=${ch('char')} ps=${ch('pstyle')} rd=${ch('rounds')} chars${vis('charSet')} np${vis('npSet')} lad${vis('hana25LadNote')} pvp${vis('hana25PvpNote')} ${Wn.__errs.join(';')}`;
+},2500);});
+</script></body></html>
