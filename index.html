@@ -2297,6 +2297,49 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
 #menu .hana17-title-check.on::after{content:none!important;display:none!important}
 #menu .hana26-one fieldset.row{grid-template-columns:3.6em minmax(0,1fr)}
 #menu .hana26-one #paceSet>legend{letter-spacing:0}
+/* ===== 花28：タイトルを3つのタブに（オーナーの絵のとおり。基準 版1218-25）
+   上から いつもの設定・保存 → タブ（対戦設定は上の段いっぱい、残り2つは下の段）→ 選んだタブの中身 → はじめる。 */
+#menu .hana28-fav{width:100%;max-width:min(96vw,440px);margin:0 auto;padding:0;background:none;border:0;box-shadow:none}
+#menu .hana28-fav .hana17-fav-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:min(10px,3vw);padding-inline:min(18px,4vw)}
+#menu .hana28-fav .hana17-fav-load,#menu .hana28-fav .hana17-fav-save{background:linear-gradient(180deg,#2a211b 0%,#120d0a 100%);border:1.5px solid #d6ae52;color:#f6e3a6;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,236,170,.18),0 2px 6px rgba(0,0,0,.45);min-height:34px;padding:4px 8px;font-size:min(.9rem,3.8vw);letter-spacing:.06em}
+#menu .hana28-fav .hana17-fav-load:disabled{opacity:.55;color:#b9ac90;border-color:rgba(214,174,82,.45)}
+#menu .hana28-fav .hana17-fav-load .hana17-fav-load-main{font-size:inherit;white-space:nowrap}
+#menu .hana28-fav .hana17-fav-load-sub{display:none}
+#menu .hana28-fav .hana17-fav-save.saved{background:linear-gradient(180deg,#fff0a8 0%,#e6b84c 60%,#b8861e 100%);color:#1d1208;border-color:#ffe590}
+#menu .hana28-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:min(6px,1.6vw);width:100%;max-width:min(96vw,440px);margin:0 auto;padding-bottom:min(8px,1.2vh);border-bottom:2px solid rgba(214,174,82,.7);box-sizing:border-box}
+#menu .hana28-tab{font-family:inherit;font-weight:800;font-size:min(1rem,4.2vw);letter-spacing:.08em;line-height:1.2;color:#f6e3a6;background:linear-gradient(180deg,#2a211b 0%,#120d0a 100%);border:2px solid #c9a14a;border-radius:8px;padding:7px 4px;min-height:40px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 1px 0 rgba(255,236,170,.15),0 2px 6px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+#menu .hana28-tab:first-child{grid-column:1/-1}
+#menu .hana28-tab.on{background:linear-gradient(180deg,#fff3b0 0%,#f2cf62 45%,#c8952a 100%);color:#2a1806;border-color:#fff0a0;box-shadow:0 0 12px rgba(246,204,90,.5),inset 0 -2px 0 rgba(120,70,10,.35);text-shadow:0 1px 0 rgba(255,250,220,.6)}
+#menu .hana28-tab:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
+#menu .hana28-tab:active{transform:scale(.98)}
+body.eco #menu .hana28-tab:active{transform:none}
+body.t3 #menu .hana28-tab{min-height:34px;padding:5px 4px;font-size:min(.9rem,3.9vw)}
+body.t4 #menu .hana28-tab{min-height:30px;padding:3px 4px;font-size:.82rem}
+body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav-save{min-height:30px;padding:2px 6px;font-size:.8rem}
+#menu .hana28-pane{display:grid;align-content:start;gap:inherit;min-width:0;width:100%;max-width:min(96vw,440px);margin:0 auto}
+#menu .hana28-pane[hidden]{display:none}
+/* 行は細い金の線で区切る。見出しは左 */
+#menu .hana28-pane>fieldset{padding-bottom:min(6px,.9vh);border-bottom:1px solid rgba(214,174,82,.32)}
+#menu .hana28-pane>fieldset:last-of-type{border-bottom:0;padding-bottom:0}
+#menu .hana26-one .hana28-pane fieldset.row{grid-template-columns:4.1em minmax(0,1fr)}
+#menu .hana28-pane fieldset.row>legend{text-align:left;letter-spacing:0;font-size:min(.86rem,3.5vw);font-weight:700;color:#f0d98c}
+#menu .hana28-pane fieldset.row>.opts{flex-wrap:nowrap;gap:min(6px,1.5vw)}
+#menu .hana28-pane fieldset.row>.opts>.opt{flex:1 1 0;min-width:0}
+#menu .hana28-pane fieldset.row .opt span{padding-inline:2px!important;text-align:center;overflow:hidden;text-overflow:ellipsis}
+#menu .hana28-pane #playSet .opt span{min-width:0!important;font-size:min(.95rem,3.8vw)!important}
+#menu .hana28-pane #npSet .opt span{min-width:0}
+#menu .hana28-pane #pstyleSet .opt span{font-size:min(.86rem,3.4vw)!important}
+#menu .hana28-pane #charSet>legend{text-align:left;font-size:min(.86rem,3.5vw);font-weight:700;color:#f0d98c;letter-spacing:0;margin-bottom:4px}
+/* 回数は3つずつ2段 */
+#menu .hana28-pane #roundSet>legend,#menu .hana28-pane #goalOptSet>legend{align-self:start;padding-top:min(7px,1.6vw)}
+#menu .hana28-pane #roundSet>.opts,#menu .hana28-pane #goalOptSet>.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(6px,1.5vw)}
+#menu .hana28-pane #goalOptSet>.opts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .hana28-pane #paceSet .opt span{font-size:min(.86rem,3.4vw)}
+/* 卓はチップのまま左から */
+#menu .hana28-pane #tableThemeSet>.opts{flex-wrap:wrap;align-items:center;gap:min(8px,1.8vw)}
+#menu .hana28-pane #tableThemeSet>.opts>.opt{flex:0 0 auto}
+#menu .hana28-pane #tableThemeSet #themeName{flex:1 1 auto;min-width:0;text-align:left;font-size:min(.78rem,3.2vw);white-space:nowrap}
+#menu .hana28-note{margin:2px 0 0;font-size:min(.74rem,3vw);color:#d9c9a0;opacity:.85}
 </style>
 </head>
 <body>
@@ -2324,8 +2367,20 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
+    <div class="hana17-fav-bar hana28-fav" id="hana17Fav">
+      <div class="hana17-fav-row">
+        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">いつもの設定</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
+        <button type="button" class="hana17-fav-save" id="hana17Save">保存</button>
+      </div>
+    </div>
+    <div class="hana28-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
+      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦設定</button>
+      <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1">絵柄・卓設定</button>
+      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・速度・演出</button>
+    </div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
-    <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
+    <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
+    <fieldset id="playSet" class="row"><legend>対戦方法</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
     </div></fieldset>
@@ -2345,9 +2400,9 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
     <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
     <p class="hana25-note" id="hana25LadNote" hidden>勝ち抜き（順番に強くなる）では、相手はなごみから順番に出てきます</p>
     <p class="hana25-note" id="hana25PvpNote" hidden>2人で対戦（同じ端末で交代）を選んでいます。設定の「遊び方・確率」で変えられます</p>
-    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
-      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
+    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
+      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
     </div></fieldset>
     <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
@@ -2355,10 +2410,6 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </div></fieldset>
     <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
-    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
-      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
-    </div></fieldset>
     <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
       <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
@@ -2377,11 +2428,11 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
-    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
-      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
-      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div>
+    <div class="hana28-pane" id="hana28P1" role="tabpanel" aria-labelledby="hana28T1" hidden>
+    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
     </div></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
@@ -2390,6 +2441,33 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
       <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
+    </div>
+    <div class="hana28-pane" id="hana28P2" role="tabpanel" aria-labelledby="hana28T2" hidden>
+    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
+    <fieldset id="hana28Snd" class="row hana28-x"><legend>音</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana28snd" value="on"><span>あり</span></label>
+      <label class="opt"><input type="radio" name="hana28snd" value="off"><span>なし</span></label>
+    </div></fieldset>
+    <fieldset id="hana28Bgm" class="row hana28-x"><legend>曲</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana28bgm" value="on"><span>あり</span></label>
+      <label class="opt"><input type="radio" name="hana28bgm" value="off"><span>なし</span></label>
+    </div></fieldset>
+    <fieldset id="hana28Voice" class="row hana28-x"><legend>声</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana28voice" value="beep"><span>ピポパ</span></label>
+      <label class="opt"><input type="radio" name="hana28voice" value="speak"><span>しゃべる</span></label>
+      <label class="opt"><input type="radio" name="hana28voice" value="off"><span>なし</span></label>
+    </div></fieldset>
+    <fieldset id="hana28Eco" class="row hana28-x"><legend>演出</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana28eco" value="off"><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="hana28eco" value="on"><span>省エネ</span></label>
+    </div></fieldset>
+    <p class="hana28-note">設定の画面でも同じものを変えられます</p>
+    </div>
     </section>
     <div class="hana20-foot" id="hana20Foot">
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
@@ -2401,7 +2479,7 @@ body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-25 ・ 12月21日(月) 21:55 公開</p>
+    <p id="verStamp">版 1218-26 ・ 12月21日(月) 22:52 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -5885,6 +5963,17 @@ function fitMenu(){
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
+  try{hana28Hold();}catch(e){}
+}
+/* 花28：中身の高さを一番長いタブにそろえ、タブを切りかえても「はじめる」の場所が動かないようにする */
+function hana28Hold(){
+  const sec=document.getElementById("hana23Quick"),ps=[...document.querySelectorAll("#menu .hana28-pane")];
+  if(!sec||!ps.length)return;
+  sec.style.minHeight="";
+  const was=ps.map(p=>p.hidden);let h=0;
+  ps.forEach((p,k)=>{ps.forEach((q,j)=>{q.hidden=j!==k;});h=Math.max(h,p.offsetHeight);});
+  ps.forEach((p,k)=>{p.hidden=was[k];});
+  if(h>0)sec.style.minHeight=h+"px";
 }
 addEventListener("resize",fitMenu);
 try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"));}catch(e){}
@@ -6597,7 +6686,7 @@ function hana17SaveNow(){
   try{store.set(HANA17_KEY,JSON.stringify(hana17Now()));}catch(e){}
   hana17Paint();
   const s=document.getElementById("hana17Save");
-  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="今の設定を保存";},1200);}
+  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="保存";},1200);}
   try{SFX.select();}catch(e){}
 }
 {const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
@@ -6606,13 +6695,65 @@ function hana17SaveNow(){
 document.getElementById("menu").addEventListener("change",()=>hana17Checks());
 hana17Paint();hana17Checks();
 requestAnimationFrame(fitMenu);
+/* ===== 花28：タイトルを3つのタブに（対戦設定／絵柄・卓設定／音・速度・演出）（基準 版1218-25）
+   中身の入力はいままでと同じもの（名前・保存・いつもの設定はそのまま）。音・曲・声・演出は設定画面と同じ値を切りかえるだけ。 */
+let hana28Cur=0;
+function hana28Sync(){
+  const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
+  set("hana28snd",muted?"off":"on");
+  set("hana28bgm",bgmOn?"on":"off");
+  set("hana28voice",voiceMode);
+  set("hana28eco",ecoMode?"on":"off");
+}
+function hana28Tab(i,focus){
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
+  if(!ts.length)return;
+  i=Math.max(0,Math.min(ts.length-1,i|0));hana28Cur=i;
+  ts.forEach((b,k)=>{const on=k===i;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;});
+  ps.forEach((p,k)=>{p.hidden=k!==i;});
+  if(focus)ts[i].focus();
+  hana28Sync();hana17Checks();
+  requestAnimationFrame(fitMenu);
+}
+{
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")];
+  ts.forEach((b,k)=>{
+    b.addEventListener("click",()=>{if(k!==hana28Cur){try{SFX.select();}catch(e){}}hana28Tab(k);});
+    b.addEventListener("keydown",e=>{
+      const n=ts.length;let t=-1;
+      if(e.key==="ArrowRight"||e.key==="ArrowDown")t=(k+1)%n;
+      else if(e.key==="ArrowLeft"||e.key==="ArrowUp")t=(k+n-1)%n;
+      else if(e.key==="Home")t=0;else if(e.key==="End")t=n-1;
+      if(t>=0){e.preventDefault();hana28Tab(t,true);}
+    });
+  });
+  document.querySelectorAll("#menu input[name=hana28snd]").forEach(r=>r.addEventListener("change",()=>{
+    const off=r.value==="off";if(muted!==off)$("#muteBtn").click();hana28Sync();}));
+  document.querySelectorAll("#menu input[name=hana28bgm]").forEach(r=>r.addEventListener("change",()=>{
+    const on=r.value==="on";if(bgmOn!==on){$("#bgmBtn").click();try{SFX.select();}catch(e){}}hana28Sync();}));
+  document.querySelectorAll("#menu input[name=hana28voice]").forEach(r=>r.addEventListener("change",()=>{
+    if(!VOICE_LABEL[r.value])return;setVoiceMode(r.value);try{SFX.select();}catch(e){}
+    if(r.value==="speak")speakLine("なごみ","しゃべる声にしたぜ",true);hana28Sync();}));
+  document.querySelectorAll("#menu input[name=hana28eco]").forEach(r=>r.addEventListener("change",()=>{
+    setEco(r.value==="on");try{SFX.select();}catch(e){}hana28Sync();}));
+  /* 上の「音」「曲」ボタンや設定画面で変えた時も合わせる */
+  document.addEventListener("click",()=>setTimeout(hana28Sync,40),true);
+  hana28Tab(0);
+}
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 /* ===== 花23：タイトル画面は1画面の縦並び＋見出し（すぐ遊ぶ／こだわり▼／その他）。続きから遊ぶ／はじめるは下に固定（花20から引きつぎ） ===== */
 /* 【すぐ遊ぶ】の下の端まで＋下の固定ボタンの高さ（ここまでが1画面に入れば合格） */
 function hana23Need(){
   /* 花27：1218-08と同じく、タイトル画面ぜんぶ（はじめる・設定・版・遊び方と文数）が1画面に入る詰め方 */
   hana20Pad();
-  return document.documentElement.scrollHeight;
+  /* 花28：3つのタブの板のうち一番長いものに合わせる（タブを切りかえても字やボタンの大きさが変わらない） */
+  const ps=[...document.querySelectorAll("#menu .hana28-pane")];
+  if(!ps.length)return document.documentElement.scrollHeight;
+  {const sec=document.getElementById("hana23Quick");if(sec)sec.style.minHeight="";}
+  const was=ps.map(p=>p.hidden);let h=0;
+  ps.forEach((p,k)=>{ps.forEach((q,j)=>{q.hidden=j!==k;});h=Math.max(h,document.documentElement.scrollHeight);});
+  ps.forEach((p,k)=>{p.hidden=was[k];});
+  return h;
 }
 /* 下に固定したボタンの高さだけ、タイトルの下にすき間をあける（いちばん下までスクロールすれば全部見える） */
 function hana20Pad(){
