@@ -2197,6 +2197,21 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
 #deck #deckBack .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 30% 18%,rgba(255,236,200,.22),rgba(255,236,200,0) 55%)}
 #deck #deckCount{margin-top:6px;padding:1px 7px;border-radius:999px;white-space:nowrap;font-size:.9rem;font-weight:800;letter-spacing:.03em;line-height:1.25;color:#f3d27a;background:rgba(16,11,8,.86);border:1px solid rgba(214,173,76,.9);text-shadow:0 1px 2px rgba(0,0,0,.95);box-shadow:0 1px 4px rgba(0,0,0,.45)}
 @media (max-height:740px){#deck #deckCount{margin-top:5px;font-size:.82rem;padding:0 6px}}
+/* ===== 花23：タイトル画面を1画面の縦並びに戻し、見出し【すぐ遊ぶ】【こだわり ▼】【その他】で分ける（基準 版1218-19）
+   変えるのはタイトル画面の並べ方だけ。項目は1つも消さない。続きから遊ぶ／はじめる（44px以上）は花20のまま下に固定。黒漆＝--sumi(#1b1714) */
+#menu .hana23-sec{display:grid;gap:inherit;min-width:0}
+#menu .hana23-h{display:flex;align-items:center;gap:10px;width:100%;max-width:min(96vw,440px);margin:4px auto 0;box-sizing:border-box;color:#f2d78a;font-size:min(.84rem,3.4vw);font-weight:700;letter-spacing:.2em;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.95)}
+#menu .hana23-h span{flex:none;padding:1px 12px;border-radius:999px;background:var(--sumi);border:1px solid rgba(214,174,82,.75);box-shadow:inset 0 1px 0 rgba(255,236,180,.12)}
+#menu .hana23-h::before,#menu .hana23-h::after{content:"";flex:1 1 0;min-width:10px;height:1px;background:linear-gradient(90deg,rgba(214,174,82,0),rgba(214,174,82,.85))}
+#menu .hana23-h::after{background:linear-gradient(90deg,rgba(214,174,82,.85),rgba(214,174,82,0))}
+#menu details.hana23-koda{margin-top:4px}
+#menu details.hana23-koda>summary{letter-spacing:.06em}
+#menu details.hana23-koda .hana18-adv-t{flex:none;letter-spacing:.2em}
+#menu .hana23-sec #setBtn2{font-size:.86rem}
+#menu .hana23-sec #verStamp{margin-top:2px}
+body.t3 #menu .hana23-h,body.t4 #menu .hana23-h{margin-top:1px;font-size:min(.76rem,3.2vw)}
+body.t4 #menu .hana23-h span{padding:0 10px}
+body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2px}
 </style>
 </head>
 <body>
@@ -2224,20 +2239,9 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
-    <div class="hana20-tabs" id="hana20Tabs" role="tablist" aria-label="タイトルの設定">
-      <button type="button" class="hana20-tab on" role="tab" id="hana20TabQuick" aria-selected="true" aria-controls="hana20PaneQuick" data-p="quick"><span class="hana20-tab-t">すぐ遊ぶ</span></button>
-      <button type="button" class="hana20-tab" role="tab" id="hana20TabKoda" aria-selected="false" aria-controls="hana20PaneKoda" data-p="koda" tabindex="-1"><span class="hana20-tab-t">こだわり</span><small class="hana20-tab-now" id="hana20KodaNow"></small></button>
-      <button type="button" class="hana20-tab" role="tab" id="hana20TabOther" aria-selected="false" aria-controls="hana20PaneOther" data-p="other" tabindex="-1"><span class="hana20-tab-t">その他・遊び方</span></button>
-    </div>
-    <div class="hana20-pane" id="hana20PaneQuick" role="tabpanel" aria-labelledby="hana20TabQuick">
-    <div class="hana17-fav-bar" id="hana17Fav">
-      <div class="hana17-fav-title">★ いつもの設定</div>
-      <div class="hana17-fav-row">
-        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
-        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
-      </div>
-    </div>
-    <p class="hana20-net-note" id="hana20NetNote" hidden>🌐 オンライン対戦を選んでいます（「その他・遊び方」で切りかえ）</p>
+    <section class="hana23-sec" id="hana23Quick" aria-labelledby="hana23HQuick">
+    <div class="hana23-h" id="hana23HQuick" role="heading" aria-level="2"><span>すぐ遊ぶ</span></div>
+    <p class="hana20-net-note" id="hana20NetNote" hidden>🌐 オンライン対戦を選択中（下の「その他」で変更）</p>
     <fieldset id="npSet" class="row"><legend>人数</legend><div class="opts">
       <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
       <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
@@ -2276,8 +2280,17 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
+    <div class="hana17-fav-bar" id="hana17Fav">
+      <div class="hana17-fav-title">★ いつもの設定</div>
+      <div class="hana17-fav-row">
+        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
+        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
+      </div>
     </div>
-    <div class="hana20-pane" id="hana20PaneKoda" role="tabpanel" aria-labelledby="hana20TabKoda" hidden>
+    </section>
+    <section class="hana23-sec" id="hana23Koda" aria-label="こだわり">
+    <details class="hana18-adv hana23-koda" id="hana18Adv"><summary><span class="hana18-adv-t">こだわり</span><span class="hana18-adv-now" id="hana18AdvNow"></span><span class="hana18-adv-ar" aria-hidden="true">▼</span></summary>
+    <div class="hana18-adv-body">
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
@@ -2299,8 +2312,10 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
       <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
-    </div>
-    <div class="hana20-pane" id="hana20PaneOther" role="tabpanel" aria-labelledby="hana20TabOther" hidden>
+    </div></details>
+    </section>
+    <section class="hana23-sec" id="hana23Other" aria-labelledby="hana23HOther">
+    <div class="hana23-h" id="hana23HOther" role="heading" aria-level="2"><span>その他</span></div>
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
@@ -2310,7 +2325,7 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">⚙ 設定（効果音・アシスト・省エネなど）</button></div>
-    <p id="verStamp">版 1218-18 ・ 12月20日(日) 17:45 公開</p>
+    <p id="verStamp">版 1218-20 ・ 12月21日(月) 12:53 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2341,7 +2356,7 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
       <h4 class="rule-h">■ 自動保存</h4>
       <p>対局は番の始まりごとにこの端末に自動保存されるため、閉じても「続きから遊ぶ」で再開できます。</p>
     </details>
-    </div>
+    </section>
     <div class="hana20-foot" id="hana20Foot">
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
@@ -3932,7 +3947,7 @@ addEventListener("resize",()=>requestAnimationFrame(hana18Place));
 /* 詳細設定（タイトル）：しまった項目の今の値を見出しに出す。開け閉めのあとは画面の詰め方を測り直す */
 function hana18AdvPaint(){
   const n=document.getElementById("hana18AdvNow");if(!n)return;
-  const lab=nm=>{const r=document.querySelector(`#hana20PaneKoda input[name=${nm}]:checked`);const sp=r&&r.parentElement.querySelector("span");return sp?(sp.getAttribute("aria-label")||sp.textContent).trim():"";};
+  const lab=nm=>{const r=document.querySelector(`#hana18Adv input[name=${nm}]:checked`);const sp=r&&r.parentElement.querySelector("span");return sp?(sp.getAttribute("aria-label")||sp.textContent).trim():"";};
   const cs=document.getElementById("cpuSet"),a=[lab("cardstyle")];
   if(cs&&!cs.hidden)a.push("強さ"+lab("cpulevel"));
   a.push("速度"+lab("pace"),lab("tabletheme").replace(/（標準）/,""));
@@ -5796,8 +5811,8 @@ function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
   document.body.classList.remove("t1","t2","t3","t4");
-  /* 花20：3つのタブのうち一番長いものが1画面に入る詰め方にそろえる（タブを切りかえても大きさが変わらない） */
-  const tall=()=>{try{return hana20Tallest();}catch(e){return document.documentElement.scrollHeight;}};
+  /* 花23：【すぐ遊ぶ】の見出しの中身（いつもの設定まで）が、下に固定したボタンの上に1画面で入る詰め方にする。こだわり・その他はスクロールで見る */
+  const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
 }
@@ -6520,71 +6535,36 @@ document.getElementById("menu").addEventListener("change",()=>hana17Checks());
 hana17Paint();hana17Checks();
 requestAnimationFrame(fitMenu);
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
-/* ===== 花20：タイトル画面の3つのタブ（すぐ遊ぶ／こだわり／その他・遊び方）と下に固定したボタン ===== */
-function hana20Panes(){return [...document.querySelectorAll("#menu .hana20-pane")];}
-function hana20Show(id,focus){
-  document.querySelectorAll("#menu .hana20-tab").forEach(b=>{
-    const on=b.getAttribute("aria-controls")===id;
-    b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;
-    if(on&&focus)b.focus();
-  });
-  hana20Panes().forEach(p=>{p.hidden=p.id!==id;});
-  try{hana20KodaPaint();}catch(e){}
-  try{hana17Checks();}catch(e){}
-  try{fitNames();}catch(e){}
-  try{hana20Pad();}catch(e){}
-}
-/* 一番長いタブの高さを測る（開いている「遊び方と文数」の中身は数えない） */
-function hana20Tallest(){
-  const ps=hana20Panes();if(!ps.length)return document.documentElement.scrollHeight;
+/* ===== 花23：タイトル画面は1画面の縦並び＋見出し（すぐ遊ぶ／こだわり▼／その他）。続きから遊ぶ／はじめるは下に固定（花20から引きつぎ） ===== */
+/* 【すぐ遊ぶ】の下の端まで＋下の固定ボタンの高さ（ここまでが1画面に入れば合格） */
+function hana23Need(){
+  const q=document.getElementById("hana23Quick"),f=document.getElementById("hana20Foot");
+  if(!q)return document.documentElement.scrollHeight;
   hana20Pad();
-  const mn=document.getElementById("menu"),cur=ps.map(p=>p.hidden);
-  mn.classList.add("hana20-measure");
-  let h=0;
-  ps.forEach((p,i)=>{ps.forEach((q,j)=>{q.hidden=j!==i;});h=Math.max(h,document.documentElement.scrollHeight);});
-  ps.forEach((p,i)=>{p.hidden=cur[i];});
-  mn.classList.remove("hana20-measure");
-  return h;
+  return q.getBoundingClientRect().bottom+scrollY+(f?f.offsetHeight:0)+6;
 }
-/* 下に固定したボタンの高さだけ、タイトルの下にすき間をあける */
+/* 下に固定したボタンの高さだけ、タイトルの下にすき間をあける（いちばん下までスクロールすれば全部見える） */
 function hana20Pad(){
   const f=document.getElementById("hana20Foot"),mn=document.getElementById("menu");if(!f||!mn)return;
-  mn.style.paddingBottom=(f.offsetHeight+4)+"px";
+  mn.style.paddingBottom=(f.offsetHeight+8)+"px";
 }
-/* こだわりタブの見出しに今の値を小さく出す（例：3D・ふつう・畳） */
-function hana20KodaPaint(){
-  const n=document.getElementById("hana20KodaNow");if(!n)return;
-  const v=nm=>{const r=document.querySelector(`#hana20PaneKoda input[name=${nm}]:checked`);return r?r.value:"";};
-  const style={classic:"元の絵柄","3d":"3D"}[v("cardstyle")]||"";
-  const lv={easy:"やさしい",normal:"ふつう"}[v("cpulevel")]||"";
-  const tb={tatami:"畳",urushi:"黒漆",sakura:"桜",momiji:"紅葉",ai:"藍"}[v("tabletheme")]||"";
-  const cs=document.getElementById("cpuSet");
-  const a=[style];if(cs&&!cs.hidden)a.push(lv);a.push(tb);
-  const t=a.filter(Boolean).join("・");
-  n.textContent=t;
-  const full=document.getElementById("hana18AdvNow");
-  const tab=document.getElementById("hana20TabKoda");if(tab)tab.setAttribute("aria-label","こだわり（"+((full&&full.textContent)||t)+"）");
-}
-/* オンライン対戦を選んでいる時は「すぐ遊ぶ」に小さく知らせる */
+/* オンライン対戦を選んでいる時は【すぐ遊ぶ】に小さく知らせる */
 function hana20NetNote(){
   const n=document.getElementById("hana20NetNote");if(!n)return;
   let net=false;try{net=choice("play")==="net";}catch(e){}
   n.hidden=!net;
 }
 {
-  const tl=document.getElementById("hana20Tabs");
-  if(tl){
-    tl.addEventListener("click",e=>{const b=e.target.closest(".hana20-tab");if(!b)return;if(!b.classList.contains("on")){try{SFX.select();}catch(er){}}hana20Show(b.getAttribute("aria-controls"));});
-    tl.addEventListener("keydown",e=>{
-      const bs=[...tl.querySelectorAll(".hana20-tab")],i=bs.findIndex(b=>b.classList.contains("on"));
-      let k=-1;if(e.key==="ArrowRight")k=(i+1)%bs.length;else if(e.key==="ArrowLeft")k=(i+bs.length-1)%bs.length;else if(e.key==="Home")k=0;else if(e.key==="End")k=bs.length-1;
-      if(k<0)return;e.preventDefault();hana20Show(bs[k].getAttribute("aria-controls"),true);
-    });
-  }
+  /* こだわりを開いたら、中身が下の固定ボタンに隠れないところまで少しだけスクロール */
+  const ad=document.getElementById("hana18Adv");
+  if(ad)ad.addEventListener("toggle",()=>{if(!ad.open)return;setTimeout(()=>{try{
+    const f=document.getElementById("hana20Foot"),r=ad.getBoundingClientRect(),lim=innerHeight-(f?f.offsetHeight:0)-6;
+    if(r.bottom>lim){scrollBy({top:Math.min(r.bottom-lim,Math.max(0,r.top-8)),behavior:"smooth"});}
+  }catch(e){}},60);});
   const mn=document.getElementById("menu");
-  if(mn){mn.addEventListener("change",()=>setTimeout(()=>{hana20KodaPaint();hana20NetNote();},0));mn.addEventListener("click",()=>setTimeout(()=>{hana20KodaPaint();hana20NetNote();},40));}
+  if(mn){mn.addEventListener("change",()=>setTimeout(hana20NetNote,0));mn.addEventListener("click",()=>setTimeout(hana20NetNote,40));}
   try{new ResizeObserver(()=>hana20Pad()).observe(document.getElementById("hana20Foot"));}catch(e){}
-  hana20KodaPaint();hana20NetNote();hana20Pad();
+  hana20NetNote();hana20Pad();
   requestAnimationFrame(fitMenu);
 }
 </script>
