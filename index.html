@@ -2212,6 +2212,14 @@ body.t4 #menu .hana20-net-note{font-size:.7rem;padding:1px 8px}
 body.t3 #menu .hana23-h,body.t4 #menu .hana23-h{margin-top:1px;font-size:min(.76rem,3.2vw)}
 body.t4 #menu .hana23-h span{padding:0 10px}
 body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2px}
+/* ===== 花24：【こだわり ▼】の見出しをなくし、強さ・速度は【すぐ遊ぶ】へ小さなボタンで、絵柄・卓は【その他】の「見た目 ▼」へ（基準 版1218-20）
+   変えるのは並べる場所と、強さ・速度のボタンの大きさだけ。保存のしかた・遊び方はそのまま。 */
+#menu fieldset.row.hana24-mini>.opts{flex-wrap:nowrap;gap:4px}
+#menu fieldset.row.hana24-mini .opt{flex:0 1 auto;min-width:0}
+#menu fieldset.row.hana24-mini .opt span{padding:3px min(10px,2.2vw)!important;font-size:min(.84rem,3.3vw);min-height:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+body.t3 #menu fieldset.row.hana24-mini .opt span,body.t4 #menu fieldset.row.hana24-mini .opt span{padding:2px min(7px,1.8vw)!important;font-size:min(.76rem,3.1vw)}
+#menu details.hana24-look>summary{letter-spacing:.06em}
+#menu details.hana24-look .hana18-adv-t{flex:none;letter-spacing:.2em}
 </style>
 </head>
 <body>
@@ -2256,6 +2264,10 @@ body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2
       <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
     </fieldset>
     <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
+    <fieldset id="cpuSet" class="row hana24-mini"><legend>強さ</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
+      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
+    </div></fieldset>
     <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
@@ -2280,6 +2292,12 @@ body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
+    <fieldset id="paceSet" class="row hana24-mini"><legend>速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
     <div class="hana17-fav-bar" id="hana17Fav">
       <div class="hana17-fav-title">★ いつもの設定</div>
       <div class="hana17-fav-row">
@@ -2288,22 +2306,17 @@ body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2
       </div>
     </div>
     </section>
-    <section class="hana23-sec" id="hana23Koda" aria-label="こだわり">
-    <details class="hana18-adv hana23-koda" id="hana18Adv"><summary><span class="hana18-adv-t">こだわり</span><span class="hana18-adv-now" id="hana18AdvNow"></span><span class="hana18-adv-ar" aria-hidden="true">▼</span></summary>
+    <section class="hana23-sec" id="hana23Other" aria-labelledby="hana23HOther">
+    <div class="hana23-h" id="hana23HOther" role="heading" aria-level="2"><span>その他</span></div>
+    <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
+      <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
+      <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
+    </div></fieldset>
+    <details class="hana18-adv hana24-look" id="hana18Adv"><summary><span class="hana18-adv-t">見た目</span><span class="hana18-adv-now" id="hana18AdvNow"></span><span class="hana18-adv-ar" aria-hidden="true">▼</span></summary>
     <div class="hana18-adv-body">
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
-    </div></fieldset>
-    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
-      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
-    </div></fieldset>
-    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
-      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
-      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
     </div></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
@@ -2313,19 +2326,12 @@ body.t3 #menu details.hana23-koda,body.t4 #menu details.hana23-koda{margin-top:2
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
     </div></details>
-    </section>
-    <section class="hana23-sec" id="hana23Other" aria-labelledby="hana23HOther">
-    <div class="hana23-h" id="hana23HOther" role="heading" aria-level="2"><span>その他</span></div>
-    <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
-      <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
-      <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
-    </div></fieldset>
     <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
     <p id="a2hs" hidden>📱 iPhoneは、下の「共有」ボタン →「ホーム画面に追加」で、<b>全画面で広く</b>遊べます</p>
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">⚙ 設定（効果音・アシスト・省エネなど）</button></div>
-    <p id="verStamp">版 1218-20 ・ 12月21日(月) 12:53 公開</p>
+    <p id="verStamp">版 1218-21 ・ 12月21日(月) 18:26 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -3948,9 +3954,8 @@ addEventListener("resize",()=>requestAnimationFrame(hana18Place));
 function hana18AdvPaint(){
   const n=document.getElementById("hana18AdvNow");if(!n)return;
   const lab=nm=>{const r=document.querySelector(`#hana18Adv input[name=${nm}]:checked`);const sp=r&&r.parentElement.querySelector("span");return sp?(sp.getAttribute("aria-label")||sp.textContent).trim():"";};
-  const cs=document.getElementById("cpuSet"),a=[lab("cardstyle")];
-  if(cs&&!cs.hidden)a.push("強さ"+lab("cpulevel"));
-  a.push("速度"+lab("pace"),lab("tabletheme").replace(/（標準）/,""));
+  /* 花24：見た目（絵柄・卓）だけ。強さ・速度は【すぐ遊ぶ】に出したので見出しには入れない */
+  const a=[lab("cardstyle"),lab("tabletheme").replace(/（標準）/,"")];
   n.textContent=a.filter(Boolean).join("・");
 }
 {const ad=document.getElementById("hana18Adv");
@@ -5811,7 +5816,7 @@ function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
   document.body.classList.remove("t1","t2","t3","t4");
-  /* 花23：【すぐ遊ぶ】の見出しの中身（いつもの設定まで）が、下に固定したボタンの上に1画面で入る詰め方にする。こだわり・その他はスクロールで見る */
+  /* 花23/24：【すぐ遊ぶ】の見出しの中身（強さ・速度・いつもの設定まで）が、下に固定したボタンの上に1画面で入る詰め方にする。その他はスクロールで見る */
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
@@ -6555,7 +6560,7 @@ function hana20NetNote(){
   n.hidden=!net;
 }
 {
-  /* こだわりを開いたら、中身が下の固定ボタンに隠れないところまで少しだけスクロール */
+  /* 見た目（その他の中）を開いたら、中身が下の固定ボタンに隠れないところまで少しだけスクロール */
   const ad=document.getElementById("hana18Adv");
   if(ad)ad.addEventListener("toggle",()=>{if(!ad.open)return;setTimeout(()=>{try{
     const f=document.getElementById("hana20Foot"),r=ad.getBoundingClientRect(),lim=innerHeight-(f?f.offsetHeight:0)-6;
