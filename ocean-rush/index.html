@@ -62,6 +62,10 @@
     gap: 7px; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     overflow-y: auto; touch-action: pan-y;
   }
+  /* 中身が画面より長い時も、上が切れずにスクロールできるように（短い時はまん中） */
+  .overlay { justify-content: flex-start; }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
   #title { background: linear-gradient(to bottom, rgba(5,16,34,0.35) 0%, rgba(5,16,34,0.78) 32%, rgba(5,16,34,0.9) 100%); }
   .logo { text-align: center; line-height: 1; margin-bottom: 2px; }
   .logo .l1 {
@@ -189,13 +193,36 @@
   .rk .ttl { font-size: 17px; font-weight: 900; color: #fff; margin-top: 4px; }
   .rk .place { font-size: 15px; font-weight: 900; color: var(--gold); margin-top: 6px; }
   @keyframes pop { 0% { transform: scale(2.4); opacity: 0; } 60% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1); } }
-  .rtable { width: 100%; font-size: 13px; border-collapse: collapse; }
-  .rtable td { padding: 3px 2px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .rtable { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .rtable td { padding: 2px 2px; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .rtable td:last-child { text-align: right; font-weight: 800; }
   .rtable tr.total td { font-size: 16px; color: var(--gold); border-bottom: none; }
   .badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 6px; }
   .badge { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 12px; background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.6); color: #ffe27a; }
   .newrec { text-align: center; color: #7dff8a; font-weight: 900; font-size: 14px; }
+  .newrec.gold { color: #ffd700; text-shadow: 0 0 8px rgba(255,190,0,0.8); }
+  .sw.locked { opacity: 0.6; font-size: 13px; color: #3a2a00; }
+  .mini { padding: 7px 4px; font-size: 13px; }
+
+  /* ---------- 練習のカード ---------- */
+  #tut {
+    position: absolute; left: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 16;
+    background: rgba(8,24,46,0.9); border: 2px solid rgba(0,229,255,0.6); border-radius: 14px;
+    padding: 9px 10px; box-shadow: 0 0 14px rgba(0,229,255,0.35);
+  }
+  #tut .tstep { font-size: 12px; font-weight: 900; color: var(--accent); display: flex; justify-content: space-between; }
+  #tut .tstep b { color: #7dff8a; }
+  #tut .ttext { font-size: 16px; font-weight: 900; line-height: 1.45; margin: 5px 0 8px; min-height: 46px; }
+  #tut .trow { display: flex; gap: 8px; }
+  #tut .trow button { flex: 1; padding: 9px 6px; font-size: 14px; }
+  #tut .trow button.tnext { flex: 1.6; background: linear-gradient(135deg, #0077e6, #00b4ff); border-color: #fff; }
+
+  /* ---------- オンラインの入口 ---------- */
+  #online { background: rgba(4,12,26,0.92); }
+  #online h2 { text-align: center; font-size: 22px; margin-bottom: 4px; }
+  #online .card button { width: 100%; }
+  #on-msg { font-size: 12px; color: #cfe6ff; line-height: 1.5; text-align: left; min-height: 36px; }
+  #on-room { text-align: center; font-size: 26px; font-weight: 900; letter-spacing: 6px; color: var(--gold); min-height: 0; }
 </style>
 </head>
 <body>
@@ -270,7 +297,10 @@
         <input id="name-in" maxlength="8" placeholder="なまえ（8文字まで）" style="flex:1;min-width:0;">
         <button id="b-snd" style="width:64px;">🔊 入</button>
       </div>
-      <div class="note">🌐 オンライン対戦は、次の版で入口ができます</div>
+      <div class="grid2" style="margin-top:6px;">
+        <button id="b-online" class="mini">🌐 オンライン対戦</button>
+        <button id="b-tut" class="mini">🎓 練習（4ステップ）</button>
+      </div>
     </div>
     <button class="primary" id="b-start">🏁 レーススタート</button>
     <div class="ver" id="ver"></div>
@@ -287,9 +317,32 @@
   <div class="overlay hidden" id="result">
     <div class="rk"><div class="letter" id="r-rank">S</div><div class="ttl" id="r-title"></div><div class="place" id="r-place"></div></div>
     <div class="newrec hidden" id="r-new">★ 自己ベスト更新！ゴーストを保存しました</div>
+    <div class="newrec gold hidden" id="r-gold">🏅 ゴールドバイク解放！ カラーで選べます</div>
     <div class="card"><table class="rtable" id="r-table"></table><div class="badges" id="r-badges"></div></div>
     <button class="primary" id="b-again">🔁 もう一回</button>
     <button id="b-back">🏠 タイトルへ</button>
+  </div>
+
+  <div id="tut" class="hidden">
+    <div class="tstep"><span id="tut-step">練習 1/4</span><b id="tut-ok"></b></div>
+    <div class="ttext" id="tut-text"></div>
+    <div class="trow"><button id="tut-skip">スキップ</button><button id="tut-next" class="tnext">次へ ▶</button></div>
+  </div>
+
+  <div class="overlay hidden" id="online">
+    <h2>🌐 オンライン対戦</h2>
+    <div class="card">
+      <div class="lbl"><span>4桁のルーム番号で友達と走る</span></div>
+      <button id="on-create">🏠 ルームを作る</button>
+      <div class="row" style="margin-top:6px;">
+        <input id="on-code" inputmode="numeric" maxlength="4" placeholder="4桁の番号" style="flex:1;min-width:0;">
+        <button id="on-join" style="width:84px;">入る</button>
+      </div>
+      <div id="on-room"></div>
+      <div id="on-msg"></div>
+    </div>
+    <button class="primary" id="on-cpu">🏁 CPU／ゴーストで走る</button>
+    <button id="on-back">🏠 タイトルへ</button>
   </div>
 
   <div id="err" class="hidden"><div class="head"><span>エラーが出ました（タップで閉じる）</span><span class="cnt"></span></div><div class="list"></div></div>
@@ -329,7 +382,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '1220-01';
+const VERSION = '1220-02';
 const showErr = (m) => { try { window.__showErr(m); } catch (e) {} };
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -352,14 +405,29 @@ function jGet(k, d) { try { const v = sGet(k); return v ? JSON.parse(v) : d; } c
 function jSet(k, v) { try { sSet(k, JSON.stringify(v)); } catch (e) {} }
 
 /* ============================================================
-   オンライン（2回目の版で入口を作る。今は差しこみ口だけ）
-   Firebase Realtime Database の URL が無い時は、いつもオフライン。
+   オンライン（入口と差しこみ口）
+   Firebase Realtime Database の URL（or_fb）が無い時は、
+   自動で CPU／ゴースト対戦にもどる。4桁ルームの作成・参加の口だけ用意。
    ============================================================ */
 const Online = {
   url: sGet('or_fb') || '',
-  enabled: false,
-  createRoom() { return Promise.reject(new Error('オンライン対戦は次の版です')); },
-  joinRoom(code) { return Promise.reject(new Error('オンライン対戦は次の版です')); },
+  get enabled() { return !!this.url; },
+  room: null,
+  newCode() { return String(1000 + Math.floor(Math.random() * 9000)); },
+  createRoom() {
+    const code = this.newCode();
+    this.room = code;
+    if (!this.url) return Promise.reject({ code: 'NO_URL', room: code });
+    // ここに Firebase のルーム作成を差しこむ（rooms/<code> に自分の情報を書く）
+    return Promise.reject({ code: 'NOT_YET', room: code });
+  },
+  joinRoom(code) {
+    if (!/^\d{4}$/.test(String(code || ''))) return Promise.reject({ code: 'BAD_CODE' });
+    this.room = String(code);
+    if (!this.url) return Promise.reject({ code: 'NO_URL', room: this.room });
+    // ここに Firebase のルーム参加を差しこむ（rooms/<code> を読む）
+    return Promise.reject({ code: 'NOT_YET', room: this.room });
+  },
   sendState(st) {},
   onRival: null
 };
@@ -429,7 +497,9 @@ const COURSES = {
     road: ['#3d4452', '#373e4b'], rumble: ['#ff3b5c', '#f4f6fa'], lane: '#ffffff',
     ground: ['#0b7dc9', '#0a74bb'], side: ['#d7dbe2', '#b9bfc9'],
     curves: [0, 0, -1, 1, -2, 2, -3, 3], hills: [0, 0, 10, -10, 15, -15], len: [30, 60],
-    bgm: { tempo: 138, wave: 'square', chords: [[53, 57, 60], [55, 59, 62], [52, 55, 59], [57, 60, 64]] }
+    bgm: { bpm: 132, sub: 2, wave: 'square', len: 1.5,
+      bass: [130.81, 130.81, 196.00, 196.00, 164.81, 164.81, 196.00, 196.00],
+      lead: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33] }
   },
   neon: {
     name: 'ネオン夜の首都高', seed: 2023, night: true,
@@ -437,7 +507,9 @@ const COURSES = {
     road: ['#1d1e30', '#1a1b2b'], rumble: ['#00f5d4', '#ff2f92'], lane: '#8ff7ff',
     ground: ['#11111e', '#0e0e19'], side: ['#3b4166', '#30365a'],
     curves: [0, -2, 2, -3, 3, -4, 4], hills: [0, 0, 8, -8], len: [22, 45],
-    bgm: { tempo: 150, wave: 'sawtooth', chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] }
+    bgm: { bpm: 148, sub: 4, wave: 'sawtooth', len: 0.9,
+      bass: [110.00, 110.00, 130.81, 110.00, 164.81, 164.81, 146.83, 130.81],
+      lead: [440.00, 523.25, 659.25, 523.25, 783.99, 659.25, 587.33, 523.25] }
   },
   touge: {
     name: '日本の深夜の峠', seed: 3037, night: true,
@@ -445,7 +517,9 @@ const COURSES = {
     road: ['#2a2d33', '#25282e'], rumble: ['#f2f2f2', '#d62a2a'], lane: '#f0f0f0',
     ground: ['#0f2615', '#0c2011'], side: ['#a4acb6', '#8a929c'],
     curves: [-3, 3, -4, 4, -5, 5, -6, 6, 0], hills: [20, -20, 30, -30, 40, -40, 0], len: [18, 38],
-    bgm: { tempo: 160, wave: 'square', chords: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52]] }
+    bgm: { bpm: 124, sub: 2, wave: 'square', len: 1.1,
+      bass: [98.00, 146.83, 98.00, 146.83, 116.54, 174.61, 116.54, 146.83],
+      lead: [392.00, 493.88, 587.33, 739.99, 587.33, 493.88, 440.00, 392.00] }
   },
   sakura: {
     name: '桜吹雪の古道', seed: 4049, night: false,
@@ -453,7 +527,9 @@ const COURSES = {
     road: ['#544650', '#4d404a'], rumble: ['#ff6f9c', '#fff0f5'], lane: '#fff5f8',
     ground: ['#47703a', '#406634'], side: null,
     curves: [0, -1, 1, -2, 2, -3, 3, -4, 4], hills: [0, 10, -10, 20, -20, 30, -30], len: [26, 50],
-    bgm: { tempo: 116, wave: 'triangle', chords: [[52, 53, 57], [57, 59, 60], [52, 57, 59], [53, 57, 60]] }
+    bgm: { bpm: 118, sub: 2, wave: 'triangle', len: 1.7,
+      bass: [146.83, 220.00, 146.83, 196.00, 164.81, 220.00, 293.66, 220.00],
+      lead: [587.33, 659.25, 880.00, 783.99, 659.25, 587.33, 880.00, 987.77] }
   }
 };
 const COURSE_KEYS = ['ocean', 'neon', 'touge', 'sakura'];
@@ -468,8 +544,11 @@ const COLORS = [
   { key: 'green', name: 'グリーン', hex: '#17c46a' },
   { key: 'yellow', name: 'イエロー', hex: '#ffcc00' },
   { key: 'white', name: 'ホワイト', hex: '#eef1f6' },
-  { key: 'purple', name: 'パープル', hex: '#9b4dff' }
+  { key: 'purple', name: 'パープル', hex: '#9b4dff' },
+  { key: 'gold', name: 'ゴールド', hex: '#f5c518', locked: true }
 ];
+// ゴールドバイク（Sランク＝14,000点以上か、CPU「つよい」に勝つと解放。保存は sSet＝try-catch つき）
+const goldOK = () => sGet('or_gold') === '1';
 const RIVALS = {
   easy: { name: 'CPU よわい', max: 212, acc: 0.8, mist: 0.18, nitro: 0, delay: 0.45 },
   normal: { name: 'CPU ふつう', max: 243, acc: 0.98, mist: 0.07, nitro: 0.3, delay: 0.22 },
@@ -484,6 +563,7 @@ const cfg = Object.assign({ course: 'ocean', bike: 'bal', color: 'red', ctrl: 'b
 if (!COURSES[cfg.course]) cfg.course = 'ocean';
 if (!BIKES[cfg.bike]) cfg.bike = 'bal';
 if (!COLORS.some(c => c.key === cfg.color)) cfg.color = 'red';
+if (cfg.color === 'gold' && !goldOK()) cfg.color = 'red';
 if (cfg.ctrl !== 'slide') cfg.ctrl = 'btn';
 if (!RIVALS[cfg.rival] && cfg.rival !== 'ghost') cfg.rival = 'normal';
 function saveCfg() { jSet('or_settings', cfg); }
@@ -556,6 +636,13 @@ const Snd = {
   nitro() { this.noise(0.9, 0.3, 1800, 0, 'bandpass'); this.tone(200, 0.7, 'sawtooth', 0.08, 0, 600); },
   bump() { this.noise(0.12, 0.15, 600); },
   finish() { [0, 0.12, 0.24, 0.42].forEach((w, i) => this.tone(mtof([72, 76, 79, 84][i]), i === 3 ? 0.6 : 0.16, 'square', 0.15, w)); },
+  trick() { this.tone(500, 0.5, 'triangle', 0.12, 0, 1400); this.noise(0.4, 0.12, 2400, 0, 'bandpass'); },
+  boost() { this.tone(330, 0.35, 'sawtooth', 0.1, 0, 990); this.noise(0.4, 0.2, 2000, 0, 'bandpass'); },
+  siren(hi) { this.tone(hi ? 960 : 720, 0.32, 'square', 0.05); },
+  fall() { this.tone(700, 1.1, 'triangle', 0.14, 0, 90); this.noise(0.9, 0.15, 800); },
+  rescue() { [0, 0.1, 0.2].forEach((w, i) => this.tone(mtof([67, 71, 74][i]), 0.16, 'triangle', 0.13, w)); },
+  event() { [0, 0.09, 0.18].forEach((w, i) => this.tone(mtof([76, 79, 83][i]), 0.14, 'square', 0.11, w)); },
+  win() { [0, 0.1, 0.2, 0.32].forEach((w, i) => this.tone(mtof([72, 76, 79, 84][i]), i === 3 ? 0.4 : 0.14, 'square', 0.13, w)); },
   rank(r) { const seq = r === 'S' ? [72, 76, 79, 84, 88] : r === 'A' ? [72, 76, 79, 84] : r === 'B' ? [69, 72, 76] : [64, 62, 60]; seq.forEach((m, i) => this.tone(mtof(m), 0.22, 'triangle', 0.16, i * 0.11)); },
   // エンジン音
   engStart() {
@@ -600,16 +687,21 @@ const Snd = {
   bgmTick() {
     try {
       if (!this.ok() || !this.bgm) return;
-      const ac = this.ac, b = this.bgm, P = b.P, spb = 60 / P.tempo / 4;
+      // 1歩＝16分音符。Gemini の Hz 配列（ベース8音・リード8音）を BPM どおりに鳴らす
+      const ac = this.ac, b = this.bgm, P = b.P, spb = 60 / P.bpm / 4;
       if (b.next < ac.currentTime - 0.5) b.next = ac.currentTime + 0.05; // 止まっていた時は追いつかせない
       while (b.next < ac.currentTime + 0.15) {
-        const s = b.step % 16, ch = P.chords[Math.floor(b.step / 16) % P.chords.length];
+        const s = b.step % 16;
         const w = b.next - ac.currentTime;
-        if (s % 4 === 0 || s % 4 === 3) this.tone(mtof(ch[0] - 12), spb * 1.6, 'triangle', 0.24, w, null, this.bgmG);
-        if (s % 2 === 0) {
-          const pat = [0, 1, 2, 1, 0, 2, 1, 2];
-          const n = ch[pat[(s / 2) % 8]] + 12 + (s >= 8 && s % 4 === 0 ? 12 : 0);
-          this.tone(mtof(n), spb * 1.4, P.wave, 0.06, w, null, this.bgmG);
+        const i8 = Math.floor(b.step / 2) % 8;
+        if (P.sub === 4) {
+          // ネオン高速: リードは16分で刻み、ベースは8分
+          this.tone(P.lead[b.step % 8], spb * P.len, P.wave, 0.045, w, null, this.bgmG);
+          if (s % 2 === 0) this.tone(P.bass[i8], spb * 1.8, 'triangle', 0.22, w, null, this.bgmG);
+        } else if (s % 2 === 0) {
+          // 8分音符の刻み
+          this.tone(P.bass[i8], spb * 1.8, 'triangle', 0.22, w, null, this.bgmG);
+          this.tone(P.lead[i8], spb * P.len, P.wave, P.wave === 'triangle' ? 0.08 : 0.05, w, null, this.bgmG);
         }
         if (s === 0 || s === 8) this.tone(120, 0.12, 'sine', 0.4, w, 45, this.bgmG);
         if (s === 4 || s === 12) this.noise(0.09, 0.18, 1800, w, 'bandpass', this.bgmG);
@@ -660,6 +752,15 @@ const camDepth = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYERZ = CAMH * camDepth;
 const GOAL_M = 3000, GOAL_U = GOAL_M * 100;
 const LANE_X = [-0.66, 0, 0.66];
+/* ---------- 3大イベント（Gemini バ1 の数値。単位 m・km/h） ---------- */
+const EVA = { s: 650, e: 1100, polAdd: [18, 28], trlKmh: 65, trlW: 0.34, trlRamp: 0.38, bonus: 1500 };
+const EVB = { s: 1300, e: 2100, kmh: { easy: 185, normal: 215, hard: 245 }, wave: 12, hitW: 0.30, hitDown: 35, bonus: 3000 };
+const EVC = { s: 2320, e: 2580, g0: 2400, g1: 2490, rampW: 0.42, minKmh: 220, airMin: 1.6, bonus: 2500, back: 2310, backKmh: 140, minus: 800 };
+const GRAV = 4300;            // ジャンプの重さ（ユニット/秒²）
+const MEGA_V = 3300;          // 大渓谷スロープの飛び出し。220km/h で 90m のギャップをちょうど越える
+const TRICK = { time: 0.55, minAlt: 0.4, pts: 600, addKmh: 35, capKmh: 380, keep: 0.6 };
+const inGap = (m) => m >= EVC.g0 && m < EVC.g1;
+const segOfM = (m) => Math.floor((m * 100 + PLAYERZ) / SEG);
 let segs = [], trackLen = 0, C = COURSES.ocean;
 let cars = [], ramps = [];
 
@@ -701,6 +802,14 @@ function buildTrack(key) {
   }
   addRoad(40, 30, 40, 0, -lastY() / SEG); // 高さを0にもどして、輪につなぐ
   trackLen = segs.length * SEG;
+  // 大渓谷のあたりは道をまっすぐにして、ギャップの区切りに印をつける
+  const c0 = segOfM(EVC.s - 60), c1 = segOfM(EVC.s), c2 = segOfM(EVC.e + 20), c3 = segOfM(EVC.e + 60);
+  for (let n = c0; n <= c3 && n < segs.length; n++) {
+    const f = n < c1 ? 1 - (n - c0) / Math.max(1, c1 - c0) : n > c2 ? (n - c2) / Math.max(1, c3 - c2) : 0;
+    segs[n].curve *= clamp(f, 0, 1);
+  }
+  const gA = segOfM(EVC.g0), gB = segOfM(EVC.g1);
+  for (let n = gA; n < gB && n < segs.length; n++) segs[n].gap = true;
   // スタート・ゴールの線
   const sIdx = Math.floor(PLAYERZ / SEG) + 1;
   for (let i = 0; i < 2; i++) { segs[sIdx + i].check = 1; segs[GOAL_SEG + i].check = 1; }
@@ -748,9 +857,15 @@ function buildScenery(r) {
   ramps = [];
   for (let n = 180; n < GOAL_SEG - 40; n += 150 + Math.floor(r() * 90)) {
     const x = LANE_X[Math.floor(r() * 3)];
+    const m = (n * SEG + SEG / 2 - PLAYERZ) / 100;
+    if (m > EVC.s - 80 && m < EVC.e + 40) continue; // 大渓谷のそばには置かない
     ramps.push({ z: n * SEG + SEG / 2, x: x, seg: n });
     segs[n].sprites.push({ s: SPR.ramp, offset: x, road: true });
   }
+  // 大渓谷の看板とメガスロープ
+  addSprite(segOfM(EVC.s + 15), 'canyonSign', -1.3); addSprite(segOfM(EVC.s + 15), 'canyonSign', 1.3);
+  addSprite(segOfM(EVC.g0 - 40), 'canyonSign', -1.3); addSprite(segOfM(EVC.g0 - 40), 'canyonSign', 1.3);
+  if (SPR.mega) segs[segOfM(EVC.g0) - 1].sprites.push({ s: SPR.mega, offset: 0, road: true });
 }
 function buildTraffic(r) {
   cars = [];
@@ -927,6 +1042,45 @@ function buildSprites() {
   });
   reg('gateStart', gate('START', '#0a6fd8'), ROADW * 2.7);
   reg('gateGoal', gate('GOAL', '#e8202f'), ROADW * 2.7);
+  // イベントA: 巨大トレーラー（うしろに荷台スロープつき）
+  reg('trailer', mk(150, 210, (x, w, h) => {
+    const th = h * 0.74;
+    x.save(); truckArt(x, w, th, '#cfd6df', '#ff3b30', night); x.restore();
+    x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(h * 0.05) + 'px sans-serif'; x.textAlign = 'center';
+    x.fillText('MEGA TRAILER', w * 0.5, th * 0.56);
+    // 荷台スロープ（黄色と黒のしま）
+    x.save();
+    x.beginPath(); x.moveTo(w * 0.1, th * 0.9); x.lineTo(w * 0.9, th * 0.9); x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.clip();
+    for (let i = -6; i < 14; i++) poly(x, [i * 18, h, i * 18 + 9, h, i * 18 + 9 + 24, th * 0.9, i * 18 + 24, th * 0.9], i % 2 ? '#ffd400' : '#1a1a1a');
+    x.restore();
+    x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(h * 0.07) + 'px sans-serif'; x.fillText('▲', w * 0.5, h * 0.985);
+  }), 1300);
+  // イベントB: BLACK PHANTOM（黒いバイク＋むらさきの光）
+  reg('boss', mk(130, 180, (x, w, h) => {
+    const gr = x.createRadialGradient(w / 2, h * 0.6, 4, w / 2, h * 0.6, w * 0.6);
+    gr.addColorStop(0, 'rgba(190,90,255,0.55)'); gr.addColorStop(1, 'rgba(190,90,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    bikeArt(x, w / 2, h - 2, w * 0.78, 'spd', '#1a1424', { night: true });
+    x.fillStyle = '#c77dff'; x.fillRect(w * 0.3, h * 0.62, w * 0.4, h * 0.025);
+  }), 860);
+  // イベントC: メガスロープと看板
+  reg('mega', mk(420, 120, (x, w, h) => {
+    poly(x, [w * 0.08, 0, w * 0.92, 0, w, h, 0, h], '#2b2b2b');
+    x.save(); x.beginPath(); x.moveTo(w * 0.1, h * 0.05); x.lineTo(w * 0.9, h * 0.05); x.lineTo(w * 0.98, h * 0.92); x.lineTo(w * 0.02, h * 0.92); x.closePath(); x.clip();
+    for (let i = -8; i < 30; i++) poly(x, [i * 24, h, i * 24 + 12, h, i * 24 + 12 + 40, 0, i * 24 + 40, 0], i % 2 ? '#ff7b00' : '#1a1a1a');
+    x.restore();
+    x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 6; x.font = '900 ' + Math.round(h * 0.36) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.strokeText('MEGA JUMP', w / 2, h * 0.52); x.fillText('MEGA JUMP', w / 2, h * 0.52);
+  }), 1700);
+  reg('canyonSign', mk(220, 220, (x, w, h) => {
+    x.fillStyle = '#6b6f76'; x.fillRect(w * 0.46, h * 0.55, w * 0.08, h * 0.45);
+    x.fillStyle = '#ffd400'; rr(x, w * 0.04, h * 0.03, w * 0.92, h * 0.55, 12); x.fill();
+    x.strokeStyle = '#111'; x.lineWidth = 6; rr(x, w * 0.07, h * 0.06, w * 0.86, h * 0.49, 10); x.stroke();
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '900 ' + Math.round(h * 0.15) + 'px sans-serif'; x.fillText('⚠ 大渓谷', w / 2, h * 0.2);
+    x.font = '900 ' + Math.round(h * 0.11) + 'px sans-serif'; x.fillText('220km/h↑', w / 2, h * 0.36);
+    x.font = '900 ' + Math.round(h * 0.09) + 'px sans-serif'; x.fillText('中央へ ⬆', w / 2, h * 0.48);
+  }), 900);
   // コースごとの景色
   const key = Object.keys(COURSES).find(k => COURSES[k] === C);
   if (key === 'ocean') {
@@ -1150,9 +1304,19 @@ function resetPlayer() {
   Object.assign(P, {
     speed: 0, x: 0, lean: 0, alt: 0, vAlt: 0, jumpCd: 0, nitro: 20, nitroT: 0, inv: 0, crashT: 0, stall: 0,
     score: 0, combo: 0, comboT: 0, maxCombo: 0, nears: 0, crashes: 0, ramps: 0, topSpeed: 0,
-    rocket: 0, flying: false, prevZ: 0, bump: 0, distScore: 0
+    rocket: 0, flying: false, prevZ: 0, bump: 0, distScore: 0,
+    trickUsed: false, trickOn: false, trickT: 0, tricks: 0, boostT: 0
   });
 }
+/* ---------- 3大イベントの状態 ---------- */
+const EV = {};
+function resetEvents() {
+  EV.a = { st: 'wait', caught: 0, pol: null, trl: null, sirenT: 0, gap: 999 };
+  EV.b = { st: 'wait', boss: null, hitCd: 0, base: 215 };
+  EV.c = { st: 'wait', fails: 0 };
+  EV.fall = 0;
+}
+resetEvents();
 function ghostData() { return jGet('or_ghost_' + cfg.course, null); }
 
 function resetRival() {
@@ -1188,18 +1352,44 @@ function dust(n) {
 
 function doNitro() {
   if (mode === 'countdown') { rocketTap(); return; }
-  if (mode !== 'race') return;
+  if (mode !== 'race' && mode !== 'practice') return;
+  if (EV.fall > 0) return;
   if (P.nitroT > 0 || P.nitro < 30 || P.stall > 0) return;
-  P.nitro -= 30; P.nitroT = 2.6;
+  P.nitro -= 30; P.nitroT = 2.6; P.nUse = (P.nUse || 0) + 1;
   Snd.nitro();
   popup('NITRO!!', '#ff9a3c');
 }
 function doJump() {
   if (mode === 'countdown') { rocketTap(); return; }
-  if (mode !== 'race') return;
-  if (P.alt > 0 || P.jumpCd > 0 || P.stall > 0) return;
-  P.vAlt = 1450; P.alt = 1; P.jumpCd = BIKES[cfg.bike].jumpCd;
+  if (mode !== 'race' && mode !== 'practice') return;
+  if (EV.fall > 0) return;
+  if (P.alt > 0) { tryTrick(); return; }   // 空中でもう1回 → 1回転トリック
+  if (P.jumpCd > 0 || P.stall > 0) return;
+  P.vAlt = 1450; P.alt = 1; P.jumpCd = BIKES[cfg.bike].jumpCd; P.jUse = (P.jUse || 0) + 1;
+  newJump();
   Snd.jump();
+}
+function newJump() { P.trickUsed = false; P.trickOn = false; P.trickT = 0; }
+// 空中1回転トリック: 高さ0.4m より上で JUMP をもう1回（1ジャンプに1回）。0.55秒で360度
+function tryTrick() {
+  if (P.trickUsed || P.alt <= TRICK.minAlt * 100) return;
+  P.trickUsed = true; P.trickOn = true; P.trickT = TRICK.time;
+  // 回り切る前に着地しないよう、残りの空中時間が 0.6秒 未満なら少しだけ浮かせる
+  const t = TRICK.time + 0.05, need = (GRAV * t * t / 2 - P.alt) / t;
+  if (P.vAlt < need) P.vAlt = need;
+  Snd.trick();
+  popup('🌀 1回転！', '#7df9ff');
+}
+function landTrick() {
+  P.trickOn = false; P.trickT = 0;
+  if (mode === 'race' && inGap(position / 100)) return; // 谷の上では点にしない
+  P.tricks++;
+  if (mode === 'race') P.score += TRICK.pts;
+  P.speed = Math.min(kmh2u(TRICK.capKmh), P.speed + kmh2u(TRICK.addKmh));
+  P.boostT = TRICK.keep;
+  Snd.boost();
+  popup('1回転トリック！ +' + TRICK.pts + '  着地加速', '#7df9ff', true);
+  sparks(14, '#7df9ff');
 }
 function rocketTap() {
   if (P.rocket !== 0 || P.flying) return;
@@ -1208,6 +1398,7 @@ function rocketTap() {
 }
 function crash(car) {
   car.hit = true;
+  P.trickOn = false; P.trickT = 0;
   P.speed *= 0.32; P.inv = 1.5; P.crashT = 0.8; P.combo = 0; P.comboT = 0; P.crashes++;
   P.nitroT = 0;
   P.x += (P.x >= car.x ? 1 : -1) * 0.16;
@@ -1228,16 +1419,182 @@ function nearMiss() {
   popup('ニアミス！ ×' + P.combo + '  +' + pts, P.combo >= 5 ? '#ffd700' : '#7df9ff', P.combo >= 5);
 }
 function rampJump() {
-  P.vAlt = 2300; P.alt = 1; P.ramps++;
+  P.vAlt = 2300; P.alt = 1; P.ramps++; newJump();
   P.score += 300; P.nitro = Math.min(100, P.nitro + 15);
   Snd.ramp();
   popup('ジャンプ台！ +300', '#ffe14d', true);
+}
+
+/* ============================================================
+   3大イベント
+   ============================================================ */
+function updateEvents(dt, pos0) {
+  const m0 = pos0 / 100, m = position / 100;
+  updEvA(dt, pos0, m);
+  updEvB(dt, m);
+  updEvC(dt, m0, m);
+}
+// A: パトカー追跡＆巨大トレーラー（650〜1100m）
+function updEvA(dt, pos0, m) {
+  const A = EV.a;
+  if (A.st === 'wait' && m >= EVA.s) {
+    A.st = 'on';
+    A.pol = { pos: position - 7000, x: P.x, wob: Math.random() * 6 };
+    A.trl = { z: position + PLAYERZ + 25000, x: LANE_X[Math.floor(Math.random() * 3)], speed: kmh2u(EVA.trlKmh), len: 1800, used: false };
+    Snd.event();
+    popup('🚨 パトカー追跡！', '#ff5a6e', true);
+    popup('トレーラーの荷台スロープで飛べ！', '#ffe14d');
+  }
+  // トレーラー（イベントが終わっても、見えなくなるまで走る）
+  const t = A.trl;
+  if (t) {
+    const tz0 = t.z;
+    t.z += t.speed * dt;
+    const rel0 = pos0 + PLAYERZ - tz0, rel = position + PLAYERZ - t.z;
+    const dx = Math.abs(P.x - t.x);
+    if (rel0 < 0 && rel >= 0 && dx < EVA.trlRamp && P.alt < 120) {
+      P.vAlt = 2300; P.alt = Math.max(1, P.alt); P.ramps++; newJump();
+      P.score += 300; P.nitro = Math.min(100, P.nitro + 15);
+      t.used = true;
+      Snd.ramp();
+      popup('荷台スロープでジャンプ！ +300', '#ffe14d', true);
+    } else if (rel >= 0 && rel <= t.len && dx < EVA.trlW && P.alt < 120 && P.vAlt <= 0 && P.inv <= 0) {
+      crash({ x: t.x, hit: false });
+    }
+    if (rel > t.len + 4000 || rel < -60000) A.trl = null;
+  }
+  if (A.st !== 'on') return;
+  const pol = A.pol;
+  const add = EVA.polAdd[0] + (EVA.polAdd[1] - EVA.polAdd[0]) * (0.5 + 0.5 * Math.sin(rt * 1.7 + pol.wob));
+  pol.speed = kmh2u(BIKES[cfg.bike].max + add); // 基準速度（バイクの最高速）＋18〜28km/h
+  if (pol.wait > 0) { pol.wait -= dt; pol.speed = Math.min(pol.speed, P.speed); } // 止めたあと少しだけ待つ
+  pol.pos += pol.speed * dt;
+  pol.x += clamp(P.x - pol.x, -dt * 1.2, dt * 1.2);
+  A.gap = (position - pol.pos) / 100;
+  A.sirenT -= dt;
+  if (A.gap < 60 && A.sirenT <= 0) { A.sirenT = 0.38; A.hi = !A.hi; Snd.siren(A.hi); }
+  if (A.gap <= 3) {
+    A.caught++;
+    P.speed *= 0.5; P.inv = Math.max(P.inv, 1.2); P.combo = 0; P.comboT = 0; P.nitroT = 0;
+    pol.pos = position - 8000; pol.wait = 3;
+    shake = 0.4; Snd.crash();
+    popup('🚨 パトカーに止められた！', '#ff4060', true);
+  }
+  if (m >= EVA.e) {
+    A.st = A.caught ? 'fail' : 'done';
+    A.pol = null;
+    if (A.st === 'done') {
+      P.score += EVA.bonus; P.nitro = 100;
+      Snd.win();
+      popup('🚨 パトカー突破！ +' + EVA.bonus + '  NITRO MAX', '#ffd700', true);
+    } else popup('パトカーをふり切れず… ボーナスなし', '#cfd8e3');
+  }
+}
+// B: 伝説の走り屋 BLACK PHANTOM（1300〜2100m のタイマン）
+function updEvB(dt, m) {
+  const B = EV.b;
+  if (B.st === 'wait' && m >= EVB.s) {
+    B.st = 'on';
+    const lvl = R.ghost ? 'normal' : (EVB.kmh[cfg.rival] ? cfg.rival : 'normal');
+    B.base = EVB.kmh[lvl];
+    B.boss = { pos: position + 4000, x: P.x > 0 ? LANE_X[0] : LANE_X[2], tx: 0, speed: kmh2u(B.base), t: 0 };
+    B.boss.tx = B.boss.x;
+    Snd.event();
+    popup('👑 BLACK PHANTOM 乱入！', '#c77dff', true);
+    popup('2100mまでに 前に出ろ！', '#e9d5ff');
+  }
+  const b = B.boss;
+  if (!b) return;
+  b.t += dt;
+  if (B.st === 'on') b.speed = kmh2u(B.base + EVB.wave * Math.sin(b.t * 1.1));
+  else if (B.win) b.speed = Math.max(kmh2u(120), b.speed - kmh2u(80) * dt);
+  else b.speed = Math.min(kmh2u(330), b.speed + kmh2u(60) * dt);
+  b.pos += b.speed * dt;
+  // よこの動き: 前にいる時は道をふさぐ。車はよける
+  const dz = b.pos - position;
+  if (B.st === 'on') {
+    let want = dz > 0 && dz < 6000 ? clamp(P.x, -0.66, 0.66) : b.tx;
+    const bz = b.pos + PLAYERZ;
+    const blocked = (lx) => cars.some(car => { const d = car.z - bz; return d > -300 && d < 1600 && Math.abs(car.x - lx) < 0.4; });
+    if (blocked(want)) { const free = LANE_X.filter(lx => !blocked(lx)); if (free.length) want = free.reduce((a, c) => Math.abs(c - want) < Math.abs(a - want) ? c : a); }
+    b.tx = want;
+  }
+  b.x += clamp(b.tx - b.x, -dt * 0.75, dt * 0.75);
+  // 接触（当たり判定 0.30）は 35km/h 減速
+  B.hitCd -= dt;
+  if (B.st === 'on' && Math.abs(dz) < 350 && Math.abs(P.x - b.x) < EVB.hitW && P.alt < 150 && B.hitCd <= 0 && P.inv <= 0) {
+    B.hitCd = 1.0;
+    P.speed = Math.max(kmh2u(40), P.speed - kmh2u(EVB.hitDown));
+    P.x += (P.x >= b.x ? 1 : -1) * 0.12;
+    sparks(12, '#c77dff'); Snd.bump();
+    popup('PHANTOMに接触！ -' + EVB.hitDown + 'km/h', '#c77dff');
+  }
+  if (B.st === 'on' && m >= EVB.e) {
+    B.win = position >= b.pos;
+    B.st = B.win ? 'done' : 'fail';
+    if (B.win) { P.score += EVB.bonus; Snd.win(); popup('👑 BLACK PHANTOM 撃破！ +' + EVB.bonus, '#ffd700', true); }
+    else popup('BLACK PHANTOM の勝ち… ボーナスなし', '#cfd8e3');
+  }
+  if (B.st !== 'on' && (dz > 60000 || dz < -8000)) B.boss = null;
+}
+// C: 巨大ジャンプ・大渓谷越え（2320〜2580m、ギャップ 2400〜2490m）
+function updEvC(dt, m0, m) {
+  const K = EV.c;
+  if (K.st === 'wait' && m >= EVC.s) {
+    K.st = 'on';
+    Snd.event();
+    popup('🏞 大渓谷！', '#ffb347', true);
+    popup(EVC.minKmh + 'km/h以上で 中央のスロープへ', '#ffe14d');
+  }
+  if (K.st !== 'on') return;
+  // メガスロープ（中央、判定 0.42）
+  if (m0 < EVC.g0 && m >= EVC.g0 && P.alt < 120 && Math.abs(P.x) < EVC.rampW) {
+    P.vAlt = MEGA_V; P.alt = Math.max(1, P.alt); newJump();
+    P.jumpCd = Math.max(P.jumpCd, 0.3);
+    Snd.ramp();
+    popup('MEGA JUMP!!', '#ffd700', true);
+    if (u2kmh(P.speed) < EVC.minKmh) popup('スピードが足りない…！', '#ff8095');
+  }
+  // 谷の上で 高さ1.6m より下に落ちたら落下
+  if (inGap(m) && (P.alt <= 0 || (P.alt <= EVC.airMin * 100 && P.vAlt < 0))) { startFall(); return; }
+  if (m >= EVC.g1 && P.alt <= 0) {
+    K.st = 'done';
+    P.score += EVC.bonus; Snd.win();
+    popup('🏞 大渓谷越え 成功！ +' + EVC.bonus, '#ffd700', true);
+  }
+}
+function startFall() {
+  EV.fall = 1.3; EV.c.fails++;
+  P.alt = 0; P.vAlt = 0; P.nitroT = 0; P.boostT = 0; P.combo = 0; P.comboT = 0; P.trickOn = false; P.trickT = 0;
+  shake = 0.3;
+  Snd.fall();
+  popup('落下…！ 救助に向かいます', '#ff8095', true);
+}
+function rescue() {
+  EV.fall = 0;
+  position = EVC.back * 100;
+  P.speed = kmh2u(EVC.backKmh); P.x = 0; P.lean = 0; P.inv = 1.6; P.alt = 0; P.vAlt = 0;
+  P.score = Math.max(0, P.score - EVC.minus);
+  Snd.rescue();
+  popup('救助！ ' + EVC.back + 'mから再スタート  -' + EVC.minus, '#7df9ff', true);
+  popup('もう一度 中央のスロープへ！', '#ffe14d');
+}
+function updateFall(dt, maxU) {
+  EV.fall -= dt;
+  P.speed = Math.max(0, P.speed - kmh2u(250) * dt);
+  updateCars(dt, false);
+  updateRival(dt, maxU);
+  G.recT += dt;
+  while (G.recT >= 0.1) { G.recT -= 0.1; G.rec.push(Math.round(position / 10)); }
+  Snd.engSet(0.08, false);
+  if (EV.fall <= 0) rescue();
 }
 
 function startRace() {
   Snd.init();
   resetPlayer();
   resetRival();
+  resetEvents();
   // 同じコースの車の並びを毎回同じにする（ゴーストとくらべて公平になるように）
   buildTrack(cfg.course);
   position = 0; playerX = 0; skyOff = 0; rt = 0; cdT = 0; shake = 0; finishT = 0;
@@ -1253,6 +1610,78 @@ function startRace() {
   Snd.engStart();
   Snd.bgmStart(cfg.course);
   if (cfg.rival === 'ghost' && !R.ghost) popup('ゴーストがまだ無いので CPU ふつうと勝負', '#bff6ff');
+}
+
+/* ============================================================
+   最初の短い練習（4ステップ・スキップできる）
+   ============================================================ */
+const TUT = [
+  { t: '◀ ▶ で車線を縫おう！まずは左右に振って感覚チェック', ts: '指を左右にスライドして車線を縫おう！まずは左右に振って感覚チェック' },
+  { t: '🔥 NITRO で一気に加速！ゲージが溜まったら火を吹け' },
+  { t: '🚀 JUMP で車を飛び越えよう！タイミングが命' },
+  { t: '空中で もう1回 JUMP！360度回転して着地加速だ' }
+];
+const tut = { step: 0, okT: 0, l: false, r: false, done: false };
+function startPractice() {
+  Snd.init();
+  resetPlayer();
+  resetRival();
+  resetEvents();
+  buildTrack(cfg.course);
+  cars = []; segs.forEach(s => { s.cars = []; });
+  position = 0; playerX = 0; skyOff = 0; rt = 0; shake = 0;
+  popups = []; parts = [];
+  P.speed = kmh2u(60); P.nitro = 100;
+  Object.assign(tut, { step: 0, okT: 0, l: false, r: false, done: false });
+  mode = 'practice';
+  showScreen('practice');
+  showTut();
+  Snd.engStart();
+  Snd.bgmStart(cfg.course);
+}
+function showTut() {
+  const st = TUT[tut.step];
+  tut.base = { n: P.nUse || 0, j: P.jUse || 0, k: P.tricks };
+  if (tut.done) {
+    $('tut-step').textContent = '練習 おわり';
+    $('tut-ok').textContent = '';
+    $('tut-text').textContent = 'ばっちり！ いよいよレースだ。パトカー・BLACK PHANTOM・大渓谷が待っている！';
+    $('tut-next').textContent = 'レースへ 🏁';
+    $('tut-skip').classList.add('hidden');
+    return;
+  }
+  $('tut-step').textContent = '練習 ' + (tut.step + 1) + '/' + TUT.length;
+  $('tut-ok').textContent = '';
+  $('tut-text').textContent = (cfg.ctrl === 'slide' && st.ts) ? st.ts : st.t;
+  $('tut-next').textContent = '次へ ▶';
+  $('tut-skip').classList.remove('hidden');
+}
+function tutNext() {
+  if (tut.done) { endPractice(); return; }
+  tut.okT = 0;
+  if (tut.step >= TUT.length - 1) tut.done = true;
+  else { tut.step++; tut.l = tut.r = false; }
+  if (tut.step === 1) P.nitro = 100;
+  showTut();
+}
+function endPractice() {
+  sSet('or_tut', '1');
+  startRace();
+}
+function updatePractice(dt) {
+  updateRace(dt);
+  if (P.nitro < 30 && tut.step === 1) P.nitro = 100;
+  if (P.jumpCd > 0.35) P.jumpCd = 0.35;
+  if (tut.done || tut.okT > 0) {
+    if (tut.okT > 0) { tut.okT -= dt; if (tut.okT <= 0) tutNext(); }
+    return;
+  }
+  let ok = false;
+  if (tut.step === 0) { if (P.x < -0.35) tut.l = true; if (P.x > 0.35) tut.r = true; ok = tut.l && tut.r; }
+  else if (tut.step === 1) ok = (P.nUse || 0) > tut.base.n;
+  else if (tut.step === 2) ok = (P.jUse || 0) > tut.base.j;
+  else if (tut.step === 3) ok = P.tricks > tut.base.k;
+  if (ok) { tut.okT = 0.9; $('tut-ok').textContent = 'OK！'; Snd.near(3); }
 }
 
 function updateCountdown(dt) {
@@ -1287,6 +1716,8 @@ function startGo() {
 }
 
 function steerTargetAuto() {
+  const am = position / 100;
+  if (am > EVC.g0 - 90 && am < EVC.g0 + 2) return 0; // 大渓谷は中央のスロープへ
   const pz = position + PLAYERZ;
   let best = 0, bestScore = -1e9;
   for (let li = 0; li < 3; li++) {
@@ -1310,6 +1741,9 @@ function updateRace(dt) {
   const B = BIKES[cfg.bike];
   const maxU = kmh2u(B.max);
   rt += dt;
+  const prac = mode === 'practice';
+  if (EV.fall > 0) { updateFall(dt, maxU); return; }
+  const pos0 = position;
   const pz0 = position + PLAYERZ;
   const segP = findSeg(pz0);
   const pct = clamp(P.speed / maxU, 0, 1.4);
@@ -1319,9 +1753,12 @@ function updateRace(dt) {
     const tx = steerTargetAuto();
     steer = clamp((tx - P.x) * 6, -1, 1);
     if (P.nitro >= 30 && P.nitroT <= 0) doNitro();
+    const am = position / 100;
+    const nearMega = am > EVC.g0 - 25 && am < EVC.g0 + 1;
+    if (P.alt > 60 && !P.trickUsed && !nearMega) doJump(); // 空中ならトリック
     for (const car of cars) {
       const dz = car.z - pz0;
-      if (dz > 0 && dz < 700 && Math.abs(car.x - P.x) < 0.4 && P.speed > car.speed * 1.1) { doJump(); break; }
+      if (!nearMega && dz > 0 && dz < 700 && Math.abs(car.x - P.x) < 0.4 && P.speed > car.speed * 1.1) { doJump(); break; }
     }
   } else if (cfg.ctrl === 'slide' && touch.active) {
     steer = clamp((touch.tx - P.x) * 6, -1, 1);
@@ -1338,10 +1775,11 @@ function updateRace(dt) {
   if (P.nitroT > 0) { P.nitroT -= dt; cap *= 1.3; }
   const off = Math.abs(P.x) > 1.02;
   if (off && P.alt <= 0) cap = Math.min(cap, maxU * 0.48);
+  if (P.boostT > 0) { P.boostT -= dt; cap = Math.max(cap, Math.min(P.speed, kmh2u(TRICK.capKmh))); } // 着地加速を0.6秒たもつ
   if (P.stall > 0) { P.stall -= dt; cap = 0; }
   if (P.speed < cap) P.speed += maxU / 4.2 * B.acc * (P.nitroT > 0 ? 2.2 : 1) * dt * (1 - 0.55 * P.speed / Math.max(cap, 1));
   else P.speed = Math.max(cap, P.speed - maxU * (off ? 1.1 : 0.55) * dt);
-  P.speed = Math.max(0, P.speed);
+  P.speed = clamp(P.speed, 0, kmh2u(TRICK.capKmh));
   if (off && P.alt <= 0 && P.speed > maxU * 0.3 && Math.random() < 0.5) dust(1);
   // かべ
   if (Math.abs(P.x) > 1.35) {
@@ -1351,8 +1789,13 @@ function updateRace(dt) {
   }
   // ジャンプ
   if (P.alt > 0) {
-    P.vAlt -= 4300 * dt; P.alt += P.vAlt * dt;
-    if (P.alt <= 0) { P.alt = 0; P.vAlt = 0; Snd.land(); dust(8); }
+    P.vAlt -= GRAV * dt; P.alt += P.vAlt * dt;
+    if (P.trickT > 0) P.trickT = Math.max(0, P.trickT - dt);
+    if (P.alt <= 0) {
+      P.alt = 0; P.vAlt = 0;
+      if (!(mode === 'race' && inGap(position / 100))) { Snd.land(); dust(8); }
+      if (P.trickOn) landTrick();
+    }
   }
   if (P.jumpCd > 0 && P.alt <= 0) P.jumpCd -= dt;
   if (P.inv > 0) P.inv -= dt;
@@ -1368,10 +1811,19 @@ function updateRace(dt) {
   for (const rp of ramps) {
     if (pz0 < rp.z && pz >= rp.z && Math.abs(P.x - rp.x) < 0.34 && P.alt <= 0) rampJump();
   }
+  if (prac) {
+    // 練習: 車もライバルも無し。長く走ったら道の前の方にもどる
+    if (position > 1800 * 100) position -= 1600 * 100;
+    Snd.engSet(clamp(P.speed / maxU, 0, 1.3), P.nitroT > 0);
+    return;
+  }
   // 車
   updateCars(dt, true);
   // ライバル
   updateRival(dt, maxU);
+  // 3大イベント
+  updateEvents(dt, pos0);
+  if (EV.fall > 0) return;
   // ゴースト記録（0.1秒ごと）
   G.recT += dt;
   while (G.recT >= 0.1) { G.recT -= 0.1; G.rec.push(Math.round(position / 10)); }
@@ -1390,6 +1842,8 @@ function updateCars(dt, collide) {
     if (car.z >= trackLen) car.z -= trackLen;
     placeCar(car);
     if (!collide) continue;
+    const cm = (car.z - PLAYERZ) / 100;
+    if (cm > EVC.g0 - 5 && cm < EVC.g1 + 5) { car.st = 1; continue; } // 谷の上の車は無いことにする
     let dz = car.z - pz;
     if (dz > trackLen / 2) dz -= trackLen;
     else if (dz < -trackLen / 2) dz += trackLen;
@@ -1487,10 +1941,14 @@ function finishRace() {
   } else if (total > (best.sc || 0)) {
     best.sc = total; best.rk = rank; jSet(bestKey, best);
   }
-  result = { ftime, rTime, place, timeBonus, winBonus, cleanBonus, base, total, rank, newBest };
+  // ゴールドバイク: Sランク（14,000点以上）か、CPU「つよい」に勝ったら解放して保存
+  let goldNew = false;
+  if (!goldOK() && (total >= RANK_S || (place === 1 && !R.ghost && cfg.rival === 'hard'))) { sSet('or_gold', '1'); goldNew = true; }
+  const events = { a: EV.a.st, b: EV.b.st, c: EV.c.st, caught: EV.a.caught, falls: EV.c.fails };
+  result = { ftime, rTime, place, timeBonus, winBonus, cleanBonus, base, total, rank, newBest, goldNew, events, tricks: P.tricks };
   Snd.finish();
   popup('FINISH!', '#ffd700', true);
-  if (DEBUG) window.__lastResult = Object.assign({ nears: P.nears, maxCombo: P.maxCombo, crashes: P.crashes, ramps: P.ramps, rocket: P.rocket }, result);
+  if (DEBUG) window.__lastResult = Object.assign({ nears: P.nears, maxCombo: P.maxCombo, crashes: P.crashes, ramps: P.ramps, rocket: P.rocket, topKmh: Math.round(u2kmh(P.topSpeed)) }, result);
 }
 const RANK_S = 14000, RANK_A = 10500, RANK_B = 7000;
 
@@ -1513,6 +1971,7 @@ function showResult() {
   const who = R.ghost ? 'ゴースト' : R.prm.name;
   $('r-place').textContent = (r.place === 1 ? '🏆 ' + nm + ' の勝ち！（1位）' : '2位… ' + who + ' の勝ち') + '　vs ' + who;
   $('r-new').classList.toggle('hidden', !r.newBest);
+  $('r-gold').classList.toggle('hidden', !r.goldNew);
   const fmt = (t) => t.toFixed(2) + '秒';
   const rows = [
     ['タイム', fmt(r.ftime)],
@@ -1520,7 +1979,9 @@ function showResult() {
     ['最高速', Math.round(u2kmh(P.topSpeed)) + ' km/h'],
     ['ニアミス', P.nears + '回（最大 ×' + P.maxCombo + '）'],
     ['クラッシュ', P.crashes + '回'],
-    ['走り・ニアミス・ジャンプの点', r.base.toLocaleString()],
+    ['イベント', '🚨' + (r.events.a === 'done' ? '突破' : '×') + ' 👑' + (r.events.b === 'done' ? '撃破' : '×') + ' 🏞' + (r.events.c === 'done' ? '成功' : '×')],
+    ['1回転トリック', r.tricks + '回'],
+    ['コースで取った点', r.base.toLocaleString()],
     ['タイムボーナス', '+' + r.timeBonus.toLocaleString()],
     ['勝利ボーナス', '+' + r.winBonus.toLocaleString()],
     ['ノーミスボーナス', '+' + r.cleanBonus.toLocaleString()],
@@ -1542,10 +2003,15 @@ function showResult() {
   if (P.crashes === 0) badges.push('🛡 ノーミス完走');
   if (P.ramps >= 3) badges.push('🦅 ジャンプ名人');
   if (u2kmh(P.topSpeed) >= 300) badges.push('💨 300km/h突破');
+  if (r.events.a === 'done') badges.push('🚨 パトカー突破');
+  if (r.events.b === 'done') badges.push('👑 PHANTOM撃破');
+  if (r.events.c === 'done') badges.push(r.events.falls ? '🏞 大渓谷越え（救助' + r.events.falls + '回）' : '🏞 一発で大渓谷越え');
+  if (r.tricks >= 3) badges.push('🌀 トリック名人');
+  if (r.goldNew) badges.push('🏅 ゴールドバイク解放');
   $('r-badges').innerHTML = '';
   badges.forEach(t => { const s = document.createElement('span'); s.className = 'badge'; s.textContent = t; $('r-badges').appendChild(s); });
   showScreen('result');
-  setTimeout(() => Snd.rank(r.rank), 250);
+  setTimeout(() => Snd.rank(r.goldNew ? 'S' : r.rank), 250);
 }
 
 /* ============================================================
@@ -1562,7 +2028,7 @@ function project(p, camX, camY, camZ) {
 }
 function drawGround(seg) {
   const y1 = seg.p1.screen.y, y2 = seg.p2.screen.y - 1;
-  g.fillStyle = C.ground[seg.color];
+  g.fillStyle = seg.gap ? (seg.color ? '#140d08' : '#1b120a') : C.ground[seg.color];
   g.fillRect(0, y2, W, y1 - y2 + 1);
 }
 function drawSegment(seg, fog) {
@@ -1571,6 +2037,12 @@ function drawSegment(seg, fog) {
   const x2 = seg.p2.screen.x, y2 = seg.p2.screen.y - 1, w2 = seg.p2.screen.w;
   const c = seg.color;
   const r1 = w1 / 9, r2 = w2 / 9;
+  if (seg.gap) {
+    // 大渓谷: 道は無く、谷底の川がうっすら見える
+    poly(g, [x1 - w1 * 0.18, y1, x1 + w1 * 0.18, y1, x2 + w2 * 0.18, y2, x2 - w2 * 0.18, y2], c ? '#0c1f2c' : '#0e2433');
+    if (fog < 1) { g.globalAlpha = 1 - fog; g.fillStyle = C.fog; g.fillRect(0, y2, W, y1 - y2 + 1); g.globalAlpha = 1; }
+    return;
+  }
   if (C.side) {
     const s1 = w1 * 0.09, s2 = w2 * 0.09;
     poly(g, [x1 - w1 - r1 - s1, y1, x1 - w1 - r1, y1, x2 - w2 - r2, y2, x2 - w2 - r2 - s2, y2], C.side[c]);
@@ -1629,7 +2101,7 @@ function render() {
   const pSeg = findSeg(position + PLAYERZ);
   const pPct = ((position + PLAYERZ) % SEG) / SEG;
   playerY = lerp(pSeg.p1.world.y, pSeg.p2.world.y, pPct);
-  const px = (mode === 'title' || mode === 'result') ? playerX : P.x;
+  const px = (mode === 'title' || mode === 'result' || mode === 'online') ? playerX : P.x;
   // 空と遠くの景色
   if (BG.sky) g.drawImage(BG.sky, 0, 0, W, VIEW.cy + 4);
   g.fillStyle = C.fog; g.fillRect(0, VIEW.cy, W, H - VIEW.cy);
@@ -1676,11 +2148,23 @@ function render() {
     const rz = ((R.pos + PLAYERZ) % trackLen + trackLen) % trackLen;
     rSegI = Math.floor(rz / SEG) % N; rPct = (rz % SEG) / SEG;
   }
+  // イベントの車（トレーラー・BLACK PHANTOM）
+  const xo = {};
+  const addX = (z, x, spr, label, col) => {
+    const zz = ((z % trackLen) + trackLen) % trackLen;
+    const si = Math.floor(zz / SEG) % N;
+    (xo[si] = xo[si] || []).push({ pc: (zz % SEG) / SEG, x, spr, label, col });
+  };
+  if (showRival) {
+    if (EV.a.trl && SPR.trailer) addX(EV.a.trl.z, EV.a.trl.x, SPR.trailer, '', '');
+    if (EV.b.boss && SPR.boss && EV.b.boss.pos > position - 40) addX(EV.b.boss.pos + PLAYERZ, EV.b.boss.x, SPR.boss, 'BLACK PHANTOM', '#d8a8ff');
+  }
   // 景色・車を遠くから順に
   for (let n = DRAW - 1; n > 0; n--) {
     const seg = segs[(base.index + n) % N];
     if (!seg.vis && seg.p1.camera.z <= camDepth) continue;
     for (let i = 0; i < seg.sprites.length; i++) {
+      if (seg.gap) break;
       const sp = seg.sprites[i];
       const sc = seg.p1.screen.scale;
       const sx = seg.p1.screen.x + sc * sp.offset * ROADW * VIEW.hw;
@@ -1689,11 +2173,25 @@ function render() {
     }
     for (let i = 0; i < seg.cars.length; i++) {
       const car = seg.cars[i];
+      if (seg.gap) continue;
       const pc = (car.z % SEG) / SEG;
       const sc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pc);
       const sx = lerp(seg.p1.screen.x, seg.p2.screen.x, pc) + sc * car.x * ROADW * VIEW.hw;
       const sy = lerp(seg.p1.screen.y, seg.p2.screen.y, pc);
       drawSprite(car.s, sc, sx, sy, -0.5, -1, seg.clip);
+    }
+    const xs = xo[seg.index];
+    if (xs) for (const o of xs) {
+      const sc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, o.pc);
+      const sx = lerp(seg.p1.screen.x, seg.p2.screen.x, o.pc) + sc * o.x * ROADW * VIEW.hw;
+      const sy = lerp(seg.p1.screen.y, seg.p2.screen.y, o.pc);
+      drawSprite(o.spr, sc, sx, sy, -0.5, -1, seg.clip);
+      const dw = o.spr.w * sc * VIEW.hw;
+      if (o.label && dw > 14 && sy < seg.clip) {
+        g.font = 'bold ' + Math.round(clamp(dw * 0.2, 9, 13)) + 'px sans-serif';
+        g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.8)';
+        g.strokeText(o.label, sx, sy - dw * 1.45); g.fillStyle = o.col; g.fillText(o.label, sx, sy - dw * 1.45);
+      }
     }
     if (seg.index === rSegI && SPR.rival) {
       const sc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, rPct);
@@ -1716,8 +2214,20 @@ function render() {
 }
 
 function drawPlayer() {
-  const bw = VIEW.bikeW;
+  let bw = VIEW.bikeW;
   let by = VIEW.bikeY;
+  // 谷に落ちている時: 小さくなりながら下へ
+  if (EV.fall > 0 && mode === 'race') {
+    const k = clamp(1 - EV.fall / 1.3, 0, 1);
+    g.save();
+    g.globalAlpha = 1 - k * 0.8;
+    g.translate(VIEW.cx, by + k * k * (H - by + bw));
+    g.rotate(k * 2.4);
+    bikeArt(g, 0, 0, bw * (1 - 0.55 * k), cfg.bike, colorHex(cfg.color), { night: C.night });
+    g.restore();
+    g.globalAlpha = 1;
+    return;
+  }
   const altPx = P.alt * VIEW.hh / CAMH * 0.5;
   const off = Math.abs(P.x) > 1.02 && P.alt <= 0;
   const bump = (mode === 'race' && P.speed > 500) ? (Math.random() - 0.5) * (off ? 4 : 1.2) : 0;
@@ -1727,10 +2237,20 @@ function drawPlayer() {
   by = by - altPx + bump;
   const blink = P.inv > 0 && Math.floor(P.inv * 12) % 2 === 0;
   if (blink) g.globalAlpha = 0.45;
+  // ゴールドバイクは金色に光る
+  if (cfg.color === 'gold') {
+    const gr = g.createRadialGradient(VIEW.cx, by - bw * 0.5, 2, VIEW.cx, by - bw * 0.5, bw * 0.85);
+    gr.addColorStop(0, 'rgba(255,215,0,0.38)'); gr.addColorStop(1, 'rgba(255,215,0,0)');
+    g.fillStyle = gr; g.fillRect(VIEW.cx - bw, by - bw * 1.4, bw * 2, bw * 1.8);
+    if (mode === 'race' && Math.random() < 0.15) parts.push({ x: VIEW.cx + (Math.random() - 0.5) * bw, y: by - Math.random() * bw, vx: (Math.random() - 0.5) * 40, vy: -60, life: 0.5, col: '#fff3a8', sz: 2.5 });
+  }
+  // 1回転トリック: 0.55秒で360度（腰のあたりを中心に回す）
+  const spin = P.trickOn ? (1 - P.trickT / TRICK.time) * Math.PI * 2 : 0;
   g.save();
-  g.translate(VIEW.cx, by);
-  g.rotate(P.lean * 0.32 + (P.crashT > 0 ? Math.sin(P.crashT * 30) * 0.15 : 0));
-  bikeArt(g, 0, 0, bw, cfg.bike, colorHex(cfg.color), { night: C.night, flame: P.nitroT > 0 });
+  g.translate(VIEW.cx, by - (spin ? bw * 0.55 : 0));
+  g.rotate(P.lean * 0.32 + spin + (P.crashT > 0 ? Math.sin(P.crashT * 30) * 0.15 : 0));
+  if (spin) g.translate(0, bw * 0.55);
+  bikeArt(g, 0, 0, bw, cfg.bike, colorHex(cfg.color), { night: C.night, flame: P.nitroT > 0 || P.boostT > 0 });
   g.restore();
   g.globalAlpha = 1;
 }
@@ -1747,6 +2267,26 @@ function drawEffects() {
       const cx = VIEW.cx, cy = VIEW.cy;
       g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.9); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.9); g.stroke();
     }
+  }
+  // パトカーが近いと、画面のはしが赤と青に光る
+  if (mode === 'race' && EV.a.st === 'on' && EV.a.gap < 40) {
+    const a = clamp(1 - EV.a.gap / 40, 0.15, 1) * 0.6;
+    const ph = Math.floor(performance.now() / 150) % 2;
+    const ew = W * 0.2;
+    const gl = g.createLinearGradient(0, 0, ew, 0);
+    gl.addColorStop(0, ph ? 'rgba(255,30,50,' + a + ')' : 'rgba(30,90,255,' + a + ')'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, ew, H);
+    const gr2 = g.createLinearGradient(W, 0, W - ew, 0);
+    gr2.addColorStop(0, ph ? 'rgba(30,90,255,' + a + ')' : 'rgba(255,30,50,' + a + ')'); gr2.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr2; g.fillRect(W - ew, 0, ew, H);
+  }
+  // 落下中は暗く
+  if (EV.fall > 0 && mode === 'race') {
+    const k = clamp(1 - EV.fall / 1.3, 0, 1);
+    g.fillStyle = 'rgba(0,0,0,' + (k * 0.55) + ')'; g.fillRect(0, 0, W, H);
+    g.font = '900 ' + Math.round(Math.min(24, W * 0.06)) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText('🚁 救助中…', W / 2, H * 0.55);
+    g.fillStyle = '#7df9ff'; g.fillText('🚁 救助中…', W / 2, H * 0.55);
   }
   // 桜の花びら
   if (C === COURSES.sakura) {
@@ -1829,15 +2369,24 @@ function updateHUD() {
   const gap = Math.round(rM - myM);
   let rv = '';
   if (mode !== 'countdown') rv = Math.abs(gap) < 8 ? who + 'と ならんでる！' : (gap > 0 ? '▲ ' + who + ' ' + gap + 'm 前' : '▼ ' + who + ' ' + (-gap) + 'm 後ろ');
+  // イベント中はイベントの案内を出す
+  if (mode === 'race') {
+    if (EV.c.st === 'on') rv = '🏞 中央のスロープへ（' + EVC.minKmh + 'km/h以上）';
+    else if (EV.b.st === 'on' && EV.b.boss) { const bg = Math.round((EV.b.boss.pos - position) / 100); rv = Math.abs(bg) < 6 ? '👑 PHANTOMと ならんでる！' : (bg > 0 ? '👑 PHANTOM ' + bg + 'm 前 ・ 残り' + Math.max(0, Math.ceil(EVB.e - myM)) + 'm' : '👑 PHANTOMに ' + (-bg) + 'm 勝ってる'); }
+    else if (EV.a.st === 'on') rv = '🚨 パトカー ' + Math.max(0, Math.round(EV.a.gap)) + 'm 後ろ ・ 突破まで' + Math.max(0, Math.ceil(EVA.e - myM)) + 'm';
+  }
   setText('h-rival', rv);
 }
 
 function showScreen(s) {
-  const race = s === 'race';
+  const prac = s === 'practice';
+  const race = s === 'race' || prac;
   $('title').classList.toggle('hidden', s !== 'title');
+  $('online').classList.toggle('hidden', s !== 'online');
+  $('tut').classList.toggle('hidden', !prac);
   $('result').classList.toggle('hidden', s !== 'result');
   $('pause').classList.toggle('hidden', s !== 'pause');
-  $('hud').classList.toggle('hidden', !(race || s === 'pause'));
+  $('hud').classList.toggle('hidden', !((race && !prac) || (s === 'pause' && prevMode !== 'practice')));
   $('controls').classList.toggle('hidden', !race);
   $('controls').classList.toggle('slide', cfg.ctrl === 'slide');
   $('touch').classList.toggle('hidden', !(race && cfg.ctrl === 'slide'));
@@ -1855,7 +2404,7 @@ function goTitle() {
   refreshTitle();
 }
 function pauseGame() {
-  if (mode !== 'race' && mode !== 'countdown') return;
+  if (mode !== 'race' && mode !== 'countdown' && mode !== 'practice') return;
   prevMode = mode;
   mode = 'paused';
   inp.l = inp.r = false; touch.active = false;
@@ -1866,7 +2415,7 @@ function pauseGame() {
 function resumeGame() {
   if (mode !== 'paused') return;
   mode = prevMode;
-  showScreen('race');
+  showScreen(mode === 'practice' ? 'practice' : 'race');
   if (mode === 'countdown') $('cd').classList.remove('hidden');
   Snd.init(); Snd.engStart(); Snd.bgmStart(cfg.course);
   last = performance.now();
@@ -1880,7 +2429,10 @@ function refreshTitle() {
   document.querySelectorAll('#course-btns button').forEach(b => b.classList.toggle('active', b.dataset.course === cfg.course));
   document.querySelectorAll('#bike-btns button').forEach(b => b.classList.toggle('active', b.dataset.bike === cfg.bike));
   document.querySelectorAll('#ctrl-btns button').forEach(b => b.classList.toggle('active', b.dataset.ctrl === cfg.ctrl));
-  document.querySelectorAll('#color-btns button').forEach(b => b.classList.toggle('active', b.dataset.color === cfg.color));
+  document.querySelectorAll('#color-btns button').forEach(b => {
+    b.classList.toggle('active', b.dataset.color === cfg.color);
+    if (b.dataset.color === 'gold') { const lk = !goldOK(); b.classList.toggle('locked', lk); b.textContent = lk ? '🔒' : ''; b.setAttribute('aria-label', lk ? 'ゴールド（まだ）' : 'ゴールド'); }
+  });
   $('course-name').textContent = COURSES[cfg.course].name;
   $('bike-desc').textContent = BIKES[cfg.bike].desc;
   $('color-name').textContent = (COLORS.find(c => c.key === cfg.color) || COLORS[0]).name;
@@ -1894,19 +2446,42 @@ function bindUI() {
   // 色ボタン
   COLORS.forEach(c => {
     const b = document.createElement('button');
-    b.className = 'sw'; b.dataset.color = c.key; b.style.background = c.hex; b.setAttribute('aria-label', c.name);
+    b.className = 'sw'; b.dataset.color = c.key; b.style.background = c.key === 'gold' ? 'linear-gradient(135deg, #fff3a8, #f5c518 45%, #b8860b)' : c.hex; b.setAttribute('aria-label', c.name);
     $('color-btns').appendChild(b);
   });
   $('course-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); setCourse(b.dataset.course); saveCfg(); refreshTitle(); });
   $('bike-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); cfg.bike = b.dataset.bike; saveCfg(); refreshTitle(); });
-  $('color-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); cfg.color = b.dataset.color; saveCfg(); buildRivalSprites(); refreshTitle(); });
+  $('color-btns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click();
+    if (b.dataset.color === 'gold' && !goldOK()) { $('color-name').textContent = '🔒 Sランク（14,000点）か CPUつよいに勝つと解放'; return; }
+    cfg.color = b.dataset.color; saveCfg(); buildRivalSprites(); refreshTitle();
+  });
   $('ctrl-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); cfg.ctrl = b.dataset.ctrl; saveCfg(); refreshTitle(); });
   $('rival-sel').addEventListener('change', e => { cfg.rival = e.target.value; saveCfg(); });
   $('name-in').value = cfg.name || '';
   $('name-in').addEventListener('input', e => { cfg.name = e.target.value.slice(0, 8); saveCfg(); });
   $('b-snd').addEventListener('click', () => { Snd.setOn(!cfg.sound); if (cfg.sound) Snd.click(); refreshSoundBtns(); });
   $('b-snd2').addEventListener('click', () => { Snd.setOn(!cfg.sound); refreshSoundBtns(); });
-  $('b-start').addEventListener('click', () => { startRace(); });
+  $('b-start').addEventListener('click', () => { if (sGet('or_tut') === '1') startRace(); else startPractice(); });
+  $('b-tut').addEventListener('click', () => { Snd.init(); Snd.click(); startPractice(); });
+  $('tut-next').addEventListener('click', () => { Snd.click(); tutNext(); });
+  $('tut-skip').addEventListener('click', () => { Snd.click(); endPractice(); });
+  // オンライン（Firebase の URL が無い時は CPU／ゴーストへ）
+  const onMsg = (t) => { $('on-msg').textContent = t; };
+  const noUrl = 'オンラインの準備（Firebase の URL）がまだ無いので、今は CPU／ゴーストと走ります。';
+  const onErr = (er) => {
+    const c = er && er.code;
+    if (c === 'BAD_CODE') onMsg('4桁の数字を入れてください。');
+    else if (c === 'NO_URL') onMsg(noUrl);
+    else onMsg('まだつながりません。CPU／ゴーストと走ってください。');
+    $('on-room').textContent = er && er.room ? 'ルーム ' + er.room : '';
+  };
+  $('b-online').addEventListener('click', () => { Snd.init(); Snd.click(); mode = 'online'; $('on-room').textContent = ''; onMsg(Online.enabled ? 'ルームを作るか、友達の4桁の番号を入れてください。' : noUrl); showScreen('online'); });
+  $('on-create').addEventListener('click', () => { Snd.click(); Online.createRoom().then(() => {}, onErr); });
+  $('on-join').addEventListener('click', () => { Snd.click(); Online.joinRoom($('on-code').value.trim()).then(() => {}, onErr); });
+  $('on-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4); });
+  $('on-cpu').addEventListener('click', () => { startRace(); });
+  $('on-back').addEventListener('click', () => goTitle());
   $('b-pause').addEventListener('click', () => pauseGame());
   $('b-resume').addEventListener('click', () => resumeGame());
   $('b-retry').addEventListener('click', () => { startRace(); });
@@ -1956,7 +2531,7 @@ function bindUI() {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
   window.addEventListener('blur', () => { inp.l = inp.r = false; });
-  window.addEventListener('resize', () => { resize(); showScreen(mode === 'title' ? 'title' : mode === 'result' ? 'result' : mode === 'paused' ? 'pause' : 'race'); if (mode === 'countdown') $('cd').classList.remove('hidden'); });
+  window.addEventListener('resize', () => { resize(); showScreen(mode === 'title' ? 'title' : mode === 'result' ? 'result' : mode === 'paused' ? 'pause' : mode === 'online' ? 'online' : mode === 'practice' ? 'practice' : 'race'); if (mode === 'countdown') $('cd').classList.remove('hidden'); });
   $('ver').textContent = '版 ' + VERSION + ' ・ 絵も音もコードで作っています（オフラインOK）' + (lsOK ? '' : ' ・ 記録はこの画面を閉じると消えます');
 }
 
@@ -1965,9 +2540,10 @@ function bindUI() {
    ============================================================ */
 let last = performance.now();
 function update(dt) {
-  if (mode === 'title' || mode === 'result') updateTitle(dt);
+  if (mode === 'title' || mode === 'result' || mode === 'online') updateTitle(dt);
   else if (mode === 'countdown') { updateCountdown(dt); updateCars(dt, false); }
   else if (mode === 'race') updateRace(dt);
+  else if (mode === 'practice') updatePractice(dt);
   else if (mode === 'finish') {
     finishT += dt;
     const v = Math.max(kmh2u(60), P.speed - kmh2u(120) * dt);
@@ -2016,7 +2592,11 @@ if (DEBUG) {
   window.__OR = {
     get mode() { return mode; }, get P() { return P; }, get R() { return R; }, get cfg() { return cfg; }, get rt() { return rt; }, get position() { return position; },
     dbg, startRace, setCourse: (k) => { setCourse(k); refreshTitle(); }, goTitle, pauseGame, resumeGame, showResult,
-    fx: { nearMiss, crash: () => crash({ x: P.x + 0.1, hit: false }), rocket: () => { P.rocket = 2; startGo(); }, jump: doJump, ramp: rampJump, nitro: () => { P.nitro = 100; doNitro(); }, finish: () => { position = GOAL_U; } },
+    fx: { nearMiss, crash: () => crash({ x: P.x + 0.1, hit: false }), rocket: () => { P.rocket = 2; startGo(); }, jump: doJump, ramp: rampJump, nitro: () => { P.nitro = 100; doNitro(); }, finish: () => { position = GOAL_U; },
+      trick: () => { if (P.alt <= 0) rampJump(); P.alt = Math.max(P.alt, 60); tryTrick(); }, fall: () => { position = (EVC.g0 + 10) * 100; EV.c.st = 'on'; startFall(); }, rescue },
+    EV, get tut() { return tut; }, startPractice, tutNext, endPractice, Online, goldOK, inGap,
+    jumpTo: (m) => { position = m * 100; P.distScore = Math.floor(position / 100); }, tri: () => TRICK, consts: { EVA, EVB, EVC },
+    clearGold: () => sSet('or_gold', '0'), clearTut: () => sSet('or_tut', '0'),
     snd: Snd, counts: () => ({ segs: segs.length, cars: cars.length, ramps: ramps.length })
   };
 }

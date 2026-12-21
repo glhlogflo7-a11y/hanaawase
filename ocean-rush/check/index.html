@@ -20,11 +20,11 @@ const S = [
  ['practice-1', async (O,w)=>{ await t(300); O.startPractice(); await t(1200); }],
  ['practice-4-slide', async (O,w)=>{ await t(300); O.cfg.ctrl='slide'; O.setCourse('sakura'); O.startPractice(); O.tutNext(); O.tutNext(); O.tutNext(); await t(1200); }],
  ['A-police-trailer-ocean', async (O,w)=>{ O.setCourse('ocean'); O.startRace(); await go(O); O.jumpTo(650.5); O.P.speed=6900; await t(100); O.EV.a.pol.pos=O.position-1500; O.EV.a.trl.z-=17000; O.EV.a.trl.x=O.P.x+0.66>1?-0.66:0.66; await t(500); }],
- ['B-phantom-neon', async (O,w)=>{ O.setCourse('neon'); O.startRace(); await go(O); O.jumpTo(1300.5); O.P.speed=6000; await t(100); O.EV.b.boss.pos=O.position+1400; O.EV.b.boss.x=0.3; O.EV.b.boss.tx=0.3; await t(400); }],
- ['C-approach-touge', async (O,w)=>{ O.setCourse('touge'); O.startRace(); await go(O); O.jumpTo(2321); O.P.speed=6400; await t(150); O.jumpTo(2365); O.P.x=0; await t(200); }],
- ['C-flight-sakura', async (O,w)=>{ O.setCourse('sakura'); O.startRace(); await go(O); O.jumpTo(2321); await t(100); O.jumpTo(2396); O.P.x=0; O.P.speed=6700; O.P.inv=3; await t(650); }],
- ['C-fall-ocean', async (O,w)=>{ O.setCourse('ocean'); O.startRace(); await go(O); O.jumpTo(2321); await t(100); O.fx.fall(); await t(800); }],
- ['trick-neon', async (O,w)=>{ O.setCourse('neon'); O.startRace(); await go(O); O.jumpTo(500); O.P.speed=6400; O.P.inv=3; O.fx.trick(); await t(260); }],
+ ['B-phantom-neon', async (O,w)=>{ O.setCourse('neon'); O.startRace(); await go(O); O.EV.a.st='done'; O.jumpTo(1300.5); O.P.speed=6000; O.P.inv=5; await t(100); O.EV.b.boss.pos=O.position+1400; O.EV.b.boss.x=0.3; O.EV.b.boss.tx=0.3; await t(400); }],
+ ['C-approach-touge', async (O,w)=>{ O.setCourse('touge'); O.startRace(); await go(O); O.EV.a.st='done'; O.EV.b.st='done'; O.jumpTo(2321); O.P.speed=6400; O.P.inv=5; await t(150); O.jumpTo(2372); O.P.x=0; O.P.inv=5; await t(200); }],
+ ['C-flight-sakura', async (O,w)=>{ O.setCourse('sakura'); O.startRace(); await go(O); O.EV.a.st='done'; O.EV.b.st='done'; O.jumpTo(2321); O.P.inv=5; await t(1600); O.jumpTo(2398); O.P.x=0; O.P.speed=6700; O.P.inv=5; await t(480); }],
+ ['C-fall-ocean', async (O,w)=>{ O.setCourse('ocean'); O.startRace(); await go(O); O.EV.a.st='done'; O.EV.b.st='done'; O.jumpTo(2321); await t(1600); O.fx.fall(); await t(800); }],
+ ['trick-neon', async (O,w)=>{ O.setCourse('neon'); O.startRace(); await go(O); O.P.inv=5; await t(1700); O.jumpTo(500); O.P.speed=6400; O.P.inv=5; O.fx.trick(); await t(240); }],
  ['result-auto', async (O,w)=>{ await t(1600); w.localStorage.setItem('or_gold','0'); O.cfg.rival='easy'; O.setCourse('ocean'); O.dbg.auto=true; O.dbg.scale=20; O.startRace(); for(let i=0;i<200&&O.mode!=='result';i++) await t(100); await t(1500); }],
 ];
 const t = (ms)=>new Promise(r=>setTimeout(r,ms));

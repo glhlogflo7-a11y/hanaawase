@@ -62,6 +62,10 @@
     gap: 7px; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     overflow-y: auto; touch-action: pan-y;
   }
+  /* 中身が画面より長い時も、上が切れずにスクロールできるように（短い時はまん中） */
+  .overlay { justify-content: flex-start; }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
   #title { background: linear-gradient(to bottom, rgba(5,16,34,0.35) 0%, rgba(5,16,34,0.78) 32%, rgba(5,16,34,0.9) 100%); }
   .logo { text-align: center; line-height: 1; margin-bottom: 2px; }
   .logo .l1 {
@@ -189,8 +193,8 @@
   .rk .ttl { font-size: 17px; font-weight: 900; color: #fff; margin-top: 4px; }
   .rk .place { font-size: 15px; font-weight: 900; color: var(--gold); margin-top: 6px; }
   @keyframes pop { 0% { transform: scale(2.4); opacity: 0; } 60% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1); } }
-  .rtable { width: 100%; font-size: 13px; border-collapse: collapse; }
-  .rtable td { padding: 3px 2px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .rtable { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .rtable td { padding: 2px 2px; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .rtable td:last-child { text-align: right; font-weight: 800; }
   .rtable tr.total td { font-size: 16px; color: var(--gold); border-bottom: none; }
   .badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 6px; }
@@ -313,7 +317,7 @@
   <div class="overlay hidden" id="result">
     <div class="rk"><div class="letter" id="r-rank">S</div><div class="ttl" id="r-title"></div><div class="place" id="r-place"></div></div>
     <div class="newrec hidden" id="r-new">★ 自己ベスト更新！ゴーストを保存しました</div>
-    <div class="newrec gold hidden" id="r-gold">🏅 ゴールドバイク解放！ タイトルのカラーで選べます</div>
+    <div class="newrec gold hidden" id="r-gold">🏅 ゴールドバイク解放！ カラーで選べます</div>
     <div class="card"><table class="rtable" id="r-table"></table><div class="badges" id="r-badges"></div></div>
     <button class="primary" id="b-again">🔁 もう一回</button>
     <button id="b-back">🏠 タイトルへ</button>
@@ -1977,7 +1981,7 @@ function showResult() {
     ['クラッシュ', P.crashes + '回'],
     ['イベント', '🚨' + (r.events.a === 'done' ? '突破' : '×') + ' 👑' + (r.events.b === 'done' ? '撃破' : '×') + ' 🏞' + (r.events.c === 'done' ? '成功' : '×')],
     ['1回転トリック', r.tricks + '回'],
-    ['走り・ニアミス・ジャンプ・イベントの点', r.base.toLocaleString()],
+    ['コースで取った点', r.base.toLocaleString()],
     ['タイムボーナス', '+' + r.timeBonus.toLocaleString()],
     ['勝利ボーナス', '+' + r.winBonus.toLocaleString()],
     ['ノーミスボーナス', '+' + r.cleanBonus.toLocaleString()],
@@ -2035,7 +2039,7 @@ function drawSegment(seg, fog) {
   const r1 = w1 / 9, r2 = w2 / 9;
   if (seg.gap) {
     // 大渓谷: 道は無く、谷底の川がうっすら見える
-    poly(g, [x1 - w1 * 0.5, y1, x1 + w1 * 0.5, y1, x2 + w2 * 0.5, y2, x2 - w2 * 0.5, y2], c ? '#0f2a3d' : '#12324a');
+    poly(g, [x1 - w1 * 0.18, y1, x1 + w1 * 0.18, y1, x2 + w2 * 0.18, y2, x2 - w2 * 0.18, y2], c ? '#0c1f2c' : '#0e2433');
     if (fog < 1) { g.globalAlpha = 1 - fog; g.fillStyle = C.fog; g.fillRect(0, y2, W, y1 - y2 + 1); g.globalAlpha = 1; }
     return;
   }
