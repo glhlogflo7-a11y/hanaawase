@@ -6667,8 +6667,12 @@ function hana25Paint(){
   const so=document.getElementById("hana25SumOpp"),sr=document.getElementById("hana25SumRule");
   if(so)so.textContent="現在："+oppT;
   if(sr)sr.textContent="現在："+rt;
-  const ln=document.getElementById("hana25LadNote");if(ln)ln.hidden=!lad;
-  const pn=document.getElementById("hana25PvpNote");if(pn)pn.hidden=!(!net&&!mpm&&!cpuM);
+  const ln=document.getElementById("hana25LadNote"),pn=document.getElementById("hana25PvpNote");
+  const was=(ln?ln.hidden:0)+","+(pn?pn.hidden:0);
+  if(ln)ln.hidden=!lad;
+  if(pn)pn.hidden=!(!net&&!mpm&&!cpuM);
+  /* 花26：注意書きが出たり消えたりしたら、1画面に入るよう詰め直す */
+  if(was!==(ln?ln.hidden:0)+","+(pn?pn.hidden:0)&&typeof fitMenu==="function")requestAnimationFrame(fitMenu);
 }
 let hana25Back=null;
 function hana25Open(id,btn){
