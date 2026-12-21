@@ -2284,6 +2284,19 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
 #menu .hana26-one fieldset.row{grid-template-columns:3.3em minmax(0,1fr)}
 body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp-body{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu .hana26-one .hana25-note{margin:0 auto;max-width:min(96vw,440px);font-size:min(.78rem,3.2vw);line-height:1.4;color:#f3ead6;opacity:.9}
+/* ===== 花27：タイトルを1218-08の写真とまったく同じ並びに（基準 版1218-23）
+   いつもの設定の行はなくした。はじめるは下に固定せず卓のすぐ下。花16の自動記憶バッジ・相手の紹介枠・スタイル説明と、花17の✓は写真に無いので出さない（記憶と中身の動きはそのまま）。 */
+#menu .hana20-foot{position:static;left:auto;right:auto;bottom:auto;z-index:auto;max-width:none;width:100%;padding:0;margin:0;background:none;pointer-events:auto;gap:inherit}
+#menu .hana20-foot #startBtn{width:auto;min-height:0}
+#menu .hana20-foot #resumeBtn{width:auto;max-width:100%;min-height:0;padding:11px 28px;font-size:1rem;letter-spacing:.08em}
+body.t4 #menu .hana20-foot #resumeBtn{padding:7px 20px;font-size:.9rem}
+body.t3 #menu .hana20-foot,body.t4 #menu .hana20-foot{padding:0;gap:inherit}
+#menu #setBtn2{width:auto;max-width:none}
+#menu .hana23-sec #setBtn2{font-size:inherit}
+#menu .hana16-mem-badge,#menu .hana16-opp-card,#menu .hana16-mode-desc{display:none!important}
+#menu .hana17-title-check.on::after{content:none!important;display:none!important}
+#menu .hana26-one fieldset.row{grid-template-columns:3.6em minmax(0,1fr)}
+#menu .hana26-one #paceSet>legend{letter-spacing:0}
 </style>
 </head>
 <body>
@@ -2312,13 +2325,6 @@ body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
-    <div class="hana17-fav-bar" id="hana17Fav">
-      <div class="hana17-fav-title">★ いつもの設定</div>
-      <div class="hana17-fav-row">
-        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
-        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
-      </div>
-    </div>
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
@@ -2371,7 +2377,7 @@ body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
-    <fieldset id="paceSet" class="row"><legend>速度</legend><div class="opts">
+    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
       <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
       <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
       <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
@@ -2385,13 +2391,17 @@ body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
     </section>
+    <div class="hana20-foot" id="hana20Foot">
+    <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
+    <div><button class="btn primary" id="startBtn">はじめる</button></div>
+    </div>
     <section class="hana23-sec" id="hana23Other" aria-label="その他">
     <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
     <p id="a2hs" hidden>📱 iPhoneは、下の「共有」ボタン →「ホーム画面に追加」で、<b>全画面で広く</b>遊べます</p>
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
-    <div><button class="btn" id="setBtn2">⚙ 設定（効果音・アシスト・省エネなど）</button></div>
-    <p id="verStamp">版 1218-23 ・ 12月21日(月) 21:25 公開</p>
+    <div><button class="btn" id="setBtn2">設定</button></div>
+    <p id="verStamp">版 1218-24 ・ 12月21日(月) 21:54 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2423,10 +2433,6 @@ body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp
       <p>対局は番の始まりごとにこの端末に自動保存されるため、閉じても「続きから遊ぶ」で再開できます。</p>
     </details>
     </section>
-    <div class="hana20-foot" id="hana20Foot">
-    <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
-    <div><button class="btn primary" id="startBtn">はじめる</button></div>
-    </div>
   </main>
   <main id="game" hidden>
     <section class="table" aria-label="卓">
@@ -6604,15 +6610,14 @@ $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.
 /* ===== 花23：タイトル画面は1画面の縦並び＋見出し（すぐ遊ぶ／こだわり▼／その他）。続きから遊ぶ／はじめるは下に固定（花20から引きつぎ） ===== */
 /* 【すぐ遊ぶ】の下の端まで＋下の固定ボタンの高さ（ここまでが1画面に入れば合格） */
 function hana23Need(){
-  const q=document.getElementById("hana23Quick"),f=document.getElementById("hana20Foot");
-  if(!q)return document.documentElement.scrollHeight;
+  /* 花27：1218-08と同じく、タイトル画面ぜんぶ（はじめる・設定・版・遊び方と文数）が1画面に入る詰め方 */
   hana20Pad();
-  return q.getBoundingClientRect().bottom+scrollY+(f?f.offsetHeight:0)+6;
+  return document.documentElement.scrollHeight;
 }
 /* 下に固定したボタンの高さだけ、タイトルの下にすき間をあける（いちばん下までスクロールすれば全部見える） */
 function hana20Pad(){
   const f=document.getElementById("hana20Foot"),mn=document.getElementById("menu");if(!f||!mn)return;
-  mn.style.paddingBottom=(f.offsetHeight+8)+"px";
+  mn.style.paddingBottom=""; /* 花27：はじめるは下に固定しないので、すき間はいらない */
 }
 /* オンライン対戦を選んでいる時は【すぐ遊ぶ】に小さく知らせる */
 function hana20NetNote(){

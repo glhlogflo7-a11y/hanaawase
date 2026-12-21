@@ -1,9 +1,0 @@
-<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#222;color:#fff;font:13px sans-serif}iframe{border:0}</style></head><body><pre id="r">...</pre><iframe id="f" width="412" height="800"></iframe><script>
-const f=document.getElementById('f'),R=document.getElementById('r');const t0=Date.now();let log=[];
-f.src='g.html?auto=1&v='+Date.now();
-f.onload=()=>{const W=f.contentWindow,D=f.contentDocument;
- setTimeout(()=>{try{D.querySelector('input[name=play][value=cpu]').click();D.querySelector('input[name=np][value="2"]').click();D.querySelector('input[name=pstyle][value=doki]').click();D.querySelector('input[name=pace][value=ultra]').click();D.querySelector('input[name=rounds][value="3"]').click();D.getElementById('startBtn').click();log.push('start');}catch(e){log.push('startERR '+e)}},1500);
- setInterval(()=>{try{const sec=((Date.now()-t0)/1000)|0;const ri=(D.getElementById('roundInfo')||{}).textContent||'';const ov=[...D.querySelectorAll('.overlay')].map(o=>(o.textContent||'').trim().slice(0,30)).join(' / ');
-  // press any single obvious button in overlays to keep going (auto mode should do it)
-  R.textContent=`t=${sec}s err=${W.__errs.length} ${W.__errs.join(' ; ')}\nplaying=${D.body.classList.contains('playing')} round=${ri}\noverlay=${ov}\n${log.join(',')}`;}catch(e){R.textContent='ERR '+e}},1000);};
-</script></body></html>
