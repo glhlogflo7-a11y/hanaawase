@@ -2316,7 +2316,7 @@ body.eco #menu .hana28-tab:active{transform:none}
 body.t3 #menu .hana28-tab{min-height:34px;padding:5px 4px;font-size:min(.9rem,3.9vw)}
 body.t4 #menu .hana28-tab{min-height:30px;padding:3px 4px;font-size:.82rem}
 body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav-save{min-height:30px;padding:2px 6px;font-size:.8rem}
-#menu .hana28-pane{display:grid;gap:inherit;min-width:0;width:100%;max-width:min(96vw,440px);margin:0 auto}
+#menu .hana28-pane{display:grid;align-content:start;gap:inherit;min-width:0;width:100%;max-width:min(96vw,440px);margin:0 auto}
 #menu .hana28-pane[hidden]{display:none}
 /* 行は細い金の線で区切る。見出しは左 */
 #menu .hana28-pane>fieldset{padding-bottom:min(6px,.9vh);border-bottom:1px solid rgba(214,174,82,.32)}
@@ -2336,9 +2336,9 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
 #menu .hana28-pane #goalOptSet>.opts{grid-template-columns:repeat(4,minmax(0,1fr))}
 #menu .hana28-pane #paceSet .opt span{font-size:min(.86rem,3.4vw)}
 /* 卓はチップのまま左から */
-#menu .hana28-pane #tableThemeSet>.opts{flex-wrap:wrap;align-items:center;gap:8px}
+#menu .hana28-pane #tableThemeSet>.opts{flex-wrap:wrap;align-items:center;gap:min(8px,1.8vw)}
 #menu .hana28-pane #tableThemeSet>.opts>.opt{flex:0 0 auto}
-#menu .hana28-pane #tableThemeSet #themeName{flex:1 0 100%;text-align:left}
+#menu .hana28-pane #tableThemeSet #themeName{flex:1 1 auto;min-width:0;text-align:left;font-size:min(.78rem,3.2vw);white-space:nowrap}
 #menu .hana28-note{margin:2px 0 0;font-size:min(.74rem,3vw);color:#d9c9a0;opacity:.85}
 </style>
 </head>
@@ -5963,6 +5963,17 @@ function fitMenu(){
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
+  try{hana28Hold();}catch(e){}
+}
+/* 花28：中身の高さを一番長いタブにそろえ、タブを切りかえても「はじめる」の場所が動かないようにする */
+function hana28Hold(){
+  const sec=document.getElementById("hana23Quick"),ps=[...document.querySelectorAll("#menu .hana28-pane")];
+  if(!sec||!ps.length)return;
+  sec.style.minHeight="";
+  const was=ps.map(p=>p.hidden);let h=0;
+  ps.forEach((p,k)=>{ps.forEach((q,j)=>{q.hidden=j!==k;});h=Math.max(h,p.offsetHeight);});
+  ps.forEach((p,k)=>{p.hidden=was[k];});
+  if(h>0)sec.style.minHeight=h+"px";
 }
 addEventListener("resize",fitMenu);
 try{new ResizeObserver(()=>fitNames()).observe(document.querySelector("#charSet"));}catch(e){}
@@ -6738,6 +6749,7 @@ function hana23Need(){
   /* 花28：3つのタブの板のうち一番長いものに合わせる（タブを切りかえても字やボタンの大きさが変わらない） */
   const ps=[...document.querySelectorAll("#menu .hana28-pane")];
   if(!ps.length)return document.documentElement.scrollHeight;
+  {const sec=document.getElementById("hana23Quick");if(sec)sec.style.minHeight="";}
   const was=ps.map(p=>p.hidden);let h=0;
   ps.forEach((p,k)=>{ps.forEach((q,j)=>{q.hidden=j!==k;});h=Math.max(h,document.documentElement.scrollHeight);});
   ps.forEach((p,k)=>{p.hidden=was[k];});
@@ -6882,4 +6894,5 @@ function hana25Close(){
 })();
 </script>
 </body>
+</html>
 </html>
