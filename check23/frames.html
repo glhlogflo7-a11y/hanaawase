@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>花23 確認</title>
+<style>body{margin:6px;background:#555;font:12px sans-serif;color:#fff}.w{display:inline-block;vertical-align:top;margin:4px}iframe{border:0;background:#000;display:block}</style>
+<div id="g"></div>
+<script>
+const q=new URLSearchParams(location.search);const set=q.get('set')||'a';
+const sizes={a:[[360,640,''],[360,640,'scroll=bottom'],[360,640,'koda=1&scroll=400'],[360,640,'resume=1'],[360,640,'resume=1&scroll=bottom']],
+b:[[412,860,''],[412,860,'koda=1&scroll=bottom'],[412,860,'resume=1'],[360,740,''],[360,740,'resume=1&koda=1&scroll=bottom']],
+c:[[740,360,''],[740,360,'scroll=bottom'],[860,412,'resume=1&koda=1&scroll=500'],[360,640,'net=1']]}[set];
+for(const [w,h,p] of sizes){const d=document.createElement('div');d.className='w';d.innerHTML=`<div>${w}x${h} ${p}</div><iframe width="${w}" height="${h}" src="index.html?${p}&v=${Date.now()}"></iframe>`;document.getElementById('g').append(d);}
+</script>
