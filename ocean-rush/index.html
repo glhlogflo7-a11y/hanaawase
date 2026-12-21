@@ -2038,8 +2038,7 @@ function drawSegment(seg, fog) {
   const c = seg.color;
   const r1 = w1 / 9, r2 = w2 / 9;
   if (seg.gap) {
-    // 大渓谷: 道は無く、谷底の川がうっすら見える
-    poly(g, [x1 - w1 * 0.18, y1, x1 + w1 * 0.18, y1, x2 + w2 * 0.18, y2, x2 - w2 * 0.18, y2], c ? '#0c1f2c' : '#0e2433');
+    // 大渓谷: 道は無く、暗い谷底だけ（道の続きに見えないよう、何も描かない）
     if (fog < 1) { g.globalAlpha = 1 - fog; g.fillStyle = C.fog; g.fillRect(0, y2, W, y1 - y2 + 1); g.globalAlpha = 1; }
     return;
   }
