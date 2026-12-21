@@ -2282,6 +2282,8 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
 /* 花26：タイトルは1218-08と同じ1画面の並び（いつもの設定と保存だけ一番上に足す） */
 #menu .hana26-one{gap:inherit}
 #menu .hana26-one #pstyleSet>legend{align-self:start;padding-top:min(7px,1.6vw)}
+#menu .hana26-one fieldset.row{grid-template-columns:3.3em minmax(0,1fr)}
+body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp-body{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu .hana26-one .hana25-note{margin:0 auto;max-width:min(96vw,440px);font-size:min(.78rem,3.2vw);line-height:1.4;color:#f3ead6;opacity:.9}
 </style>
 </head>
@@ -5874,7 +5876,7 @@ function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
   document.body.classList.remove("t1","t2","t3","t4");
-  /* 花23/24：【すぐ遊ぶ】の見出しの中身（強さ・速度・いつもの設定まで）が、下に固定したボタンの上に1画面で入る詰め方にする。その他はスクロールで見る */
+  /* 花26：いつもの設定から卓までの1画面の並び（#hana23Quick）が、下に固定したボタンの上に1画面で入る詰め方にする。設定・遊び方と文数はスクロールで見る */
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
