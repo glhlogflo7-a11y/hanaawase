@@ -2340,6 +2340,55 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
 #menu .hana28-pane #tableThemeSet>.opts>.opt{flex:0 0 auto}
 #menu .hana28-pane #tableThemeSet #themeName{flex:1 1 auto;min-width:0;text-align:left;font-size:min(.78rem,3.2vw);white-space:nowrap}
 #menu .hana28-note{margin:2px 0 0;font-size:min(.74rem,3vw);color:#d9c9a0;opacity:.85}
+/* ===== 花31：タブ横1列・金の下線・いつもの設定は対戦設定の中・音量スライダー ===== */
+#menu .hana31-tabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:min(6px,1.4vw);border:1.5px solid rgba(214,174,82,.75);border-radius:12px;background:rgba(10,7,5,.45);padding-bottom:min(9px,1.6vh)}
+#menu .hana31-tabs .hana28-tab:first-child{grid-column:auto}
+#menu .hana31-tabs .hana28-tab{position:relative;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:4px 2px;letter-spacing:.04em}
+#menu .hana31-tabs .hana28-tab>span,#menu .hana31-tabs .hana28-tab>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu .hana31-tab-sub{font-size:min(.66rem,2.8vw);font-weight:700;letter-spacing:0;opacity:.9;line-height:1.1}
+#menu .hana31-tabs .hana28-tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#c8952a,#ffe27a,#c8952a);box-shadow:0 0 6px rgba(255,214,90,.7)}
+body.t3 #menu .hana31-tabs .hana28-tab{min-height:40px;padding:3px 2px}
+body.t4 #menu .hana31-tabs .hana28-tab{min-height:36px;padding:2px}
+body.t4 #menu .hana31-tab-sub{font-size:.6rem}
+#menu .hana31-fav{position:relative;margin-bottom:2px}
+#menu .hana31-fav .hana17-fav-row{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:min(8px,2vw);padding-inline:0}
+#menu .hana31-fav .hana17-fav-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px}
+#menu .hana31-fav .hana17-fav-load:not(:disabled){background:linear-gradient(180deg,#fff3b0 0%,#f2cf62 45%,#c8952a 100%);color:#2a1806;border-color:#fff0a0}
+#menu .hana31-fav .hana17-fav-load{padding-inline:4px}
+#menu .hana31-fav .hana17-fav-load .hana17-fav-load-main{font-size:min(.86rem,3.3vw);letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#menu .hana31-fav .hana17-fav-load-sub{display:block;font-size:min(.68rem,2.8vw);font-weight:700;letter-spacing:0;opacity:.85;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu .hana31-fav .hana17-fav-save{min-height:44px;padding-inline:4px;letter-spacing:0;font-size:min(.84rem,3.3vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .hana31-diff{position:absolute;right:2px;top:-1.35em;margin:0;font-size:min(.72rem,3vw);font-weight:800;color:#ffd75e;letter-spacing:.04em;text-shadow:0 1px 2px #000;pointer-events:none}
+#menu .hana31-diff[hidden]{display:none}
+#menu #hana28P0{padding-top:1.2em}
+body.t4 #menu #hana28P0{padding-top:1em}
+body.t3 #menu .hana31-fav .hana17-fav-load,body.t3 #menu .hana31-fav .hana17-fav-save,body.t4 #menu .hana31-fav .hana17-fav-load,body.t4 #menu .hana31-fav .hana17-fav-save{min-height:36px;padding:2px 6px}
+#menu .hana28-pane #charSet .opt.hana17-title-check:not(.on)>span{opacity:.55;filter:brightness(.62) saturate(.55)}
+#menu .hana28-pane #roundSet>.opts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .hana28-pane #roundSet #endlessOpt{grid-column:3}
+#menu .hana28-pane #roundSet #goalOpt{grid-column:4}
+#menu .hana28-pane #paceSet>.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:min(6px,1.5vw)}
+#menu .hana28-pane #paceSet>legend{letter-spacing:0}
+#menu .hana28-pane #tableThemeSet .opt input:checked+span.chip{border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px #d6ae52,0 0 10px rgba(255,255,255,.55)}
+#menu .hana28-pane #hana31Tilt>.opts,#menu .hana28-pane #hana31Label>.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:min(8px,2vw)}
+#menu .hana31-vols{display:grid;gap:min(10px,1.6vh);padding:min(4px,.8vh) 0}
+#menu .hana31-vol{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.2em;align-items:center;column-gap:8px;cursor:pointer}
+#menu .hana31-vol-name{font-size:min(.86rem,3.5vw);font-weight:700;color:#f0d98c;white-space:nowrap}
+#menu .hana31-vol output{font-size:min(.86rem,3.5vw);font-weight:800;color:#f6e3a6;text-align:right;font-variant-numeric:tabular-nums}
+#menu .hana31-vol input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;--p:100%}
+#menu .hana31-vol input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#e8c25a 0,#e8c25a var(--p),#3a332c var(--p),#3a332c 100%);border:1px solid rgba(214,174,82,.6)}
+#menu .hana31-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6c8,#e6b84c 60%,#a87418);border:2px solid #fff0a0;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+#menu .hana31-vol input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#3a332c;border:1px solid rgba(214,174,82,.6)}
+#menu .hana31-vol input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:#e8c25a}
+#menu .hana31-vol input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#e6b84c;border:2px solid #fff0a0}
+#menu .hana31-vol input[type=range]:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
+#menu .hana31-eco{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;font-family:inherit;color:#f6e3a6;background:linear-gradient(180deg,#2a211b 0%,#120d0a 100%);border:1.5px solid #c9a14a;border-radius:10px;padding:8px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#menu .hana31-eco b{font-size:min(1rem,4.2vw);letter-spacing:.08em}
+#menu .hana31-eco small{font-size:min(.74rem,3vw);opacity:.9}
+#menu .hana31-eco.on{background:linear-gradient(180deg,#fff3b0 0%,#f2cf62 45%,#c8952a 100%);color:#2a1806;border-color:#fff0a0;box-shadow:0 0 12px rgba(246,204,90,.5)}
+#menu .hana31-eco:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
+body.t4 #menu .hana31-eco{padding:4px 6px}
+body.t4 #menu .hana31-vols{gap:4px}
 </style>
 </head>
 <body>
@@ -2367,20 +2416,21 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
-    <div class="hana17-fav-bar hana28-fav" id="hana17Fav">
-      <div class="hana17-fav-row">
-        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">いつもの設定</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
-        <button type="button" class="hana17-fav-save" id="hana17Save">保存</button>
-      </div>
-    </div>
-    <div class="hana28-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
+    <div class="hana28-tabs hana31-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
       <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦設定</button>
-      <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1">絵柄・卓設定</button>
-      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・速度・演出</button>
+      <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
+      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・演出</button>
     </div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
     <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
-    <fieldset id="playSet" class="row"><legend>対戦方法</legend><div class="opts">
+    <div class="hana17-fav-bar hana28-fav hana31-fav" id="hana17Fav">
+      <p class="hana31-diff" id="hana31Diff" hidden>！変更あり</p>
+      <div class="hana17-fav-row">
+        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
+        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
+      </div>
+    </div>
+    <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
     </div></fieldset>
@@ -2428,6 +2478,12 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
     </div></fieldset>
+    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
     </div>
     <div class="hana28-pane" id="hana28P1" role="tabpanel" aria-labelledby="hana28T1" hidden>
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
@@ -2441,32 +2497,24 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
       <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
+    <fieldset id="hana31Tilt" class="row"><legend>視点</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana31tilt" value="flat"><span>通常</span></label>
+      <label class="opt"><input type="radio" name="hana31tilt" value="tilt"><span>斜め3D</span></label>
+    </div></fieldset>
+    <fieldset id="hana31Label" class="row"><legend>札の目印</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana31label" value="on"><span>入</span></label>
+      <label class="opt"><input type="radio" name="hana31label" value="off"><span>切</span></label>
+    </div></fieldset>
     </div>
     <div class="hana28-pane" id="hana28P2" role="tabpanel" aria-labelledby="hana28T2" hidden>
-    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
-      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
-      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
-    </div></fieldset>
-    <fieldset id="hana28Snd" class="row hana28-x"><legend>音</legend><div class="opts">
-      <label class="opt"><input type="radio" name="hana28snd" value="on"><span>あり</span></label>
-      <label class="opt"><input type="radio" name="hana28snd" value="off"><span>なし</span></label>
-    </div></fieldset>
-    <fieldset id="hana28Bgm" class="row hana28-x"><legend>曲</legend><div class="opts">
-      <label class="opt"><input type="radio" name="hana28bgm" value="on"><span>あり</span></label>
-      <label class="opt"><input type="radio" name="hana28bgm" value="off"><span>なし</span></label>
-    </div></fieldset>
-    <fieldset id="hana28Voice" class="row hana28-x"><legend>声</legend><div class="opts">
-      <label class="opt"><input type="radio" name="hana28voice" value="beep"><span>ピポパ</span></label>
-      <label class="opt"><input type="radio" name="hana28voice" value="speak"><span>しゃべる</span></label>
-      <label class="opt"><input type="radio" name="hana28voice" value="off"><span>なし</span></label>
-    </div></fieldset>
-    <fieldset id="hana28Eco" class="row hana28-x"><legend>演出</legend><div class="opts">
-      <label class="opt"><input type="radio" name="hana28eco" value="off"><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="hana28eco" value="on"><span>省エネ</span></label>
-    </div></fieldset>
-    <p class="hana28-note">設定の画面でも同じものを変えられます</p>
+    <div class="hana31-vols" id="hana31Vols">
+      <label class="hana31-vol"><span class="hana31-vol-name">BGM</span><input type="range" id="hana31VolBgm" min="0" max="100" step="5" value="100" aria-label="BGMの音量"><output id="hana31VolBgmOut">100%</output></label>
+      <label class="hana31-vol"><span class="hana31-vol-name">効果音</span><input type="range" id="hana31VolSfx" min="0" max="100" step="5" value="100" aria-label="効果音の音量"><output id="hana31VolSfxOut">100%</output></label>
+      <label class="hana31-vol"><span class="hana31-vol-name">声</span><input type="range" id="hana31VolVoice" min="0" max="100" step="5" value="100" aria-label="声の音量"><output id="hana31VolVoiceOut">100%</output></label>
+    </div>
+    <p class="hana28-note hana31-mute" id="hana31MuteNote" hidden>今は「音 切」です。スライダーを動かすと音が入ります</p>
+    <button type="button" class="hana31-eco" id="hana31Eco" aria-pressed="false"><b>省エネ演出</b><small>アニメーションを簡略化します</small></button>
+    <p class="hana28-note">声の種類（ピポパ・しゃべる）は設定で選べます</p>
     </div>
     </section>
     <div class="hana20-foot" id="hana20Foot">
@@ -2479,7 +2527,7 @@ body.t4 #menu .hana28-fav .hana17-fav-load,body.t4 #menu .hana28-fav .hana17-fav
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-27 ・ 12月21日(月) 23:04 公開</p>
+    <p id="verStamp">版 1218-28 ・ 12月21日(月) 23:48 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2799,6 +2847,16 @@ document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="p
 
 /* ===== 効果音 (Web Audio) ===== */
 let AC=null,muted=false,noiseBuf=null;
+/* 花31：音量（BGM・効果音・声、0〜100）。音ごとの通り道（GainNode）を1本ずつ作って、そこで大きさを変える */
+const hanaVol={bgm:100,sfx:100,voice:100};
+try{for(const k of ["bgm","sfx","voice"]){const v=parseInt(localStorage.getItem("hana-vol-"+k),10);if(v>=0&&v<=100)hanaVol[k]=v;}}catch(e){}
+let hanaBus="sfx";
+function hanaOut(a,bus){
+  try{a.__hv=a.__hv||{};let g=a.__hv[bus];
+    if(!g){g=a.createGain();g.gain.value=(hanaVol[bus]==null?100:hanaVol[bus])/100;g.connect(a.destination);a.__hv[bus]=g;}
+    return g;}catch(e){return a.destination;}
+}
+function hanaVolApply(){try{if(AC&&AC.__hv)for(const k in AC.__hv)AC.__hv[k].gain.setTargetAtTime(hanaVol[k]/100,AC.currentTime,.02);}catch(e){}}
 function audio(){
   if(muted)return null;
   try{
@@ -2807,7 +2865,7 @@ function audio(){
     return AC;
   }catch(e){return null;}
 }
-function env(a,t,peak,dur){const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(a.destination);return g;}
+function env(a,t,peak,dur){const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(hanaOut(a,hanaBus));return g;}
 function tone(freq,at,dur,peak,type="triangle",to){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(a,t,peak,dur));o.start(t);o.stop(t+dur+.05);}
 function noise(at,dur,peak,freq,q=1){const a=audio();if(!a)return;const t=a.currentTime+at,s=a.createBufferSource(),f=a.createBiquadFilter();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=freq;f.Q.value=q;s.connect(f);f.connect(env(a,t,peak,dur));s.start(t);s.stop(t+dur+.05);}
 function koto(f,at=0,peak=.18){tone(f,at,1.1,peak);tone(f*2,at,.5,peak*.35,"sine");tone(f*3.01,at,.2,peak*.2,"sine");noise(at,.02,peak*.5,f*4,3);}
@@ -2994,7 +3052,7 @@ function bgmSync(){
   const want=bgmOn&&!muted&&!document.hidden&&document.body.classList.contains("playing");
   if(!want){bgmStop();return;}
   if(bgmTimer||!audio())return;
-  bgmGain=AC.createGain();bgmGain.gain.value=.17;bgmGain.connect(AC.destination);
+  bgmGain=AC.createGain();bgmGain.gain.value=.17;bgmGain.connect(hanaOut(AC,"bgm"));
   bgmAt=AC.currentTime+.1;bgmTick();bgmTimer=setInterval(bgmTick,150);
 }
 document.addEventListener("visibilitychange",bgmSync);
@@ -3546,7 +3604,7 @@ function hyoshigi(delay=0){
     const t=a.currentTime+delay+d,o=a.createOscillator(),g=a.createGain();
     o.type="triangle";o.frequency.setValueAtTime(2200,t);o.frequency.exponentialRampToValueAtTime(980,t+.045);
     g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.065);
-    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.07);
+    o.connect(g);g.connect(hanaOut(a,"sfx"));o.start(t);o.stop(t+.07);
   });
 }
 function cutin(y,player){
@@ -5513,7 +5571,7 @@ function speakLine(name,text,force=false){
     lastSpeakAt=now;
     speechSynthesis.cancel(); /* 前のセリフの途中でも、新しいセリフに切り替える（声が重ならないように） */
     const u=new SpeechSynthesisUtterance(t),c=SPEAK[name]||{pitch:1,rate:1.05};
-    u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.pitch=c.pitch;u.rate=c.rate;u.volume=1;
+    u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.pitch=c.pitch;u.rate=c.rate;u.volume=Math.max(0,Math.min(1,hanaVol.voice/100));
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -5541,7 +5599,7 @@ function shout(name,key){
   shoutLoad(name,key).then(buf=>{
     if(!buf||muted||voiceMode==="off")return;
     const play=()=>{const a=audio();if(!a)return;try{speechSynthesis.cancel();}catch(e){}
-      bgmDuck(buf.duration*1000+150);const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();
+      bgmDuck(buf.duration*1000+150);const s=a.createBufferSource();s.buffer=buf;s.connect(hanaOut(a,"voice"));s.start();
       shoutPlayUntil=Date.now()+buf.duration*1000+150;shoutHoldUntil=Math.max(shoutHoldUntil,shoutPlayUntil);};
     const wait=shoutPlayUntil-Date.now();
     if(wait>0){clearTimeout(shoutQ);shoutQ=setTimeout(play,wait);shoutHoldUntil=Math.max(shoutHoldUntil,shoutPlayUntil+buf.duration*1000+150);}else play();
@@ -5553,7 +5611,7 @@ function charVoice(name,text,forceSpeak=false){
   if(muted||voiceMode==="off")return;
   if(voiceMode==="speak"){speakLine(name,text,forceSpeak);return;}
   const V=VOICES[name];if(!V||muted)return;const n=Math.max(2,Math.min(6,Math.ceil(text.replace(/[…、。！？!?]/g,"").length/2)));
-  for(let i=0;i<n;i++){const st=V.step[i%V.step.length],f=V.f*Math.pow(2,st/12)*(name==="たくや"?1+Math.random()*.06:1);tone(f,i*(V.d+.025),V.d,.05,V.type,f*(name==="彦アザ"?.96:1.03));}
+  hanaBus="voice";try{for(let i=0;i<n;i++){const st=V.step[i%V.step.length],f=V.f*Math.pow(2,st/12)*(name==="たくや"?1+Math.random()*.06:1);tone(f,i*(V.d+.025),V.d,.05,V.type,f*(name==="彦アザ"?.96:1.03));}}finally{hanaBus="sfx";}
 }
 function quoteHTML(winner,ctx={}){
   const k=winner===1?"win":"lose",t=lineOf(k,ctx),id=++qSeq;
@@ -6686,7 +6744,7 @@ function hana17SaveNow(){
   try{store.set(HANA17_KEY,JSON.stringify(hana17Now()));}catch(e){}
   hana17Paint();
   const s=document.getElementById("hana17Save");
-  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="保存";},1200);}
+  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="今の設定を保存";},1200);}
   try{SFX.select();}catch(e){}
 }
 {const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
@@ -6697,13 +6755,71 @@ hana17Paint();hana17Checks();
 requestAnimationFrame(fitMenu);
 /* ===== 花28：タイトルを3つのタブに（対戦設定／絵柄・卓設定／音・速度・演出）（基準 版1218-25）
    中身の入力はいままでと同じもの（名前・保存・いつもの設定はそのまま）。音・曲・声・演出は設定画面と同じ値を切りかえるだけ。 */
+/* ===== 花31：タブ横1列（対戦設定｜絵柄・卓｜音・演出）、いつもの設定は対戦設定の中、音量スライダー、変更ありマーク（基準 版1218-27）=====
+   タブで切りかえる形はそのまま。音量は入/切のしくみの上にのせるだけ（BGM 0%＝曲 切、声 0%＝声なし）。 */
+const HANA31_TB={tatami:"畳",urushi:"黒漆",sakura:"桜",momiji:"紅葉",ai:"藍"};
+let hana31VoicePrev=voiceMode!=="off"?voiceMode:(["beep","speak"].includes(store.get("hana-voice-prev"))?store.get("hana-voice-prev"):"beep");
+function hana31Diff(){
+  const el=document.getElementById("hana31Diff");if(!el)return;
+  const d=hana17Read();let diff=false;
+  if(d){const n=hana17Now();for(const k of ["play","np","char","cardstyle","pstyle","cpulevel","rounds","endlessopp","goalpts","tabletheme"]){if(d[k]!=null&&n[k]!=null&&String(d[k])!==String(n[k])){diff=true;break;}}}
+  el.hidden=!diff;
+}
+function hana31Sync(){
+  const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
+  set("hana31tilt",tilt3d?"tilt":"flat");
+  set("hana31label",document.body.classList.contains("nolabel")?"off":"on");
+  const lk=document.getElementById("hana31LookNow");
+  if(lk)lk.textContent=(cardStyle==="3d"?"3D版":"元の絵柄")+"・"+(HANA31_TB[tableTheme]||"畳");
+  const vs={Bgm:bgmOn?hanaVol.bgm:0,Sfx:muted?0:hanaVol.sfx,Voice:voiceMode==="off"?0:hanaVol.voice};
+  for(const k in vs){const r=document.getElementById("hana31Vol"+k),o=document.getElementById("hana31Vol"+k+"Out");
+    if(r&&document.activeElement!==r)r.value=vs[k];if(r)r.style.setProperty("--p",(r.value)+"%");if(o)o.textContent=(r?r.value:vs[k])+"%";}
+  const mn=document.getElementById("hana31MuteNote");if(mn)mn.hidden=!muted;
+  const ec=document.getElementById("hana31Eco");if(ec){ec.classList.toggle("on",!!ecoMode);ec.setAttribute("aria-pressed",String(!!ecoMode));}
+  hana31Diff();
+}
+function hana31SetVol(k,v){
+  v=Math.max(0,Math.min(100,Math.round(+v||0)));
+  if(k==="sfx"){
+    hanaVol.sfx=v;try{store.set("hana-vol-sfx",String(v));}catch(e){}
+    if(v>0&&muted)$("#muteBtn").click();
+  }else if(k==="bgm"){
+    if(v>0){hanaVol.bgm=v;try{store.set("hana-vol-bgm",String(v));}catch(e){}}
+    if((v>0)!==bgmOn)$("#bgmBtn").click();
+    if(v>0&&muted)$("#muteBtn").click();
+  }else if(k==="voice"){
+    if(v>0){hanaVol.voice=v;try{store.set("hana-vol-voice",String(v));}catch(e){}}
+    if(v===0&&voiceMode!=="off"){hana31VoicePrev=voiceMode;try{store.set("hana-voice-prev",voiceMode);}catch(e){}setVoiceMode("off");}
+    else if(v>0&&voiceMode==="off")setVoiceMode(hana31VoicePrev||"beep");
+    if(v>0&&muted)$("#muteBtn").click();
+  }
+  hanaVolApply();
+}
+function hana31Init(){
+  for(const [id,k] of [["hana31VolBgm","bgm"],["hana31VolSfx","sfx"],["hana31VolVoice","voice"]]){
+    const r=document.getElementById(id);if(!r)continue;
+    r.addEventListener("input",()=>{const o=document.getElementById(id+"Out");if(o)o.textContent=r.value+"%";r.style.setProperty("--p",r.value+"%");});
+    r.addEventListener("change",()=>{hana31SetVol(k,r.value);
+      if(k==="sfx"){try{SFX.select();}catch(e){}}
+      else if(k==="voice"&&+r.value>0){try{charVoice("なごみ","こんな声だぜ",true);}catch(e){}}
+      hana31Sync();});
+  }
+  const ec=document.getElementById("hana31Eco");
+  if(ec)ec.addEventListener("click",()=>{setEco(!ecoMode);try{SFX.select();}catch(e){}hana31Sync();});
+  document.querySelectorAll("#menu input[name=hana31tilt]").forEach(r=>r.addEventListener("change",()=>{
+    const want=r.value==="tilt";if(tilt3d!==want)$("#tiltBtn").click();hana31Sync();}));
+  document.querySelectorAll("#menu input[name=hana31label]").forEach(r=>r.addEventListener("change",()=>{
+    const want=r.value==="off";if(document.body.classList.contains("nolabel")!==want)$("#labelBtn").click();try{SFX.select();}catch(e){}hana31Sync();}));
+  const mn=document.getElementById("menu");
+  if(mn){mn.addEventListener("change",()=>setTimeout(hana31Sync,0));}
+  {const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
+   if(lb)lb.addEventListener("click",()=>setTimeout(hana31Sync,0));if(sb)sb.addEventListener("click",()=>setTimeout(hana31Sync,0));}
+  hana31Sync();
+}
 let hana28Cur=0;
 function hana28Sync(){
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
-  set("hana28snd",muted?"off":"on");
-  set("hana28bgm",bgmOn?"on":"off");
-  set("hana28voice",voiceMode);
-  set("hana28eco",ecoMode?"on":"off");
+  try{hana31Sync();}catch(e){}
 }
 function hana28Tab(i,focus){
   const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
@@ -6727,15 +6843,7 @@ function hana28Tab(i,focus){
       if(t>=0){e.preventDefault();hana28Tab(t,true);}
     });
   });
-  document.querySelectorAll("#menu input[name=hana28snd]").forEach(r=>r.addEventListener("change",()=>{
-    const off=r.value==="off";if(muted!==off)$("#muteBtn").click();hana28Sync();}));
-  document.querySelectorAll("#menu input[name=hana28bgm]").forEach(r=>r.addEventListener("change",()=>{
-    const on=r.value==="on";if(bgmOn!==on){$("#bgmBtn").click();try{SFX.select();}catch(e){}}hana28Sync();}));
-  document.querySelectorAll("#menu input[name=hana28voice]").forEach(r=>r.addEventListener("change",()=>{
-    if(!VOICE_LABEL[r.value])return;setVoiceMode(r.value);try{SFX.select();}catch(e){}
-    if(r.value==="speak")speakLine("なごみ","しゃべる声にしたぜ",true);hana28Sync();}));
-  document.querySelectorAll("#menu input[name=hana28eco]").forEach(r=>r.addEventListener("change",()=>{
-    setEco(r.value==="on");try{SFX.select();}catch(e){}hana28Sync();}));
+  hana31Init();
   /* 上の「音」「曲」ボタンや設定画面で変えた時も合わせる */
   document.addEventListener("click",()=>setTimeout(hana28Sync,40),true);
   hana28Tab(0);
