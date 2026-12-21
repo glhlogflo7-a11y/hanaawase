@@ -2395,6 +2395,31 @@ body.deck-black #deck #deckBack .card{box-shadow:0 0 0 1px rgba(255,228,150,.95)
 body.deck-black #deck #deckBack[data-n="mid"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(0,0,0,.6),0 2px 0 1px #0b0807,0 3px 0 1px #d6ad4c,0 5px 0 1px #050403,0 8px 10px 1px rgba(0,0,0,.55)}
 body.deck-black #deck #deckBack[data-n="few"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(0,0,0,.6),0 2px 0 1px #050403,0 5px 8px 1px rgba(0,0,0,.5)}
 body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='27' fill='none' stroke='%23d6ad4c' stroke-width='2.4'/%3E%3Ccircle cx='30' cy='30' r='22' fill='none' stroke='%23d6ad4c' stroke-width='.9'/%3E%3Cg fill='%23e6c46a' stroke='%23a47a24' stroke-width='.8'%3E%3Cpath id='p' d='M30,30 C23,23 24,12 30,9 C36,12 37,23 30,30 Z'/%3E%3Cuse href='%23p' transform='rotate(72 30 30)'/%3E%3Cuse href='%23p' transform='rotate(144 30 30)'/%3E%3Cuse href='%23p' transform='rotate(216 30 30)'/%3E%3Cuse href='%23p' transform='rotate(288 30 30)'/%3E%3C/g%3E%3Ccircle cx='30' cy='30' r='3.2' fill='%2314100d'/%3E%3C/svg%3E") center/54% auto no-repeat}
+/* ===== 花33：タイトルの「絵柄・卓設定」を、オーナーの絵（Gemini の完成予定図）の形に（オーナーの選択 あ②）
+   上に「いつもの設定」「保存」、タブは「対戦設定」を1段、「絵柄・卓設定」「音・速度・演出」を下の段に。絵柄・卓・山札は絵のタイルに。タブの切り替え式・札の大きさ・遊び方は変えない。 */
+#menu .hana31-fav{margin:0 auto 4px;max-width:min(96vw,440px)}
+#menu .hana31-fav .hana17-fav-load-sub{display:none}
+#menu .hana31-fav .hana17-fav-load,#menu .hana31-fav .hana17-fav-save{min-height:38px}
+#menu .hana31-fav .hana17-fav-row{gap:min(8px,2vw)}
+#menu .hana31-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu .hana31-tabs .hana28-tab:first-child{grid-column:1/-1}
+#menu .hana31-tabs .hana31-tab-sub{display:none}
+#menu .hana31-tabs .hana28-tab{min-height:40px}
+.hana33-th{display:block;width:60px;aspect-ratio:100/160;margin:0 auto 3px;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.6);font-style:normal}
+.hana33-th svg{display:block;width:100%;height:100%}
+#styleSet .opt span,#hana32Deck .opt span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px 5px}
+#styleSet .opt span b,#hana32Deck .opt span b{font-weight:700;font-size:.82rem;letter-spacing:.02em}
+#styleSet .opts,#hana32Deck .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:min(10px,2.6vw)}
+#styleSet .opt input:checked+span,#hana32Deck .opt input:checked+span{box-shadow:0 0 0 2px #e6bb55,0 0 12px rgba(255,214,90,.55)}
+.hana33-dk{display:block;width:40px;height:64px;margin:0 auto 3px;border-radius:5px;position:relative;font-style:normal;box-shadow:0 0 0 1px #e8cd7c,0 0 0 2px rgba(0,0,0,.55),0 3px 0 1px #5c120c,0 4px 0 1px #d6ad4c,0 7px 7px rgba(0,0,0,.6)}
+.hana33-dk-red{background:linear-gradient(160deg,#b52a1f,#8e1d14)}
+.hana33-dk-black{background:linear-gradient(160deg,#241c17,#0d0a08);box-shadow:0 0 0 1px #e8cd7c,0 0 0 2px rgba(0,0,0,.55),0 3px 0 1px #0b0807,0 4px 0 1px #d6ad4c,0 7px 7px rgba(0,0,0,.6)}
+.hana33-dk-black::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #d6ad4c;background:radial-gradient(circle,#e6c46a 0 3px,transparent 4px 7px,rgba(230,196,106,.55) 8px 10px,transparent 11px)}
+#tableThemeSet .opts{gap:min(9px,2.2vw)}
+#tableThemeSet .opt span.chip,#menu .hana28-pane #tableThemeSet .opt span.chip{width:min(54px,13vw);height:42px;border-radius:9px}
+#themeName{align-self:center}
+@media (max-height:740px){.hana33-th{width:44px}.hana33-dk{width:30px;height:48px}#styleSet .opt span b,#hana32Deck .opt span b{font-size:.74rem}#tableThemeSet .opt span.chip,#menu .hana28-pane #tableThemeSet .opt span.chip{height:34px}}
+body.t3 .hana33-th,body.t4 .hana33-th{width:40px}
 </style>
 </head>
 <body>
@@ -2422,20 +2447,20 @@ body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
-    <div class="hana28-tabs hana31-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
-      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦設定</button>
-      <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
-      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・演出</button>
-    </div>
-    <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
-    <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
     <div class="hana17-fav-bar hana28-fav hana31-fav" id="hana17Fav">
       <p class="hana31-diff" id="hana31Diff" hidden>！変更あり</p>
       <div class="hana17-fav-row">
-        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">★ いつもの設定を呼び出す</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
-        <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
+        <button type="button" class="hana17-fav-load" id="hana17Load" disabled><span class="hana17-fav-load-main">いつもの設定</span><span class="hana17-fav-load-sub" id="hana17Sub">未保存（右のボタンで登録）</span></button>
+        <button type="button" class="hana17-fav-save" id="hana17Save">保存</button>
       </div>
     </div>
+    <div class="hana28-tabs hana31-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
+      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦設定</button>
+      <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓設定</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
+      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・速度・演出</button>
+    </div>
+    <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
+    <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
@@ -2493,8 +2518,8 @@ body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back
     </div>
     <div class="hana28-pane" id="hana28P1" role="tabpanel" aria-labelledby="hana28T1" hidden>
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
-      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span><i class="hana33-th hana33-cl"></i><b>元の絵柄</b></span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span><i class="hana33-th hana33-3d"></i><b>3D版</b></span></label>
     </div></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
@@ -2512,8 +2537,8 @@ body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back
       <label class="opt"><input type="radio" name="hana31label" value="off"><span>切</span></label>
     </div></fieldset>
     <fieldset id="hana32Deck" class="row"><legend>山札</legend><div class="opts">
-      <label class="opt"><input type="radio" name="hana32deck" value="red"><span>朱赤×金縁</span></label>
-      <label class="opt"><input type="radio" name="hana32deck" value="black"><span>黒漆×金紋</span></label>
+      <label class="opt"><input type="radio" name="hana32deck" value="red"><span><i class="hana33-dk hana33-dk-red"></i><b>朱赤×金縁</b></span></label>
+      <label class="opt"><input type="radio" name="hana32deck" value="black"><span><i class="hana33-dk hana33-dk-black"></i><b>黒漆×金紋</b></span></label>
     </div></fieldset>
     </div>
     <div class="hana28-pane" id="hana28P2" role="tabpanel" aria-labelledby="hana28T2" hidden>
@@ -2537,7 +2562,7 @@ body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-29 ・ 12月22日(火) 07:17 公開</p>
+    <p id="verStamp">版 1218-30 ・ 12月22日(火) 07:55 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6754,7 +6779,7 @@ function hana17SaveNow(){
   try{store.set(HANA17_KEY,JSON.stringify(hana17Now()));}catch(e){}
   hana17Paint();
   const s=document.getElementById("hana17Save");
-  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="今の設定を保存";},1200);}
+  if(s){s.classList.add("saved");s.textContent="✓ 保存しました";clearTimeout(hana17Timer);hana17Timer=setTimeout(()=>{s.classList.remove("saved");s.textContent="保存";},1200);}
   try{SFX.select();}catch(e){}
 }
 {const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
@@ -6774,6 +6799,13 @@ function hana31Diff(){
   const d=hana17Read();let diff=false;
   if(d){const n=hana17Now();for(const k of ["play","np","char","cardstyle","pstyle","cpulevel","rounds","endlessopp","goalpts","tabletheme"]){if(d[k]!=null&&n[k]!=null&&String(d[k])!==String(n[k])){diff=true;break;}}}
   el.hidden=!diff;
+}
+function hana33Thumbs(){
+  const c=CARDS.find(x=>x.key==="warbler");if(!c)return;
+  const keep=cardStyle;let cl="",d3="";
+  try{cardStyle="classic";cl=svgFor(c);cardStyle="3d";d3=svgFor(c);}finally{cardStyle=keep;}
+  document.querySelectorAll(".hana33-cl").forEach(e=>{e.innerHTML=cl;});
+  document.querySelectorAll(".hana33-3d").forEach(e=>{e.innerHTML=d3;});
 }
 function hana31Sync(){
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
@@ -6833,6 +6865,7 @@ let hana28Cur=0;
 function hana28Sync(){
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
   try{hana31Sync();}catch(e){}
+try{hana33Thumbs();}catch(e){}
 }
 function hana28Tab(i,focus){
   const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
