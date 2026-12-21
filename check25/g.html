@@ -2277,6 +2277,7 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
 #menu .hana17-fav-save{font-size:min(.84rem,3.5vw);white-space:nowrap}
 /* 設定の画面：いちばん上の「設定」の字が上で切れないように */
 .overlay .sheet.setp>h2{margin:0;padding-top:2px;line-height:1.3}
+.overlay .sheet.setp,#menu .hana25-sheet{overflow-anchor:none}
 </style>
 </head>
 <body>
@@ -6221,6 +6222,8 @@ function openSettings(){
     </details>
     <div class="row"><button class="btn primary btn-back-table" id="spClose">${playing?"卓に戻る":"閉じる"}</button></div></div>`;
   document.body.append(o);
+  /* 花25: 開いた時は板をいちばん上（「設定」の字）から見せる */
+  {const sh=o.querySelector(".sheet");const top=()=>{if(sh)sh.scrollTop=0;};top();requestAnimationFrame(top);setTimeout(top,120);}
   /* 花15: スイッチ・まとめ表示・おすすめ。どこを押しても全部を新しい状態に合わせる */
   const spSyncs=[];
   const spRefresh=()=>{spSyncs.forEach(f=>f());};
