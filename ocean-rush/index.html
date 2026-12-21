@@ -382,7 +382,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '1220-02';
+const VERSION = '1220-03';
 const showErr = (m) => { try { window.__showErr(m); } catch (e) {} };
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -747,7 +747,7 @@ function resize() {
 /* ============================================================
    道（擬似3D：区切り＝セグメントを並べて遠近で描く）
    ============================================================ */
-const SEG = 200, ROADW = 2000, LANES = 3, CAMH = 1000, DRAW = 150, CENTRI = 0.3;
+const SEG = 200, ROADW = 2000, LANES = 3, CAMH = 1000, DRAW = 150, CENTRI = 0.15; // カーブで外へ流れる強さ（1220-02の半分）
 const camDepth = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYERZ = CAMH * camDepth;
 const GOAL_M = 3000, GOAL_U = GOAL_M * 100;
@@ -1769,7 +1769,9 @@ function updateRace(dt) {
   P.lean += (steer - P.lean) * Math.min(1, dt * 9);
   const dxs = dt * 2.4 * Math.min(1, pct + 0.2) * B.handle;
   P.x += dxs * steer;
-  P.x -= dt * 2 * pct * pct * segP.curve * CENTRI;
+  // カーブで外へ流れる力。NITRO中でも、ハンドルいっぱいの6割より強くならないようにする
+  const drift = dt * 2 * pct * pct * segP.curve * CENTRI;
+  P.x -= clamp(drift, -dxs * 0.6, dxs * 0.6);
   // 速さ
   let cap = maxU;
   if (P.nitroT > 0) { P.nitroT -= dt; cap *= 1.3; }
