@@ -2254,6 +2254,11 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
 #menu .hana25-sheet fieldset.row .opt[hidden]{display:none!important}
 #menu .hana25-sheet #paceSet .opt,#menu .hana25-sheet #goalOptSet .opt{flex-basis:calc(25% - 8px)}
 #menu .hana25-sheet #cpuSet .opt,#menu .hana25-sheet #endlessOptSet .opt{flex-basis:calc(50% - 8px)}
+#menu .hana25-sheet #roundSet>.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-wrap:wrap}
+#menu .hana25-sheet #roundSet>.opts:has(#goalOpt[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .hana25-sheet #roundSet .opt{flex:none}
+/* 設定ボタンも相手・ルールと同じ幅に */
+#menu #setBtn2{width:100%;max-width:min(96vw,440px)}
 #menu .hana25-sheet fieldset.row .opt span{display:flex!important;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:40px;padding:8px 4px!important;border-radius:8px;border:1px solid rgba(230,190,92,.4);background:rgba(28,22,19,.88);color:#f3ead6;font-size:min(.9rem,3.6vw)!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:none}
 #menu .hana25-sheet fieldset.row .opt input:checked+span{background:linear-gradient(180deg,#f5d882 0%,#d6a844 100%);color:#14100e;border-color:#fff3c4;font-weight:800;box-shadow:0 0 10px rgba(230,190,92,.45)}
 #menu .hana25-sheet #charSet:not([hidden]){max-width:none;padding:0 2px}
@@ -6679,7 +6684,7 @@ function hana25Open(id,btn){
   hana25Paint();try{hana17Checks();}catch(e){}
   p.hidden=false;document.body.classList.add("hana25-open");
   const sh=p.querySelector(".hana25-sheet");if(sh)sh.scrollTop=0;
-  requestAnimationFrame(()=>{try{fitNames();}catch(e){}if(sh)sh.scrollTop=0;const c=p.querySelector(".hana25-close");if(c)try{c.focus({preventScroll:true});}catch(e){}});
+  requestAnimationFrame(()=>{try{fitNames();}catch(e){}if(sh)sh.scrollTop=0;});
   try{SFX.select();}catch(e){}
 }
 function hana25Close(){
@@ -6687,7 +6692,7 @@ function hana25Close(){
   document.querySelectorAll("#menu .hana25-pop").forEach(p=>{if(!p.hidden)was=true;p.hidden=true;});
   document.body.classList.remove("hana25-open");
   hana25Paint();
-  if(was){try{hana17Paint();}catch(e){}requestAnimationFrame(fitMenu);if(hana25Back)try{hana25Back.focus({preventScroll:true});}catch(e){}}
+  if(was){try{hana17Paint();}catch(e){}requestAnimationFrame(fitMenu);}
 }
 {
   const ob=document.getElementById("hana25OppBtn"),rb=document.getElementById("hana25RuleBtn");
