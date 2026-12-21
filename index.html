@@ -2389,6 +2389,12 @@ body.t3 #menu .hana31-fav .hana17-fav-load,body.t3 #menu .hana31-fav .hana17-fav
 #menu .hana31-eco:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
 body.t4 #menu .hana31-eco{padding:4px 6px}
 body.t4 #menu .hana31-vols{gap:4px}
+/* ===== 花32：山札の見た目を選べる（設定の「山札」＝朱赤×金縁／黒漆×金紋）。変えるのは山札とめくる札の裏の色・縁・紋だけ。山札の大きさ・場所、手札の裏、遊び方はそのまま。 */
+body.deck-black #deck #deckBack,body.deck-black #reveal .face.back{--bk1:#14100d;--bk2:#d6ad4c}
+body.deck-black #deck #deckBack .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(0,0,0,.6),0 2px 0 1px #0b0807,0 3px 0 1px #d6ad4c,0 5px 0 1px #0b0807,0 6px 0 1px #b48a35,0 8px 0 1px #050403,0 11px 12px 1px rgba(0,0,0,.6)}
+body.deck-black #deck #deckBack[data-n="mid"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(0,0,0,.6),0 2px 0 1px #0b0807,0 3px 0 1px #d6ad4c,0 5px 0 1px #050403,0 8px 10px 1px rgba(0,0,0,.55)}
+body.deck-black #deck #deckBack[data-n="few"] .card{box-shadow:0 0 0 1px rgba(255,228,150,.95),0 0 0 2px rgba(0,0,0,.6),0 2px 0 1px #050403,0 5px 8px 1px rgba(0,0,0,.5)}
+body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='27' fill='none' stroke='%23d6ad4c' stroke-width='2.4'/%3E%3Ccircle cx='30' cy='30' r='22' fill='none' stroke='%23d6ad4c' stroke-width='.9'/%3E%3Cg fill='%23e6c46a' stroke='%23a47a24' stroke-width='.8'%3E%3Cpath id='p' d='M30,30 C23,23 24,12 30,9 C36,12 37,23 30,30 Z'/%3E%3Cuse href='%23p' transform='rotate(72 30 30)'/%3E%3Cuse href='%23p' transform='rotate(144 30 30)'/%3E%3Cuse href='%23p' transform='rotate(216 30 30)'/%3E%3Cuse href='%23p' transform='rotate(288 30 30)'/%3E%3C/g%3E%3Ccircle cx='30' cy='30' r='3.2' fill='%2314100d'/%3E%3C/svg%3E") center/54% auto no-repeat}
 </style>
 </head>
 <body>
@@ -2504,6 +2510,10 @@ body.t4 #menu .hana31-vols{gap:4px}
     <fieldset id="hana31Label" class="row"><legend>札の目印</legend><div class="opts">
       <label class="opt"><input type="radio" name="hana31label" value="on"><span>入</span></label>
       <label class="opt"><input type="radio" name="hana31label" value="off"><span>切</span></label>
+    </div></fieldset>
+    <fieldset id="hana32Deck" class="row"><legend>山札</legend><div class="opts">
+      <label class="opt"><input type="radio" name="hana32deck" value="red"><span>朱赤×金縁</span></label>
+      <label class="opt"><input type="radio" name="hana32deck" value="black"><span>黒漆×金紋</span></label>
     </div></fieldset>
     </div>
     <div class="hana28-pane" id="hana28P2" role="tabpanel" aria-labelledby="hana28T2" hidden>
@@ -6257,7 +6267,7 @@ $("#closePiles").onclick=()=>$("#piles").classList.remove("open");
 function toggles(){toggles0();[["mMute","muteBtn"],["mBgm","bgmBtn"],["mLabel","labelBtn"]].forEach(([m,h])=>{const el=$("#"+m);if(el)el.textContent=$("#"+h).textContent;});}
 function toggles0(){$("#bgmBtn").textContent=bgmOn?"曲 入":"曲 切";$("#muteBtn").textContent=muted?"音 切":"音 入";$("#labelBtn").textContent=document.body.classList.contains("nolabel")?"目印 切":"目印 入";}
 muted=store.get("hana-mute")==="1";bgmOn=store.get("hana-bgm")!=="0";
-$("#bgmBtn").onclick=()=>{bgmOn=!bgmOn;store.set("hana-bgm",bgmOn?"1":"0");toggles();bgmSync();};if(store.get("hana-nolabel")==="1")document.body.classList.add("nolabel");
+$("#bgmBtn").onclick=()=>{bgmOn=!bgmOn;store.set("hana-bgm",bgmOn?"1":"0");toggles();bgmSync();};if(store.get("hana-nolabel")==="1")document.body.classList.add("nolabel");if(store.get("hana-deck")==="black")document.body.classList.add("deck-black");
 $("#muteBtn").onclick=()=>{muted=!muted;store.set("hana-mute",muted?"1":"0");toggles();bgmSync();SFX.select();};
 $("#labelBtn").onclick=()=>{const off=document.body.classList.toggle("nolabel");store.set("hana-nolabel",off?"1":"0");toggles();};
 document.querySelectorAll(".fc").forEach(e=>{e.outerHTML=faceSVG(e.dataset.n)});
@@ -6769,6 +6779,7 @@ function hana31Sync(){
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
   set("hana31tilt",tilt3d?"tilt":"flat");
   set("hana31label",document.body.classList.contains("nolabel")?"off":"on");
+  set("hana32deck",document.body.classList.contains("deck-black")?"black":"red");
   const lk=document.getElementById("hana31LookNow");
   if(lk)lk.textContent=(cardStyle==="3d"?"3D版":"元の絵柄")+"・"+(HANA31_TB[tableTheme]||"畳");
   const vs={Bgm:bgmOn?hanaVol.bgm:0,Sfx:muted?0:hanaVol.sfx,Voice:voiceMode==="off"?0:hanaVol.voice};
@@ -6810,6 +6821,8 @@ function hana31Init(){
     const want=r.value==="tilt";if(tilt3d!==want)$("#tiltBtn").click();hana31Sync();}));
   document.querySelectorAll("#menu input[name=hana31label]").forEach(r=>r.addEventListener("change",()=>{
     const want=r.value==="off";if(document.body.classList.contains("nolabel")!==want)$("#labelBtn").click();try{SFX.select();}catch(e){}hana31Sync();}));
+  document.querySelectorAll("#menu input[name=hana32deck]").forEach(r=>r.addEventListener("change",()=>{
+    document.body.classList.toggle("deck-black",r.value==="black");store.set("hana-deck",r.value);try{SFX.select();}catch(e){}hana31Sync();}));
   const mn=document.getElementById("menu");
   if(mn){mn.addEventListener("change",()=>setTimeout(hana31Sync,0));}
   {const lb=document.getElementById("hana17Load"),sb=document.getElementById("hana17Save");
