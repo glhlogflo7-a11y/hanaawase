@@ -2278,6 +2278,12 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
 /* 設定の画面：いちばん上の「設定」の字が上で切れないように */
 .overlay .sheet.setp>h2{margin:0;padding-top:2px;line-height:1.3}
 .overlay .sheet.setp,#menu .hana25-sheet{overflow-anchor:none}
+/* 花26：タイトルは1218-08と同じ1画面の並び（いつもの設定と保存だけ一番上に足す） */
+#menu .hana26-one{gap:inherit}
+#menu .hana26-one #pstyleSet>legend{align-self:start;padding-top:min(7px,1.6vw)}
+#menu .hana26-one fieldset.row{grid-template-columns:3.3em minmax(0,1fr)}
+body.t3 #menu .hana26-one .hana16-opp-body,body.t4 #menu .hana26-one .hana16-opp-body{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .hana26-one .hana25-note{margin:0 auto;max-width:min(96vw,440px);font-size:min(.78rem,3.2vw);line-height:1.4;color:#f3ead6;opacity:.9}
 </style>
 </head>
 <body>
@@ -2305,8 +2311,7 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
-    <section class="hana23-sec" id="hana23Quick" aria-label="すぐ遊ぶ">
-    <p class="hana20-net-note" id="hana20NetNote" hidden>🌐 オンライン対戦を選択中（下の「遊び方」で変更）</p>
+    <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
     <div class="hana17-fav-bar" id="hana17Fav">
       <div class="hana17-fav-title">★ いつもの設定</div>
       <div class="hana17-fav-row">
@@ -2314,11 +2319,70 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
         <button type="button" class="hana17-fav-save" id="hana17Save">今の設定を保存</button>
       </div>
     </div>
-    <button type="button" class="hana25-open" id="hana25OppBtn" aria-haspopup="dialog"><span class="hana25-open-t">相手<i aria-hidden="true">›</i></span><span class="hana25-open-now" id="hana25OppNow"></span></button>
-    <button type="button" class="hana25-open" id="hana25RuleBtn" aria-haspopup="dialog"><span class="hana25-open-t">ルール<i aria-hidden="true">›</i></span><span class="hana25-open-now" id="hana25RuleNow"></span></button>
     <fieldset id="playSet" class="row"><legend>遊び方</legend><div class="opts">
       <label class="opt"><input type="radio" name="play" value="cpu" checked><span>CPU対戦</span></label>
       <label class="opt"><input type="radio" name="play" value="net"><span>オンライン対戦</span></label>
+    </div></fieldset>
+    <fieldset id="npSet" class="row"><legend>人数</legend><div class="opts">
+      <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
+      <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
+      <label class="opt"><input type="radio" name="np" value="4"><span>4人</span></label>
+    </div></fieldset>
+    <p id="mpNote" class="mp-note" hidden>対戦相手は毎回ランダムに決まります</p>
+    <fieldset id="charSet"><legend>対戦相手</legend>
+      <label class="opt"><input type="radio" name="char" value="なごみ" checked><span><i class="fc" data-n="なごみ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="なごみ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">なごみ</text></svg><small>光札好き</small><em class="stars" aria-label="強さ星1">★☆☆☆☆</em></span></label>
+      <label class="opt"><input type="radio" name="char" value="たくや"><span><i class="fc" data-n="たくや"></i><svg class="nm" viewBox="0 0 60 18" aria-label="たくや" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">たくや</text></svg><small>おおざっぱ</small><em class="stars" aria-label="強さ星2">★★☆☆☆</em></span></label>
+      <label class="opt"><input type="radio" name="char" value="あつし"><span><i class="fc" data-n="あつし"></i><svg class="nm" viewBox="0 0 60 18" aria-label="あつし" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">あつし</text></svg><small>堅実</small><em class="stars" aria-label="強さ星3">★★★☆☆</em></span></label>
+      <label class="opt"><input type="radio" name="char" value="ようへい"><span><i class="fc" data-n="ようへい"></i><svg class="nm" viewBox="0 0 60 18" aria-label="ようへい" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="56" lengthAdjust="spacingAndGlyphs" fill="currentColor">ようへい</text></svg><small>攻め</small><em class="stars" aria-label="強さ星4">★★★★☆</em></span></label>
+      <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
+    </fieldset>
+    <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
+    <p class="hana25-note" id="hana25LadNote" hidden>勝ち抜き（順番に強くなる）では、相手はなごみから順番に出てきます</p>
+    <p class="hana25-note" id="hana25PvpNote" hidden>2人で対戦（同じ端末で交代）を選んでいます。設定の「遊び方・確率」で変えられます</p>
+    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
+    </div></fieldset>
+    <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
+    </div></fieldset>
+    <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
+    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
+      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
+      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
+    </div></fieldset>
+    <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
+      <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
+      <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
+      <label class="opt"><input type="radio" name="rounds" value="9"><span>9回</span></label>
+      <label class="opt"><input type="radio" name="rounds" value="12"><span>12回</span></label>
+      <label class="opt" id="endlessOpt"><input type="radio" name="rounds" value="0"><span>勝ち抜き</span></label>
+      <label class="opt" id="goalOpt"><input type="radio" name="rounds" value="goal"><span>先取</span></label>
+    </div></fieldset>
+    <fieldset id="endlessOptSet" class="row" hidden><legend>相手</legend><div class="opts">
+      <label class="opt"><input type="radio" name="endlessopp" value="ladder" checked><span>順番に強くなる</span></label>
+      <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
+    </div></fieldset>
+    <fieldset id="goalOptSet" class="row" hidden><legend>目標</legend><div class="opts">
+      <label class="opt" id="goal100"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
+      <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
+    </div></fieldset>
+    <fieldset id="paceSet" class="row"><legend>速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
+    <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
+      <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span class="chip chip-urushi" title="黒漆×金" aria-label="黒漆×金"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="sakura"><span class="chip chip-sakura" title="桜の縁側" aria-label="桜の縁側"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
+      <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
     </div></fieldset>
     </section>
     <section class="hana23-sec" id="hana23Other" aria-label="その他">
@@ -2327,7 +2391,7 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">⚙ 設定（効果音・アシスト・省エネなど）</button></div>
-    <p id="verStamp">版 1218-22 ・ 12月21日(月) 20:35 公開</p>
+    <p id="verStamp">版 1218-23 ・ 12月21日(月) 21:25 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2359,85 +2423,11 @@ body.t3 #menu .hana25-open,body.t4 #menu .hana25-open{padding:5px 12px 6px}
       <p>対局は番の始まりごとにこの端末に自動保存されるため、閉じても「続きから遊ぶ」で再開できます。</p>
     </details>
     </section>
-    <div class="hana25-pop" id="hana25PopOpp" hidden role="dialog" aria-modal="true" aria-labelledby="hana25HOpp"><div class="sheet setp hana25-sheet">
-    <h2 id="hana25HOpp">相手</h2>
-    <div class="setp-summary" id="hana25SumOpp" aria-live="polite"></div>
-    <fieldset id="npSet" class="row"><legend>人数</legend><div class="opts">
-      <label class="opt"><input type="radio" name="np" value="2" checked><span>2人</span></label>
-      <label class="opt"><input type="radio" name="np" value="3"><span>3人</span></label>
-      <label class="opt"><input type="radio" name="np" value="4"><span>4人</span></label>
-    </div></fieldset>
-    <p id="mpNote" class="mp-note" hidden>対戦相手は毎回ランダムに決まります</p>
-    <fieldset id="charSet"><legend>対戦相手</legend>
-      <label class="opt"><input type="radio" name="char" value="なごみ" checked><span><i class="fc" data-n="なごみ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="なごみ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">なごみ</text></svg><small>光札好き</small><em class="stars" aria-label="強さ星1">★☆☆☆☆</em></span></label>
-      <label class="opt"><input type="radio" name="char" value="たくや"><span><i class="fc" data-n="たくや"></i><svg class="nm" viewBox="0 0 60 18" aria-label="たくや" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">たくや</text></svg><small>おおざっぱ</small><em class="stars" aria-label="強さ星2">★★☆☆☆</em></span></label>
-      <label class="opt"><input type="radio" name="char" value="あつし"><span><i class="fc" data-n="あつし"></i><svg class="nm" viewBox="0 0 60 18" aria-label="あつし" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">あつし</text></svg><small>堅実</small><em class="stars" aria-label="強さ星3">★★★☆☆</em></span></label>
-      <label class="opt"><input type="radio" name="char" value="ようへい"><span><i class="fc" data-n="ようへい"></i><svg class="nm" viewBox="0 0 60 18" aria-label="ようへい" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="56" lengthAdjust="spacingAndGlyphs" fill="currentColor">ようへい</text></svg><small>攻め</small><em class="stars" aria-label="強さ星4">★★★★☆</em></span></label>
-      <label class="opt"><input type="radio" name="char" value="彦アザ"><span><i class="fc" data-n="彦アザ"></i><svg class="nm" viewBox="0 0 60 18" aria-label="彦アザ" role="img"><text x="30" y="14" text-anchor="middle" font-size="14" textLength="42" lengthAdjust="spacingAndGlyphs" fill="currentColor">彦アザ</text></svg><small>達人</small><em class="stars" aria-label="強さ星5">★★★★★</em></span></label>
-    </fieldset>
-    <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
-    <p class="hana25-note" id="hana25LadNote" hidden>勝ち抜き（順番に強くなる）では、相手はなごみから順番に出てきます</p>
-    <p class="hana25-note" id="hana25PvpNote" hidden>2人で対戦（同じ端末で交代）を選んでいます。設定の「遊び方・確率」で変えられます</p>
-    <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
-      <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
-    </div></fieldset>
-    <div class="row"><button type="button" class="btn primary btn-back-table hana25-close">閉じる</button></div>
-    </div></div>
-    <div class="hana25-pop" id="hana25PopRule" hidden role="dialog" aria-modal="true" aria-labelledby="hana25HRule"><div class="sheet setp hana25-sheet">
-    <h2 id="hana25HRule">ルール</h2>
-    <div class="setp-summary" id="hana25SumRule" aria-live="polite"></div>
-    <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
-      <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
-      <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
-    </div></fieldset>
-    <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
-    <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
-      <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
-      <label class="opt"><input type="radio" name="rounds" value="6"><span>6回</span></label>
-      <label class="opt"><input type="radio" name="rounds" value="9"><span>9回</span></label>
-      <label class="opt"><input type="radio" name="rounds" value="12"><span>12回</span></label>
-      <label class="opt" id="endlessOpt"><input type="radio" name="rounds" value="0"><span>勝ち抜き</span></label>
-      <label class="opt" id="goalOpt"><input type="radio" name="rounds" value="goal"><span>先取</span></label>
-    </div></fieldset>
-    <fieldset id="endlessOptSet" class="row" hidden><legend>相手</legend><div class="opts">
-      <label class="opt"><input type="radio" name="endlessopp" value="ladder" checked><span>順番に強くなる</span></label>
-      <label class="opt"><input type="radio" name="endlessopp" value="fixed"><span>選んだ相手と連戦</span></label>
-    </div></fieldset>
-    <fieldset id="goalOptSet" class="row" hidden><legend>目標</legend><div class="opts">
-      <label class="opt" id="goal100"><input type="radio" name="goalpts" value="100"><span>100文</span></label>
-      <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
-      <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
-      <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
-    </div></fieldset>
-    <fieldset id="paceSet" class="row"><legend>速度</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
-      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
-      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
-    </div></fieldset>
-    <div class="row"><button type="button" class="btn primary btn-back-table hana25-close">閉じる</button></div>
-    </div></div>
-    <div hidden id="hana25Look" aria-hidden="true">
-    <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
-      <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span>元の絵柄</span></label>
-      <label class="opt"><input type="radio" name="cardstyle" value="3d"><span>3D版</span></label>
-    </div></fieldset>
-    <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
-      <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span class="chip chip-urushi" title="黒漆×金" aria-label="黒漆×金"></span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="sakura"><span class="chip chip-sakura" title="桜の縁側" aria-label="桜の縁側"></span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="momiji"><span class="chip chip-momiji" title="紅葉の茶室" aria-label="紅葉の茶室"></span></label>
-      <label class="opt"><input type="radio" name="tabletheme" value="ai"><span class="chip chip-ai" title="琉球藍" aria-label="琉球藍"></span></label><small id="themeName">畳（標準）</small>
-    </div></fieldset>
-    </div>
     <div class="hana20-foot" id="hana20Foot">
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
     </div>
   </main>
-
   <main id="game" hidden>
     <section class="table" aria-label="卓">
       <div id="mpBar" hidden></div>
@@ -5885,7 +5875,7 @@ function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
   document.body.classList.remove("t1","t2","t3","t4");
-  /* 花23/24：【すぐ遊ぶ】の見出しの中身（強さ・速度・いつもの設定まで）が、下に固定したボタンの上に1画面で入る詰め方にする。その他はスクロールで見る */
+  /* 花26：いつもの設定から卓までの1画面の並び（#hana23Quick）が、下に固定したボタンの上に1画面で入る詰め方にする。設定・遊び方と文数はスクロールで見る */
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
@@ -6646,7 +6636,7 @@ function hana20NetNote(){
 
 /* ===== 花25：タイトルの「相手」「ルール」ボタンと、設定と同じ黒い板で開く画面 ===== */
 function hana25Paint(){
-  const on=document.getElementById("hana25OppNow"),rn=document.getElementById("hana25RuleNow");if(!on||!rn)return;
+  const on=document.getElementById("hana25OppNow"),rn=document.getElementById("hana25RuleNow");/* 花26：ボタンが無くても注意書きは合わせる */
   let net=false,np=2,ch="なごみ",lv="normal",ps="doki",rd="3",eo="ladder",gp="300",pc="normal";
   try{net=choice("play")==="net";np=+choice("np")||2;ch=choice("char")||ch;lv=choice("cpulevel")||lv;ps=choice("pstyle")||ps;rd=choice("rounds")||rd;eo=choice("endlessopp")||eo;gp=choice("goalpts")||gp;pc=choice("pace")||pc;}catch(e){}
   const mpm=!net&&np>2, cpuM=(typeof gameMode==="undefined"||gameMode==="cpu")&&!net&&!mpm;
@@ -6664,20 +6654,24 @@ function hana25Paint(){
     const lab=document.querySelector(`#charSet input[name=char][value="${ch}"]`),st=lab&&lab.parentElement.querySelector("em.stars");
     const n=st?(st.textContent.match(/★/g)||[]).length:rk;const stars="★".repeat(n);
     opp=`${esc(ch)} <b>${stars}</b>・${LV}`;oppT=`${ch} ${stars}・${LV}`;}
-  on.innerHTML=opp;
+  if(on)on.innerHTML=opp;
   const ob=document.getElementById("hana25OppBtn");if(ob){ob.hidden=net;ob.setAttribute("aria-label","相手を選ぶ。今は "+oppT);}
   /* ルール */
   const r=[];
   if(cpuM||mpm)r.push(ST);
   if(rd==="goal")r.push(`先取${gp}文`);else if(rd==="0"&&cpuM)r.push(lad?"勝ち抜き（順番）":"勝ち抜き（連戦）");else r.push(`${rd==="0"?3:rd}回`);
   r.push(`速度${PC}`);
-  rn.textContent=r.join("・");
-  const rb=document.getElementById("hana25RuleBtn");if(rb)rb.setAttribute("aria-label","ルールを選ぶ。今は "+rn.textContent);
+  const rt=r.join("・");if(rn)rn.textContent=rt;
+  const rb=document.getElementById("hana25RuleBtn");if(rb)rb.setAttribute("aria-label","ルールを選ぶ。今は "+rt);
   const so=document.getElementById("hana25SumOpp"),sr=document.getElementById("hana25SumRule");
   if(so)so.textContent="現在："+oppT;
-  if(sr)sr.textContent="現在："+rn.textContent;
-  const ln=document.getElementById("hana25LadNote");if(ln)ln.hidden=!lad;
-  const pn=document.getElementById("hana25PvpNote");if(pn)pn.hidden=!(!net&&!mpm&&!cpuM);
+  if(sr)sr.textContent="現在："+rt;
+  const ln=document.getElementById("hana25LadNote"),pn=document.getElementById("hana25PvpNote");
+  const was=(ln?ln.hidden:0)+","+(pn?pn.hidden:0);
+  if(ln)ln.hidden=!lad;
+  if(pn)pn.hidden=!(!net&&!mpm&&!cpuM);
+  /* 花26：注意書きが出たり消えたりしたら、1画面に入るよう詰め直す */
+  if(was!==(ln?ln.hidden:0)+","+(pn?pn.hidden:0)&&typeof fitMenu==="function")requestAnimationFrame(fitMenu);
 }
 let hana25Back=null;
 function hana25Open(id,btn){
