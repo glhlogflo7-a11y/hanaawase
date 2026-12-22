@@ -2421,6 +2421,38 @@ body.deck-black #deck #deckBack .card::before,body.deck-black #reveal .face.back
 @media (max-height:740px){.hana33-th{width:44px}.hana33-dk{width:30px;height:48px}#styleSet .opt span b,#hana32Deck .opt span b{font-size:.74rem}#tableThemeSet .opt span.chip,#menu .hana28-pane #tableThemeSet .opt span.chip{height:34px}}
 body.t3 .hana33-th,body.t4 .hana33-th{width:40px}
 .hana33-dk-red em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-style:normal;font-weight:800;font-size:.78rem;line-height:1.15;color:rgba(255,214,120,.8);text-shadow:0 1px 1px rgba(0,0,0,.5)}
+/* ===== 花34：「絵柄・卓設定」を1画面に（スクロールなし）。絵柄・山札は絵を左・文字を右の横並びに、卓は5つを1段に。遊び方・札の大きさは変えない */
+#menu .hana28-pane #styleSet .opts,#menu .hana28-pane #hana32Deck .opts{gap:6px}
+#menu .hana28-pane #styleSet .opt span,#menu .hana28-pane #hana32Deck .opt span{flex-direction:row;gap:8px;padding:4px 6px!important;min-height:0;justify-content:center}
+#menu .hana28-pane #styleSet .opt span b,#menu .hana28-pane #hana32Deck .opt span b{font-size:min(.8rem,3.2vw);white-space:normal;line-height:1.15;text-align:left}
+#menu .hana28-pane .hana33-th{width:30px;margin:0;flex:none}
+#menu .hana28-pane .hana33-dk{width:24px;height:38px;margin:0;flex:none}
+#menu .hana28-pane .hana33-dk-red em{font-size:.6rem}
+#menu .hana28-pane .hana33-dk-black::after{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:1.5px;background:radial-gradient(circle,#e6c46a 0 2px,transparent 3px 5px,rgba(230,196,106,.55) 5px 6px,transparent 7px)}
+#menu .hana28-pane #tableThemeSet>.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#menu .hana28-pane #tableThemeSet .opt span.chip{width:100%;height:28px;border-radius:7px}
+#menu .hana28-pane #tableThemeSet #themeName{display:none}
+#menu .hana28-pane fieldset.row{padding-block:2px}
+/* t5：t4でもまだ1画面に入らない時の、いちばん小さい詰め方（花34）。遊び方・札の大きさは変えない */
+body.t5 .fan{height:42px}body.t5 .fan .card{width:26px;margin:0 -4px}
+body.t5 #menu{gap:2px;padding-block:2px}
+body.t5 #menu .title{font-size:1.05rem;line-height:1.1}
+body.t5 #menu .hana31-fav .hana17-fav-load,body.t5 #menu .hana31-fav .hana17-fav-save{min-height:30px;padding:1px 6px;font-size:.78rem}
+body.t5 #menu .hana31-tabs{padding:3px;gap:3px}
+body.t5 #menu .hana31-tabs .hana28-tab{min-height:30px;padding:1px 2px;font-size:.82rem}
+body.t5 #menu .hana28-pane fieldset.row{padding-block:1px;row-gap:0}
+body.t5 #menu .hana28-pane .opt span{padding-block:2px!important;font-size:min(.82rem,3.3vw)!important}
+body.t5 #menu #charSet .opt span svg.face,body.t5 #menu #charSet .opt span .face{width:min(100%,26px)}
+body.t5 #menu #charSet .opt span .nm{font-size:.72rem!important}
+body.t5 #menu #charSet .opt span small{display:none}
+body.t5 .hana33-th{width:24px!important}
+body.t5 #menu .hana28-pane #tableThemeSet .opt span.chip{height:22px}
+body.t5 .btn.primary{padding:6px 18px;font-size:.88rem}
+body.t5 #menu .btn{padding:3px 8px;font-size:.74rem}
+body.t5 #menu .hana20-foot #resumeBtn{min-height:26px;padding:3px 12px;font-size:.76rem}
+body.t5 #verStamp{font-size:.64rem;margin:0}
+body.t5 #menu .hana20-foot{gap:3px}
+body.t5 #menu .title{margin:0}
 </style>
 </head>
 <body>
@@ -2563,7 +2595,7 @@ body.t3 .hana33-th,body.t4 .hana33-th{width:40px}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-31 ・ 12月22日(火) 12:20 公開</p>
+    <p id="verStamp">版 1218-32 ・ 12月22日(火) 12:29 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6052,10 +6084,10 @@ function fitNames(){
 function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
-  document.body.classList.remove("t1","t2","t3","t4");
+  document.body.classList.remove("t1","t2","t3","t4","t5");
   /* 花26：いつもの設定から卓までの1画面の並び（#hana23Quick）が、下に固定したボタンの上に1画面で入る詰め方にする。設定・遊び方と文数はスクロールで見る */
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
-  for(const t of ["t1","t2","t3","t4"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
+  for(const t of ["t1","t2","t3","t4","t5"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
   try{hana28Hold();}catch(e){}
 }
