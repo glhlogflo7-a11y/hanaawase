@@ -564,6 +564,10 @@ window.__OAI={ver:VER,send,Kantan,get mode(){return mode;},get loading(){return 
 if(!restore())welcome();else note('前の会話のつづきです。');
 setPill();setBrain();fit();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+if(Q.get('libtest')==='1'){ // 確認用: AIのプログラムとワーカーが読みこめるか
+  loadLib().then(l=>{let w='なし';try{const wk=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});wk.onerror=e=>note('worker エラー: '+(e.message||'?'));w='OK';}catch(e){w='エラー '+short(e);}
+    note('確認: プログラム '+(typeof l.CreateWebWorkerMLCEngine==='function'?'OK':'NG')+' / ワーカー '+w+' / 頭脳の数 '+l.prebuiltAppConfig.model_list.length);}).catch(e=>note('確認: プログラム読みこみ失敗 '+short(e)));
+}
 prepare(true);
 </script>
 </body>
