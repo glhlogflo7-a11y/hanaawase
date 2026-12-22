@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <!-- 版1223-01（2026-12-23）オフラインAI：本物の小さいAI（WebLLM＋Gemma 2 日本語版）＋かんたんAI。声で話して読み上げ。 -->
 <style>
-:root{--bg:#0f172a;--head:#1e293b;--card:#1e293b;--line:#475569;--ai:#334155;--me:#2563eb;--txt:#f1f5f9;--sub:#94a3b8;--ok:#16a34a;--warn:#f59e0b;--bar:#fbbf24}
+:root{color-scheme:dark;--bg:#0f172a;--head:#1e293b;--card:#1e293b;--line:#475569;--ai:#334155;--me:#2563eb;--txt:#f1f5f9;--sub:#94a3b8;--ok:#16a34a;--warn:#f59e0b;--bar:#fbbf24}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{background:var(--head);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top));flex:none;position:relative}
@@ -39,8 +40,8 @@ main{flex:1;overflow-y:auto;padding:14px 12px 8px;-webkit-overflow-scrolling:tou
 .chip{border:1px solid #64748b;background:#1e293b;color:#e2e8f0;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 .chip:active{background:#475569}
 #dl{margin:2px 0 12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
-#dl h2{margin:0 0 8px;font-size:15.5px;color:var(--bar);font-weight:700}
-#dl p{margin:0 0 8px;font-size:13.5px;color:#cbd5e1;line-height:1.55}
+#dl h2{margin:0 0 8px;font-size:15px;color:var(--bar);font-weight:700}
+#dl p{white-space:pre-line;margin:0 0 8px;font-size:13.5px;color:#cbd5e1;line-height:1.55}
 .barw{height:16px;background:#334155;border-radius:8px;overflow:hidden;margin:6px 0 8px}
 .barw b{display:block;height:100%;width:0;background:var(--bar);border-radius:8px;transition:width .3s}
 #dlnum{font-size:13.5px;color:#cbd5e1}
@@ -50,7 +51,7 @@ main{flex:1;overflow-y:auto;padding:14px 12px 8px;-webkit-overflow-scrolling:tou
 .btn.sub{background:#334155;color:#e2e8f0}
 .btn.red{background:#b91c1c}
 footer{flex:none;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
-#hint{font-size:12px;color:var(--sub);margin:0 2px 6px;line-height:1.45}
+#hint{font-size:11.5px;color:var(--sub);margin:0 2px 6px;line-height:1.45}
 .inrow{display:flex;gap:10px;align-items:flex-end}
 #inp{flex:1;min-height:48px;max-height:120px;resize:none;border:1.5px solid var(--line);border-radius:16px;background:#1e293b;color:var(--txt);font-size:17px;padding:11px 14px;font-family:inherit;line-height:1.4}
 #inp::placeholder{color:#64748b}
@@ -81,14 +82,14 @@ footer{flex:none;padding:6px 12px calc(10px + env(safe-area-inset-bottom));backg
 </header>
 <main id="log" aria-live="polite">
   <div id="dl" hidden>
-    <h2 id="dlh">はじめての時だけ: AIの頭脳をダウンロード</h2>
+    <h2 id="dlh">最初だけ: AIの頭脳をダウンロード</h2>
     <p id="dlp"></p>
     <div id="dlprog" hidden><div class="barw"><b id="dlbar"></b></div><div id="dlnum"></div><div id="dltxt"></div></div>
     <div class="btns" id="dlbtns"><button class="btn" id="dlgo">ダウンロードする</button><button class="btn sub" id="dllater">あとで</button></div>
   </div>
 </main>
 <footer>
-  <div id="hint">※スマホが対応していない時は「かんたんAI」に自動で切り替え</div>
+  <div id="hint">※本物AIが動かないスマホは「かんたんAI」に自動で切り替え</div>
   <div class="inrow">
     <textarea id="inp" rows="1" placeholder="ここに入力…" enterkeyhint="send" aria-label="メッセージ"></textarea>
     <button id="act" aria-label="声で話す">声</button>
@@ -294,7 +295,7 @@ function setPill(){
   $('pill').classList.toggle('load',loading);
 }
 function setBrain(){
-  $('brain').textContent='頭脳: '+(loading?'じゅんび中…（今はかんたんAI）':mode==='kantan'?'かんたんAI':MODELS[mode].name);
+  $('brain').textContent='頭脳: '+(loading?'じゅんび中…':mode==='kantan'?'かんたんAI':MODELS[mode].name);
 }
 addEventListener('online',setPill);addEventListener('offline',setPill);
 
@@ -454,7 +455,7 @@ async function prepare(auto){
   chosen=chooseModel();
   if(Q.get('demo')==='dl'&&chosen){ // 見た目の確認用（本当はダウンロードしない）
     gpuInfo={ok:true,f16:true};showDownloadCard();
-    $('dlgo').onclick=()=>{loading=true;setPill();setBrain();$('dlbtns').hidden=true;$('dlprog').hidden=false;$('dlh').textContent='AIの頭脳をダウンロード中…';
+    $('dlgo').onclick=()=>{loading=true;setPill();setBrain();$('dlbtns').hidden=true;$('dlprog').hidden=false;$('dlh').textContent='AIの頭脳をダウンロード中…';$('dlp').textContent='';
       $('dlbar').style.width='62%';$('dlnum').textContent='62%（'+MODELS[chosen].size+'中）Wi-Fiでおすすめ';$('dltxt').textContent='Fetching param cache[25/42]: 925MB fetched. 62% completed';scroll();};
     return;}
   if(!chosen){mode='kantan';$('dl').hidden=true;setBrain();return;}
@@ -473,7 +474,7 @@ async function prepare(auto){
 async function showDownloadCard(){
   const m=MODELS[chosen];
   $('dl').hidden=false;$('dlprog').hidden=true;$('dlbtns').hidden=false;
-  $('dlh').textContent='はじめての時だけ: AIの頭脳をダウンロード';
+  $('dlh').textContent='最初だけ: AIの頭脳をダウンロード';
   let p='「'+m.name+'」の頭脳（'+m.size+'）をスマホに入れます。Wi-Fiでのダウンロードがおすすめです。一度入れると、そのあとはネットなしで話せます。それまでは、かんたんAIが答えます。';
   try{const est=await navigator.storage.estimate();const free=(est.quota||0)-(est.usage||0);if(est.quota&&free<m.bytes*1.15)p+='\n⚠ スマホの空きが足りないかもしれません（使える空き 約'+(free/1e9).toFixed(1)+'GB）。';}catch(e){}
   if(navigator.connection&&navigator.connection.type==='cellular')p+='\n⚠ いまモバイルデータ通信です。データ量に気をつけてね。';
