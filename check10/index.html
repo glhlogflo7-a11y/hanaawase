@@ -14,8 +14,8 @@ themes.forEach(t=>{const d=document.createElement('div');d.className='w';d.inner
   if(mode==='seven'){w.eval('save.stamps=37;go("book")');}
   if(mode==='zero'){w.eval('save.stamps=0;go("book")');}
   if(mode==='tap'){w.eval('save.stamps=37;go("book")');w.document.getElementById('stickerGrid').children[3].click();}
-  if(mode==='toast'){w.eval('save.stamps=14;go("home");addStamp(1)');}
-  if(mode==='toast2'){w.eval('save.stamps=34;go("home");addStamp(1)');}
+  if(mode==='toast'){w.eval('save.stamps=14;go("home");addStamp(1)');setTimeout(()=>w.eval('clearTimeout(toast.t);hideCheer()'),700);}
+  if(mode==='toast2'){w.eval('save.stamps=34;go("home");addStamp(1)');setTimeout(()=>w.eval('clearTimeout(toast.t);hideCheer()'),700);}
   if(mode==='reset'){w.eval('save.stamps=37;go("book");openAdult();');w.document.getElementById('openResetConfirmBtn').click();w.document.getElementById('resetNextBtn').click();w.document.getElementById('resetNextBtn').click();}
   if(mode==='full2'){w.eval('save.stamps=150;go("book")');}
   if(mode==='home'){w.eval('go("home")');}
