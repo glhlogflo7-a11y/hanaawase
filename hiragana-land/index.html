@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-08">
+<meta name="app-version" content="1218-09">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -305,6 +305,39 @@ html,body{max-width:100%;overflow-x:clip}
 .nm-h,.nm-p{display:inline-block;border-radius:999px;padding:0 7px;margin-right:3px;line-height:1.35;font-size:.92em}
 .nm-p{background:#FEF3C7;color:#38220F;border:2px solid #92400E}
 .nm-h{background:#FCE7F3;color:#9D174D;border:2px solid #9D174D}
+/* ===== 1218-09 ひ17・ひ18（Geminiメモ hi17-18 ＋ まさみさん あ①い①か①・ゆっくり5秒／ふつう3秒） ===== */
+/* ひ17 なぞりの ふとさ・スタンプを けす */
+.width-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.width-btn{padding:10px 8px;min-height:42px;border-radius:12px;border:2px solid var(--border-color,#E6CBB5);background:var(--bg-main,#FFFBF4);color:var(--text-main,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer;font-family:var(--ui)}
+.width-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
+.adult-danger-zone{margin-top:14px;padding-top:12px;border-top:2px dashed var(--border-color,#E6CBB5);text-align:center}
+.adult-reset-btn{width:100%;padding:11px 12px;border-radius:999px;border:2px solid #BE123C;background:#FFF1F2;color:#38220F;font-size:.95rem;font-weight:bold;cursor:pointer;font-family:var(--ui)}
+.adult-reset-note{margin-top:5px;font-size:.78rem;color:var(--text-main,#38220F);opacity:.85}
+.reset-modal{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.reset-modal[hidden]{display:none}
+.reset-modal-card{width:100%;max-width:320px;background:#FFFFFF;color:#38220F;border:3px solid #BE123C;border-radius:20px;padding:18px 16px;box-shadow:0 12px 28px rgba(0,0,0,.25);text-align:center;box-sizing:border-box}
+.reset-modal-title{margin:0 0 8px;font-size:1.08rem;color:#38220F}
+.reset-modal-text{margin:0 0 16px;font-size:.95rem;line-height:1.5;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word;color:#38220F}
+.reset-modal-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:10px}
+.reset-cancel-btn,.reset-next-btn{padding:11px 8px;min-height:44px;border-radius:12px;border:2px solid #38220F;font-size:.95rem;font-weight:bold;cursor:pointer;font-family:var(--ui);color:#38220F}
+.reset-cancel-btn{background:#FFFBF4}
+.reset-next-btn{background:#FDE68A}
+.reset-next-btn.is-danger{background:#FCA5A5;border-color:#7F1D1D}
+/* ひ18 はやさ（スタートまえだけ）と きんいろ れんぞく（あそぶ とき）を おなじ 1だんに */
+.whud{display:flex;align-items:center;justify-content:center;min-height:40px;margin:-4px 0 8px}
+.speed-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:240px}
+.speed-toggle[hidden]{display:none}
+.speed-btn{padding:6px 10px;min-height:38px;border-radius:999px;border:2px solid var(--line,#E6CBB5);background:var(--card,#FFFFFF);color:var(--ink,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer;white-space:nowrap;font-family:var(--ui)}
+.speed-btn.is-active{background:var(--accent,#FF7B92);border-color:#38220F;color:#38220F}
+.combo-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;border-radius:999px;border:2px solid #92400E;background:linear-gradient(180deg,#FDE68A 0%,#F59E0B 100%);color:#38220F;font-size:1rem;font-weight:bold;line-height:1.2;white-space:nowrap;box-shadow:0 3px 8px rgba(146,64,14,.25)}
+.combo-badge[hidden]{display:none}
+.combo-badge.is-super{box-shadow:0 0 0 3px rgba(254,240,138,.95),0 4px 12px rgba(217,119,6,.45)}
+.combo-badge.is-pop{animation:comboPop .32s cubic-bezier(.22,1,.36,1)}
+@keyframes comboPop{0%{transform:scale(.75)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.combo-badge.is-pop{animation:none}}
+.theme-yumekawa .width-btn.is-active,.theme-yumekawa .speed-btn.is-active{background:#E879F9;color:#38220F}
+/* 「なまえをけす」が 2ぎょうに われない ように */
+.adult-clear-btn{padding:12px 6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -527,6 +560,13 @@ html,body{max-width:100%;overflow-x:clip}
       <div class="target">この もじ<b id="wTarget">あ</b>を たたこう</div>
       <div class="wstat">⏱ <b id="wTime">30</b><br>⭐ <b id="wScore">0</b></div>
     </div>
+    <div class="whud" id="wHud">
+      <div class="speed-toggle" id="wSpeedBox" role="radiogroup" aria-label="はやさ">
+        <button type="button" class="speed-btn is-active" data-speed="slow" aria-pressed="true">ゆっくり</button>
+        <button type="button" class="speed-btn" data-speed="normal" aria-pressed="false">ふつう</button>
+      </div>
+      <div id="wCombo" class="combo-badge" hidden aria-live="polite">3れんぞく！</div>
+    </div>
     <div class="field" id="wField"></div>
     <div class="msg" id="wMsg"></div>
     <div class="row"><button class="btn g" id="wStart">スタート！</button></div>
@@ -587,10 +627,29 @@ html,body{max-width:100%;overflow-x:clip}
         <div id="namePreviewText" class="adult-preview-text">「すごーい！はなまるだよ！」</div>
         <button type="button" id="nameTestBtn" class="adult-sub-btn">🔊 テストよみあげ</button>
       </div>
+      <div class="adult-label">なぞりの ふとさ</div>
+      <div class="width-group" role="radiogroup" aria-label="なぞりの ふとさ">
+        <button type="button" class="width-btn is-active" data-width="normal" aria-pressed="true">ふつう</button>
+        <button type="button" class="width-btn" data-width="thick" aria-pressed="false">ふとい</button>
+      </div>
       <div class="adult-actions">
         <button type="button" id="nameSaveBtn" class="adult-primary-btn">ほぞんする</button>
         <button type="button" id="nameClearBtn" class="adult-clear-btn">なまえをけす</button>
       </div>
+      <div class="adult-danger-zone">
+        <button type="button" id="openResetConfirmBtn" class="adult-reset-btn">スタンプを けす</button>
+        <div class="adult-reset-note">2かい かくにんするよ</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="resetConfirmModal" class="reset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+  <div class="reset-modal-card">
+    <h3 id="resetConfirmTitle" class="reset-modal-title">かくにん（1/2）</h3>
+    <p id="resetConfirmText" class="reset-modal-text">スタンプと シールを ぜんぶ けしますか？</p>
+    <div class="reset-modal-actions">
+      <button type="button" id="resetCancelBtn" class="reset-cancel-btn">やめる</button>
+      <button type="button" id="resetNextBtn" class="reset-next-btn">はい、つぎへ</button>
     </div>
   </div>
 </div>
@@ -603,7 +662,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-08";
+const VERSION="1218-09";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -626,6 +685,10 @@ const KEY="hiraganaland_v1";
 let save={stamps:0,traced:{},bestWhack:0,sound:true,theme:"pastel"};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)save=Object.assign(save,s);}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+/* 1218-09 ひ17: なぞりの ふとさ（みための 線だけ。はんていは かえない） */
+const TRACE_WIDTH_KEY="hiragana_land_trace_width";let traceWidth="normal",draftWidth="normal";
+try{traceWidth=localStorage.getItem(TRACE_WIDTH_KEY)==="thick"?"thick":"normal";}catch(e){}
+function traceWidthScale(){return traceWidth==="thick"?1.45:1;}
 /* 1218-04: お名前（この スマホの 中だけに ほぞん。そとへは おくらない） */
 const NAME_KEY="hiragana_land_child_name",SUFFIX_KEY="hiragana_land_child_suffix",SUFFIXES=["","ちゃん","くん"];
 function cleanName(t){return Array.from(String(t||"").replace(/[\u0000-\u001F\u007F<>&"']/g,"").replace(/[\s\u3000]+/g,"")).slice(0,8).join("");}
@@ -733,7 +796,7 @@ function go(name){
   if(name==="trace"){setPenMode("rainbow");setupTrace();}
   if(name==="quiz")startQuiz();
   if(name==="home"){quizStreak=0;renderHomeBubble();}
-  if(name==="whack")resetWhack();
+  if(name==="whack"){setWhackSpeed("slow");resetWhack();}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
 }
@@ -823,7 +886,7 @@ function drawPad(){
   pctx.strokeStyle="#f0dfc4";pctx.lineWidth=2;pctx.setLineDash([8,8]);
   pctx.beginPath();pctx.moveTo(s/2,12);pctx.lineTo(s/2,s-12);pctx.moveTo(12,s/2);pctx.lineTo(s-12,s/2);pctx.stroke();pctx.setLineDash([]);
   pctx.fillStyle="#e3dcef";drawGlyph(pctx,s,KANA[trIndex],"show");
-  pctx.strokeStyle="#5b5bd6";pctx.lineCap="round";pctx.lineJoin="round";pctx.lineWidth=s*0.065;
+  pctx.strokeStyle="#5b5bd6";pctx.lineCap="round";pctx.lineJoin="round";pctx.lineWidth=s*0.065*traceWidthScale();
   strokes.forEach(st=>{
     if(st[0][2]==null){pctx.strokeStyle="#5b5bd6";pctx.beginPath();st.forEach((p,i)=>{const x=p[0]*s,y=p[1]*s;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});if(st.length===1)pctx.lineTo(st[0][0]*s+0.1,st[0][1]*s);pctx.stroke();return;}
     /* にじいろ: 1くかんずつ いろを かえて かく（みための キャンバスだけ。はんていには つかわない） */
@@ -947,6 +1010,16 @@ $("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");};
 
 /* ===== whack ===== */
 const W_TIME=30;let wk=null;
+/* 1218-09 ひ18: はやさ（字が でている じかん＝つぎの 字までの じかん）と きんいろ れんぞく */
+const W_SPEED={slow:5000,normal:3000};let wSpeed="slow",wCombo=0;
+function setWhackSpeed(sp){wSpeed=sp==="normal"?"normal":"slow";
+  document.querySelectorAll(".speed-btn").forEach(b=>{const a=b.dataset.speed===wSpeed;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+function renderCombo(){const b=$("wCombo");if(!b)return;
+  if(wCombo<3){b.hidden=true;b.classList.remove("is-super","is-pop");return;}
+  b.textContent=wCombo+"れんぞく！";b.classList.toggle("is-super",wCombo>=5);b.hidden=false;
+  b.classList.remove("is-pop");void b.offsetWidth;b.classList.add("is-pop");}
+function resetCombo(){wCombo=0;renderCombo();}
+document.querySelectorAll(".speed-btn").forEach(b=>b.addEventListener("click",()=>{if(wk)return;sfx.tap();setWhackSpeed(b.dataset.speed);}));
 function buildField(){
   const f=$("wField");f.innerHTML="";
   for(let i=0;i<9;i++){const h=document.createElement("div");h.className="hole";
@@ -960,9 +1033,11 @@ function resetWhack(){
   $("wTarget").textContent=KANA[rnd(KANA.length)];
   $("wMsg").textContent=save.bestWhack?"いちばん: "+save.bestWhack+" てん":"";
   $("wStart").style.display="";
+  resetCombo();$("wSpeedBox").hidden=false;
 }
 $("wStart").onclick=()=>{
   sfx.tap();$("wStart").style.display="none";$("wMsg").textContent="";
+  $("wSpeedBox").hidden=true;resetCombo();
   /* 1218-08 ひ15: スタートまえに みえている 字の まま はじめる */
   const t=$("wTarget").textContent||KANA[rnd(KANA.length)];$("wTarget").textContent=t;
   wk={target:t,score:0,left:W_TIME,timers:[],mole:Array(9).fill(null),hits:0};
@@ -980,25 +1055,27 @@ function spawn(){
     const m=$("wField").children[i].querySelector(".mole");
     m.querySelector("span").textContent=ch;m.classList.remove("hit","miss");m.classList.add("up");
     wk.mole[i]=ch;sfx.pop();
-    const stay=Math.max(1000,1700-wk.hits*40);
-    const tid=setTimeout(()=>{if(wk&&wk.mole[i]===ch){m.classList.remove("up");wk.mole[i]=null;}},stay);wk.timers.push(tid);
+    const stay=W_SPEED[wSpeed];
+    /* お題の字を みのがしたら れんぞくは 0 */
+    const tid=setTimeout(()=>{if(wk&&wk.mole[i]===ch){m.classList.remove("up");wk.mole[i]=null;if(ch===wk.target)resetCombo();}},stay);wk.timers.push(tid);
   }
-  const next=Math.max(450,850-wk.hits*15);
-  wk.timers.push(setTimeout(spawn,next+rnd(250)));
+  const next=W_SPEED[wSpeed];
+  wk.timers.push(setTimeout(spawn,next));
 }
 function hitMole(m,e){
   if(!wk||wk.left<=0)return;const i=+m.dataset.i,ch=wk.mole[i];if(!ch)return;
   if(ch===wk.target){
     wk.score+=10;wk.hits++;$("wScore").textContent=wk.score;m.classList.add("hit");sfx.ok();wk.mole[i]=null;
     floatPts(m,"+10");setTimeout(()=>m.classList.remove("up"),180);
+    wCombo++;renderCombo();if(wCombo===5)reward("small",null,true);
     if(wk.hits%6===0){const t=shuffle(KANA.filter(x=>x!==wk.target))[0];wk.target=t;$("wTarget").textContent=t;setTimeout(()=>say("こんどは「"+kk(t)+"」"),300);toast("こんどは「"+t+"」！");}
-  }else{m.classList.remove("miss");void m.offsetWidth;m.classList.add("miss");sfx.ng();}
+  }else{m.classList.remove("miss");void m.offsetWidth;m.classList.add("miss");sfx.ng();resetCombo();}
 }
 function floatPts(m,t){const r=m.getBoundingClientRect(),p=document.createElement("div");p.className="pts";p.textContent=t;p.style.left=(r.left+r.width/2-20)+"px";p.style.top=(r.top)+"px";p.style.position="fixed";document.body.appendChild(p);setTimeout(()=>p.remove(),900);}
 function stopWhack(show){
   if(!wk)return;clearInterval(wk.tick);wk.timers.forEach(clearTimeout);
   document.querySelectorAll(".mole").forEach(m=>m.classList.remove("up"));
-  const sc=wk.score;wk=null;
+  const sc=wk.score;wk=null;resetCombo();
   if(!show)return;
   const best=sc>save.bestWhack;if(best){save.bestWhack=sc;store();}
   const st=Math.min(5,Math.floor(sc/30));if(st)addStamp(st);
@@ -1287,17 +1364,37 @@ function updatePreview(){$("namePreviewText").textContent="「"+previewLine()+"�
 function openAdult(){
   stopSpeech();hideCheer();
   $("childNameInput").value=childName;setDraftSuffix(childSuffix);
+  setDraftWidth(traceWidth);
   $("adultModal").hidden=false;
 }
-function closeAdult(){const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
+function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
+/* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
+function setDraftWidth(w){draftWidth=w==="thick"?"thick":"normal";
+  document.querySelectorAll(".width-btn").forEach(b=>{const a=b.dataset.width===draftWidth;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+document.querySelectorAll(".width-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftWidth(b.dataset.width);}));
+let resetStep=0;
+function openReset(){resetStep=1;$("resetConfirmTitle").textContent="かくにん（1/2）";
+  $("resetConfirmText").textContent="スタンプと シールを ぜんぶ けしますか？\nおなまえと せっていは のこります。";
+  $("resetNextBtn").textContent="はい、つぎへ";$("resetNextBtn").classList.remove("is-danger");$("resetConfirmModal").hidden=false;}
+function closeReset(){resetStep=0;const m=$("resetConfirmModal");if(m)m.hidden=true;}
+$("openResetConfirmBtn").onclick=()=>{sfx.tap();openReset();};
+$("resetCancelBtn").onclick=()=>{sfx.tap();closeReset();};
+$("resetConfirmModal").addEventListener("click",e=>{if(e.target===$("resetConfirmModal"))closeReset();});
+$("resetNextBtn").onclick=()=>{
+  if(resetStep===1){sfx.tap();resetStep=2;$("resetConfirmTitle").textContent="さいごの かくにん（2/2）";
+    $("resetConfirmText").textContent="ほんとうに けしますか？\nけした あとは もどせません。";
+    $("resetNextBtn").textContent="ぜんぶ けす";$("resetNextBtn").classList.add("is-danger");return;}
+  if(resetStep===2){save.stamps=0;store();updateStamp();closeAdult();sfx.tap();toast("スタンプと シールを けしたよ",2400);}
+};
 $("adultCloseBtn").onclick=closeAdult;
 $("adultModal").addEventListener("click",e=>{if(e.target===$("adultModal"))closeAdult();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAdult();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(resetStep>0){closeReset();return;}closeAdult();});
 $("childNameInput").addEventListener("input",updatePreview);
 document.querySelectorAll(".suffix-btn").forEach(b=>b.addEventListener("click",()=>setDraftSuffix(b.dataset.suffix)));
 $("nameTestBtn").onclick=()=>{if(!save.sound){toast("🔇 おとが オフだよ",1600);return;}say(previewLine());};
 $("nameSaveBtn").onclick=()=>{
   childName=cleanName($("childNameInput").value);childSuffix=childName?draftSuffix:"";
+  traceWidth=draftWidth;try{localStorage.setItem(TRACE_WIDTH_KEY,traceWidth);}catch(e){}
   try{if(childName){localStorage.setItem(NAME_KEY,childName);localStorage.setItem(SUFFIX_KEY,childSuffix);}else{localStorage.removeItem(NAME_KEY);localStorage.removeItem(SUFFIX_KEY);}}catch(e){}
   renderHomeBubble();closeAdult();toast(childName?"ほぞんしたよ":"なまえなしで ほぞんしたよ",1600);
 };
