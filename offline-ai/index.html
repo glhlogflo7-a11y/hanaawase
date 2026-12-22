@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1e293b">
+<title>まさみのオフラインAI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- 版1223-01（2026-12-23）オフラインAI：本物の小さいAI（WebLLM＋Gemma 2 日本語版）＋かんたんAI。声で話して読み上げ。 -->
+<style>
+:root{--bg:#0f172a;--head:#1e293b;--card:#1e293b;--line:#475569;--ai:#334155;--me:#2563eb;--txt:#f1f5f9;--sub:#94a3b8;--ok:#16a34a;--warn:#f59e0b;--bar:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{background:var(--head);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top));flex:none;position:relative}
+h1{margin:0 44px 6px 0;font-size:21px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ok);color:#fff;border-radius:999px;padding:3px 12px 3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill i{width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block}
+.pill.load{background:#b45309}
+.brain{font-size:13px;color:#cbd5e1;white-space:nowrap}
+#gear{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#cbd5e1;font-size:22px;line-height:40px;cursor:pointer}
+#gear:active{background:#334155}
+main{flex:1;overflow-y:auto;padding:14px 12px 8px;-webkit-overflow-scrolling:touch}
+.msg{display:flex;margin:0 0 12px}
+.msg.me{justify-content:flex-end}
+.b{max-width:82%;padding:10px 14px;border-radius:18px;font-size:16.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-break:strict}
+.me .b{background:var(--me);color:#fff;border-bottom-right-radius:6px}
+.ai .b{background:var(--ai);color:var(--txt);border-bottom-left-radius:6px}
+.ai .b.think::after{content:"…";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.who{display:block;font-size:11px;color:var(--sub);margin-top:4px}
+.note{text-align:center;font-size:12.5px;color:var(--sub);margin:4px 8px 12px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid #64748b;background:#1e293b;color:#e2e8f0;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip:active{background:#475569}
+#dl{margin:2px 0 12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+#dl h2{margin:0 0 8px;font-size:15.5px;color:var(--bar);font-weight:700}
+#dl p{margin:0 0 8px;font-size:13.5px;color:#cbd5e1;line-height:1.55}
+.barw{height:16px;background:#334155;border-radius:8px;overflow:hidden;margin:6px 0 8px}
+.barw b{display:block;height:100%;width:0;background:var(--bar);border-radius:8px;transition:width .3s}
+#dlnum{font-size:13.5px;color:#cbd5e1}
+#dltxt{font-size:11.5px;color:var(--sub);margin-top:4px;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;background:#2563eb;color:#fff}
+.btn.sub{background:#334155;color:#e2e8f0}
+.btn.red{background:#b91c1c}
+footer{flex:none;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+#hint{font-size:12px;color:var(--sub);margin:0 2px 6px;line-height:1.45}
+.inrow{display:flex;gap:10px;align-items:flex-end}
+#inp{flex:1;min-height:48px;max-height:120px;resize:none;border:1.5px solid var(--line);border-radius:16px;background:#1e293b;color:var(--txt);font-size:17px;padding:11px 14px;font-family:inherit;line-height:1.4}
+#inp::placeholder{color:#64748b}
+#act{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#2563eb;color:#fff;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+#act.rec{background:#dc2626;animation:pulse 1.2s infinite}
+#act.stop{background:#475569}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(220,38,38,.25)}}
+#set{position:fixed;inset:0;background:rgba(2,6,23,.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#set.on{display:flex}
+#set .p{background:#1e293b;width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+#set h3{margin:0 0 10px;font-size:18px}
+#set h4{margin:14px 0 6px;font-size:14px;color:#cbd5e1}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1.5px solid #334155;border-radius:12px;margin-bottom:6px;cursor:pointer}
+.opt.sel{border-color:#60a5fa;background:#172554}
+.opt input{margin-top:4px;accent-color:#60a5fa}
+.opt span{font-size:14.5px;line-height:1.45}
+.opt small{display:block;color:var(--sub);font-size:12px}
+.small{font-size:12px;color:var(--sub);line-height:1.6;margin-top:12px}
+.small a{color:#93c5fd}
+#err{display:none;position:fixed;left:8px;right:8px;bottom:8px;background:#7f1d1d;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;z-index:20;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>まさみのオフラインAI</h1>
+  <div class="row"><span class="pill" id="pill"><i></i><span id="pilltxt">ネットなしでも動きます</span></span><span class="brain" id="brain">頭脳: じゅんび中…</span></div>
+  <button id="gear" aria-label="設定">⚙</button>
+</header>
+<main id="log" aria-live="polite">
+  <div id="dl" hidden>
+    <h2 id="dlh">はじめての時だけ: AIの頭脳をダウンロード</h2>
+    <p id="dlp"></p>
+    <div id="dlprog" hidden><div class="barw"><b id="dlbar"></b></div><div id="dlnum"></div><div id="dltxt"></div></div>
+    <div class="btns" id="dlbtns"><button class="btn" id="dlgo">ダウンロードする</button><button class="btn sub" id="dllater">あとで</button></div>
+  </div>
+</main>
+<footer>
+  <div id="hint">※スマホが対応していない時は「かんたんAI」に自動で切り替え</div>
+  <div class="inrow">
+    <textarea id="inp" rows="1" placeholder="ここに入力…" enterkeyhint="send" aria-label="メッセージ"></textarea>
+    <button id="act" aria-label="声で話す">声</button>
+  </div>
+</footer>
+<div id="set" role="dialog" aria-label="設定"><div class="p">
+  <h3>設定</h3>
+  <h4>AIの頭脳</h4>
+  <label class="opt" data-v="auto"><input type="radio" name="brain" value="auto"><span>おまかせ（おすすめ）<small>スマホに合わせて自動で選びます</small></span></label>
+  <label class="opt" data-v="jpn"><input type="radio" name="brain" value="jpn"><span>日本語の小さいAI（本物）<small>Google Gemma 2 日本語版・約1.5GB・メモリ4GB以上むき</small></span></label>
+  <label class="opt" data-v="light"><input type="radio" name="brain" value="light"><span>もっと軽いAI（本物）<small>Qwen2.5 0.5B・約0.3GB・日本語は少し苦手</small></span></label>
+  <label class="opt" data-v="kantan"><input type="radio" name="brain" value="kantan"><span>かんたんAIだけ<small>ダウンロードなし・決まった答えを返します</small></span></label>
+  <h4>読み上げ</h4>
+  <label class="opt" data-v="tts1"><input type="radio" name="tts" value="1"><span>答えを声で読み上げる</span></label>
+  <label class="opt" data-v="tts0"><input type="radio" name="tts" value="0"><span>読み上げない</span></label>
+  <h4>そのほか</h4>
+  <div class="btns"><button class="btn" id="getai">本物AIをダウンロード</button><button class="btn sub" id="clr">会話を消す</button><button class="btn red" id="del">頭脳を消して空きを作る</button><button class="btn" id="close">とじる</button></div>
+  <div class="small" id="info"></div>
+  <div class="small">版1223-01。本物AIの頭脳はスマホの中だけで動き、話した内容はどこにも送りません（声の入力だけは、スマホによってはネットを使います）。小さいAIはまちがえることがあります。<br>使っているもの: <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">WebLLM</a>（Apache-2.0）、<a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener">Google Gemma</a>、<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5</a>。</div>
+</div></div>
+<div id="err"></div>
+<script>
+// ===== 画面のエラーを赤字で出す（落ちても気づけるように） =====
+(function(){const box=document.getElementById('err');function show(m){box.style.display='block';box.textContent='エラー: '+m;}
+window.addEventListener('error',e=>show(e.message||String(e)));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.__quiet)return;show((r&&r.message)||String(r));});
+window.__errors=[];const oe=console.error;console.error=function(){window.__errors.push([...arguments].join(' '));oe.apply(console,arguments);};})();
+</script>
+<script>
+"use strict";
+// =====================================================================
+//  かんたんAI：ネットも頭脳もいらない、決まりで答える日本語の話し相手
+// =====================================================================
+const Kantan=(function(){
+  const LS='oai-kantan';
+  let mem={};try{mem=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch(e){mem={};}
+  function save(){try{localStorage.setItem(LS,JSON.stringify(mem));}catch(e){}}
+  let state=null; // {kind:'quiz'|'nazo'|'shiri'|'janken', ...}
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const toHira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+  const norm=s=>toHira(s.normalize('NFKC')).replace(/[\s　。、！!？?「」『』（）()〜~…・,.]/g,'');
+  const has=(t,arr)=>arr.some(w=>t.includes(w));
+  const small={'ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お','ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ','ゎ':'わ'};
+  function lastKana(w){w=w.replace(/ー+$/,'');let c=w.slice(-1);if(small[c])c=small[c];return c;}
+  function nameCall(){return mem.name?mem.name+'さん':'';}
+
+  // --- しりとりのことば（ひらがな・「ん」で終わらない） ---
+  const WORDS=('あり あひる あめ いぬ いちご いるか うさぎ うみ うちわ えび えのぐ えんぴつ おに おかし おばけ かめ かさ かき きつね きりん きのこ くま くり くじら けむし けいと こま こあら こおり さる さかな さくら しか しまうま しお すいか すずめ すし せみ せんす せなか そら そり そば たこ たぬき たまご ちず ちょうちょ ちくわ つき つくえ つばめ てがみ てぶくろ てつぼう とけい とまと とら なす なつ なみ にじ にわとり にもつ ぬいぐるみ ぬりえ ねこ ねずみ ねぎ のり のこぎり のはら はな はさみ はと ひよこ ひまわり ひこうき ふね ふくろう ふうせん へび へちま へそ ほし ほたる ほうき まど まくら まつり みかん みず みみ むし むぎ むら めだか めがね めろん もも もぐら もち やま やかん やぎ ゆき ゆびわ ゆかた よる よっと ようかい らっぱ らいおん らくだ りす りんご りょうり るす るびい れもん れいぞうこ れんこん ろうそく ろば ろけっと わに わたあめ わかめ がっこう ぎたあ ぐみ げた ごりら ざる じしゃく ずぼん ぜりい ぞう だるま でんしゃ どんぐり ばなな びわ ぶどう べんとう ぼうし ぱんだ ぴあの ぷりん ぺんぎん ぽすと').split(' ').filter(w=>!w.endsWith('ん'));
+  const BYHEAD={};WORDS.forEach(w=>{(BYHEAD[w[0]]=BYHEAD[w[0]]||[]).push(w);});
+
+  // --- ひらがなクイズ ---
+  const QUIZ=[['り','くだもの',['りんご']],['み','くだもの',['みかん']],['ば','くだもの',['ばなな']],['す','くだもの',['すいか']],['い','くだもの',['いちご']],['も','くだもの',['もも']],['ぶ','くだもの',['ぶどう']],['め','くだもの',['めろん']],['な','くだもの',['なし']],
+    ['い','どうぶつ',['いぬ','いのしし','いるか']],['ね','どうぶつ',['ねこ','ねずみ']],['う','どうぶつ',['うさぎ','うし','うま']],['ぞ','どうぶつ',['ぞう']],['き','どうぶつ',['きりん','きつね']],['さ','どうぶつ',['さる']],['ら','どうぶつ',['らいおん','らくだ']],['ぱ','どうぶつ',['ぱんだ']],['く','どうぶつ',['くま','くじら']],
+    ['と','やさい',['とまと','とうもろこし']],['に','やさい',['にんじん','にら']],['き','やさい',['きゃべつ','きゅうり']],['だ','やさい',['だいこん']],['た','やさい',['たまねぎ']],['な','やさい',['なす']]];
+  // --- なぞなぞ ---
+  const NAZO=[['パンはパンでも、食べられないパンはなーんだ？',['ふらいぱん'],'フライパン'],['上は大水、下は大火事。なーんだ？',['ふろ'],'おふろ'],['使えば使うほど小さくなる、字を消すものはなーんだ？',['けしごむ'],'けしゴム'],['朝は4本足、昼は2本足、夜は3本足。なーんだ？',['にんげん','ひと'],'人間（赤ちゃんはハイハイ、大人は2本足、年をとると杖をついて3本）']];
+
+  // --- 計算（自分で式を読む。evalは使わない） ---
+  function calc(t){
+    let s=t.normalize('NFKC').replace(/たす|足す|プラス|ぷらす/g,'+').replace(/ひく|引く|マイナス|まいなす/g,'-').replace(/かける|掛ける|×|✕/g,'*').replace(/わる|割る|÷/g,'/').replace(/[xX](?=\s*\d)/g,'*');
+    const wordOp=/たす|足す|プラス|ぷらす|ひく|引く|マイナス|まいなす|かける|掛け|わる|割る/.test(t)||/[+＋×✕÷*＊=＝]/.test(t)||(/[-－\/／]/.test(t)&&/は[?？]|いくつ|計算|けいさん|なんぼ/.test(t));
+    if(!wordOp)return null;
+    const m=s.match(/[-+*/().\d\s]{3,}/g);if(!m)return null;
+    let ex=m.sort((a,b)=>b.length-a.length)[0].trim();
+    if(!/\d/.test(ex)||!/\d\s*[-+*/]\s*[\d(]/.test(ex))return null;
+    let i=0;const sp=()=>{while(ex[i]===' ')i++;};
+    function num(){sp();if(ex[i]==='('){i++;const v=add();sp();if(ex[i]!==')')throw 0;i++;return v;}if(ex[i]==='-'){i++;return -num();}const mm=ex.slice(i).match(/^\d+(\.\d+)?/);if(!mm)throw 0;i+=mm[0].length;return parseFloat(mm[0]);}
+    function mul(){let v=num();for(;;){sp();const c=ex[i];if(c==='*'||c==='/'){i++;const r=num();if(c==='/'&&r===0)throw 'zero';v=c==='*'?v*r:v/r;}else return v;}}
+    function add(){let v=mul();for(;;){sp();const c=ex[i];if(c==='+'||c==='-'){i++;const r=mul();v=c==='+'?v+r:v-r;}else return v;}}
+    try{const v=add();sp();if(i<ex.length)return null;const out=Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(Math.round(v*1e6)/1e6);return ex.replace(/\*/g,'×').replace(/\//g,'÷').replace(/\s+/g,' ')+' ＝ '+out+' です。';}
+    catch(e){return e==='zero'?'0でわることはできないよ。':null;}
+  }
+  function now(){return new Date();}
+  const WD='日月火水木金土';
+
+  function reply(text){
+    const raw=String(text||'').trim();const t=norm(raw);
+    if(!t)return 'なにか話しかけてね。';
+    // --- 新しい遊びを言われたら、いまの遊びはおしまい ---
+    if(state&&/^(ひらがな)?(くいず|しりとり|なぞなぞ|じゃんけん)(しよう|して|だして|出して|やろう|もういっかい|もう一回)?$/.test(t))state=null;
+    // --- 続いている遊び ---
+    if(state&&has(t,['やめ','おわり','終わり','ストップ','すとっぷ'])){const k=state.kind;state=null;return k==='shiri'?'しりとり、おしまい！ また遊ぼうね。':'おしまいにするね。また遊ぼう！';}
+    if(state&&state.kind==='quiz'){
+      const q=state.q;if(has(t,['わからない','わかんない','こたえ','答え','ぎぶ','ギブ'])){state=null;return '答えは「'+q[2][0]+'」でした！ もう一問やる時は「クイズ」って言ってね。';}
+      if(q[2].some(a=>t.includes(a))){state=null;return pick(['せいかい！ すごいね！','ピンポーン！ せいかい！','あたり！ よくわかったね！'])+'\nもう一問やる時は「クイズ」って言ってね。';}
+      if(t.length<=8&&t[0]===q[0]&&!/[\u4e00-\u9fff]/.test(raw))return '「'+raw+'」もいいね！ でも、ほかのこたえを考えてたよ。'+q[1]+'だよ。もう一回どうぞ。（わからない時は「こたえ」）';
+      if(t.length<=8)return 'ざんねん、ちがうよ。「'+q[0]+'」で始まる'+q[1]+'だよ。（わからない時は「こたえ」）';
+    }
+    if(state&&state.kind==='nazo'){
+      const q=state.q;if(q[1].some(a=>t.includes(a))){state=null;return 'せいかい！ 答えは「'+q[2]+'」。よくわかったね！';}
+      if(has(t,['わからない','わかんない','こたえ','答え','ぎぶ','ギブ'])){state=null;return '答えは「'+q[2]+'」でした！';}
+      if(t.length<=10)return 'うーん、ちがうみたい。もう一回考えてみて！（わからない時は「こたえ」）';
+    }
+    if(state&&state.kind==='shiri'&&!/^[\u3041-\u3096ー]+$/.test(t)&&t.length<=8)return 'しりとりは、ひらがなで言ってね。いまは「'+state.need+'」からだよ。（やめる時は「おわり」）';
+    if(state&&state.kind==='shiri'&&/^[\u3041-\u3096ー]+$/.test(t)&&t.length<=12){
+      const need=state.need;const w=t;
+      if(w[0]!==need)return '「'+need+'」から始まることばを言ってね。（やめる時は「おわり」）';
+      if(state.used.includes(w))return '「'+w+'」はもう出たよ。ほかのことばでどうぞ！';
+      if(w.endsWith('ん')){state=null;return '「'+w+'」は「ん」で終わったね！ わたしの勝ち〜。また遊ぼうね！';}
+      state.used.push(w);const head=lastKana(w);
+      const cand=(BYHEAD[head]||[]).filter(x=>!state.used.includes(x));
+      if(!cand.length){state=null;return '「'+head+'」…うーん、思いつかない！ まいった、あなたの勝ち！ 🎉';}
+      const mine=pick(cand);state.used.push(mine);state.need=lastKana(mine);
+      return mine+'！ つぎは「'+state.need+'」だよ。';
+    }
+    const handOnly=/^(ぐー|ぐう|ちょき|ぱー|ぱあ)(だ|だよ|です|で)?$/.test(t);
+    if(state&&state.kind==='janken'&&!handOnly)state=null;
+
+    // --- じゃんけん ---
+    const hand=t.includes('ぐー')||t.includes('ぐう')?0:t.includes('ちょき')?1:(t.includes('ぱー')||t.includes('ぱあ'))?2:-1;
+    if(hand>=0&&(handOnly||t.includes('じゃんけん'))){
+      const me=Math.floor(Math.random()*3);const nm=['グー','チョキ','パー'];state=null;
+      const r=(hand-me+3)%3;return 'わたしは「'+nm[me]+'」！ '+(r===0?'あいこだね。もう一回！':r===2?'あなたの勝ち！ つよいね！':'わたしの勝ち〜！');
+    }
+    if(t.includes('じゃんけん')){state={kind:'janken'};return 'じゃんけん、しよう！ グー・チョキ・パーのどれか言ってね。';}
+    // --- 遊びのはじまり ---
+    if(t.includes('しりとり')){const first=pick(['りんご','すいか','ねこ','さくら','とまと']);state={kind:'shiri',used:[first],need:lastKana(first)};return 'しりとり、しよう！ わたしから。「'+first+'」！ つぎは「'+state.need+'」だよ。ひらがなで言ってね。（「ん」で終わったら負け）';}
+    if(has(t,['くいず','もんだい','問題'])){const q=pick(QUIZ);state={kind:'quiz',q};return '「'+q[0]+'」で始まる'+q[1]+'は？';}
+    if(t.includes('なぞなぞ')){const q=pick(NAZO);state={kind:'nazo',q};return 'なぞなぞ！ '+q[0];}
+    if(has(t,['おみくじ','うらない','占い','運勢'])){return '今日のうんせいは…「'+pick(['大吉','中吉','小吉','吉','末吉'])+'」！ '+pick(['いいことがありそう！','のんびりいこう。','おいしいものを食べるといいかも。','だれかに「ありがとう」を言うといい日。']);}
+    if(has(t,['さいころ','サイコロ'])){return 'コロコロ… 「'+(1+Math.floor(Math.random()*6))+'」が出たよ！';}
+    // --- 計算 ---
+    const c=calc(raw);if(c)return c;
+    // --- 時間・日付 ---
+    const d=now();
+    if(has(t,['なんじ','何時','いまなんじ','時刻','いまのじかん','今の時間'])&&!has(t,['かかる','何時間','なんじかん']))return '今は '+d.getHours()+'時'+d.getMinutes()+'分です（スマホの時計より）。';
+    if(has(t,['なんようび','何曜']))return '今日は '+WD[d.getDay()]+'曜日です。';
+    if((has(t,['なんにち','何日','なんがつ','何月','日付','ひづけ'])||/今日は(何|なん)|きょうはなん/.test(t))&&!has(t,['てんき','天気','なんにちかん','何日間']))return '今日は '+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）です。';
+    // --- 覚える・思い出す ---
+    let m;
+    if((m=raw.match(/(?:わたし|私|ぼく|僕|おれ|俺|うち)の名前は(.{1,12}?)(?:です|だよ|だ|といいます|って言います)?[。！!]*$/))&&!/[?？]/.test(raw)&&!/^(何|なに|なん|だれ)/.test(m[1])){mem.name=m[1].replace(/さん$/,'');save();return mem.name+'さんですね。おぼえました！ よろしくね。';}
+    if(has(t,['わたしのなまえ','私の名前','ぼくのなまえ','僕の名前','おれのなまえ'])&&has(t,['なに','何','わかる','おぼえ','覚え','だれ'])) return mem.name?'あなたは '+mem.name+'さんです！':'まだ知らないよ。「私の名前は○○です」って教えてね。';
+    if((m=raw.match(/好きな(.{1,10}?)は(.{1,15}?)(?:です|だよ|だ|かな)?[。！!]*$/))&&!/[?？]/.test(raw)&&!/^(何|なに|なん|だれ|どこ)/.test(m[2])){mem.fav=mem.fav||{};mem.fav[m[1]]=m[2];save();return '好きな'+m[1]+'は「'+m[2]+'」ですね。おぼえました！';}
+    if((m=raw.match(/好きな(.{1,10}?)は(?:何|なに|なん|だれ|どこ)/))){const f=mem.fav&&mem.fav[m[1]];return f?'好きな'+m[1]+'は「'+f+'」だったね！':'まだ聞いてないよ。「好きな'+m[1]+'は○○です」って教えてね。';}
+    if(has(t,['わすれて','忘れて'])){mem={};save();return 'おぼえていたことを、ぜんぶ忘れました。';}
+    // --- あいさつ ---
+    if(has(t,['おはよう']))return 'おはよう'+(nameCall()?'、'+nameCall():'')+'！ 今日もいい日になりますように。';
+    if(has(t,['こんにちは','こんにちわ','やあ','はろー','ハロー']))return 'こんにちは'+(nameCall()?'、'+nameCall():'')+'！ なにして遊ぶ？ 話すだけでもいいよ。';
+    if(has(t,['こんばんは','こんばんわ']))return 'こんばんは！ 今日もおつかれさま。';
+    if(has(t,['おやすみ']))return 'おやすみなさい。ゆっくり休んでね。';
+    if(has(t,['ありがとう','ありがと','さんきゅ']))return 'どういたしまして！ またいつでも話しかけてね。';
+    if(has(t,['さようなら','さよなら','ばいばい','またね']))return 'またね！ いつでも待ってるよ。';
+    if(has(t,['はじめまして']))return 'はじめまして！ わたしはスマホの中で動くAIです。よろしくね。';
+    // --- 自分のこと ---
+    if(has(t,['あなたはだれ','あなたは誰','きみはだれ','君は誰','だれですか','誰ですか','なにもの','何者','あなたのなまえ','あなたの名前','きみのなまえ','君の名前','じこしょうかい','自己紹介']))return 'わたしは「まさみのオフラインAI」です。ネットがなくても、スマホの中で話せるよ。今は「かんたんAI」で答えています。';
+    if(has(t,['なにができ','何ができ','できること','つかいかた','使い方','へるぷ','ヘルプ']))return 'こんなことができるよ:\n・おしゃべり、あいさつ\n・しりとり、なぞなぞ、ひらがなクイズ、じゃんけん、おみくじ\n・計算（「12×4は？」）\n・今の時間、今日の日付\n・名前や好きなものをおぼえる\n本物の小さいAIが動くスマホなら、もっといろいろ答えられます。';
+    // --- 宮古島 ---
+    if(has(t,['みやこじま','宮古','いらぶ','伊良部','まえはま','前浜','ひがしへんな','東平安名'])){
+      if(has(t,['そば']))return '宮古そばは、平たいめんに、かつおとぶたのだしのそばです。お肉がめんの下にかくれていることがある、と言われています。';
+      if(has(t,['はし','橋','いらぶ','伊良部']))return '伊良部大橋は、宮古島と伊良部島をつなぐ橋で、2015年に開通しました。長さは3,540mで、通行料のかからない橋としては日本でいちばん長いそうです。';
+      return pick(['宮古島なら、与那覇前浜ビーチの白い砂浜が有名です。伊良部大橋をドライブするのもいいですね。','東平安名崎（ひがしへんなざき）は、海につき出た岬で、灯台からのながめがきれいです。','雨の日は、宮古そばを食べに行くのはどうでしょう。'])+'\n（くわしい営業時間などは、ネットで確かめてね）';
+    }
+    // --- 天気・ニュース（わからないことは正直に） ---
+    if(has(t,['てんき','天気','にゅーす','ニュース','かぶか','株価','ちゅうしゅう']))return 'ネットなしで動いているので、天気やニュースはわかりません。ネットにつながっている時に、天気のアプリなどで確かめてね。';
+    // --- 気もち ---
+    if(has(t,['つかれ','疲れ','しんど']))return 'おつかれさま。'+pick(['少し休けいしようね。','あたたかい飲みものでほっとしてね。','今日もがんばったね。']);
+    if(has(t,['かなしい','悲しい','さみしい','寂しい','つらい','辛い']))return 'そうなんだね。話してくれてありがとう。よかったら、どんなことがあったか聞かせてね。つらい時は、身近な人にも話してみてね。';
+    if(has(t,['うれしい','嬉しい','たのしい','楽しい','やったー','やったあ']))return 'よかったね！ わたしもうれしいよ。';
+    if(/ひま(だ|です|な|〜|$)|暇|たいくつ|退屈|あそぼ|遊ぼ|あそんで|遊んで/.test(t))return 'じゃあ遊ぼう！ 「しりとり」「なぞなぞ」「クイズ」「じゃんけん」「おみくじ」、どれにする？';
+    if(has(t,['すき','好き'])&&has(t,['あなた','きみ','君']))return 'ありがとう！ わたしも話しかけてもらえるとうれしいよ。';
+    if(has(t,['はら','おなか','お腹'])&&has(t,['へった','すいた','空いた']))return 'おなかすいたね。宮古そばはどう？';
+    if(has(t,['げんき','元気']))return 'げんきだよ！ あなたはどう？';
+    if(/^(うん|はい|そう|ええ|おけ|おっけ|いいよ|へえ|へー|なるほど)$/.test(t))return pick(['うんうん。','そうなんだね。','なるほど〜。'])+' ほかにも話そう！';
+    // --- わからない時 ---
+    return pick(['ごめんね、かんたんAIにはむずかしい質問でした。','うーん、それはわたしにはわからないです。','ごめんね、まだそのことは知らないんだ。'])+'\n'+pick(['「しりとり」や「なぞなぞ」なら遊べるよ。','「できること」って聞くと、できることを教えるよ。','むずかしい質問は、ネットにつながっている時にClaudeやGeminiに聞いてみてね。']);
+  }
+  // 本物AIがいても、正確さが大事なもの（時計・計算・遊び）はかんたんAIが答える
+  function wantsRule(text){
+    const t=norm(text);
+    if(state&&(t.length<=12||/やめ|おわり|終わり|こたえ|答え|わからない/.test(t)))return true;
+    if(calc(text))return true;
+    if(/^(ぐー|ぐう|ちょき|ぱー|ぱあ)(だ|だよ|です|で)?$/.test(t))return true;
+    return /しりとり|なぞなぞ|くいず|じゃんけん|おみくじ|さいころ|なんじ(?!かん)|何時(?!間)|時刻|なんようび|何曜|今日は(何|なん)日|日付|ひづけ|わすれて|忘れて|できること|なにができ|何ができ/.test(t)||/(わたし|私|ぼく|僕)の名前は|好きな.{1,10}は/.test(text);
+  }
+  return {reply,wantsRule,mem:()=>mem,get state(){return state;},reset(){state=null;}};
+})();
+</script>
+<script type="module">
+// =====================================================================
+//  画面と本物AI（WebLLM）
+// =====================================================================
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const VER='1223-01';
+const MODELS={
+  jpn:{name:'小さいAI（本物）',size:'約1.5GB',bytes:1.5e9,f16:'gemma-2-2b-jpn-it-q4f16_1-MLC',f32:'gemma-2-2b-jpn-it-q4f32_1-MLC',sys:'fold'},
+  light:{name:'軽いAI（本物）',size:'約0.3GB',bytes:0.3e9,f16:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',sys:'system'}
+};
+const LS={hist:'oai-history',brain:'oai-brain',tts:'oai-tts',later:'oai-later'};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+
+let brainPref=get(LS.brain,'auto');
+let ttsOn=get(LS.tts,'1')==='1';
+let mode='kantan';          // いま答えている頭脳: 'kantan' | 'jpn' | 'light'
+let engine=null, webllm=null, loading=false, busy=false, gpuInfo=null, chosen=null, modelId=null;
+let history=[]; try{history=JSON.parse(get(LS.hist,'[]'))||[];}catch(e){history=[];}
+
+// ---------- 上の表示 ----------
+function setPill(){
+  const off=!navigator.onLine;
+  $('pilltxt').textContent=loading?'頭脳をじゅんび中':(off?'ネットなしで動作中':'ネットなしでも動きます');
+  $('pill').classList.toggle('load',loading);
+}
+function setBrain(){
+  $('brain').textContent='頭脳: '+(loading?'じゅんび中…（今はかんたんAI）':mode==='kantan'?'かんたんAI':MODELS[mode].name);
+}
+addEventListener('online',setPill);addEventListener('offline',setPill);
+
+// ---------- 会話の表示 ----------
+const log=$('log');
+function scroll(){requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;});}
+function bubble(who,text,label){
+  const w=document.createElement('div');w.className='msg '+who;
+  const b=document.createElement('div');b.className='b';b.textContent=text;w.appendChild(b);
+  if(who==='ai'){b.addEventListener('click',()=>speak(b.textContent,true));}
+  const box=document.createElement('div');box.appendChild(b);
+  if(label){const s=document.createElement('span');s.className='who';s.textContent=label;box.appendChild(s);}
+  w.textContent='';w.appendChild(box);
+  log.insertBefore(w,$('dl'));scroll();return b;
+}
+function note(text){const n=document.createElement('div');n.className='note';n.textContent=text;log.insertBefore(n,$('dl'));scroll();return n;}
+function chipsBubble(text,chips){
+  const b=bubble('ai',text);const c=document.createElement('div');c.className='chips';
+  chips.forEach(x=>{const k=document.createElement('button');k.className='chip';k.textContent=x;k.onclick=()=>send(x);c.appendChild(k);});
+  b.parentNode.appendChild(c);scroll();return b;
+}
+function saveHist(){history=history.slice(-40);put(LS.hist,JSON.stringify(history));}
+function labelOf(m){return m==='kantan'?'かんたんAI':m==='jpn'?'小さいAI（本物）':m==='light'?'軽いAI（本物）':'';}
+
+// ---------- 読み上げ ----------
+let jaVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang)&&v.localService)||vs.find(v=>/ja/i.test(v.lang))||null;}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,force){
+  if((!ttsOn&&!force)||!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const clean=String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[*#`>_]/g,'').replace(/（[^）]*スマホの時計[^）]*）/,'');
+    const u=new SpeechSynthesisUtterance(clean.slice(0,600));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+// ---------- 声の入力 ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false;
+function startVoice(){
+  if(!SR){bubble('ai','このブラウザは声の入力に対応していないみたい。下の入力欄に文字で書いてね。（キーボードのマイクも使えるよ）','かんたんAI');return;}
+  try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
+  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  let finalText='';
+  rec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalText+=r[0].transcript;else s+=r[0].transcript;}$('inp').value=finalText+s;fit();};
+  rec.onerror=e=>{recOn=false;updAct();
+    if(e.error==='network')note('声の入力にはネットが必要なスマホのようです。キーボードのマイクか、文字で入力してね。');
+    else if(e.error==='not-allowed'||e.error==='service-not-allowed')note('マイクが許可されていません。ブラウザの設定でマイクを許可するか、文字で入力してね。');
+    else if(e.error!=='no-speech'&&e.error!=='aborted')note('声がうまく聞きとれませんでした（'+e.error+'）。');};
+  rec.onend=()=>{recOn=false;updAct();const v=$('inp').value.trim();if(finalText.trim()&&v){send(v);}};
+  try{rec.start();recOn=true;updAct();}catch(e){recOn=false;updAct();}
+}
+function stopVoice(){try{rec&&rec.stop();}catch(e){}}
+
+// ---------- 入力欄とボタン ----------
+const inp=$('inp'),act=$('act');
+function fit(){inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight+2)+'px';updAct();}
+function updAct(){
+  act.classList.remove('rec','stop');
+  if(busy){act.textContent='■';act.classList.add('stop');act.setAttribute('aria-label','止める');}
+  else if(recOn){act.textContent='声';act.classList.add('rec');act.setAttribute('aria-label','聞きとり中（押すと止める）');}
+  else if(inp.value.trim()){act.textContent='送る';act.style.fontSize='15px';act.setAttribute('aria-label','送る');return;}
+  else{act.textContent='声';act.setAttribute('aria-label','声で話す');}
+  act.style.fontSize='';
+}
+inp.addEventListener('input',fit);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(inp.value.trim()&&!busy)send(inp.value);}});
+act.addEventListener('click',()=>{
+  if(busy){try{engine&&engine.interruptGenerate();}catch(e){}return;}
+  if(recOn){stopVoice();return;}
+  if(inp.value.trim()){send(inp.value);return;}
+  startVoice();
+});
+
+// ---------- 送る ----------
+function sysPrompt(){
+  const d=new Date(),W='日月火水木金土';
+  const name=(Kantan.mem().name)?'相手の名前は「'+Kantan.mem().name+'」さん。':'';
+  return 'あなたは「まさみのオフラインAI」という、スマホの中だけで動くやさしい話し相手です。'+name+
+  '日本語で、むずかしい言葉を使わず、短く（3〜5文くらい）答えてください。'+
+  'わからないことや、自信のないことは、正直に「わかりません」と言ってください。ネットにはつながっていないので、天気・ニュース・最新の情報は答えられません。'+
+  '今は'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+W[d.getDay()]+'）'+d.getHours()+'時'+d.getMinutes()+'分です。';
+}
+async function send(text){
+  text=String(text||'').trim();if(!text||busy)return;
+  inp.value='';fit();if(recOn)stopVoice();
+  bubble('me',text);history.push({r:'u',t:text});saveHist();
+  const useReal=engine&&mode!=='kantan'&&!loading&&!Kantan.wantsRule(text);
+  if(!useReal){
+    const ans=Kantan.reply(text);
+    bubble('ai',ans,labelOf('kantan'));
+    history.push({r:'a',t:ans,m:'kantan'});saveHist();speak(ans);return;
+  }
+  busy=true;updAct();
+  const b=bubble('ai','',labelOf(mode));b.classList.add('think');
+  // 直前の会話（本物AIの分だけ・最大6往復）
+  const msgs=[];const past=history.slice(0,-1).slice(-12);
+  for(const h of past){if(h.r==='u')msgs.push({role:'user',content:h.t});else if(h.m&&h.m!=='kantan')msgs.push({role:'assistant',content:h.t});else msgs.push({role:'assistant',content:h.t});}
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  // user/assistant を交互に（続いた時はまとめる）
+  const alt=[];for(const m of msgs){if(alt.length&&alt[alt.length-1].role===m.role)alt[alt.length-1].content+='\n'+m.content;else alt.push({...m});}
+  if(alt.length&&alt[alt.length-1].role==='user')alt.pop();
+  alt.push({role:'user',content:text});
+  let final;
+  if(MODELS[mode].sys==='system')final=[{role:'system',content:sysPrompt()},...alt];
+  else{final=alt.map(m=>({...m}));final[0].content='【決まり】'+sysPrompt()+'\n\n【話しかけられたこと】\n'+final[0].content;}
+  let out='';
+  try{
+    const chunks=await engine.chat.completions.create({messages:final,stream:true,temperature:0.7,top_p:0.9,max_tokens:450});
+    for await(const ch of chunks){const d=ch.choices&&ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content;if(d){out+=d;b.textContent=out;scroll();}}
+    b.classList.remove('think');
+    out=out.replace(/<think>[\s\S]*?<\/think>/g,'').trim()||'（うまく答えられませんでした。もう一度話しかけてね）';
+    b.textContent=out;history.push({r:'a',t:out,m:mode});saveHist();speak(out);
+  }catch(e){
+    console.warn(e);b.classList.remove('think');
+    const ans=Kantan.reply(text);
+    b.textContent=(out?out+'\n\n':'')+ans;
+    b.parentNode.querySelector('.who').textContent='かんたんAI';
+    history.push({r:'a',t:ans,m:'kantan'});saveHist();
+    note('本物AIがとちゅうで止まったので、かんたんAIで答えました。（'+short(e)+'）');
+    if(/lost|device|memory|OutOfMemory/i.test(String(e&&e.message||e))){fallback('スマホのメモリが足りなくなったみたい');}
+  }finally{busy=false;updAct();}
+}
+function short(e){const s=String((e&&e.message)||e||'');return s.length>60?s.slice(0,60)+'…':s;}
+
+// ---------- 本物AIのじゅんび ----------
+async function checkGPU(){
+  if(Q.get('nogpu')==='1')return {ok:false,why:'テスト用（?nogpu=1）'};
+  if(!('gpu' in navigator))return {ok:false,why:'このブラウザは WebGPU（本物AIを動かすしくみ）に対応していません'};
+  try{
+    const ad=await navigator.gpu.requestAdapter();
+    if(!ad)return {ok:false,why:'このスマホのグラフィック部品（GPU）が使えませんでした'};
+    return {ok:true,f16:ad.features.has('shader-f16'),maxBuf:(ad.limits&&ad.limits.maxStorageBufferBindingSize)||0};
+  }catch(e){return {ok:false,why:'GPUの確認でエラー: '+short(e)};}
+}
+function chooseModel(){
+  if(brainPref==='kantan')return null;
+  if(brainPref==='jpn'||brainPref==='light')return brainPref;
+  const mem=navigator.deviceMemory||0; // Chromeでは 0.25〜8 のめやす
+  return (mem&&mem<4)?'light':'jpn';
+}
+async function loadLib(){
+  if(webllm)return webllm;
+  try{webllm=await import('./web-llm.js');}
+  catch(e){webllm=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');}
+  return webllm;
+}
+function fallback(why){
+  loading=false;engine=null;mode='kantan';setPill();setBrain();
+  $('dl').hidden=true;
+  note('本物AIは使えないので、かんたんAIで話します。（'+why+'）');
+}
+async function prepare(auto){
+  // auto=true: ひらいた時（しまってある時だけ読みこむ）／false: ボタンを押した時
+  chosen=chooseModel();
+  if(!chosen){mode='kantan';$('dl').hidden=true;setBrain();return;}
+  if(!gpuInfo)gpuInfo=await checkGPU();
+  window.__OAI.gpu=gpuInfo;
+  if(!gpuInfo.ok){fallback(gpuInfo.why);return;}
+  modelId=gpuInfo.f16?MODELS[chosen].f16:MODELS[chosen].f32;
+  let lib;try{lib=await loadLib();}catch(e){fallback('AIのプログラムを読みこめませんでした（はじめての時はネットが必要です）');return;}
+  let cached=false;try{cached=await lib.hasModelInCache(modelId);}catch(e){}
+  window.__OAI.cached=cached;
+  if(!cached&&auto&&get(LS.later,'0')==='1'){$('dl').hidden=true;setBrain();return;}
+  if(!cached&&auto){showDownloadCard();return;}
+  if(!cached&&!navigator.onLine){fallback('頭脳のダウンロードにはネットが必要です');return;}
+  await load(lib,cached);
+}
+async function showDownloadCard(){
+  const m=MODELS[chosen];
+  $('dl').hidden=false;$('dlprog').hidden=true;$('dlbtns').hidden=false;
+  $('dlh').textContent='はじめての時だけ: AIの頭脳をダウンロード';
+  let p='「'+m.name+'」の頭脳（'+m.size+'）をスマホに入れます。Wi-Fiでのダウンロードがおすすめです。一度入れると、そのあとはネットなしで話せます。それまでは、かんたんAIが答えます。';
+  try{const est=await navigator.storage.estimate();const free=(est.quota||0)-(est.usage||0);if(est.quota&&free<m.bytes*1.15)p+='\n⚠ スマホの空きが足りないかもしれません（使える空き 約'+(free/1e9).toFixed(1)+'GB）。';}catch(e){}
+  if(navigator.connection&&navigator.connection.type==='cellular')p+='\n⚠ いまモバイルデータ通信です。データ量に気をつけてね。';
+  $('dlp').textContent=p;scroll();
+}
+async function load(lib,cached){
+  loading=true;setPill();setBrain();
+  $('dl').hidden=false;$('dlbtns').hidden=true;$('dlprog').hidden=false;$('dlp').textContent='';
+  $('dlh').textContent=cached?'AIの頭脳を読みこみ中…':'AIの頭脳をダウンロード中…';
+  const m=MODELS[chosen];
+  const onProg=r=>{const pc=Math.max(0,Math.min(100,Math.round((r.progress||0)*100)));$('dlbar').style.width=pc+'%';
+    $('dlnum').textContent=cached?pc+'%（スマホの中から読みこみ中）':pc+'%（'+m.size+'中）Wi-Fiでおすすめ';
+    $('dltxt').textContent=String(r.text||'').replace(/\[[^\]]*\]\s*/g,'').slice(0,140);};
+  try{try{await navigator.storage.persist();}catch(e){}
+    try{
+      if(Q.get('noworker')==='1')throw new Error('noworker');
+      const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+      engine=await lib.CreateWebWorkerMLCEngine(w,modelId,{initProgressCallback:onProg});
+    }catch(e1){
+      if(String(e1&&e1.message).match(/memory|device|GPU|shader|limit|fetch|network|cache|quota/i))throw e1;
+      engine=await lib.CreateMLCEngine(modelId,{initProgressCallback:onProg});
+    }
+    loading=false;mode=chosen;$('dl').hidden=true;setPill();setBrain();
+    note('本物の小さいAI（'+m.name.replace('（本物）','')+'）が使えるようになりました。ネットなしで話せます。'+(cached?'':'\n※時計・計算・遊びは、正確なかんたんAIが答えます。'));
+    window.__OAI.ready=true;
+  }catch(e){
+    console.warn(e);engine=null;
+    const s=String((e&&e.message)||e);
+    let why='読みこみに失敗しました: '+short(e);
+    if(/memory|OutOfMemory|allocate/i.test(s))why='スマホのメモリが足りませんでした。設定で「もっと軽いAI」をためしてね';
+    else if(/quota|QuotaExceeded|storage/i.test(s))why='スマホの空きが足りませんでした';
+    else if(/fetch|network|Failed to fetch|NetworkError/i.test(s))why='ダウンロードがとちゅうで止まりました。Wi-Fiのある所で、設定からもう一度ためしてね';
+    else if(/shader-f16|feature|limit/i.test(s))why='このスマホのGPUでは、この頭脳が動きませんでした';
+    fallback(why);
+  }
+}
+$('dlgo').onclick=async()=>{const lib=await loadLib().catch(()=>null);if(!lib){fallback('AIのプログラムを読みこめませんでした');return;}load(lib,false);};
+$('dllater').onclick=()=>{$('dl').hidden=true;put(LS.later,'1');note('かんたんAIで話します。本物AIは ⚙設定 からいつでもダウンロードできます。');};
+
+// ---------- 設定 ----------
+function syncSet(){
+  document.querySelectorAll('#set input[name=brain]').forEach(r=>{r.checked=r.value===brainPref;r.closest('.opt').classList.toggle('sel',r.checked);});
+  document.querySelectorAll('#set input[name=tts]').forEach(r=>{r.checked=(r.value==='1')===ttsOn;r.closest('.opt').classList.toggle('sel',r.checked);});
+  const g=gpuInfo;let s='このスマホ: '+(g?(g.ok?'本物AIに対応（GPUあり'+(g.f16?'・f16':'')+'）':'本物AIに非対応（'+g.why+'）'):'しらべ中')+'。';
+  if(navigator.deviceMemory)s+=' メモリのめやす '+navigator.deviceMemory+'GB。';
+  s+=' 声の入力: '+(SR?'あり':'なし')+'。読み上げ: '+('speechSynthesis' in window?'あり':'なし')+'。';
+  $('info').textContent=s;
+}
+$('gear').onclick=()=>{syncSet();$('set').classList.add('on');};
+$('close').onclick=()=>$('set').classList.remove('on');
+$('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').classList.remove('on');});
+document.querySelectorAll('#set input[name=brain]').forEach(r=>r.addEventListener('change',async()=>{
+  brainPref=r.value;put(LS.brain,brainPref);put(LS.later,'0');syncSet();
+  if(loading){note('いま読みこみ中です。終わってから切り替えてね。');return;}
+  try{engine&&engine.unload&&await engine.unload();}catch(e){}
+  engine=null;mode='kantan';setBrain();$('set').classList.remove('on');
+  if(brainPref==='kantan'){$('dl').hidden=true;note('かんたんAIだけで話します。');return;}
+  prepare(true);
+}));
+document.querySelectorAll('#set input[name=tts]').forEach(r=>r.addEventListener('change',()=>{ttsOn=r.value==='1';put(LS.tts,ttsOn?'1':'0');syncSet();if(!ttsOn)try{speechSynthesis.cancel();}catch(e){}}));
+$('getai').onclick=()=>{put(LS.later,'0');$('set').classList.remove('on');
+  if(brainPref==='kantan'){brainPref='auto';put(LS.brain,'auto');}
+  if(engine){note('本物AIはもう使えるようになっています。');return;}
+  if(loading){note('いま読みこみ中です。');return;}
+  prepare(true);};
+$('clr').onclick=()=>{if(!confirm('会話をぜんぶ消しますか？'))return;history=[];saveHist();Kantan.reset();log.querySelectorAll('.msg,.note').forEach(n=>n.remove());$('set').classList.remove('on');welcome();};
+$('del').onclick=async()=>{
+  if(!confirm('スマホに入れたAIの頭脳を消して、空きを作りますか？（また使う時はダウンロードし直しです）'))return;
+  try{const lib=await loadLib();try{engine&&engine.unload&&await engine.unload();}catch(e){}
+    for(const k of Object.keys(MODELS)){for(const id of [MODELS[k].f16,MODELS[k].f32]){try{await lib.deleteModelAllInfoInCache(id);}catch(e){}}}
+    engine=null;mode='kantan';setBrain();$('set').classList.remove('on');note('頭脳を消しました。今はかんたんAIで話します。');
+    if(brainPref!=='kantan')prepare(true);
+  }catch(e){note('消せませんでした（'+short(e)+'）');}
+};
+
+// ---------- はじめ ----------
+function welcome(){
+  const n=Kantan.mem().name;
+  chipsBubble((n?n+'さん、':'')+'こんにちは！ スマホの中で動くAIです。ネットがなくても話せるよ。声のボタンを押して話しかけてもいいし、文字で書いてもいいよ。',['できることは？','しりとり','なぞなぞ','ひらがなクイズ','今なんじ？']);
+}
+function restore(){
+  if(!history.length)return false;
+  for(const h of history.slice(-20)){if(h.r==='u')bubble('me',h.t);else bubble('ai',h.t,labelOf(h.m));}
+  return true;
+}
+window.__OAI={ver:VER,send,Kantan,get mode(){return mode;},get loading(){return loading;},prepare,fallback};
+if(!restore())welcome();else note('前の会話のつづきです。');
+setPill();setBrain();fit();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+prepare(true);
+</script>
+</body>
+</html>
