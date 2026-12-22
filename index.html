@@ -2520,6 +2520,30 @@ body.theme-yamabuki #deckCount{color:#3a2706;text-shadow:none}
 #hana37Sheet .h37-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;border:2px solid transparent;border-radius:10px;background:none;color:#f0d98c;font:inherit;font-size:.66rem;line-height:1.15;cursor:pointer}
 #hana37Sheet .h37-t .chip{display:block;width:100%;aspect-ratio:1;max-width:54px;border-radius:10px;border:1.5px solid #e6bb55}
 #hana37Sheet .h37-t.on{border-color:#fff;box-shadow:0 0 10px rgba(255,214,90,.6)}
+
+/* ===== 花38：タイトルを短い画面でも1画面に・横向きは2列（タブ式はそのまま）===== */
+@media (orientation:portrait) and (max-height:690px){
+body.t5 #hana23Other{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;align-items:center}
+body.t5 #hana23Other>*{margin-block:0!important}
+body.t5 #hana23Other #verStamp{grid-column:1/-1;grid-row:2}
+body.t5 #hana23Other details{grid-column:2;grid-row:1}
+body.t5 #hana23Other>div:not(:empty){grid-column:1;grid-row:1}
+body.t5 #menu .hana16-opp-avatar,body.t5 #charSet .hana16-av,body.t5 #charSet .opt span .face{max-height:20px}
+body.t5 .btn.primary{padding:4px 18px}
+body.t5 .fan{height:34px}
+body.t5 #menu #charSet .opt span{padding-block:1px!important}
+body.t5 #menu #verStamp{line-height:1}
+body.t5 #menu #startBtn{padding-block:2px;min-height:0;line-height:1.15;font-size:.84rem}
+body.t5 #menu #charSet legend{margin:0;padding:0;line-height:1;font-size:.7rem}
+body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face img{height:16px!important}
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:560px){
+#menu{max-width:860px;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:14px;row-gap:3px;align-items:start}
+#menu>#fan,#menu>.title,#menu>#hana16Mem,#menu>#hana20Foot,#menu>#hana23Other{grid-column:1}
+#menu>#hana17Fav,#menu>#hana28Tabs,#menu>#hana23Quick{grid-column:2}
+#menu>#fan{grid-row:1}#menu>.title{grid-row:2}#menu>#hana16Mem{grid-row:3}#menu>#hana20Foot{grid-row:4}#menu>#hana23Other{grid-row:5}
+#menu>#hana17Fav{grid-row:1}#menu>#hana28Tabs{grid-row:2/4}#menu>#hana23Quick{grid-row:4/7}
+}
 </style>
 </head>
 <body>
@@ -2663,7 +2687,7 @@ body.theme-yamabuki #deckCount{color:#3a2706;text-shadow:none}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-38 ・ 12月22日(火) 19:42 公開</p>
+    <p id="verStamp">版 1218-39 ・ 12月22日(火) 20:02 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
