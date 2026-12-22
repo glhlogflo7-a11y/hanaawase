@@ -2453,6 +2453,20 @@ body.t5 #menu .hana20-foot #resumeBtn{min-height:26px;padding:3px 12px;font-size
 body.t5 #verStamp{font-size:.64rem;margin:0}
 body.t5 #menu .hana20-foot{gap:3px}
 body.t5 #menu .title{margin:0}
+/* ===== 花35：今の設定の1行 ===== */
+#hana35Sum{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px 2px;width:0;min-width:100%;max-width:360px;box-sizing:border-box;contain:inline-size;margin:0 auto 4px;padding:3px 8px;border:1px solid rgba(214,174,82,.55);border-radius:9px;background:rgba(10,7,5,.55);color:#e9dcb0;font-size:min(.7rem,2.9vw);font-weight:600;letter-spacing:0;cursor:pointer;white-space:nowrap;overflow:hidden;font-family:inherit}
+#hana35Sum .hana35-h{color:#c9b36a;font-weight:700}
+#hana35Sum b{font-weight:700;position:relative;padding-left:8px}
+#hana35Sum b::before{content:"・";position:absolute;left:0;color:#8f7d4a}
+#hana35Sum b.df{color:#ffe27a;text-shadow:0 0 8px rgba(255,214,90,.8)}
+body.t5 #hana35Sum{padding:1px 6px;margin-bottom:1px;font-size:.66rem;line-height:1.2}
+body.t5 .fan{height:36px}body.t5 .fan .card{width:22px}
+body.t5 #menu .hana28-pane fieldset.row .opt span{padding-block:1px!important}
+body.t5 #menu #charSet .opt{padding-block:0}
+/* 花36：タイトルの説明に「前回の設定を自動記憶」を小さく出す */
+#menu .hana16-mem-badge{display:block!important;justify-self:center;margin:2px auto 0!important;padding:0 10px!important;font-size:.64rem!important;line-height:1.2;color:#c9b36a;letter-spacing:.06em;background:none!important;border:0!important;box-shadow:none!important}
+body.t5 #menu .hana16-mem-badge{font-size:.58rem!important;margin:0 auto -2px!important;line-height:1}
+body.t5 #menu .hana20-foot #startBtn{padding-block:5px}
 </style>
 </head>
 <body>
@@ -2479,7 +2493,7 @@ body.t5 #menu .title{margin:0}
   <main id="menu">
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
-    <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶</div>
+    <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶・好みは「保存」へ</div>
     <div class="hana17-fav-bar hana28-fav hana31-fav" id="hana17Fav">
       <p class="hana31-diff" id="hana31Diff" hidden>！変更あり</p>
       <div class="hana17-fav-row">
@@ -2586,6 +2600,7 @@ body.t5 #menu .title{margin:0}
     </div>
     </section>
     <div class="hana20-foot" id="hana20Foot">
+    <button type="button" id="hana35Sum" aria-label="今の設定。押すと対戦設定が開きます"></button>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
     </div>
@@ -6784,6 +6799,7 @@ function hana17Paint(){
   b.disabled=!d;
   sub.textContent=d?hana17Label(d):"未保存（右のボタンで登録）";
   b.setAttribute("aria-label",d?"いつもの設定を呼び出す："+sub.textContent:"いつもの設定は未保存です");
+try{hana35Paint();}catch(e){}
 }
 function hana17Apply(){
   const d=hana17Read();if(!d)return;
@@ -6840,6 +6856,34 @@ function hana33Thumbs(){
   document.querySelectorAll(".hana33-cl").forEach(e=>{e.innerHTML=cl;});
   document.querySelectorAll(".hana33-3d").forEach(e=>{e.innerHTML=d3;});
 }
+/* 花35：「今の設定」の1行。「いつもの設定」と違う所だけ金色に光る。押すと「対戦設定」のタブが開く */
+function hana35Parts(d){
+  const ST={doki:"ドキドキ",real:"リアル寄り",gachi:"ガチリアル"},TH={tatami:"畳",urushi:"黒漆",sakura:"桜",momiji:"紅葉",ai:"琉球藍"};
+  const net=d.play==="net",np=+d.np||2,mpm=!net&&np>2,end=!net&&!mpm&&d.rounds==="0",lad=end&&d.endlessopp==="ladder";
+  const r=d.rounds==="goal"?`先取${d.goalpts||300}文`:(d.rounds==="0"?(net||mpm?"3回":"勝ち抜き"):`${d.rounds||3}回`);
+  const a=[];
+  a.push(net?"オンライン":"CPU");
+  if(!net)a.push(mpm?`${np}人`:(lad?"順番に強くなる":(CHARS[d.char]?d.char:"なごみ")));
+  if(!net)a.push(ST[d.pstyle]||"ドキドキ");
+  a.push(r);
+  if(!net)a.push(d.cpulevel==="easy"?"やさしい":"ふつう");
+  a.push(d.cardstyle==="3d"?"3D":"元の絵柄");
+  a.push(TH[d.tabletheme]||"畳");
+  return a;
+}
+function hana35Paint(){
+  const el=document.getElementById("hana35Sum");if(!el)return;
+  let now,sv;try{now=hana17Now();sv=hana17Read();}catch(e){return;}
+  const p=hana35Parts(now),q=sv?hana35Parts(sv):null;
+  el.textContent="";
+  const h=document.createElement("span");h.className="hana35-h";h.textContent="今の設定";el.appendChild(h);
+  p.forEach((t,i)=>{const b=document.createElement("b");b.textContent=t;if(q&&(q.length!==p.length||q[i]!==t))b.className="df";el.appendChild(b);});
+}
+try{
+  document.getElementById("hana35Sum").addEventListener("click",()=>{const t=document.getElementById("hana28T0");if(t)t.click();});
+  document.addEventListener("change",()=>setTimeout(hana35Paint,0));
+  hana35Paint();setTimeout(hana35Paint,400);
+}catch(e){}
 function hana31Sync(){
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
   set("hana31tilt",tilt3d?"tilt":"flat");
