@@ -2481,7 +2481,7 @@ body.t5 #menu .hana20-foot #startBtn{padding-block:5px}
 #hana36 .h36-tap{position:relative;margin-top:min(7vh,46px);font-size:.95rem;letter-spacing:.2em;color:#e6be5c;animation:h36p 1.2s ease-in-out infinite}
 @keyframes h36p{50%{opacity:.45}}
 #hana36 .h36-bar{position:relative;margin-top:12px;width:min(56vw,220px);height:4px;border-radius:2px;background:rgba(230,190,92,.22);overflow:hidden}
-#hana36 .h36-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8952a,#ffe27a,#c8952a);transform-origin:0 50%;animation:h36b 2.2s linear both}
+#hana36 .h36-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8952a,#ffe27a,#c8952a);transform-origin:0 50%;animation:h36b 4s linear both}
 @keyframes h36b{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#hana36 .h36-c,#hana36 .h36-tap,#hana36 .h36-bar i{animation:none}}
 #hana36 .h36-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -2631,7 +2631,7 @@ body.t5 #menu .hana20-foot #startBtn{padding-block:5px}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-34 ・ 12月22日(火) 15:29 公開</p>
+    <p id="verStamp">版 1218-35 ・ 12月22日(火) 15:35 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6919,7 +6919,7 @@ function hana36Splash(){
     let done=false;
     const close=()=>{if(done)return;done=true;el.classList.add("out");setTimeout(()=>el.remove(),320);};
     el.addEventListener("click",close);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();close();}});
-    setTimeout(close,2300);
+    setTimeout(close,4100);
   }catch(e){}
 }
 function hana31Sync(){
