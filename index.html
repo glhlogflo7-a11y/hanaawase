@@ -2427,6 +2427,10 @@ body.t3 .hana33-th,body.t4 .hana33-th{width:40px}
 #menu .hana28-pane #styleSet .opt span b,#menu .hana28-pane #hana32Deck .opt span b{font-size:min(.8rem,3.2vw);white-space:normal;line-height:1.15;text-align:left}
 #menu .hana28-pane .hana33-th{width:30px;margin:0;flex:none}
 #menu .hana28-pane .hana33-dk{width:24px;height:38px;margin:0;flex:none}
+/* 花40：札の絵柄は3つ（元の絵柄・3D版・リアル3D）なので3列 */
+#styleSet .opts,#menu .hana28-pane #styleSet .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#menu .hana28-pane #styleSet .opt span{gap:4px;padding:4px 3px!important}
+#menu .hana28-pane #styleSet .opt span b{white-space:nowrap;letter-spacing:0;font-size:min(.8rem,2.9vw)}
 #menu .hana28-pane .hana33-dk-red em{font-size:.6rem}
 #menu .hana28-pane .hana33-dk-black::after{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:1.5px;background:radial-gradient(circle,#e6c46a 0 2px,transparent 3px 5px,rgba(230,196,106,.55) 5px 6px,transparent 7px)}
 #menu .hana28-pane #tableThemeSet>.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
@@ -2644,6 +2648,7 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
     <fieldset id="styleSet" class="row"><legend>絵柄</legend><div class="opts">
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span><i class="hana33-th hana33-cl"></i><b>元の絵柄</b></span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span><i class="hana33-th hana33-3d"></i><b>3D版</b></span></label>
+      <label class="opt"><input type="radio" name="cardstyle" value="real3d"><span><i class="hana33-th hana33-r3"></i><b>リアル3D</b></span></label>
     </div></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
@@ -2687,7 +2692,7 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-40 ・ 12月22日(火) 22:58 公開</p>
+    <p id="verStamp">版 1218-41 ・ 12月23日(水) 19:11 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2970,7 +2975,31 @@ function typeBadge(c){
   const bg={H:C.yellow,T:"#dff0d8",S:"#e8defa",K:C.paper}[c.type];
   return `<rect x="${x}" y="139" width="${w}" height="14" rx="4" fill="${bg}" stroke="${C.ink}" stroke-width="1.2"/><text x="${x+w/2}" y="149.6" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${L}</text>`;
 }
+/* 花40：新作リアル3D（届いた48枚の絵をそのまま使う）。選んだ時だけ読みこむ。届くまでは今の3D版を下に出しておく */
+const REAL3D_FILES=["m01-01-hikari", "m01-02-tanzaku", "m01-03-kasu", "m01-04-kasu", "m02-01-tane", "m02-02-tanzaku", "m02-03-kasu", "m02-04-kasu", "m03-01-hikari", "m03-02-tanzaku", "m03-03-kasu", "m03-04-kasu", "m04-01-tane", "m04-02-tanzaku", "m04-03-kasu", "m04-04-kasu", "m05-01-tane", "m05-02-tanzaku", "m05-03-kasu", "m05-04-kasu", "m06-01-tane", "m06-02-tanzaku", "m06-03-kasu", "m06-04-kasu", "m07-01-tane", "m07-02-tanzaku", "m07-03-kasu", "m07-04-kasu", "m08-01-hikari", "m08-02-tane", "m08-03-kasu", "m08-04-kasu", "m09-01-tane", "m09-02-tanzaku", "m09-03-kasu", "m09-04-kasu", "m10-01-tane", "m10-02-tanzaku", "m10-03-kasu", "m10-04-kasu", "m11-01-hikari", "m11-02-tane", "m11-03-tanzaku", "m11-04-kasu", "m12-01-hikari", "m12-02-kasu", "m12-03-kasu", "m12-04-kasu"];
+const REAL3D_V="1",real3dOk=new Set();let real3dStarted=false,real3dFail=0;
+const real3dUrl=id=>"real3d/"+REAL3D_FILES[id]+".png?v="+REAL3D_V;
+function real3dLoad(){
+  if(real3dStarted)return;real3dStarted=true;
+  const q=CARDS.map(c=>c.id);let run=0;
+  const next=()=>{while(run<4&&q.length){const id=q.shift();run++;const im=new Image();
+    im.onload=()=>{run--;real3dOk.add(id);next();};
+    im.onerror=()=>{run--;real3dFail++;next();};
+    im.src=real3dUrl(id);}};
+  next();
+}
+function real3dSvg(c){
+  const ok=real3dOk.has(c.id),ck=(ok?"real3d:":"real3d0:")+c.id;
+  if(svgCache.has(ck))return svgCache.get(ck);
+  real3dLoad();
+  const base=ok?"":`<rect width="100" height="160" rx="8" fill="#14110f"/><image href="${CARDS_3D[c.id]}" x="2" y="2" width="96" height="156" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip${c.id})"/>${ribbonFix3d(c)}`;
+  const s=`<svg viewBox="0 0 100 160" aria-hidden="true">${base}<image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160" clip-path="url(#clip${c.id})"/><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${typeBadge(c)}</g></svg>`;
+  svgCache.set(ck,s);return s;
+}
+const CARD_STYLE_NAME={classic:"元の絵柄","3d":"3D版",real3d:"リアル3D"};
+const nextCardStyle=()=>cardStyle==="classic"?"3d":cardStyle==="3d"?"real3d":"classic";
 function svgFor(c){
+  if(cardStyle==="real3d")return real3dSvg(c);
   const ck=cardStyle+":"+c.id;
   if(svgCache.has(ck))return svgCache.get(ck);
   if(cardStyle==="3d"){
@@ -5907,7 +5936,7 @@ function cpuMove(p=1){
 /* ===== 花火 ===== */
 function fireworks(){
   if(noBonusMode&&!previewBusy)return Promise.resolve();
-  const n=gameNo, is3d=cardStyle==="3d", fk=Math.min(1,FX_HS()), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
+  const n=gameNo, is3d=cardStyle!=="classic", fk=Math.min(1,FX_HS()), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="hanabi";b.setAttribute("aria-label","花火。タップで閉じる");
     let closed=false, raf=0;
@@ -6497,7 +6526,7 @@ function applyPreset(key){
 }
 function setSummaryText(){
   const k=presetNow(),n=k?SET_PRESETS.find(x=>x[0]===k)[1]:"カスタム";
-  return `現在：${n}｜${cardStyle==="3d"?"3D版":"元の絵柄"}｜音${muted?"OFF":"ON"}`;
+  return `現在：${n}｜${CARD_STYLE_NAME[cardStyle]}｜音${muted?"OFF":"ON"}`;
 }
 function openSettings(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","設定");
@@ -6577,11 +6606,11 @@ function openSettings(){
   const sb=document.createElement("button");sb.className="btn";
   const tb=document.createElement("button");tb.className="btn";
   const syncStyleBtns=()=>{
-    sb.textContent=cardStyle==="3d"?"札: 3D版":"札: 元の絵柄";
+    sb.textContent="札: "+CARD_STYLE_NAME[cardStyle];
     tb.hidden=false; /* 斜め3Dは設定から切りかえる（上のボタンからは外した） */
     tb.textContent=tilt3d?"視点: 斜め3D":"視点: 通常";
   };
-  sb.onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();syncStyleBtns();};
+  sb.onclick=()=>{setCardStyle(nextCardStyle());SFX.select();syncStyleBtns();};
   tb.onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();syncStyleBtns();};
   syncStyleBtns();
   const vb=document.createElement("button");vb.className="btn";vb.textContent=VOICE_LABEL[voiceMode];
@@ -6807,16 +6836,18 @@ function syncTilt(){
   if(b){b.textContent=on?"通常":"斜め3D";b.setAttribute("aria-pressed",String(on));}
 }
 function setCardStyle(st){
-  cardStyle=st==="3d"?"3d":"classic";
-  document.body.classList.toggle("mode3d",cardStyle==="3d");
+  cardStyle=st==="3d"||st==="real3d"?st:"classic";
+  document.body.classList.toggle("mode3d",cardStyle!=="classic"); /* 花40：リアル3Dも3D版と同じ札の影・卓を使う */
+  document.body.classList.toggle("real3d",cardStyle==="real3d");
+  if(cardStyle==="real3d")real3dLoad();
   if(window.__hanaStyleReady)store.set("hana-cardstyle",cardStyle);
   const sb=$("#styleBtn");
-  if(sb){sb.textContent=cardStyle==="3d"?"通常絵柄":"3D版";sb.setAttribute("aria-pressed",String(cardStyle==="3d"));}
+  if(sb){sb.textContent=cardStyle==="classic"?"3D版":cardStyle==="3d"?"リアル3D":"通常絵柄";sb.setAttribute("aria-pressed",String(cardStyle!=="classic"));}
   const r=document.querySelector(`input[name=cardstyle][value="${cardStyle}"]`);if(r)r.checked=true;
   syncTilt();renderFan();
   if(G&&document.body.classList.contains("playing")){render();requestAnimationFrame(fit);}
 }
-$("#styleBtn").onclick=()=>{setCardStyle(cardStyle==="3d"?"classic":"3d");SFX.select();};
+$("#styleBtn").onclick=()=>{setCardStyle(nextCardStyle());SFX.select();};
 $("#tiltBtn").onclick=()=>{tilt3d=!tilt3d;syncTilt();if(G&&document.body.classList.contains("playing"))requestAnimationFrame(fit);SFX.select();};
 function applyPstyle(v,fromInit){
   if(v!=="real"&&v!=="gachi")v="doki";
@@ -6835,13 +6866,13 @@ document.querySelectorAll("input[name=cpulevel]").forEach(r=>r.onchange=()=>{app
 document.querySelectorAll("input[name=cardstyle]").forEach(r=>r.onchange=()=>{setCardStyle(r.value);SFX.select();});
 /* 花15: 前回の札の絵柄・視点を読みこむ（保存が無ければ今までどおり元の絵柄・通常視点） */
 tilt3d=store.get("hana-tilt")==="1";
-setCardStyle(store.get("hana-cardstyle")==="3d"?"3d":"classic");
+{const cs=store.get("hana-cardstyle");setCardStyle(cs==="3d"||cs==="real3d"?cs:"classic");}
 window.__hanaStyleReady=true;
 /* ===== 花17：いつもの設定の保存・呼び出し ＋ 選んでいるボタンに✓（基準 版1218-14）=====
    保存するのはタイトル画面で選べて、前から復元できる項目だけ（遊び方・人数・相手・絵柄・スタイル・強さ・回数・勝ち抜きの相手・目標・卓）。
    対戦速度は「開いたときはいつもふつう」の決まりなので入れない。オンラインの部屋番号なども入れない。呼び出しても対局は始めない。 */
 const HANA17_KEY="hana-title-fav";
-const HANA17_OK={play:["cpu","net"],np:["2","3","4"],cardstyle:["classic","3d"],pstyle:["doki","real","gachi"],cpulevel:["easy","normal"],rounds:["3","6","9","12","0","goal"],endlessopp:["ladder","fixed"],goalpts:["100","200","300","500"],tabletheme:Object.keys(TABLE_THEMES)};
+const HANA17_OK={play:["cpu","net"],np:["2","3","4"],cardstyle:["classic","3d","real3d"],pstyle:["doki","real","gachi"],cpulevel:["easy","normal"],rounds:["3","6","9","12","0","goal"],endlessopp:["ladder","fixed"],goalpts:["100","200","300","500"],tabletheme:Object.keys(TABLE_THEMES)};
 function hana17Checks(){
   document.querySelectorAll("#menu .opt").forEach(l=>{
     const i=l.querySelector("input"),sp=l.querySelector("span");
@@ -6935,6 +6966,13 @@ function hana33Thumbs(){
   try{cardStyle="classic";cl=svgFor(c);cardStyle="3d";d3=svgFor(c);}finally{cardStyle=keep;}
   document.querySelectorAll(".hana33-cl").forEach(e=>{e.innerHTML=cl;});
   document.querySelectorAll(".hana33-3d").forEach(e=>{e.innerHTML=d3;});
+  /* 花40：リアル3Dの見本は、見えた時だけ1枚読む（最初の起動を重くしない） */
+  const r3=()=>`<svg viewBox="0 0 100 160" aria-hidden="true"><image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160"/></svg>`;
+  document.querySelectorAll(".hana33-r3").forEach(e=>{
+    if(e.dataset.r3)return;
+    if(!("IntersectionObserver" in window)){e.innerHTML=r3();e.dataset.r3="1";return;}
+    const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();e.innerHTML=r3();e.dataset.r3="1";}});io.observe(e);
+  });
 }
 /* 花35：「今の設定」の1行。「いつもの設定」と違う所だけ金色に光る。押すと「対戦設定」のタブが開く */
 function hana35Parts(d){
@@ -6947,7 +6985,7 @@ function hana35Parts(d){
   if(!net)a.push(ST[d.pstyle]||"ドキドキ");
   a.push(r);
   if(!net)a.push(d.cpulevel==="easy"?"やさしい":"ふつう");
-  a.push(d.cardstyle==="3d"?"3D":"元の絵柄");
+  a.push(d.cardstyle==="3d"?"3D":d.cardstyle==="real3d"?"リアル3D":"元の絵柄");
   a.push((TABLE_THEMES[d.tabletheme]||"畳（標準）").replace(/（.*）/,""));
   return a;
 }
@@ -7011,7 +7049,7 @@ function hana31Sync(){
   set("hana31label",document.body.classList.contains("nolabel")?"off":"on");
   set("hana32deck",document.body.classList.contains("deck-black")?"black":"red");
   const lk=document.getElementById("hana31LookNow");
-  if(lk)lk.textContent=(cardStyle==="3d"?"3D版":"元の絵柄")+"・"+(HANA31_TB[tableTheme]||"畳");
+  if(lk)lk.textContent=CARD_STYLE_NAME[cardStyle]+"・"+(HANA31_TB[tableTheme]||"畳");
   const vs={Bgm:bgmOn?hanaVol.bgm:0,Sfx:muted?0:hanaVol.sfx,Voice:voiceMode==="off"?0:hanaVol.voice};
   for(const k in vs){const r=document.getElementById("hana31Vol"+k),o=document.getElementById("hana31Vol"+k+"Out");
     if(r&&document.activeElement!==r)r.value=vs[k];if(r)r.style.setProperty("--p",(r.value)+"%");if(o)o.textContent=(r?r.value:vs[k])+"%";}
