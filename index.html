@@ -2562,6 +2562,29 @@ body.t5 #hana23Other summary{padding-block:2px;line-height:1.2}
 body.t5 #hana23Other #setBtn2{padding-block:2px}
 body.t5 #menu #charSet .opt span{padding-block:0!important}
 }
+
+/* ===== 花45：「ホーム画面に追加」をもっと目立たせる（少し大きく・ゆっくり光る・光がすべる） ===== */
+#hana20Foot #installBtn,body.t5 #hana20Foot #installBtn{position:relative;overflow:hidden;width:min(100%,320px);margin-top:7px;padding:9px 12px;font-size:min(.9rem,3.9vw);font-weight:900;letter-spacing:.02em;border:2.5px solid #fff6d2;background:linear-gradient(180deg,#fff0b0,#f0c04a 55%,#d9a22c);box-shadow:0 0 0 1px rgba(120,80,0,.6),0 0 14px 3px rgba(255,214,90,.75);animation:h45glow 1.6s ease-in-out infinite}
+#hana20Foot #installBtn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:h45shine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes h45glow{0%,100%{box-shadow:0 0 0 1px rgba(120,80,0,.6),0 0 10px 2px rgba(255,214,90,.55)}50%{box-shadow:0 0 0 1px rgba(120,80,0,.6),0 0 22px 7px rgba(255,226,120,.95)}}
+@keyframes h45shine{0%,55%{left:-40%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#hana20Foot #installBtn,#hana20Foot #installBtn::after{animation:none}}
+
+/* ===== 花45：3つのボタンを押すと別の画面に切り替わる ===== */
+#h45Bar,#h45Go{display:none}
+body:not(.h45-sub) #hana23Quick{display:none!important}
+body:not(.h45-sub) #hana28Tabs{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%;max-width:min(96vw,420px);margin:6px auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body:not(.h45-sub) #hana28Tabs .hana28-tab{grid-column:auto!important;position:relative;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;min-height:52px!important;padding:12px 34px 12px 14px!important;font-size:min(1.1rem,4.9vw)!important;border-radius:14px!important;color:#f6e3a6!important;background:linear-gradient(180deg,#2a211b,#120d0a)!important;border:2px solid rgba(240,200,100,.85)!important;box-shadow:0 0 8px rgba(246,204,90,.25)!important}
+body:not(.h45-sub) #hana28Tabs .hana28-tab::after{content:"›"!important;position:absolute!important;left:auto!important;right:14px!important;top:50%!important;bottom:auto!important;width:auto!important;height:auto!important;transform:translateY(-52%)!important;background:none!important;box-shadow:none!important;font-size:1.6rem;line-height:1;color:#f0c85a}
+body:not(.h45-sub) #hana28Tabs .hana28-tab small{display:none}
+body.h45-sub #menu>#fan,body.h45-sub #menu>.title,body.h45-sub #menu>#hana16Mem,body.h45-sub #menu>#hana17Fav,body.h45-sub #menu>#hana28Tabs,body.h45-sub #menu>#hana20Foot,body.h45-sub #menu>#hana23Other{display:none!important}
+body.h45-sub #menu{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;max-width:620px}
+body.h45-sub #menu>#h45Bar,body.h45-sub #menu>#hana23Quick,body.h45-sub #menu>#h45Go{grid-column:1!important;grid-row:auto!important}
+body.h45-sub #h45Bar{display:flex;align-items:center;gap:12px;width:100%;max-width:min(96vw,440px);margin:6px auto 2px;text-align:left}
+body.h45-sub #h45Bar .btn{padding:8px 14px;font-size:.95rem;white-space:nowrap}
+body.h45-sub #h45Ttl{font-size:1.3rem;font-weight:900;letter-spacing:.06em;color:#f0d98c;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+body.h45-sub.h45-p0 #h45Go{display:block;width:100%;max-width:min(96vw,420px);margin:8px auto 4px}
+body.h45-sub #h45Go .btn{width:100%;padding:12px 20px;font-size:1.1rem;font-weight:900;letter-spacing:.3em;color:#fff;border-radius:999px;border:2px solid #ffd98a;background:linear-gradient(180deg,#e8412a,#a5190d);box-shadow:0 0 14px rgba(255,90,50,.5)}
 </style>
 </head>
 <body>
@@ -2586,6 +2609,7 @@ body.t5 #menu #charSet .opt span{padding-block:0!important}
   </header>
 
   <main id="menu">
+    <div id="h45Bar"><button type="button" class="btn" id="h45Back" aria-label="もどる">‹ もどる</button><b id="h45Ttl"></b></div>
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶・好みは「保存」へ</div>
@@ -2695,6 +2719,7 @@ body.t5 #menu #charSet .opt span{padding-block:0!important}
     <p class="hana28-note">声の種類（ピポパ・しゃべる）は設定で選べます</p>
     </div>
     </section>
+    <div id="h45Go"><button type="button" class="btn primary" id="h45Start">はじめる</button></div>
     <div class="hana20-foot" id="hana20Foot">
     <button type="button" id="hana35Sum" aria-label="今の設定。押すと対戦が開きます"></button>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
@@ -2706,7 +2731,7 @@ body.t5 #menu #charSet .opt span{padding-block:0!important}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-44 ・ 12月23日(水) 21:03 公開</p>
+    <p id="verStamp">版 1218-45 ・ 12月23日(水) 21:55 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6220,6 +6245,7 @@ function fitMenu(){
   fitNames();
   if(document.body.classList.contains("playing"))return;
   document.body.classList.remove("t1","t2","t3","t4","t5");
+  if(document.body.classList.contains("h45-sub"))return; /* 花45：別画面のときは詰めない */
   /* 花26：いつもの設定から卓までの1画面の並び（#hana23Quick）が、下に固定したボタンの上に1画面で入る詰め方にする。設定・遊び方と文数はスクロールで見る */
   const tall=()=>{try{return hana23Need();}catch(e){return document.documentElement.scrollHeight;}};
   for(const t of ["t1","t2","t3","t4","t5"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
@@ -7120,6 +7146,22 @@ function hana28Sync(){
 try{hana33Thumbs();}catch(e){}
 try{hana36Splash();}catch(e){}
 }
+/* 花45：「対戦」「絵柄・卓設定」「音・演出設定」を押すと、それぞれ別の画面に切り替わる（もどるボタン／スマホの戻る操作でタイトルへ） */
+function h45Remove(){document.body.classList.remove("h45-sub","h45-p0");try{fitMenu();}catch(e){}try{scrollTo(0,0);}catch(e){}}
+function h45Open(){
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],t=ts[hana28Cur],ttl=document.getElementById("h45Ttl");
+  if(ttl&&t){const mn=t.querySelector(".hana31-tab-main");ttl.textContent=(mn?mn.textContent:t.textContent).trim();}
+  document.body.classList.add("h45-sub");document.body.classList.toggle("h45-p0",hana28Cur===0);
+  try{if(!(history.state&&history.state.h45))history.pushState({h45:1},"");}catch(e){}
+  try{scrollTo(0,0);}catch(e){}try{fitMenu();}catch(e){}
+}
+{
+  const bk=document.getElementById("h45Back"),go=document.getElementById("h45Start");
+  if(bk)bk.addEventListener("click",()=>{try{SFX.select();}catch(e){}if(history.state&&history.state.h45){history.back();}else h45Remove();});
+  if(go)go.addEventListener("click",()=>{h45Remove();const sb=document.getElementById("startBtn");if(sb)sb.click();});
+  addEventListener("popstate",()=>{if(document.body.classList.contains("h45-sub"))h45Remove();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("h45-sub"))h45Remove();});
+}
 function hana28Tab(i,focus){
   const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
   if(!ts.length)return;
@@ -7133,7 +7175,7 @@ function hana28Tab(i,focus){
 {
   const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")];
   ts.forEach((b,k)=>{
-    b.addEventListener("click",()=>{if(k!==hana28Cur){try{SFX.select();}catch(e){}}hana28Tab(k);});
+    b.addEventListener("click",()=>{if(k!==hana28Cur){try{SFX.select();}catch(e){}}hana28Tab(k);h45Open();});
     b.addEventListener("keydown",e=>{
       const n=ts.length;let t=-1;
       if(e.key==="ArrowRight"||e.key==="ArrowDown")t=(k+1)%n;
