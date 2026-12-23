@@ -7,7 +7,7 @@ const t=(ms)=>new Promise(r=>setTimeout(r,ms));
 const go=async(O)=>{O.dbg.scale=8;for(let i=0;i<100&&O.mode!=='race';i++)await t(50);O.dbg.scale=1;};
 const run=async(O,c,m)=>{O.cfg.diff='normal';O.setCourse(c);O.startRace();await go(O);O.EV.a.st='done';if(m>2200)O.EV.b.st='done';O.jumpTo(m);O.P.speed=6000;O.P.x=-0.25;O.P.inv=9;O.dbg.auto=true;await t(1500);};
 const S=[];
-[['ocean','南国'],['neon','ネオン'],['touge','峠'],['sakura','桜']].forEach(([c,n])=>[[400,'0-1000m'],[1550,'1000-2000m'],[2700,'2000-3000m']].forEach(([m,l])=>S.push([n+' '+l,async(O)=>run(O,c,m)])));
+[['ocean','南国'],['neon','ネオン'],['touge','峠'],['sakura','桜']].forEach(([c,n])=>[[400,'0-1000m'],[1550,'1000-2000m'],[2150,'2000-3000m']].forEach(([m,l])=>S.push([n+' '+l,async(O)=>run(O,c,m)])));
 const res={};
 S.forEach(([name,fn],i)=>{const d=document.createElement('div');d.className='p';d.innerHTML='<h3>'+name+' <span id="e'+i+'"></span></h3>';const f=document.createElement('iframe');f.src='game.html?debug=1&p='+i+'&v='+Date.now();const bx=document.createElement('div');bx.className='box';bx.appendChild(f);d.appendChild(bx);document.getElementById('w').appendChild(d);
 f.addEventListener('load',async()=>{const w=f.contentWindow,errs=[];const o=w.__showErr;w.__showErr=(m)=>{errs.push(m);try{o(m)}catch(e){}};w.addEventListener('error',e=>errs.push(e.message));try{await fn(w.__OR,w);}catch(e){errs.push('check: '+e.message);}w.requestAnimationFrame=()=>0;try{w.__OR.snd.bgmStop();w.__OR.snd.engStop();}catch(e){}res[name]=errs.length;document.getElementById('e'+i).textContent=errs.length?('エラー'+errs.length+': '+errs.join(' / ')):'エラー0';document.getElementById('sum').textContent='done '+Object.keys(res).length+'/'+S.length+' errors '+Object.values(res).reduce((a,b)=>a+b,0);});});
