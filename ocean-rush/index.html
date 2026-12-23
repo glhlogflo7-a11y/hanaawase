@@ -120,6 +120,20 @@
   }
   button.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a0f2a; }
   .ver { text-align: center; font-size: 10px; color: #6f90a6; }
+  /* 背の低いスマホ（高さ760以下）では、タイトルを少しつめて1画面に入れる */
+  @media (max-height: 760px) {
+    #title { gap: 5px; }
+    #title .logo .l1 { font-size: 28px; }
+    #title .logo .l2 { font-size: 13px; margin-top: 0; }
+    #title .card { padding: 5px 7px; }
+    #title .lbl { margin-bottom: 3px; }
+    #title button, #title input, #title select { padding-top: 6px; padding-bottom: 6px; }
+    #title .cbtn, #title .bbtn { padding-top: 4px; padding-bottom: 4px; }
+    #title .sw { height: 26px; width: 32px; }
+    #title .best { margin-top: 3px; }
+    #title .row { margin-top: 4px !important; }
+    #title button.primary { padding: 10px; font-size: 17px; }
+  }
 
   /* ---------- 走っている時の表示 ---------- */
   #hud {
@@ -294,6 +308,10 @@
         </div>
       </div>
       <div class="row" style="margin-top:6px;">
+        <div class="lbl" style="margin:0;white-space:nowrap;"><span>車の多さ</span></div>
+        <div class="seg" id="diff-btns" style="flex:1;"><button data-diff="normal">ふつう</button><button data-diff="hard">むずかしい</button></div>
+      </div>
+      <div class="row" style="margin-top:6px;">
         <input id="name-in" maxlength="8" placeholder="なまえ（8文字まで）" style="flex:1;min-width:0;">
         <button id="b-snd" style="width:64px;">🔊 入</button>
       </div>
@@ -382,7 +400,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '1220-03';
+const VERSION = '1220-04';
 const showErr = (m) => { try { window.__showErr(m); } catch (e) {} };
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -558,7 +576,7 @@ const RIVALS = {
 /* ============================================================
    設定（前回のものを覚える）
    ============================================================ */
-const cfg = Object.assign({ course: 'ocean', bike: 'bal', color: 'red', ctrl: 'btn', rival: 'normal', name: '', sound: true },
+const cfg = Object.assign({ course: 'ocean', bike: 'bal', color: 'red', ctrl: 'btn', rival: 'normal', diff: 'normal', name: '', sound: true },
   jGet('or_settings', {}));
 if (!COURSES[cfg.course]) cfg.course = 'ocean';
 if (!BIKES[cfg.bike]) cfg.bike = 'bal';
@@ -566,6 +584,7 @@ if (!COLORS.some(c => c.key === cfg.color)) cfg.color = 'red';
 if (cfg.color === 'gold' && !goldOK()) cfg.color = 'red';
 if (cfg.ctrl !== 'slide') cfg.ctrl = 'btn';
 if (!RIVALS[cfg.rival] && cfg.rival !== 'ghost') cfg.rival = 'normal';
+if (cfg.diff !== 'hard') cfg.diff = 'normal';
 function saveCfg() { jSet('or_settings', cfg); }
 const colorHex = (k) => (COLORS.find(c => c.key === k) || COLORS[0]).hex;
 
@@ -738,8 +757,8 @@ function resize() {
     VIEW.cy = Math.round(H * 0.35);
     VIEW.bikeY = Math.round(H - ctrlH - 16);
     VIEW.hh = VIEW.bikeY - VIEW.cy;
-    VIEW.hw = Math.min(W, 540) * 0.2;
-    VIEW.bikeW = Math.min(W, 540) * 0.17;
+    VIEW.hw = Math.min(W, 540) * 0.18;
+    VIEW.bikeW = Math.min(W, 540) * 0.155;
     buildBackground();
   } catch (e) { showErr('画面サイズ: ' + e.message); }
 }
@@ -747,15 +766,16 @@ function resize() {
 /* ============================================================
    道（擬似3D：区切り＝セグメントを並べて遠近で描く）
    ============================================================ */
-const SEG = 200, ROADW = 2000, LANES = 3, CAMH = 1000, DRAW = 150, CENTRI = 0.15; // カーブで外へ流れる強さ（1220-02の半分）
+const SEG = 200, ROADW = 2667, LANES = 4, CAMH = 1000, DRAW = 150, CENTRI = 0.11; // 4車線（1車線のはばは前と同じ）。外へ流れる強さも前と同じになるよう合わせた
+const RK = 2000 / ROADW; // 前の道はばとの比。当たり判定などの大きさを前と同じにするため
 const camDepth = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYERZ = CAMH * camDepth;
 const GOAL_M = 3000, GOAL_U = GOAL_M * 100;
-const LANE_X = [-0.66, 0, 0.66];
+const LANE_X = [-0.75, -0.25, 0.25, 0.75];
 /* ---------- 3大イベント（Gemini バ1 の数値。単位 m・km/h） ---------- */
-const EVA = { s: 650, e: 1100, polAdd: [18, 28], trlKmh: 65, trlW: 0.34, trlRamp: 0.38, bonus: 1500 };
-const EVB = { s: 1300, e: 2100, kmh: { easy: 185, normal: 215, hard: 245 }, wave: 12, hitW: 0.30, hitDown: 35, bonus: 3000 };
-const EVC = { s: 2320, e: 2580, g0: 2400, g1: 2490, rampW: 0.42, minKmh: 220, airMin: 1.6, bonus: 2500, back: 2310, backKmh: 140, minus: 800 };
+const EVA = { s: 650, e: 1100, polAdd: [18, 28], trlKmh: 65, trlW: 0.34 * RK, trlRamp: 0.38 * RK, bonus: 1500 };
+const EVB = { s: 1300, e: 2100, kmh: { easy: 185, normal: 215, hard: 245 }, wave: 12, hitW: 0.30 * RK, hitDown: 35, bonus: 3000 };
+const EVC = { s: 2320, e: 2580, g0: 2400, g1: 2490, rampW: 0.42 * RK, minKmh: 220, airMin: 1.6, bonus: 2500, back: 2310, backKmh: 140, minus: 800 };
 const GRAV = 4300;            // ジャンプの重さ（ユニット/秒²）
 const MEGA_V = 3300;          // 大渓谷スロープの飛び出し。220km/h で 90m のギャップをちょうど越える
 const TRICK = { time: 0.55, minAlt: 0.4, pts: 600, addKmh: 35, capKmh: 380, keep: 0.6 };
@@ -856,7 +876,7 @@ function buildScenery(r) {
   // ジャンプ台
   ramps = [];
   for (let n = 180; n < GOAL_SEG - 40; n += 150 + Math.floor(r() * 90)) {
-    const x = LANE_X[Math.floor(r() * 3)];
+    const x = LANE_X[Math.floor(r() * LANES)];
     const m = (n * SEG + SEG / 2 - PLAYERZ) / 100;
     if (m > EVC.s - 80 && m < EVC.e + 40) continue; // 大渓谷のそばには置かない
     ramps.push({ z: n * SEG + SEG / 2, x: x, seg: n });
@@ -875,20 +895,22 @@ function buildTraffic(r) {
   let n = startN;
   let lastLane = -1;
   while (n < N - 10) {
-    let lane = Math.floor(r() * 3);
-    if (lane === lastLane && r() < 0.6) lane = (lane + 1 + Math.floor(r() * 2)) % 3;
+    let lane = Math.floor(r() * LANES);
+    if (lane === lastLane && r() < 0.6) lane = (lane + 1 + Math.floor(r() * (LANES - 1))) % LANES;
     lastLane = lane;
     const big = r() < 0.22;
     const sprite = big ? SPR['truck' + Math.floor(r() * 2)] : SPR['car' + Math.floor(r() * 6)];
     const car = {
-      z: n * SEG + r() * SEG, x: LANE_X[lane] + (r() - 0.5) * 0.08, big: big, len: big ? 520 : 320,
+      z: n * SEG + r() * SEG, x: LANE_X[lane] + (r() - 0.5) * 0.06, big: big, len: big ? 520 : 320,
       speed: kmh2u(big ? 75 + r() * 25 : 90 + r() * 45), s: sprite, segI: -1, st: 0, minGap: 9, hit: false
     };
     cars.push(car);
     placeCar(car);
-    n += 13 + Math.floor(r() * 14);
-    if (r() < 0.18) { // ならんで走る2台
-      const lane2 = (lane + (r() < 0.5 ? 1 : 2)) % 3;
+    // むずかしさ: ふつう＝車を約3割へらす／むずかしい＝1220-03 と同じ多さ
+    const hard = cfg.diff === 'hard';
+    n += hard ? 10 + Math.floor(r() * 10) : 19 + Math.floor(r() * 18); // むずかしい: 1車線あたりの車の多さを 1220-03 とそろえた
+    if (r() < (hard ? 0.18 : 0.10)) { // ならんで走る2台
+      const lane2 = (lane + 1 + Math.floor(r() * (LANES - 1))) % LANES;
       const c2 = Object.assign({}, car, { x: LANE_X[lane2], z: car.z + 150 + r() * 250, s: SPR['car' + Math.floor(r() * 6)], big: false, len: 320, speed: car.speed * (0.95 + r() * 0.1), segI: -1 });
       cars.push(c2); placeCar(c2);
     }
@@ -1440,7 +1462,7 @@ function updEvA(dt, pos0, m) {
   if (A.st === 'wait' && m >= EVA.s) {
     A.st = 'on';
     A.pol = { pos: position - 7000, x: P.x, wob: Math.random() * 6 };
-    A.trl = { z: position + PLAYERZ + 25000, x: LANE_X[Math.floor(Math.random() * 3)], speed: kmh2u(EVA.trlKmh), len: 1800, used: false };
+    A.trl = { z: position + PLAYERZ + 25000, x: LANE_X[Math.floor(Math.random() * LANES)], speed: kmh2u(EVA.trlKmh), len: 1800, used: false };
     Snd.event();
     popup('🚨 パトカー追跡！', '#ff5a6e', true);
     popup('トレーラーの荷台スロープで飛べ！', '#ffe14d');
@@ -1497,7 +1519,7 @@ function updEvB(dt, m) {
     B.st = 'on';
     const lvl = R.ghost ? 'normal' : (EVB.kmh[cfg.rival] ? cfg.rival : 'normal');
     B.base = EVB.kmh[lvl];
-    B.boss = { pos: position + 4000, x: P.x > 0 ? LANE_X[0] : LANE_X[2], tx: 0, speed: kmh2u(B.base), t: 0 };
+    B.boss = { pos: position + 4000, x: P.x > 0 ? LANE_X[0] : LANE_X[LANES - 1], tx: 0, speed: kmh2u(B.base), t: 0 };
     B.boss.tx = B.boss.x;
     Snd.event();
     popup('👑 BLACK PHANTOM 乱入！', '#c77dff', true);
@@ -1513,9 +1535,9 @@ function updEvB(dt, m) {
   // よこの動き: 前にいる時は道をふさぐ。車はよける
   const dz = b.pos - position;
   if (B.st === 'on') {
-    let want = dz > 0 && dz < 6000 ? clamp(P.x, -0.66, 0.66) : b.tx;
+    let want = dz > 0 && dz < 6000 ? clamp(P.x, LANE_X[0], LANE_X[LANES - 1]) : b.tx;
     const bz = b.pos + PLAYERZ;
-    const blocked = (lx) => cars.some(car => { const d = car.z - bz; return d > -300 && d < 1600 && Math.abs(car.x - lx) < 0.4; });
+    const blocked = (lx) => cars.some(car => { const d = car.z - bz; return d > -300 && d < 1600 && Math.abs(car.x - lx) < 0.4 * RK; });
     if (blocked(want)) { const free = LANE_X.filter(lx => !blocked(lx)); if (free.length) want = free.reduce((a, c) => Math.abs(c - want) < Math.abs(a - want) ? c : a); }
     b.tx = want;
   }
@@ -1720,7 +1742,7 @@ function steerTargetAuto() {
   if (am > EVC.g0 - 90 && am < EVC.g0 + 2) return 0; // 大渓谷は中央のスロープへ
   const pz = position + PLAYERZ;
   let best = 0, bestScore = -1e9;
-  for (let li = 0; li < 3; li++) {
+  for (let li = 0; li < LANES; li++) {
     const lx = LANE_X[li];
     let clear = 4000;
     for (const car of cars) {
@@ -1728,7 +1750,7 @@ function steerTargetAuto() {
       if (dz < -trackLen / 2) dz += trackLen;
       if (dz > trackLen / 2) dz -= trackLen;
       if (dz < -car.len || dz > 4000) continue;
-      if (Math.abs(car.x - lx) < 0.46) clear = Math.min(clear, Math.max(0, dz));
+      if (Math.abs(car.x - lx) < 0.46 * RK) clear = Math.min(clear, Math.max(0, dz));
     }
     let sc = clear - Math.abs(lx - P.x) * 900;
     for (const rp of ramps) { const dz = rp.z - pz; if (dz > 0 && dz < 2500 && Math.abs(rp.x - lx) < 0.1) sc += 900; }
@@ -1758,7 +1780,7 @@ function updateRace(dt) {
     if (P.alt > 60 && !P.trickUsed && !nearMega) doJump(); // 空中ならトリック
     for (const car of cars) {
       const dz = car.z - pz0;
-      if (!nearMega && dz > 0 && dz < 700 && Math.abs(car.x - P.x) < 0.4 && P.speed > car.speed * 1.1) { doJump(); break; }
+      if (!nearMega && dz > 0 && dz < 700 && Math.abs(car.x - P.x) < 0.4 * RK && P.speed > car.speed * 1.1) { doJump(); break; }
     }
   } else if (cfg.ctrl === 'slide' && touch.active) {
     steer = clamp((touch.tx - P.x) * 6, -1, 1);
@@ -1767,7 +1789,7 @@ function updateRace(dt) {
   }
   if (P.crashT > 0) { P.crashT -= dt; steer *= 0.3; }
   P.lean += (steer - P.lean) * Math.min(1, dt * 9);
-  const dxs = dt * 2.4 * Math.min(1, pct + 0.2) * B.handle;
+  const dxs = dt * 2.4 * RK * 1.1 * Math.min(1, pct + 0.2) * B.handle; // 車線をかえる速さは前とほぼ同じ
   P.x += dxs * steer;
   // カーブで外へ流れる力。NITRO中でも、ハンドルいっぱいの6割より強くならないようにする
   const drift = dt * 2 * pct * pct * segP.curve * CENTRI;
@@ -1811,7 +1833,7 @@ function updateRace(dt) {
   const pz = position + PLAYERZ;
   // ジャンプ台
   for (const rp of ramps) {
-    if (pz0 < rp.z && pz >= rp.z && Math.abs(P.x - rp.x) < 0.34 && P.alt <= 0) rampJump();
+    if (pz0 < rp.z && pz >= rp.z && Math.abs(P.x - rp.x) < 0.34 * RK && P.alt <= 0) rampJump();
   }
   if (prac) {
     // 練習: 車もライバルも無し。長く走ったら道の前の方にもどる
@@ -1850,7 +1872,7 @@ function updateCars(dt, collide) {
     if (dz > trackLen / 2) dz -= trackLen;
     else if (dz < -trackLen / 2) dz += trackLen;
     if (dz > 2500) { car.st = 0; car.minGap = 9; car.hit = false; continue; }
-    const lim = (car.big ? 0.25 : 0.22) + 0.15;
+    const lim = ((car.big ? 0.25 : 0.22) + 0.15) * RK;
     const gap = Math.abs(P.x - car.x) - lim;
     if (dz < 120 && dz > -car.len) {
       if (gap < car.minGap) car.minGap = gap;
@@ -1858,7 +1880,7 @@ function updateCars(dt, collide) {
     }
     if (dz <= -car.len && car.st === 0) {
       car.st = 1;
-      if (!car.hit && car.minGap >= 0 && car.minGap < 0.24) nearMiss();
+      if (!car.hit && car.minGap >= 0 && car.minGap < 0.24 * RK) nearMiss();
     }
   }
 }
@@ -1892,12 +1914,12 @@ function updateRival(dt, maxU) {
   // 車をよけて車線をかえる（見た目だけ）
   const rz = R.pos + PLAYERZ;
   let blocked = false;
-  for (const car of cars) { const dz = car.z - rz; if (dz > 0 && dz < 1600 && Math.abs(car.x - R.tx) < 0.4) { blocked = true; break; } }
+  for (const car of cars) { const dz = car.z - rz; if (dz > 0 && dz < 1600 && Math.abs(car.x - R.tx) < 0.4 * RK) { blocked = true; break; } }
   if (blocked) {
     let bestL = R.tx, bestC = -1;
     for (const lx of LANE_X) {
       let clr = 3000;
-      for (const car of cars) { const dz = car.z - rz; if (dz > -400 && dz < 3000 && Math.abs(car.x - lx) < 0.4) clr = Math.min(clr, dz); }
+      for (const car of cars) { const dz = car.z - rz; if (dz > -400 && dz < 3000 && Math.abs(car.x - lx) < 0.4 * RK) clr = Math.min(clr, dz); }
       if (clr > bestC) { bestC = clr; bestL = lx; }
     }
     R.tx = bestL;
@@ -2430,6 +2452,7 @@ function refreshTitle() {
   document.querySelectorAll('#course-btns button').forEach(b => b.classList.toggle('active', b.dataset.course === cfg.course));
   document.querySelectorAll('#bike-btns button').forEach(b => b.classList.toggle('active', b.dataset.bike === cfg.bike));
   document.querySelectorAll('#ctrl-btns button').forEach(b => b.classList.toggle('active', b.dataset.ctrl === cfg.ctrl));
+  document.querySelectorAll('#diff-btns button').forEach(b => b.classList.toggle('active', b.dataset.diff === cfg.diff));
   document.querySelectorAll('#color-btns button').forEach(b => {
     b.classList.toggle('active', b.dataset.color === cfg.color);
     if (b.dataset.color === 'gold') { const lk = !goldOK(); b.classList.toggle('locked', lk); b.textContent = lk ? '🔒' : ''; b.setAttribute('aria-label', lk ? 'ゴールド（まだ）' : 'ゴールド'); }
@@ -2459,6 +2482,7 @@ function bindUI() {
   });
   $('ctrl-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); cfg.ctrl = b.dataset.ctrl; saveCfg(); refreshTitle(); });
   $('rival-sel').addEventListener('change', e => { cfg.rival = e.target.value; saveCfg(); });
+  $('diff-btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); cfg.diff = b.dataset.diff === 'hard' ? 'hard' : 'normal'; saveCfg(); setCourse(cfg.course); refreshTitle(); });
   $('name-in').value = cfg.name || '';
   $('name-in').addEventListener('input', e => { cfg.name = e.target.value.slice(0, 8); saveCfg(); });
   $('b-snd').addEventListener('click', () => { Snd.setOn(!cfg.sound); if (cfg.sound) Snd.click(); refreshSoundBtns(); });
