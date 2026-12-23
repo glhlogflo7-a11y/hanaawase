@@ -1,13 +1,16 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
-<style>body{margin:0;font-family:sans-serif}.w{position:relative;width:300px;height:300px;display:inline-block;border:1px solid #ccc}canvas,svg{position:absolute;inset:0;width:300px;height:300px}</style></head><body><div id="r"></div><pre id="o"></pre>
+<!doctype html><html><head><meta charset="utf-8"><title>check12</title>
+<style>body{margin:0;font:13px sans-serif;background:#ddd}.c{display:inline-block;margin:4px;vertical-align:top}.c p{margin:2px 0;font-weight:bold}iframe{width:360px;height:640px;border:0;background:#fff}#sum{font-size:18px;padding:4px}</style></head><body>
+<div id="sum">loading</div><div id="g"></div>
 <script>
-const G={"あ": [["M 28 37 Q 49 35 70 33", [28, 37]], ["M 49 21 Q 45 50 47 79", [49, 21]], ["M 61 45 C 52 60 39 75 29 73 C 23 70 26 57 38 50 C 53 43 72 49 74 63 C 75 74 64 81 52 83", [61, 45]]], "い": [["M 25 33 C 24 49 27 67 33 74 C 36 77 39 72 42 65", [25, 33]], ["M 66 36 C 72 46 75 56 75 68", [66, 36]]], "う": [["M 41 25 Q 49 28 57 32", [41, 25]], ["M 30 50 C 44 42 61 40 67 49 C 72 58 63 73 44 83", [30, 50]]], "え": [["M 41 27 Q 49 30 57 33", [41, 27]], ["M 27 47 Q 45 45 64 42 L 26 77 Q 46 58 53 63 Q 56 67 57 73 Q 63 77 77 75", [27, 47]]], "お": [["M 24 45 Q 37 43 51 41", [24, 45]], ["M 37 23 L 37 74 C 37 82 23 80 23 69 C 23 59 42 53 59 54 C 73 55 78 65 73 74 C 69 81 59 83 51 82", [37, 23]], ["M 66 32 Q 71 37 76 42", [66, 32]]]};const S=300;
-document.fonts.load('600 100px "Klee One"','あいうえお').then(()=>{
- const r=document.getElementById('r');
- for(const ch of "あいうえお"){const w=document.createElement('div');w.className='w';const c=document.createElement('canvas');c.width=c.height=S;w.appendChild(c);
-  const x=c.getContext('2d');x.fillStyle='#cfc3e5';x.textAlign='center';x.textBaseline='middle';x.font='600 '+(S*0.78)+'px "Klee One"';x.fillText(ch,S/2,S*0.53);
-  let s='<svg viewBox="0 0 100 100">';G[ch].forEach((g,i)=>{s+='<path d="'+g[0]+'" fill="none" stroke="'+['#D97706','#0284C7','#E11D48'][i]+'" stroke-width="1.2" stroke-dasharray="2 2"/>'});s+='</svg>';w.insertAdjacentHTML('beforeend',s);r.appendChild(w);
-  const m=x.measureText(ch);document.getElementById('o').textContent+=ch+' asc '+m.actualBoundingBoxAscent.toFixed(1)+' desc '+m.actualBoundingBoxDescent.toFixed(1)+' fA '+(m.fontBoundingBoxAscent||0).toFixed(1)+' fD '+(m.fontBoundingBoxDescent||0).toFixed(1)+'\n';}
- document.title='READY';});
+const P=[["pastel","あ","g"],["pastel","い","g"],["pastel","う","g"],["pastel","え","g"],["pastel","お","g"],
+["pastel","あ","d"],["pastel","え","d"],["pastel","お","d"],["pastel","か","g"],["pastel","あ","drawn"],
+["himawari","あ","g"],["yumekawa","あ","g"],["mori","あ","g"],["himawari","お","d"],["yumekawa","か","g"],["mori","い","d"]];
+let errs=0,done=0;
+P.forEach((p,i)=>{const c=document.createElement('div');c.className='c';c.innerHTML='<p>'+i+' '+p.join(' ')+'</p>';const f=document.createElement('iframe');f.src='app.html?'+i;c.appendChild(f);document.getElementById('g').appendChild(c);
+ f.onload=()=>{const w=f.contentWindow;w.addEventListener('error',e=>{errs++;sum()});setTimeout(()=>{try{
+  w.eval('save.theme="'+p[0]+'";applyTheme();go("trace");trIndex=KANA.indexOf("'+p[1]+'");loadKana();');
+  if(p[2]==='d'){w.eval('startTraceDemo()');setInterval(()=>{try{w.eval('if(!traceOrder.isPlaying())startTraceDemo()')}catch(e){errs++}},300);}
+  if(p[2]==='drawn'){w.eval('strokes=[[[0.28,0.36,null],[0.5,0.34,null],[0.65,0.31,null]]];hideStartStar();hideTraceGuide();drawPad();');}
+ }catch(e){errs++;console.log(e)}done++;sum();},1500);};});
+function sum(){document.getElementById('sum').textContent='frames '+done+'/'+P.length+' ERR '+errs;}
 </script></body></html>
