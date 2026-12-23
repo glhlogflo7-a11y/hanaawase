@@ -2527,11 +2527,6 @@ body.theme-yamabuki #deckCount{color:#3a2706;text-shadow:none}
 
 /* ===== 花38：タイトルを短い画面でも1画面に・横向きは2列（タブ式はそのまま）===== */
 @media (orientation:portrait) and (max-height:690px){
-body.t5 #hana23Other{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;align-items:center}
-body.t5 #hana23Other>*{margin-block:0!important}
-body.t5 #hana23Other #verStamp{grid-column:1/-1;grid-row:2}
-body.t5 #hana23Other details{grid-column:2;grid-row:1}
-body.t5 #hana23Other>div:not(:empty){grid-column:1;grid-row:1}
 body.t5 #menu .hana16-opp-avatar,body.t5 #charSet .hana16-av,body.t5 #charSet .opt span .face{max-height:20px}
 body.t5 .btn.primary{padding:4px 18px}
 body.t5 .fan{height:34px}
@@ -2547,6 +2542,25 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
 #menu>#hana17Fav,#menu>#hana28Tabs,#menu>#hana23Quick{grid-column:2}
 #menu>#fan{grid-row:1}#menu>.title{grid-row:2}#menu>#hana16Mem{grid-row:3}#menu>#hana20Foot{grid-row:4}#menu>#hana23Other{grid-row:5}
 #menu>#hana17Fav{grid-row:1}#menu>#hana28Tabs{grid-row:2/4}#menu>#hana23Quick{grid-row:4/7}
+}
+
+/* ===== 花44：「ホーム画面に追加」を「はじめる」の真下に・下の段（設定／遊び方／版）を1段にまとめる ===== */
+#hana20Foot #installBtn{display:block;width:min(100%,300px);margin:5px auto 0;padding:6px 12px;font-size:min(.8rem,3.4vw);font-weight:800;color:#2a1a00;background:linear-gradient(180deg,#ffe9a0,#e2b64a);border:2px solid #fff1c0;border-radius:999px;box-shadow:0 0 10px rgba(255,214,90,.55);text-shadow:none;line-height:1.2}
+#hana20Foot #installBtn[hidden]{display:none}
+#hana20Foot #a2hs{margin:5px auto 0;max-width:300px;text-align:center}
+#hana23Other{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:start}
+#hana23Other>div:has(#setBtn2){grid-column:1;grid-row:1;margin:0}
+#hana23Other>details{grid-column:2;grid-row:1;margin:0}
+#hana23Other>#verStamp{grid-column:1/-1;grid-row:2;margin:0;line-height:1.2;text-align:center}
+
+@media (orientation:portrait) and (max-height:780px){
+body.t5 #menu .hana28-tabs+.hana28-pane,body.t5 #menu #hana28P0{margin-top:-9px}
+body.t5 #menu #startBtn{padding-block:2px!important;min-height:0!important;font-size:.84rem!important;line-height:1.15!important}
+body.t5 #menu #resumeBtn{padding-block:2px!important;min-height:0!important;line-height:1.15!important}
+body.t5 #hana20Foot #installBtn{padding-block:4px;margin-top:4px}
+body.t5 #hana23Other summary{padding-block:2px;line-height:1.2}
+body.t5 #hana23Other #setBtn2{padding-block:2px}
+body.t5 #menu #charSet .opt span{padding-block:0!important}
 }
 </style>
 </head>
@@ -2583,9 +2597,9 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
       </div>
     </div>
     <div class="hana28-tabs hana31-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
-      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦設定</button>
+      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦</button>
       <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓設定</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
-      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・速度・演出</button>
+      <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・演出設定</button>
     </div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
     <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
@@ -2613,6 +2627,12 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
       <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
       <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
     </div></fieldset>
+    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
+      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
+      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
+      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
+    </div></fieldset>
     <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
       <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
@@ -2636,12 +2656,6 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
       <label class="opt"><input type="radio" name="goalpts" value="200"><span>200文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="300" checked><span>300文</span></label>
       <label class="opt"><input type="radio" name="goalpts" value="500"><span>500文</span></label>
-    </div></fieldset>
-    <fieldset id="paceSet" class="row"><legend>対戦速度</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pace" value="slow"><span>ゆっくり</span></label>
-      <label class="opt"><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
-      <label class="opt"><input type="radio" name="pace" value="fast"><span>速い</span></label>
-      <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
     </div></fieldset>
     </div>
     <div class="hana28-pane" id="hana28P1" role="tabpanel" aria-labelledby="hana28T1" hidden>
@@ -2682,17 +2696,17 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
     </div>
     </section>
     <div class="hana20-foot" id="hana20Foot">
-    <button type="button" id="hana35Sum" aria-label="今の設定。押すと対戦設定が開きます"></button>
+    <button type="button" id="hana35Sum" aria-label="今の設定。押すと対戦が開きます"></button>
     <div hidden><button class="btn primary" id="resumeBtn">続きから遊ぶ</button></div>
     <div><button class="btn primary" id="startBtn">はじめる</button></div>
-    </div>
-    <section class="hana23-sec" id="hana23Other" aria-label="その他">
     <button class="btn" id="installBtn" type="button" hidden>📱 ホーム画面に追加（全画面で遊べます）</button>
     <p id="a2hs" hidden>📱 iPhoneは、下の「共有」ボタン →「ホーム画面に追加」で、<b>全画面で広く</b>遊べます</p>
+    </div>
+    <section class="hana23-sec" id="hana23Other" aria-label="その他">
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-43 ・ 12月23日(水) 19:52 公開</p>
+    <p id="verStamp">版 1218-44 ・ 12月23日(水) 21:03 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
