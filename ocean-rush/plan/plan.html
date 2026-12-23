@@ -2628,6 +2628,7 @@ if (DEBUG) {
     EV, get tut() { return tut; }, startPractice, tutNext, endPractice, Online, goldOK, inGap,
     jumpTo: (m) => { position = m * 100; P.distScore = Math.floor(position / 100); }, tri: () => TRICK, consts: { EVA, EVB, EVC },
     clearGold: () => sSet('or_gold', '0'), clearTut: () => sSet('or_tut', '0'),
+    clearNear: () => { cars.forEach(c => { const d = c.z - (position + PLAYERZ); if (d > -700 && d < 2500) { c.z += 5000; placeCar(c); } }); popups.length = 0; },
     snd: Snd, counts: () => ({ segs: segs.length, cars: cars.length, ramps: ramps.length })
   };
 }
