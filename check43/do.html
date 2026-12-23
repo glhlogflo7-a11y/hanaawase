@@ -7217,9 +7217,10 @@ function hana25Close(){
     if(r.right>W+2||r.left<-2){let n=el.id?"#"+el.id:el.tagName.toLowerCase();const c=el.className&&(el.className.baseVal!==undefined?el.className.baseVal:el.className);if(c&&!el.id)n+="."+String(c).split(" ")[0];out.push([r.right-W+Math.max(0,-r.left),n+" "+Math.round(r.left)+"~"+Math.round(r.right)]);}});
   out.sort((a,b)=>b[0]-a[0]);
   const vv=window.visualViewport;
-  box.textContent="VER "+(document.getElementById("verStamp")||{}).textContent+"\ninner "+innerWidth+"x"+innerHeight+" client "+W+" scrollW "+document.documentElement.scrollWidth+" bodyW "+document.body.scrollWidth+"\nscreen "+screen.width+" dpr "+devicePixelRatio+" vvScale "+(vv?vv.scale.toFixed(2):"-")+" vvW "+(vv?Math.round(vv.width):"-")+"\nstyle "+(window.cardStyle||"?")+"\n"+out.slice(0,10).map(x=>x[1]).join("\n");
+  box.textContent="VER "+(document.getElementById("verStamp")||{}).textContent+"\ninner "+innerWidth+"x"+innerHeight+" client "+W+" scrollW "+document.documentElement.scrollWidth+" bodyW "+document.body.scrollWidth+"\nscreen "+screen.width+" dpr "+devicePixelRatio+" vvScale "+(vv?vv.scale.toFixed(2):"-")+" vvW "+(vv?Math.round(vv.width):"-")+"\nUA "+navigator.userAgent+"\n"+out.slice(0,10).map(x=>x[1]).join("\n");
   if(!box.parentNode)document.body.append(box);
  }
+ try{const st=new URLSearchParams(location.hash.slice(1)).get('st');if(st&&window.setCardStyle)setCardStyle(st);}catch(e){}
  setInterval(scan,1500);setTimeout(scan,300);
 })();
 </script></body>
