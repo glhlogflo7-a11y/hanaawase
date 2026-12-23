@@ -1,0 +1,338 @@
+[
+  {
+    "month": 1,
+    "number": 1,
+    "name": "松に鶴",
+    "type": "hikari",
+    "file": "cards/m01-01-hikari.png"
+  },
+  {
+    "month": 1,
+    "number": 2,
+    "name": "松に赤短",
+    "type": "tanzaku",
+    "file": "cards/m01-02-tanzaku.png"
+  },
+  {
+    "month": 1,
+    "number": 3,
+    "name": "松のカスA",
+    "type": "kasu",
+    "file": "cards/m01-03-kasu.png"
+  },
+  {
+    "month": 1,
+    "number": 4,
+    "name": "松のカスB",
+    "type": "kasu",
+    "file": "cards/m01-04-kasu.png"
+  },
+  {
+    "month": 2,
+    "number": 1,
+    "name": "梅に鶯",
+    "type": "tane",
+    "file": "cards/m02-01-tane.png"
+  },
+  {
+    "month": 2,
+    "number": 2,
+    "name": "梅に赤短",
+    "type": "tanzaku",
+    "file": "cards/m02-02-tanzaku.png"
+  },
+  {
+    "month": 2,
+    "number": 3,
+    "name": "梅のカスA",
+    "type": "kasu",
+    "file": "cards/m02-03-kasu.png"
+  },
+  {
+    "month": 2,
+    "number": 4,
+    "name": "梅のカスB",
+    "type": "kasu",
+    "file": "cards/m02-04-kasu.png"
+  },
+  {
+    "month": 3,
+    "number": 1,
+    "name": "桜に幕",
+    "type": "hikari",
+    "file": "cards/m03-01-hikari.png"
+  },
+  {
+    "month": 3,
+    "number": 2,
+    "name": "桜に赤短",
+    "type": "tanzaku",
+    "file": "cards/m03-02-tanzaku.png"
+  },
+  {
+    "month": 3,
+    "number": 3,
+    "name": "桜のカスA",
+    "type": "kasu",
+    "file": "cards/m03-03-kasu.png"
+  },
+  {
+    "month": 3,
+    "number": 4,
+    "name": "桜のカスB",
+    "type": "kasu",
+    "file": "cards/m03-04-kasu.png"
+  },
+  {
+    "month": 4,
+    "number": 1,
+    "name": "藤にほととぎす",
+    "type": "tane",
+    "file": "cards/m04-01-tane.png"
+  },
+  {
+    "month": 4,
+    "number": 2,
+    "name": "藤に短冊",
+    "type": "tanzaku",
+    "file": "cards/m04-02-tanzaku.png"
+  },
+  {
+    "month": 4,
+    "number": 3,
+    "name": "藤のカスA",
+    "type": "kasu",
+    "file": "cards/m04-03-kasu.png"
+  },
+  {
+    "month": 4,
+    "number": 4,
+    "name": "藤のカスB",
+    "type": "kasu",
+    "file": "cards/m04-04-kasu.png"
+  },
+  {
+    "month": 5,
+    "number": 1,
+    "name": "菖蒲に八橋",
+    "type": "tane",
+    "file": "cards/m05-01-tane.png"
+  },
+  {
+    "month": 5,
+    "number": 2,
+    "name": "菖蒲に短冊",
+    "type": "tanzaku",
+    "file": "cards/m05-02-tanzaku.png"
+  },
+  {
+    "month": 5,
+    "number": 3,
+    "name": "菖蒲のカスA",
+    "type": "kasu",
+    "file": "cards/m05-03-kasu.png"
+  },
+  {
+    "month": 5,
+    "number": 4,
+    "name": "菖蒲のカスB",
+    "type": "kasu",
+    "file": "cards/m05-04-kasu.png"
+  },
+  {
+    "month": 6,
+    "number": 1,
+    "name": "牡丹に蝶",
+    "type": "tane",
+    "file": "cards/m06-01-tane.png"
+  },
+  {
+    "month": 6,
+    "number": 2,
+    "name": "牡丹に青短",
+    "type": "tanzaku",
+    "file": "cards/m06-02-tanzaku.png"
+  },
+  {
+    "month": 6,
+    "number": 3,
+    "name": "牡丹のカスA",
+    "type": "kasu",
+    "file": "cards/m06-03-kasu.png"
+  },
+  {
+    "month": 6,
+    "number": 4,
+    "name": "牡丹のカスB",
+    "type": "kasu",
+    "file": "cards/m06-04-kasu.png"
+  },
+  {
+    "month": 7,
+    "number": 1,
+    "name": "萩に猪",
+    "type": "tane",
+    "file": "cards/m07-01-tane.png"
+  },
+  {
+    "month": 7,
+    "number": 2,
+    "name": "萩に短冊",
+    "type": "tanzaku",
+    "file": "cards/m07-02-tanzaku.png"
+  },
+  {
+    "month": 7,
+    "number": 3,
+    "name": "萩のカスA",
+    "type": "kasu",
+    "file": "cards/m07-03-kasu.png"
+  },
+  {
+    "month": 7,
+    "number": 4,
+    "name": "萩のカスB",
+    "type": "kasu",
+    "file": "cards/m07-04-kasu.png"
+  },
+  {
+    "month": 8,
+    "number": 1,
+    "name": "芒に月（坊主）",
+    "type": "hikari",
+    "file": "cards/m08-01-hikari.png"
+  },
+  {
+    "month": 8,
+    "number": 2,
+    "name": "芒に雁",
+    "type": "tane",
+    "file": "cards/m08-02-tane.png"
+  },
+  {
+    "month": 8,
+    "number": 3,
+    "name": "芒のカスA",
+    "type": "kasu",
+    "file": "cards/m08-03-kasu.png"
+  },
+  {
+    "month": 8,
+    "number": 4,
+    "name": "芒のカスB",
+    "type": "kasu",
+    "file": "cards/m08-04-kasu.png"
+  },
+  {
+    "month": 9,
+    "number": 1,
+    "name": "菊に盃",
+    "type": "tane",
+    "file": "cards/m09-01-tane.png"
+  },
+  {
+    "month": 9,
+    "number": 2,
+    "name": "菊に青短",
+    "type": "tanzaku",
+    "file": "cards/m09-02-tanzaku.png"
+  },
+  {
+    "month": 9,
+    "number": 3,
+    "name": "菊のカスA",
+    "type": "kasu",
+    "file": "cards/m09-03-kasu.png"
+  },
+  {
+    "month": 9,
+    "number": 4,
+    "name": "菊のカスB",
+    "type": "kasu",
+    "file": "cards/m09-04-kasu.png"
+  },
+  {
+    "month": 10,
+    "number": 1,
+    "name": "紅葉に鹿",
+    "type": "tane",
+    "file": "cards/m10-01-tane.png"
+  },
+  {
+    "month": 10,
+    "number": 2,
+    "name": "紅葉に青短",
+    "type": "tanzaku",
+    "file": "cards/m10-02-tanzaku.png"
+  },
+  {
+    "month": 10,
+    "number": 3,
+    "name": "紅葉のカスA",
+    "type": "kasu",
+    "file": "cards/m10-03-kasu.png"
+  },
+  {
+    "month": 10,
+    "number": 4,
+    "name": "紅葉のカスB",
+    "type": "kasu",
+    "file": "cards/m10-04-kasu.png"
+  },
+  {
+    "month": 11,
+    "number": 1,
+    "name": "柳に小野道風",
+    "type": "hikari",
+    "file": "cards/m11-01-hikari.png"
+  },
+  {
+    "month": 11,
+    "number": 2,
+    "name": "柳に燕",
+    "type": "tane",
+    "file": "cards/m11-02-tane.png"
+  },
+  {
+    "month": 11,
+    "number": 3,
+    "name": "柳に短冊",
+    "type": "tanzaku",
+    "file": "cards/m11-03-tanzaku.png"
+  },
+  {
+    "month": 11,
+    "number": 4,
+    "name": "柳のカス（雷雨）",
+    "type": "kasu",
+    "file": "cards/m11-04-kasu.png"
+  },
+  {
+    "month": 12,
+    "number": 1,
+    "name": "桐に鳳凰",
+    "type": "hikari",
+    "file": "cards/m12-01-hikari.png"
+  },
+  {
+    "month": 12,
+    "number": 2,
+    "name": "桐のカスA",
+    "type": "kasu",
+    "file": "cards/m12-02-kasu.png"
+  },
+  {
+    "month": 12,
+    "number": 3,
+    "name": "桐のカスB",
+    "type": "kasu",
+    "file": "cards/m12-03-kasu.png"
+  },
+  {
+    "month": 12,
+    "number": 4,
+    "name": "桐のカスC",
+    "type": "kasu",
+    "file": "cards/m12-04-kasu.png"
+  }
+]
