@@ -2692,7 +2692,7 @@ body.t5 #menu #charSet .opt span .face,body.t5 #menu #charSet .opt span .face im
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-41 ・ 12月23日(水) 19:11 公開</p>
+    <p id="verStamp">版 1218-42 ・ 12月23日(水) 19:20 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2975,10 +2975,10 @@ function typeBadge(c){
   const bg={H:C.yellow,T:"#dff0d8",S:"#e8defa",K:C.paper}[c.type];
   return `<rect x="${x}" y="139" width="${w}" height="14" rx="4" fill="${bg}" stroke="${C.ink}" stroke-width="1.2"/><text x="${x+w/2}" y="149.6" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${L}</text>`;
 }
-/* 花40：新作リアル3D（届いた48枚の絵をそのまま使う）。選んだ時だけ読みこむ。届くまでは今の3D版を下に出しておく */
+/* 花40：新作リアル3D（届いた48枚の絵。花41で同じ大きさのままWebP画質90に軽くした。元のPNGは real3d-png/）。選んだ時だけ読みこむ。届くまでは今の3D版を下に出しておく */
 const REAL3D_FILES=["m01-01-hikari", "m01-02-tanzaku", "m01-03-kasu", "m01-04-kasu", "m02-01-tane", "m02-02-tanzaku", "m02-03-kasu", "m02-04-kasu", "m03-01-hikari", "m03-02-tanzaku", "m03-03-kasu", "m03-04-kasu", "m04-01-tane", "m04-02-tanzaku", "m04-03-kasu", "m04-04-kasu", "m05-01-tane", "m05-02-tanzaku", "m05-03-kasu", "m05-04-kasu", "m06-01-tane", "m06-02-tanzaku", "m06-03-kasu", "m06-04-kasu", "m07-01-tane", "m07-02-tanzaku", "m07-03-kasu", "m07-04-kasu", "m08-01-hikari", "m08-02-tane", "m08-03-kasu", "m08-04-kasu", "m09-01-tane", "m09-02-tanzaku", "m09-03-kasu", "m09-04-kasu", "m10-01-tane", "m10-02-tanzaku", "m10-03-kasu", "m10-04-kasu", "m11-01-hikari", "m11-02-tane", "m11-03-tanzaku", "m11-04-kasu", "m12-01-hikari", "m12-02-kasu", "m12-03-kasu", "m12-04-kasu"];
-const REAL3D_V="1",real3dOk=new Set();let real3dStarted=false,real3dFail=0;
-const real3dUrl=id=>"real3d/"+REAL3D_FILES[id]+".png?v="+REAL3D_V;
+const REAL3D_V="2",real3dOk=new Set();let real3dStarted=false,real3dFail=0;
+const real3dUrl=id=>"real3d/"+REAL3D_FILES[id]+".webp?v="+REAL3D_V;
 function real3dLoad(){
   if(real3dStarted)return;real3dStarted=true;
   const q=CARDS.map(c=>c.id);let run=0;
