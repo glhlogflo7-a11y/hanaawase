@@ -7226,7 +7226,10 @@ function hana25Close(){
    setTimeout(()=>{log(__scan("tab1"));
      const t2=document.getElementById("hana28T2");if(t2)t2.click();
      setTimeout(()=>{log(__scan("tab2"));const t0=document.getElementById("hana28T0");if(t0)t0.click();
-       setTimeout(()=>{log(__scan("tab0")+" errs="+__errs.length);document.body.append(box);},500);},500);},500);},1500);
+       setTimeout(()=>{log(__scan("tab0"));document.body.append(box);
+         if(window.setAuto)setAuto(false);document.getElementById("startBtn").click();
+         setTimeout(()=>{log(__scan("game"));const sb=document.getElementById("setBtn");if(sb)sb.click();
+           setTimeout(()=>{log(__scan("settings")+" errs="+__errs.length);},1200);},6000);},500);},500);},500);},1500);
 })();
 </script></body>
 </html>
