@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>check13</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#888;font:14px sans-serif}.w{display:inline-block;margin:6px;vertical-align:top;background:#fff}.w p{margin:2px 4px}iframe{border:0;display:block}
+.sc iframe{transform:scale(.62);transform-origin:0 0}.sc{width:224px;height:410px;overflow:hidden}</style></head><body><div id="box"></div>
+<script>
+const q=new URLSearchParams(location.search);const set=q.get('set')||'themes';const box=document.getElementById('box');
+let items=[];
+if(set==='themes'){const k=q.get('k')||'き';const m=q.get('m')||'guide';items=['pastel','himawari','yumekawa','mori'].map(t=>({t,k,m}));}
+else{const th=q.get('t')||'pastel';const m=q.get('m')||'guide';items=[...(q.get('chars')||'かきくけこさしすせそ')].map(k=>({t:th,k,m}));}
+items.forEach((it,i)=>{const d=document.createElement('div');d.className='w'+(set==='themes'?'':' sc');const f=document.createElement('iframe');f.width=360;f.height=640;f.src='index.html?v='+i;
+ const p=document.createElement('p');p.textContent=it.t+' '+it.k+' '+it.m;f.onload=()=>setTimeout(()=>{try{const w=f.contentWindow;w.eval('save.sound=false;save.theme="'+it.t+'";applyTheme();go("trace");trIndex=KANA.indexOf("'+it.k+'");loadKana();'+(it.m==='demo'?'startTraceDemo();':''));
+  if(it.m==='demo'){setTimeout(()=>{w.eval('if(demoState){demoState.cancelled=true;}');},+(q.get('ms')||2600));}
+  w.__errs=w.__errs||[];p.textContent+=' ERR'+w.__errs.length+' btn1行:'+(()=>{const bs=[...w.document.querySelectorAll('.tr-btns .btn')].filter(b=>!b.hidden);const tops=new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top)));const cut=bs.some(b=>b.scrollWidth>b.clientWidth+1);return (tops.size===1?'OK':'NG')+' '+bs.length+'こ'+(cut?' 切れ':'');})()+' 幅'+w.document.documentElement.scrollWidth;}catch(e){p.textContent+=' ERR '+e}},1200);
+ d.appendChild(f);d.appendChild(p);box.appendChild(d);});
+</script></body></html>
