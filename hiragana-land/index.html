@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-09">
+<meta name="app-version" content="1218-11">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,6 +338,11 @@ html,body{max-width:100%;overflow-x:clip}
 .theme-yumekawa .width-btn.is-active,.theme-yumekawa .speed-btn.is-active{background:#E879F9;color:#38220F}
 /* 「なまえをけす」が 2ぎょうに われない ように */
 .adult-clear-btn{padding:12px 6px;white-space:nowrap}
+/* 1218-11 ひ20: もじたたきの ハズレの かず */
+.decoy-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.decoy-btn{padding:10px 8px;min-height:42px;border-radius:12px;border:2px solid var(--border-color,#E6CBB5);background:var(--bg-main,#FFFBF4);color:var(--text-main,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer;font-family:var(--ui)}
+.decoy-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
+.theme-yumekawa .decoy-btn.is-active{background:#E879F9;color:#38220F}
 /* 1218-10 ひ10: オリジナル シール（だい1だん 6まい） */
 #s-book .bignum{margin-bottom:6px}
 .sticker-head{text-align:center}
@@ -537,7 +542,7 @@ button.sticker:disabled{cursor:default}
       <button class="m1" data-go="table"><span class="em">👀</span>みる・きく<small>おすと よむよ</small></button>
       <button class="m2" data-go="trace"><span class="em">✏️</span>なぞる<small>ゆびで なぞるよ</small></button>
       <button class="m3" data-go="quiz"><span class="em">❓</span>クイズ<small>きいて えらぶよ</small></button>
-      <button class="m4" data-go="whack"><span class="em">🔨</span>もじたたき<small>30びょう たたくよ</small></button>
+      <button class="m4" data-go="whack"><span class="em">🔨</span>もじたたき<small>40びょう たたくよ</small></button>
       <button class="m5" data-go="book"><span class="em">📒</span>スタンプちょう</button>
     </div>
   </section>
@@ -588,7 +593,7 @@ button.sticker:disabled{cursor:default}
   <section class="screen" id="s-whack">
     <div class="wtop">
       <div class="target">この もじ<b id="wTarget">あ</b>を たたこう</div>
-      <div class="wstat">⏱ <b id="wTime">30</b><br>⭐ <b id="wScore">0</b></div>
+      <div class="wstat">⏱ <b id="wTime">40</b><br>⭐ <b id="wScore">0</b></div>
     </div>
     <div class="whud" id="wHud">
       <div class="speed-toggle" id="wSpeedBox" role="radiogroup" aria-label="はやさ">
@@ -668,6 +673,11 @@ button.sticker:disabled{cursor:default}
         <button type="button" class="width-btn is-active" data-width="normal" aria-pressed="true">ふつう</button>
         <button type="button" class="width-btn" data-width="thick" aria-pressed="false">ふとい</button>
       </div>
+      <div class="adult-label">もじたたきの ハズレ</div>
+      <div class="decoy-group" role="radiogroup" aria-label="もじたたきの ハズレ">
+        <button type="button" class="decoy-btn is-active" data-decoys="1" aria-pressed="true">1ぴき</button>
+        <button type="button" class="decoy-btn" data-decoys="2" aria-pressed="false">2ひき</button>
+      </div>
       <div class="adult-actions">
         <button type="button" id="nameSaveBtn" class="adult-primary-btn">ほぞんする</button>
         <button type="button" id="nameClearBtn" class="adult-clear-btn">なまえをけす</button>
@@ -698,7 +708,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-10";
+const VERSION="1218-11";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1161,24 +1171,64 @@ function endQuiz(){
 $("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");};
 
 /* ===== whack ===== */
-const W_TIME=30;let wk=null;
-/* 1218-09 ひ18: はやさ（字が でている じかん＝つぎの 字までの じかん）と きんいろ れんぞく */
-const W_SPEED={slow:5000,normal:3000};let wSpeed="slow",wCombo=0;
-function setWhackSpeed(sp){wSpeed=sp==="normal"?"normal":"slow";
-  document.querySelectorAll(".speed-btn").forEach(b=>{const a=b.dataset.speed===wSpeed;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
-function renderCombo(){const b=$("wCombo");if(!b)return;
+const W_TIME=40;let wk=null;
+/* 1218-09 ひ18 / 1218-11 ひ20: 40びょう・おだい＋ハズレを どうじに だす・せいかい 0.8びょうで つぎへ
+   バランス（Claude）: ゆっくり 4びょう／ふつう 2.5びょう、ハズレ2ひきの ときは どちらも +0.5びょう */
+const W_SPEED={slow:4000,normal:2500};
+const W_EXTRA_2DECOY=500;
+const W_NEXT_DELAY=800;
+const W_START_DELAY=900;
+const W_HIDE_DELAY=180;
+/* 1218-11 ひ20: ハズレの かず（さいしょは 1ぴき、おとなメニューで 2ひき） */
+const WHACK_DECOY_KEY="hiragana_land_whack_decoys";let whackDecoys=1,draftDecoys=1;
+try{whackDecoys=localStorage.getItem(WHACK_DECOY_KEY)==="2"?2:1;}catch(e){}
+let wSpeed="slow",wCombo=0;
+function setWhackSpeed(sp){
+  wSpeed=sp==="normal"?"normal":"slow";
+  document.querySelectorAll(".speed-btn").forEach(b=>{
+    const a=b.dataset.speed===wSpeed;
+    b.classList.toggle("is-active",a);
+    b.setAttribute("aria-pressed",a?"true":"false");
+  });
+}
+function renderCombo(){
+  const b=$("wCombo");if(!b)return;
   if(wCombo<3){b.hidden=true;b.classList.remove("is-super","is-pop");return;}
-  b.textContent=wCombo+"れんぞく！";b.classList.toggle("is-super",wCombo>=5);b.hidden=false;
-  b.classList.remove("is-pop");void b.offsetWidth;b.classList.add("is-pop");}
+  b.textContent=wCombo+"れんぞく！";
+  b.classList.toggle("is-super",wCombo>=5);
+  b.hidden=false;
+  b.classList.remove("is-pop");void b.offsetWidth;b.classList.add("is-pop");
+}
 function resetCombo(){wCombo=0;renderCombo();}
-document.querySelectorAll(".speed-btn").forEach(b=>b.addEventListener("click",()=>{if(wk)return;sfx.tap();setWhackSpeed(b.dataset.speed);}));
+document.querySelectorAll(".speed-btn").forEach(b=>b.addEventListener("click",()=>{
+  if(wk)return;sfx.tap();setWhackSpeed(b.dataset.speed);
+}));
+function wLater(cur,fn,ms){
+  const tid=setTimeout(()=>{
+    if(wk!==cur||cur.left<=0)return;
+    fn();
+  },ms);
+  cur.timers.push(tid);
+  return tid;
+}
+function scheduleSpawn(cur,ms){
+  if(wk!==cur||cur.left<=0)return;
+  if(cur.roundTimer){clearTimeout(cur.roundTimer);cur.roundTimer=null;}
+  cur.roundTimer=setTimeout(()=>{
+    if(wk!==cur||cur.left<=0)return;
+    cur.roundTimer=null;
+    spawn();
+  },ms);
+}
 function buildField(){
   const f=$("wField");f.innerHTML="";
-  for(let i=0;i<9;i++){const h=document.createElement("div");h.className="hole";
+  for(let i=0;i<9;i++){
+    const h=document.createElement("div");h.className="hole";
     const m=document.createElement("button");m.className="mole";m.innerHTML="<span></span>";m.dataset.i=i;
     m.addEventListener("pointerdown",e=>{e.preventDefault();hitMole(m,e);});
     const fr=document.createElement("div");fr.className="front";
-    h.appendChild(m);h.appendChild(fr);f.appendChild(h);}
+    h.appendChild(m);h.appendChild(fr);f.appendChild(h);
+  }
 }
 function resetWhack(){
   buildField();wk=null;$("wTime").textContent=W_TIME;$("wScore").textContent=0;
@@ -1188,46 +1238,116 @@ function resetWhack(){
   resetCombo();$("wSpeedBox").hidden=false;
 }
 $("wStart").onclick=()=>{
+  if(wk)return;
   sfx.tap();$("wStart").style.display="none";$("wMsg").textContent="";
   $("wSpeedBox").hidden=true;resetCombo();
   /* 1218-08 ひ15: スタートまえに みえている 字の まま はじめる */
   const t=$("wTarget").textContent||KANA[rnd(KANA.length)];$("wTarget").textContent=t;
-  wk={target:t,score:0,left:W_TIME,timers:[],mole:Array(9).fill(null),hits:0};
+  const decoys=whackDecoys===2?2:1;
+  const cur={target:t,score:0,left:W_TIME,timers:[],roundTimer:null,mole:Array(9).fill(null),hits:0,activeTargetIdx:null,lastHoles:[],
+    decoys:decoys,stay:W_SPEED[wSpeed]+(decoys===2?W_EXTRA_2DECOY:0)};
+  wk=cur;
   say("「"+kk(t)+"」を たたこう");
   cheer([["h","よーい、 スタート！ どんどん たたこう！"]],1800,"cheer");
-  wk.tick=setInterval(()=>{wk.left--;$("wTime").textContent=wk.left;if(wk.left<=0)stopWhack(true);},1000);
-  setTimeout(spawn,900);
+  cur.tick=setInterval(()=>{
+    if(wk!==cur)return;
+    cur.left--;$("wTime").textContent=cur.left;
+    if(cur.left<=0)stopWhack(true);
+  },1000);
+  scheduleSpawn(cur,W_START_DELAY);
 };
 function spawn(){
-  if(!wk||wk.left<=0)return;
-  const free=[...Array(9).keys()].filter(i=>!wk.mole[i]);
-  if(free.length){
-    const i=free[rnd(free.length)];
-    const ch=Math.random()<0.45?wk.target:shuffle(KANA.filter(x=>x!==wk.target))[0];
-    const m=$("wField").children[i].querySelector(".mole");
-    m.querySelector("span").textContent=ch;m.classList.remove("hit","miss");m.classList.add("up");
-    wk.mole[i]=ch;sfx.pop();
-    const stay=W_SPEED[wSpeed];
-    /* お題の字を みのがしたら れんぞくは 0 */
-    const tid=setTimeout(()=>{if(wk&&wk.mole[i]===ch){m.classList.remove("up");wk.mole[i]=null;if(ch===wk.target)resetCombo();}},stay);wk.timers.push(tid);
+  const cur=wk;
+  if(!cur||cur.left<=0)return;
+  /* まえの かいで おだいを たたけずに じかんぎれ → れんぞくは 0 */
+  if(cur.activeTargetIdx!==null&&cur.mole[cur.activeTargetIdx]===cur.target){
+    resetCombo();
   }
-  const next=W_SPEED[wSpeed];
-  wk.timers.push(setTimeout(spawn,next));
+  const field=$("wField");
+  for(let j=0;j<9;j++){
+    if(cur.mole[j]!==null){
+      cur.mole[j]=null;
+      field.children[j].querySelector(".mole").classList.remove("up","hit","miss");
+    }
+  }
+  cur.activeTargetIdx=null;
+  /* まえの かいと べつの あなから えらぶ（9あな） */
+  const need=1+cur.decoys;
+  const candidates=[0,1,2,3,4,5,6,7,8].filter(i=>!cur.lastHoles.includes(i));
+  const pool=candidates.length>=need?shuffle(candidates):shuffle([0,1,2,3,4,5,6,7,8]);
+  const decoyChars=shuffle(KANA.filter(x=>x!==cur.target)).slice(0,cur.decoys);
+  const pairs=[[pool[0],cur.target]];
+  decoyChars.forEach((ch,k)=>pairs.push([pool[k+1],ch]));
+  pairs.forEach(([idx,ch])=>{
+    const m=field.children[idx].querySelector(".mole");
+    m.querySelector("span").textContent=ch;
+    m.classList.remove("hit","miss");
+    void m.offsetWidth;
+    m.classList.add("up");
+    cur.mole[idx]=ch;
+  });
+  cur.activeTargetIdx=pool[0];
+  cur.lastHoles=pairs.map(p=>p[0]);
+  sfx.pop();
+  scheduleSpawn(cur,cur.stay);
 }
 function hitMole(m,e){
-  if(!wk||wk.left<=0)return;const i=+m.dataset.i,ch=wk.mole[i];if(!ch)return;
-  if(ch===wk.target){
-    wk.score+=10;wk.hits++;$("wScore").textContent=wk.score;m.classList.add("hit");sfx.ok();wk.mole[i]=null;
-    floatPts(m,"+10");setTimeout(()=>m.classList.remove("up"),180);
-    wCombo++;renderCombo();if(wCombo===5)reward("small",null,true);
-    if(wk.hits%6===0){const t=shuffle(KANA.filter(x=>x!==wk.target))[0];wk.target=t;$("wTarget").textContent=t;setTimeout(()=>say("こんどは「"+kk(t)+"」"),300);toast("こんどは「"+t+"」！");}
-  }else{m.classList.remove("miss");void m.offsetWidth;m.classList.add("miss");sfx.ng();resetCombo();}
+  const cur=wk;
+  if(!cur||cur.left<=0)return;
+  const i=+m.dataset.i,ch=cur.mole[i];if(!ch)return;
+  if(ch===cur.target){
+    /* 0.8びょうの きりかえちゅうに ハズレを おしても れんぞくが きえないよう、この かいを まとめて おわりにする */
+    const activeHoles=[];
+    for(let j=0;j<9;j++){
+      if(cur.mole[j]!==null){activeHoles.push(j);cur.mole[j]=null;}
+    }
+    cur.activeTargetIdx=null;
+    if(cur.roundTimer){clearTimeout(cur.roundTimer);cur.roundTimer=null;}
+    cur.score+=10;cur.hits++;$("wScore").textContent=cur.score;
+    m.classList.add("hit");sfx.ok();
+    floatPts(m,"+10");
+    const field=$("wField");
+    wLater(cur,()=>{
+      activeHoles.forEach(j=>{
+        if(cur.mole[j]===null){
+          field.children[j].querySelector(".mole").classList.remove("up");
+        }
+      });
+    },W_HIDE_DELAY);
+    wCombo++;renderCombo();
+    if(wCombo===3){
+      reward("small",null,true);
+    }else if(wCombo===5){
+      reward("big",null,true);
+      cheer([["h","やったー！ 5れんぞく！"],["p","てんさい ピヨ！"]],1800,"happy",true);
+    }
+    if(cur.hits%6===0){
+      const t=shuffle(KANA.filter(x=>x!==cur.target))[0];
+      cur.target=t;$("wTarget").textContent=t;
+      wLater(cur,()=>say("こんどは「"+kk(t)+"」"),300);
+      toast("こんどは「"+t+"」！",1400);
+    }
+    scheduleSpawn(cur,W_NEXT_DELAY);
+  }else{
+    /* ハズレを おした: ゆれる＋れんぞく 0（おだいは じかんないは のこる） */
+    m.classList.remove("miss");void m.offsetWidth;m.classList.add("miss");
+    sfx.ng();resetCombo();
+  }
 }
-function floatPts(m,t){const r=m.getBoundingClientRect(),p=document.createElement("div");p.className="pts";p.textContent=t;p.style.left=(r.left+r.width/2-20)+"px";p.style.top=(r.top)+"px";p.style.position="fixed";document.body.appendChild(p);setTimeout(()=>p.remove(),900);}
+function floatPts(m,t){
+  const r=m.getBoundingClientRect(),p=document.createElement("div");
+  p.className="pts";p.textContent=t;
+  p.style.left=(r.left+r.width/2-20)+"px";p.style.top=(r.top)+"px";p.style.position="fixed";
+  document.body.appendChild(p);setTimeout(()=>p.remove(),900);
+}
 function stopWhack(show){
-  if(!wk)return;clearInterval(wk.tick);wk.timers.forEach(clearTimeout);
-  document.querySelectorAll(".mole").forEach(m=>m.classList.remove("up"));
-  const sc=wk.score;wk=null;resetCombo();
+  if(!wk)return;
+  const cur=wk;
+  clearInterval(cur.tick);
+  if(cur.roundTimer){clearTimeout(cur.roundTimer);cur.roundTimer=null;}
+  cur.timers.forEach(clearTimeout);cur.timers=[];
+  document.querySelectorAll(".mole").forEach(m=>m.classList.remove("up","hit","miss"));
+  const sc=cur.score;wk=null;resetCombo();
   if(!show)return;
   const best=sc>save.bestWhack;if(best){save.bestWhack=sc;store();}
   const st=Math.min(5,Math.floor(sc/30));if(st)addStamp(st);
@@ -1235,10 +1355,20 @@ function stopWhack(show){
   $("rText").innerHTML="<b>"+sc+"</b> てん！"+(best&&sc>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
   $("ov2").classList.add("on");
   /* 1218-08 ひ14: 0てんの ときは ちいさい花火と やさしい ことば */
-  if(sc===0){reward("small","ok");say(nameSay("あそんでくれて ありがとう！ つぎは きっと できるよ！"));
-    cheer([["h",nameLine("{name}、 あそんでくれて ありがとう！ つぎは きっと できるよ！","あそんでくれて ありがとう！ つぎは きっと できるよ！")],["p","どんまい ピヨ！ もういっかい あそぼう！"]],3200,"cheer");}
-  else{reward("big","sparkle");say(nameSay(sc+"てん"));
-  cheer([["h",nameLine("{name}、 さいごまで できたね！ いっぱい たたけた！","さいごまで できたね！ いっぱい たたけた！")],["p","がんばったピヨ！ ピヨピヨ たいこだね！"]],2600);}
+  if(sc===0){
+    reward("small","ok");
+    say(nameSay("あそんでくれて ありがとう！ つぎは きっと できるよ！"));
+    cheer([["h",nameLine("{name}、 あそんでくれて ありがとう！ つぎは きっと できるよ！","あそんでくれて ありがとう！ つぎは きっと できるよ！")],["p","どんまい ピヨ！ もういっかい あそぼう！"]],3200,"cheer");
+  }else if(sc===10||sc===20){
+    /* 1218-11 ひ20: 1〜2かい あたった ときも まえむきな ひとこと */
+    reward("big","sparkle");
+    say(nameSay(sc+"てん！ みつけたね！ すごいよ！"));
+    cheer([["h",nameLine("{name}、 みつけたね！ すごいよ！","みつけたね！ すごいよ！")],["p","よく みつけた ピヨ！"]],2600,"happy");
+  }else{
+    reward("big","sparkle");
+    say(nameSay(sc+"てん"));
+    cheer([["h",nameLine("{name}、 さいごまで できたね！ いっぱい たたけた！","さいごまで できたね！ いっぱい たたけた！")],["p","がんばったピヨ！ ピヨピヨ たいこだね！"]],2600);
+  }
   $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();};
 }
 
@@ -1539,7 +1669,7 @@ function updatePreview(){$("namePreviewText").textContent="「"+previewLine()+"�
 function openAdult(){
   stopSpeech();hideCheer();
   $("childNameInput").value=childName;setDraftSuffix(childSuffix);
-  setDraftWidth(traceWidth);
+  setDraftWidth(traceWidth);setDraftDecoys(whackDecoys);
   $("adultModal").hidden=false;
 }
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
@@ -1547,6 +1677,10 @@ function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hi
 function setDraftWidth(w){draftWidth=w==="thick"?"thick":"normal";
   document.querySelectorAll(".width-btn").forEach(b=>{const a=b.dataset.width===draftWidth;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
 document.querySelectorAll(".width-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftWidth(b.dataset.width);}));
+/* 1218-11 ひ20: もじたたきの ハズレ（1ぴき／2ひき）。ほぞんするで きまる・スタンプを けしても のこる */
+function setDraftDecoys(n){draftDecoys=(+n===2)?2:1;
+  document.querySelectorAll(".decoy-btn").forEach(b=>{const a=+b.dataset.decoys===draftDecoys;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+document.querySelectorAll(".decoy-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftDecoys(b.dataset.decoys);}));
 let resetStep=0;
 function openReset(){resetStep=1;$("resetConfirmTitle").textContent="かくにん（1/2）";
   $("resetConfirmText").textContent="スタンプと シールを ぜんぶ けしますか？\nおなまえと せっていは のこります。";
@@ -1570,6 +1704,7 @@ $("nameTestBtn").onclick=()=>{if(!save.sound){toast("🔇 おとが オフだよ
 $("nameSaveBtn").onclick=()=>{
   childName=cleanName($("childNameInput").value);childSuffix=childName?draftSuffix:"";
   traceWidth=draftWidth;try{localStorage.setItem(TRACE_WIDTH_KEY,traceWidth);}catch(e){}
+  whackDecoys=draftDecoys;try{localStorage.setItem(WHACK_DECOY_KEY,String(whackDecoys));}catch(e){}
   try{if(childName){localStorage.setItem(NAME_KEY,childName);localStorage.setItem(SUFFIX_KEY,childSuffix);}else{localStorage.removeItem(NAME_KEY);localStorage.removeItem(SUFFIX_KEY);}}catch(e){}
   renderHomeBubble();closeAdult();toast(childName?"ほぞんしたよ":"なまえなしで ほぞんしたよ",1600);
 };
