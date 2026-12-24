@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=760"><title>check46 fx9</title>
+<style>body{margin:0;background:#333;color:#fff;font:11px sans-serif}.w{display:flex;flex-wrap:wrap;width:760px}.c{width:182px;height:338px;margin:2px;position:relative;overflow:hidden}.l{height:14px}iframe{width:360px;height:640px;border:0;transform:scale(.5);transform-origin:0 0}#s{font:11px monospace;white-space:pre;padding:2px}</style>
+<div id=s>...</div><div class=w inert aria-hidden=true><div class=c><div class=l>goko / え9</div><iframe data-y="goko" src="g.html#q=h46=goko.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>shiko / え9</div><iframe data-y="shiko" src="g.html#q=h46=shiko.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>ameshiko / え9</div><iframe data-y="ameshiko" src="g.html#q=h46=ameshiko.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>sanko / え9</div><iframe data-y="sanko" src="g.html#q=h46=sanko.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>akatan / え9</div><iframe data-y="akatan" src="g.html#q=h46=akatan.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>aotan / え9</div><iframe data-y="aotan" src="g.html#q=h46=aotan.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>kusa / え9</div><iframe data-y="kusa" src="g.html#q=h46=kusa.9%26h46hold%26h46t=__T__"></iframe></div><div class=c><div class=l>ino / え9</div><iframe data-y="ino" src="g.html#q=h46=ino.9%26h46hold%26h46t=__T__"></iframe></div></div>
+<script>
+const T=(location.search.match(/t=([\d.]+)/)||[0,'9'])[1];
+document.querySelectorAll('iframe').forEach(f=>f.src=f.src.replace('__T__',T));
+setInterval(()=>{let out=[];document.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument,w=f.contentWindow,s=d.getElementById('hana36');
+ let info=f.dataset.y+':';if(!s){info+='NOSPLASH';}else{const cs=[...s.querySelectorAll('.h36-c')];let ob=0;const W=w.innerWidth,H=w.innerHeight;
+ cs.forEach(c=>{const r=c.getBoundingClientRect();if(r.left<0||r.right>W||r.top<0||r.bottom>H)ob++;});
+ const t=s.querySelector('.h36-t').getBoundingClientRect();
+ info+=s.dataset.yaku+'.'+s.dataset.fx+' n='+cs.length+' out='+ob+' sw='+d.documentElement.scrollWidth+' title='+Math.round(t.top)+'-'+Math.round(t.bottom);}
+ info+=' err='+w.__errs.length+(w.__errs.length?(' '+w.__errs[0]):'');out.push(info);}catch(e){out.push(f.dataset.y+': X '+e)}});document.getElementById('s').textContent='t='+T+'s\n'+out.join('\n');},700);
+</script>
