@@ -9,7 +9,7 @@ function L(x){log.push(x);document.getElementById('s').textContent='step='+step+
 if(step==='auto'){localStorage.setItem('hana-auto','1');localStorage.setItem('hana-pace','ultra');}
 else{localStorage.setItem('hana-auto','0');}
 const fs=[...document.querySelectorAll('iframe')];
-fs.forEach(f=>f.src='g.html?v='+(P.get('v')||Date.now()));
+fs.forEach((f,i)=>{if(step!=='auto'||i===0)f.src='g.html?v='+(P.get('v')||Date.now());});
 async function run(f,tag){
   const w=()=>f.contentWindow,d=()=>f.contentDocument,$=q=>d().querySelector(q);
   for(let i=0;i<60&&!(d()&&$('#hana28T0'));i++)await sl(250);
@@ -24,7 +24,7 @@ async function run(f,tag){
   if(step==='net'){clk('#h48Net');await sl(600);}
   if(step==='back'){clk('#hana28T0');await sl(400);clk('#h48Strip button[data-i="2"]');await sl(300);clk('#h45Back');await sl(600);clk('#h48Net');await sl(500);}
   if(step==='set'||step==='set2'){clk('#setBtn2');await sl(600);const sh=$('.overlay .sheet');const det=$('#spRules');if(det)det.open=true;await sl(200);if(sh){if(step==='set')sh.scrollTop=sh.scrollHeight;else{const r=$('#spRules');sh.scrollTop=r.offsetTop-80;}}await sl(300);}
-  if(step==='auto'){clk('input[name=rounds][value="3"]');await sl(200);const t0=Date.now();clk('#startBtn');
+  if(step==='auto'){clk('input[name=pace][value=ultra]');await sl(200);clk('input[name=rounds][value="3"]');await sl(200);const t0=Date.now();clk('#startBtn');
     for(let i=0;i<400;i++){await sl(1000);const pl=d().body.classList.contains('playing');const ov=$('.overlay h2');
       if(i%5==0)L(tag+' t='+Math.round((Date.now()-t0)/1000)+'s playing='+pl+' sheet='+(ov?ov.textContent:'-')+' err='+w().__errs.length);
       if(!pl&&i>3){L(tag+' DONE back to menu '+Math.round((Date.now()-t0)/1000)+'s');break;}
