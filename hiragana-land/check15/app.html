@@ -1389,6 +1389,9 @@ function loadKana(){
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
   $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
   drawPad();say(kk(KANA[trIndex]));
+  /* 1218-15: Klee One の その じの ぶんが まだ よみこまれて いないとき（「む」など）は、よみこんでから かきなおす。せんと じが ずれないように */
+  if(document.fonts&&document.fonts.check&&document.fonts.load){const k=KANA[trIndex],f=fontFor(100);
+    try{if(!document.fonts.check(f,k))document.fonts.load(f,k).then(()=>{if(current==="trace"&&KANA[trIndex]===k)drawPad();}).catch(()=>{});}catch(e){}}
 }
 function fontFor(px){return "600 "+px+"px "+getComputedStyle(document.documentElement).getPropertyValue("--kana");}
 function drawGlyph(ctx,size,k,mode){
