@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-14">
+<meta name="app-version" content="1218-15">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -726,7 +726,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-14";
+const VERSION="1218-15";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1041,7 +1041,7 @@ function clearSparks(){const l=$("traceSparkLayer");if(l)l.innerHTML="";}
 document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);}));
 window.traceEnhance={TRACE_STARTS,getPenMode:()=>penMode,setPenMode,showStartStar,hideStartStar,spawnTraceSpark,resetRainbowHue};
 /* ===== 1218-12 ひ19: かきじゅん ばんごう・てんせんの やじるし・おてほん さいせい（あ行5文字 試作。Geminiの差分メモ） =====
-   せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行を たした。は〜ん は いままでの ★ */
+   せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行、1218-15 で は・ま行を たした。や〜ん は いままでの ★ */
 const TRACE_GUIDE_STYLE=[
  {line:"#D97706",demo:"#F59E0B",badgeBg:"#FACC15",badgeStroke:"#92400E"},
  {line:"#0284C7",demo:"#0EA5E9",badgeBg:"#7DD3FC",badgeStroke:"#075985"},
@@ -1159,6 +1159,53 @@ const TRACE_GUIDES={
  ],
  "の":[
   {d:"M 49 34 Q 45 55 38 68 C 32 80 24 70 23 60 C 22 42 38 32 52 32 C 72 32 80 46 77 60 C 74 74 62 80 49 83",pts:[49,34],arrow:[57.9,80.3,49,83]}
+ ],
+ /* 1218-15 ひ23: は・ま行10字。Klee One の じ（まんなか・0.78ばい）に かさねて Claude が あわせた。かきじゅんは KanjiVG と おなじ（ふ・ほ は 4かく） */
+ "は":[
+  {d:"M 29 28 Q 24 55 27 81 L 36 62",pts:[29,28],arrow:[32.1,70.1,36,62]},
+  {d:"M 42 43 Q 60 40 77 39",pts:[42,43],arrow:[68.3,39.6,77,39]},
+  {d:"M 61 25 Q 63 50 65 76 C 65 84 44 84 42 76 C 41 68 58 68 66 72 Q 72 75 77 80",pts:[61,25],arrow:[70,74.3,77,80]}
+ ],
+ "ひ":[
+  {d:"M 25 34 Q 38 31 49 29 C 38 40 30 52 30 64 C 30 80 36 82 41 82 C 52 82 60 60 65 33 Q 68 52 76 63",pts:[25,34],arrow:[71.9,56.2,76,63]}
+ ],
+ "ふ":[
+  {d:"M 47 28 Q 56 34 60 39 L 52 44",pts:[47,28],arrow:[59.6,39.2,52,44]},
+  {d:"M 42 51 Q 56 64 55 74 C 54 84 44 82 37 76",pts:[42,51],arrow:[45.7,80.7,37,76]},
+  {d:"M 21 67 Q 23 78 27 81 L 35 72",pts:[21,67],arrow:[27.8,80.1,35,72]},
+  {d:"M 69 60 Q 76 66 80 74",pts:[69,60],arrow:[75.2,66.5,80,74]}
+ ],
+ "へ":[
+  {d:"M 20 58 Q 32 47 42 41 Q 62 56 80 71",pts:[20,58],arrow:[73.2,65.4,80,71]}
+ ],
+ "ほ":[
+  {d:"M 29 29 Q 24 55 28 81 L 35 63",pts:[29,29],arrow:[31.7,71.4,35,63]},
+  {d:"M 43 32 Q 60 30 75 29",pts:[43,32],arrow:[66.4,29.6,75,29]},
+  {d:"M 47 47 Q 62 45 76 45",pts:[47,47],arrow:[67.2,45.2,76,45]},
+  {d:"M 64 33 Q 65 52 65 76 C 65 84 47 84 45 77 C 44 69 59 69 66 72 Q 72 75 76 80",pts:[64,33],arrow:[69.5,74,76,80]}
+ ],
+ "ま":[
+  {d:"M 29 39 Q 50 36 69 34",pts:[29,39],arrow:[60.4,34.9,69,34]},
+  {d:"M 33 52 Q 52 51 70 49",pts:[33,52],arrow:[61.2,49.9,70,49]},
+  {d:"M 51 24 Q 53 50 54 74 C 54 84 30 85 29 77 C 28 69 45 68 56 72 Q 64 75 71 82",pts:[51,24],arrow:[63.8,76,71,82]}
+ ],
+ "み":[
+  {d:"M 32 33 Q 44 31 54 29 Q 46 48 37 63 C 31 73 25 76 22 72 C 19 66 26 58 36 57 C 52 57 68 64 81 70",pts:[32,33],arrow:[73.3,66.5,81,70]},
+  {d:"M 67 49 Q 66 70 53 85",pts:[67,49],arrow:[58.3,77.8,53,85]}
+ ],
+ "む":[
+  {d:"M 22 45 Q 38 42 52 40",pts:[22,45],arrow:[43.5,41.3,52,40]},
+  {d:"M 38 25 Q 38 48 38 64 C 37 74 31 78 28 75 C 24 71 26 62 31 61 C 35 60 38 63 38 68 Q 38 77 40 79 C 44 83 62 82 66 78 Q 69 70 69 56",pts:[38,25],arrow:[68.5,66.3,69,56]},
+  {d:"M 69 34 Q 75 40 79 48",pts:[69,34],arrow:[74.3,40.2,79,48]}
+ ],
+ "め":[
+  {d:"M 33 32 Q 35 55 42 72",pts:[33,32],arrow:[39.2,64.3,42,72]},
+  {d:"M 59 26 Q 50 50 37 66 C 30 76 23 76 22 66 C 22 52 40 40 58 39 C 74 38 80 50 78 60 C 76 72 64 80 50 84",pts:[59,26],arrow:[59.3,80.6,50,84]}
+ ],
+ "も":[
+  {d:"M 44 24 Q 40 46 38 66 C 37 80 43 86 51 86 C 62 86 70 77 69 67 Q 68 58 60 50",pts:[44,24],arrow:[65.9,57.6,60,50]},
+  {d:"M 30 44 Q 42 43 53 45",pts:[30,44],arrow:[44.3,43.9,53,45]},
+  {d:"M 28 55 Q 30 60 38 60 L 54 59",pts:[28,55],arrow:[45,59.6,54,59]}
  ]
 };
 var demoState=null;
@@ -1342,6 +1389,9 @@ function loadKana(){
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
   $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
   drawPad();say(kk(KANA[trIndex]));
+  /* 1218-15: Klee One の その じの ぶんが まだ よみこまれて いないとき（「む」など）は、よみこんでから かきなおす。せんと じが ずれないように */
+  if(document.fonts&&document.fonts.check&&document.fonts.load){const k=KANA[trIndex],f=fontFor(100);
+    try{if(!document.fonts.check(f,k))document.fonts.load(f,k).then(()=>{if(current==="trace"&&KANA[trIndex]===k)drawPad();}).catch(()=>{});}catch(e){}}
 }
 function fontFor(px){return "600 "+px+"px "+getComputedStyle(document.documentElement).getPropertyValue("--kana");}
 function drawGlyph(ctx,size,k,mode){

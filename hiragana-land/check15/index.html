@@ -11,7 +11,7 @@ else if(set==='demo'){for(const k of 'はひふへほまみむめも')items.push
 else if(set==='rest'){for(const k of 'やあたの')items.push([q.get('t')||'pastel',k,'g'])}
 items.forEach(([t,k,m],i)=>{const c=document.createElement('div');c.className='c';c.style.width=360*sc+'px';c.style.height=640*sc+'px';
  const l=document.createElement('div');l.className='l';l.textContent=t+' '+k+' '+m;c.appendChild(l);
- const f=document.createElement('iframe');f.width=360;f.height=640;f.style.transform='scale('+sc+')';f.src='app.html#'+i;c.appendChild(f);g.appendChild(c);
+ const f=document.createElement('iframe');f.width=360;f.height=640;f.style.transform='scale('+sc+')';f.src='app.html?av='+(q.get('av')||'0')+'#'+i;c.appendChild(f);g.appendChild(c);
  f.onload=()=>{const w=f.contentWindow;let errs=0;w.addEventListener('error',()=>errs++);
   setTimeout(()=>{try{w.eval('save.theme="'+t+'";applyTheme();go("trace");trIndex=KANA.indexOf("'+k+'");loadKana();');
    if(m==='d')setTimeout(()=>{w.document.getElementById('trDemo').click();},300);
