@@ -9,7 +9,7 @@ function L(x){log.push(x);document.getElementById('s').textContent='step='+step+
 if(step==='auto'){localStorage.setItem('hana-auto','1');localStorage.setItem('hana-pace','ultra');}
 else{localStorage.setItem('hana-auto','0');}
 const fs=[...document.querySelectorAll('iframe')];
-fs.forEach(f=>f.src='g.html?v=1');
+fs.forEach(f=>f.src='g.html?v='+(P.get('v')||Date.now()));
 async function run(f,tag){
   const w=()=>f.contentWindow,d=()=>f.contentDocument,$=q=>d().querySelector(q);
   for(let i=0;i<60&&!(d()&&$('#hana28T0'));i++)await sl(250);
