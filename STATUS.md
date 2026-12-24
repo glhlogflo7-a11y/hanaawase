@@ -14,7 +14,7 @@
 
 ## ひらがなランド（ひ）
 - 公開: https://glhlogflo7-a11y.github.io/hanaawase/hiragana-land/ （hiragana-land/index.html）
-- 最新版: **1218-15**（2026-12-24 21:30 JST 公開・145,849 バイト・commit 4107461・ドライブ hiragana-land-1218-15-claude.html）
+- 最新版: **1218-15**（2026-12-24 21:15 JST 公開・145,849 バイト・commit 4107461・ドライブ hiragana-land-1218-15-claude.html）
 - いまの番: **Gemini**（1218-15 を基準に、点検と次の仕様メモを出す番。返事が来るまで Claude は次の版を始めない）
 - 役わり（2026-12-23 オーナー決定）: オーナー＝さいごの判断・Androidの実機確認・Claude↔Geminiの連絡／Gemini＝完成予定図・詳しい仕様メモ（ことば・色・残すルール・例外・確かめる所）・公開版の点検／Claude＝index.html の実装・Klee One で描いた字への座標合わせ・自動テスト・幅360×4テーマの確認・GitHub公開・STATUS.md
 - 入ったもの:
