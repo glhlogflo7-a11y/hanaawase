@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-15">
+<meta name="app-version" content="1218-16">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -726,7 +726,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-15";
+const VERSION="1218-16";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1041,7 +1041,7 @@ function clearSparks(){const l=$("traceSparkLayer");if(l)l.innerHTML="";}
 document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);}));
 window.traceEnhance={TRACE_STARTS,getPenMode:()=>penMode,setPenMode,showStartStar,hideStartStar,spawnTraceSpark,resetRainbowHue};
 /* ===== 1218-12 ひ19: かきじゅん ばんごう・てんせんの やじるし・おてほん さいせい（あ行5文字 試作。Geminiの差分メモ） =====
-   せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行、1218-15 で は・ま行を たした。や〜ん は いままでの ★ */
+   せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行、1218-15 で は・ま行、1218-16 で や・ら・わ行を たして 46字 ぜんぶ。★（TRACE_STARTS）の しくみは のこすが、いまは どの じにも でない */
 const TRACE_GUIDE_STYLE=[
  {line:"#D97706",demo:"#F59E0B",badgeBg:"#FACC15",badgeStroke:"#92400E"},
  {line:"#0284C7",demo:"#0EA5E9",badgeBg:"#7DD3FC",badgeStroke:"#075985"},
@@ -1206,6 +1206,50 @@ const TRACE_GUIDES={
   {d:"M 44 24 Q 40 46 38 66 C 37 80 43 86 51 86 C 62 86 70 77 69 67 Q 68 58 60 50",pts:[44,24],arrow:[65.9,57.6,60,50]},
   {d:"M 30 44 Q 42 43 53 45",pts:[30,44],arrow:[44.3,43.9,53,45]},
   {d:"M 28 55 Q 30 60 38 60 L 54 59",pts:[28,55],arrow:[45,59.6,54,59]}
+ ],
+ /* 1218-16 ひ24: や・ら・わ行11字で 46字 ぜんぶ。Klee One の じ（まんなか・0.78ばい）に かさねて Claude が あわせた。かきじゅんは KanjiVG と おなじ（や の 3かくめは ひだりうえ→みぎした） */
+ "や":[
+  {d:"M 20 52 Q 40 43 58 39 C 70 36 79 41 78 49 C 77 56 68 60 58 60",pts:[20,52],arrow:[68.2,58.5,58,60]},
+  {d:"M 43 27 Q 51 29 55 34",pts:[43,27],arrow:[48.3,28.9,55,34]},
+  {d:"M 31 31 Q 40 58 50 81",pts:[31,31],arrow:[46.7,73.1,50,81]}
+ ],
+ "ゆ":[
+  {d:"M 24 36 Q 22 56 27 73 C 32 52 46 38 62 38 C 74 38 80 50 77 60 C 74 70 60 74 47 66",pts:[24,36],arrow:[57,69.9,47,66]},
+  {d:"M 56 26 Q 58 55 56 66 Q 54 78 49 85",pts:[56,26],arrow:[52.8,77.9,49,85]}
+ ],
+ "よ":[
+  {d:"M 53 43 Q 62 40 69 38",pts:[53,43],arrow:[60.9,40.4,69,38]},
+  {d:"M 50 27 Q 51 52 51 70 C 51 79 40 82 32 81 C 25 80 25 72 33 71 C 45 69 58 74 68 82",pts:[50,27],arrow:[60.4,76.8,68,82]}
+ ],
+ "ら":[
+  {d:"M 37 26 Q 46 29 53 33",pts:[37,26],arrow:[45.3,29.1,53,33]},
+  {d:"M 36 40 Q 33 54 33 66 C 40 58 50 55 60 56 C 72 57 75 68 70 75 C 64 82 52 84 39 83",pts:[36,40],arrow:[49.3,83.1,39,83]}
+ ],
+ "り":[
+  {d:"M 39 31 Q 36 50 38 68 L 44 50",pts:[39,31],arrow:[41.2,58.5,44,50]},
+  {d:"M 60 27 Q 61 48 60 60 Q 56 76 41 84",pts:[60,27],arrow:[48.7,78.8,41,84]}
+ ],
+ "る":[
+  {d:"M 33 32 Q 45 32 57 29 L 27 62 C 40 52 60 50 68 58 C 74 66 70 78 58 81 C 46 84 34 80 35 73 C 36 68 46 68 54 74",pts:[33,32],arrow:[43.8,69.6,54,74]}
+ ],
+ "れ":[
+  {d:"M 37 26 Q 35 55 35 84",pts:[37,26],arrow:[35,75,35,84]},
+  {d:"M 22 46 Q 32 45 40 43 L 23 78 C 36 62 50 42 62 37 C 68 35 67 45 66 55 C 65 70 66 80 74 79 Q 80 77 85 70",pts:[22,46],arrow:[78.4,76.8,85,70]}
+ ],
+ "ろ":[
+  {d:"M 33 31 Q 45 31 54 29 L 27 67 C 42 55 58 51 68 56 C 76 61 76 73 69 79 C 62 84 50 84 39 83",pts:[33,31],arrow:[48.7,83.5,39,83]}
+ ],
+ "わ":[
+  {d:"M 38 26 Q 36 55 36 84",pts:[38,26],arrow:[36,75,36,84]},
+  {d:"M 20 46 Q 30 44 40 40 L 22 74 C 36 56 50 43 62 44 C 76 45 80 60 76 70 C 72 79 64 83 55 85",pts:[20,46],arrow:[63.6,82.2,55,85]}
+ ],
+ "を":[
+  {d:"M 29 34 Q 40 33 59 30",pts:[29,34],arrow:[48.4,31.6,59,30]},
+  {d:"M 46 24 Q 38 42 29 58 C 38 50 50 46 52 54 Q 53 61 53 68",pts:[46,24],arrow:[52.6,59,53,68]},
+  {d:"M 74 44 Q 52 54 40 64 C 32 72 34 81 46 82 Q 58 83 69 80",pts:[74,44],arrow:[60.3,81.7,69,80]}
+ ],
+ "ん":[
+  {d:"M 48 28 Q 36 54 24 78 C 32 64 40 56 46 56 C 53 56 52 68 54 75 C 56 82 64 82 70 79 Q 76 74 80 64",pts:[48,28],arrow:[75.6,72.7,80,64]}
  ]
 };
 var demoState=null;
@@ -1260,7 +1304,7 @@ function hideTraceGuide(){
  const svg=$("traceOrderSvg");
  if(svg)svg.classList.add("is-hidden");
 }
-/* あ〜そ（あ・か・さ行）は ばんごうと やじるし、ほかの字は いままでの ★ */
+/* 46字 ぜんぶ ばんごうと やじるし（1218-16）。ガイドが ない じだけ ★（いまは ない） */
 function showTraceHint(k){
  updateDemoButton(k);
  if(hasTraceGuide(k)){hideStartStar();renderTraceGuide(k);}
