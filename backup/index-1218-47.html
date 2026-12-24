@@ -2,8 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<base href="../">
-<script>window.__errs=[];addEventListener("error",e=>__errs.push((e.message||"err")+" @"+(e.lineno||"")));addEventListener("unhandledrejection",e=>__errs.push("rej "+String(e.reason)));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ホーム画面に追加すると、ブラウザのバーなしの全画面で遊べる（iPhone/Android） -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2587,28 +2585,6 @@ body.h45-sub #h45Bar .btn{padding:8px 14px;font-size:.95rem;white-space:nowrap}
 body.h45-sub #h45Ttl{font-size:1.3rem;font-weight:900;letter-spacing:.06em;color:#f0d98c;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 body.h45-sub.h45-p0 #h45Go{display:block;width:100%;max-width:min(96vw,420px);margin:8px auto 4px}
 body.h45-sub #h45Go .btn{width:100%;padding:12px 20px;font-size:1.1rem;font-weight:900;letter-spacing:.3em;color:#fff;border-radius:999px;border:2px solid #ffd98a;background:linear-gradient(180deg,#e8412a,#a5190d);box-shadow:0 0 14px rgba(255,90,50,.5)}
-/* ===== 花48：CPU対戦／オンライン対戦・切り替え3つ・もどる・スタイル説明・遊び方と文数は設定へ ===== */
-body:not(.h45-sub) #hana28Tabs #hana28T1,body:not(.h45-sub) #hana28Tabs #hana28T2{display:none!important}
-body.h45-sub #hana28Tabs #h48Net{display:none!important}
-#playSet{display:none!important}
-#h48Strip{display:none}
-body.h45-sub #menu>#h48Strip{grid-column:1!important;grid-row:auto!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:min(96vw,440px);margin:2px auto 6px}
-#h48Strip button{font-family:inherit;font-weight:800;font-size:min(.95rem,4.1vw);letter-spacing:.04em;min-height:40px;padding:6px 2px;border-radius:9px;color:#f6e3a6;background:linear-gradient(180deg,#2a211b,#120d0a);border:2px solid #c9a14a;cursor:pointer;white-space:nowrap}
-#h48Strip button.on{background:linear-gradient(180deg,#fff3b0 0%,#f2cf62 45%,#c8952a 100%);color:#2a1806;border-color:#fff0a0;box-shadow:0 0 10px rgba(246,204,90,.45)}
-#h48Strip button:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
-body.h45-sub #h45Go{display:block;width:100%;max-width:min(96vw,420px);margin:8px auto 4px}
-body.h45-sub #h45Bar #h45Back{min-height:46px;padding:8px 18px;font-size:1.05rem;font-weight:900;letter-spacing:.06em;color:#ffe28c;background:linear-gradient(180deg,#2c2117,#120d09);border:3px solid #f0cd6e;border-radius:12px;box-shadow:0 0 10px rgba(246,204,90,.4),inset 0 1px 0 rgba(255,236,170,.25);text-shadow:0 1px 2px #000;opacity:1}
-body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
-.h48-desc{width:100%;max-width:min(96vw,440px);margin:-2px auto 4px;box-sizing:border-box;padding:3px 8px;text-wrap:balance;font-size:min(.8rem,3.4vw);line-height:1.35;color:#f6e0a0;text-align:center;letter-spacing:.02em}
-.h48-desc b{color:#ffe38a}
-.h48-desc[hidden]{display:none!important}
-#hana23Other>details{display:none!important}
-#hana23Other>div:has(#setBtn2){grid-column:1/-1!important}
-#menu #hana23Other #setBtn2{display:block;width:100%!important;max-width:min(96vw,420px)!important;margin:0 auto;min-height:42px;font-size:.95rem!important;font-weight:800;letter-spacing:.12em;color:#f6e3a6;background:linear-gradient(180deg,#2a211b,#120d0a);border:2px solid rgba(240,200,100,.85);border-radius:12px;box-shadow:0 0 6px rgba(246,204,90,.2)}
-#spRules .h48-rules{text-align:left;font-size:.86rem;line-height:1.6;padding:2px 2px 6px}
-#spRules .h48-rules .rule-h:first-child{margin-top:6px}
-#spRules .h48-rules th{white-space:nowrap}
-#spRules .h48-rules table{font-size:.84rem}
 </style>
 </head>
 <body>
@@ -2634,7 +2610,6 @@ body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
 
   <main id="menu">
     <div id="h45Bar"><button type="button" class="btn" id="h45Back" aria-label="もどる">‹ もどる</button><b id="h45Ttl"></b></div>
-    <div id="h48Strip" role="group" aria-label="切り替え"><button type="button" data-i="0">対戦</button><button type="button" data-i="1">絵柄・卓</button><button type="button" data-i="2">音・演出</button></div>
     <div class="fan" id="fan"></div>
     <div class="title" aria-hidden="true">花合わせ2026<small class="sub">オンライン</small></div>
     <div class="hana16-mem-badge" id="hana16Mem">前回の設定を自動記憶・好みは「保存」へ</div>
@@ -2646,10 +2621,9 @@ body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
       </div>
     </div>
     <div class="hana28-tabs hana31-tabs" id="hana28Tabs" role="tablist" aria-label="タイトルの設定">
-      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">CPU対戦</button>
+      <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">対戦</button>
       <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓設定</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
       <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・演出設定</button>
-      <button type="button" class="hana28-tab h48-net" id="h48Net">オンライン対戦</button>
     </div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
     <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
@@ -2688,7 +2662,6 @@ body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </div></fieldset>
-    <p class="h48-desc" id="h48Desc" aria-live="polite"></p>
     <p class="hana16-mode-desc" id="hana16Mode" aria-live="polite"></p>
     <fieldset id="roundSet" class="row"><legend>回数</legend><div class="opts">
       <label class="opt"><input type="radio" name="rounds" value="3" checked><span>3回</span></label>
@@ -2758,7 +2731,7 @@ body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-48 ・ 12月24日(木) VERTIME 公開</p>
+    <p id="verStamp">版 1218-47 ・ 12月24日(木) 18:13 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6403,7 +6376,6 @@ function syncMenuOpts(){
   $("#cpuSet").hidden=!(isCpuMode||mpm);
   $("#charSet").hidden=$("#charSet").hidden||net||mpm;
   hana16Sync();
-  try{h48DescSync();}catch(e){}
 }
 document.querySelectorAll("input[name=rounds],input[name=endlessopp]").forEach(r=>r.addEventListener("change",()=>{syncMenuOpts();SFX.select();fitMenu();}));
 /* 遊び方・人数：前回のものを覚えておく */
@@ -6623,13 +6595,8 @@ function openSettings(){
       <div class="fbacts" id="fbActs"></div>
       <div class="fbnow" id="fbNow"></div>
     </details>
-    <div class="setp-cat">📖 遊び方と文数</div>
-    <details class="bonusDet" id="spRules"><summary>遊び方と文数</summary><div class="h48-rules" id="spRulesBody"></div></details>
     <div class="row"><button class="btn primary btn-back-table" id="spClose">${playing?"卓に戻る":"閉じる"}</button></div></div>`;
   document.body.append(o);
-  /* 花48：遊び方と文数（タイトルにあった中身をそのまま写す） */
-  try{const src=document.querySelector("#hana23Other>details"),dst=o.querySelector("#spRulesBody");
-    if(src&&dst){[...src.children].forEach(c=>{if(c.tagName!=="SUMMARY")dst.append(c.cloneNode(true));});dst.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));}}catch(e){}
   /* 花25: 開いた時は板をいちばん上（「設定」の字）から見せる */
   {const sh=o.querySelector(".sheet");const top=()=>{if(sh)sh.scrollTop=0;};top();requestAnimationFrame(top);setTimeout(top,120);}
   /* 花15: スイッチ・まとめ表示・おすすめ。どこを押しても全部を新しい状態に合わせる */
@@ -7071,7 +7038,7 @@ function hana35Paint(){
   p.forEach((t,i)=>{const b=document.createElement("b");b.textContent=t;if(q&&(q.length!==p.length||q[i]!==t))b.className="df";el.appendChild(b);});
 }
 try{
-  document.getElementById("hana35Sum").addEventListener("click",()=>{let nt=false;try{nt=choice("play")==="net";}catch(e){}const t=document.getElementById(nt?"h48Net":"hana28T0");if(t)t.click();});
+  document.getElementById("hana35Sum").addEventListener("click",()=>{const t=document.getElementById("hana28T0");if(t)t.click();});
   document.addEventListener("change",()=>setTimeout(hana35Paint,0));
   hana35Paint();setTimeout(hana35Paint,400);
 }catch(e){}
@@ -7174,7 +7141,6 @@ function hana31Init(){
 }
 let hana28Cur=0;
 function hana28Sync(){
-  try{h48DescSync();}catch(e){}
   const set=(n,v)=>{const r=document.querySelector(`#menu input[name=${n}][value="${v}"]`);if(r)r.checked=true;};
   try{hana31Sync();}catch(e){}
 try{hana33Thumbs();}catch(e){}
@@ -7183,10 +7149,8 @@ try{hana36Splash();}catch(e){}
 /* 花45：「対戦」「絵柄・卓設定」「音・演出設定」を押すと、それぞれ別の画面に切り替わる（もどるボタン／スマホの戻る操作でタイトルへ） */
 function h45Remove(){document.body.classList.remove("h45-sub","h45-p0");try{fitMenu();}catch(e){}try{scrollTo(0,0);}catch(e){}}
 function h45Open(){
-  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab:not(.h48-net)")],t=ts[hana28Cur],ttl=document.getElementById("h45Ttl");
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],t=ts[hana28Cur],ttl=document.getElementById("h45Ttl");
   if(ttl&&t){const mn=t.querySelector(".hana31-tab-main");ttl.textContent=(mn?mn.textContent:t.textContent).trim();}
-  /* 花48：見出しは「CPU対戦」か「オンライン対戦」 */
-  if(ttl){let nt=false;try{nt=choice("play")==="net";}catch(e){}ttl.textContent=nt?"オンライン対戦":"CPU対戦";}
   document.body.classList.add("h45-sub");document.body.classList.toggle("h45-p0",hana28Cur===0);
   try{if(!(history.state&&history.state.h45))history.pushState({h45:1},"");}catch(e){}
   try{scrollTo(0,0);}catch(e){}try{fitMenu();}catch(e){}
@@ -7199,18 +7163,17 @@ function h45Open(){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("h45-sub"))h45Remove();});
 }
 function hana28Tab(i,focus){
-  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab:not(.h48-net)")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")],ps=[...document.querySelectorAll("#menu .hana28-pane")];
   if(!ts.length)return;
   i=Math.max(0,Math.min(ts.length-1,i|0));hana28Cur=i;
   ts.forEach((b,k)=>{const on=k===i;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;});
   ps.forEach((p,k)=>{p.hidden=k!==i;});
-  try{h48StripSync();}catch(e){}
   if(focus)ts[i].focus();
   hana28Sync();hana17Checks();
   requestAnimationFrame(fitMenu);
 }
 {
-  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab:not(.h48-net)")];
+  const ts=[...document.querySelectorAll("#hana28Tabs .hana28-tab")];
   ts.forEach((b,k)=>{
     b.addEventListener("click",()=>{if(k!==hana28Cur){try{SFX.select();}catch(e){}}hana28Tab(k);h45Open();});
     b.addEventListener("keydown",e=>{
@@ -7225,30 +7188,6 @@ function hana28Tab(i,focus){
   /* 上の「音」「曲」ボタンや設定画面で変えた時も合わせる */
   document.addEventListener("click",()=>setTimeout(hana28Sync,40),true);
   hana28Tab(0);
-}
-
-/* ===== 花48：CPU対戦／オンライン対戦を分ける・画面の中の3つの切り替え・スタイル説明 ===== */
-const H48_DESC={doki:["ドキドキあり","チャンスや連チャンがよく出るお祭り向け"],real:["リアル寄り","チャンスや連チャンは少なめ"],gachi:["ガチリアル","チャンス・連チャン・演出なしで、運だけの本物どおり"]};
-function h48DescSync(){
-  const el=document.getElementById("h48Desc"),ps=document.getElementById("pstyleSet");if(!el||!ps)return;
-  el.hidden=!!ps.hidden;if(el.hidden)return;
-  let v="doki";try{v=choice("pstyle");}catch(e){}const d=H48_DESC[v]||H48_DESC.doki;
-  el.innerHTML=`<b>${d[0]}</b>：${d[1]}`;
-}
-function h48StripSync(){
-  document.querySelectorAll("#h48Strip button").forEach(b=>{const on=+b.dataset.i===hana28Cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
-}
-function h48SetPlay(v){
-  const r=document.querySelector(`input[name=play][value="${v}"]`);if(!r||r.checked)return;
-  r.checked=true;store.set("hana-play",v);try{syncMenuOpts();}catch(e){}
-}
-{
-  const t0=document.getElementById("hana28T0"),nb=document.getElementById("h48Net");
-  if(t0)t0.addEventListener("click",()=>h48SetPlay("cpu"),true);
-  if(nb)nb.addEventListener("click",()=>{try{SFX.select();}catch(e){}h48SetPlay("net");hana28Tab(0);h45Open();});
-  document.querySelectorAll("#h48Strip button").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;if(i!==hana28Cur){try{SFX.select();}catch(e){}}hana28Tab(i);try{scrollTo(0,0);}catch(e){}}));
-  document.addEventListener("change",e=>{if(e.target&&e.target.name==="pstyle")h48DescSync();});
-  h48StripSync();h48DescSync();
 }
 $("#yakuTable").innerHTML=[...Object.values(LIGHT),...SETS].map(y=>`<tr><th>${y.name}</th><td>${y.desc}</td><td class="n">${y.pt}文</td></tr>`).join("")+COUNT.map(c=>`<tr><th>${c.name}</th><td>${TYPE[c.type].name}札${c.need}枚${c.key==="tan"?"（赤短・青短ありは6枚〜、":"（"}1枚増えるごとに+${c.step}文）</td><td class="n">${c.base}文</td></tr>`).join("");
 /* ===== 花23：タイトル画面は1画面の縦並び＋見出し（すぐ遊ぶ／こだわり▼／その他）。続きから遊ぶ／はじめるは下に固定（花20から引きつぎ） ===== */
