@@ -21,7 +21,7 @@ async function prep(f,theme){const w=f.contentWindow,E=s=>w.eval(s);
       r.push({k:KANA[i],w:WORDS[KANA[i]][0],fs:parseFloat(getComputedStyle(wd).fontSize),cut:wd.scrollWidth>wd.clientWidth+0.5,ofcut:of.scrollWidth>of.clientWidth+0.5,card:c.scrollWidth>c.clientWidth+1,cw:Math.round(c.getBoundingClientRect().width),avail:wd.clientWidth});}
       const hd=document.querySelector("#trace .tr-head")||$("trWord").parentElement;const hr=hd.getBoundingClientRect();const kids=[...hd.children].map(x=>x.getBoundingClientRect());
       let ov=false;for(let a=0;a<kids.length;a++)for(let b=a+1;b<kids.length;b++){const A=kids[a],B=kids[b];if(A.right>B.left+0.5&&B.right>A.left+0.5&&A.bottom>B.top&&B.bottom>A.top)ov=true;}
-      const bt=[...document.querySelectorAll("#trace .tr-btns .btn")].filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top));
+      const bt=[...document.querySelectorAll(".tr-btns .btn")].filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top));
       const cnt=$("trCount").getBoundingClientRect(),pw=$("padwrap").getBoundingClientRect();
       return JSON.stringify({r,ov,headW:Math.round(hr.width),btnRows:new Set(bt).size,btnN:bt.length,cntIn:cnt.left>=pw.left&&cnt.top>=pw.top&&cnt.right<=pw.right,errs:window.__errs});})()`);
     const o=JSON.parse(res);const cut=o.r.filter(x=>x.cut||x.ofcut||x.card);

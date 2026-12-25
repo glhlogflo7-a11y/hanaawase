@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-20">
+<meta name="app-version" content="1218-21">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +79,13 @@ button{font-family:var(--ui);color:var(--ink);border:none;cursor:pointer;touch-a
 #pad{display:block;touch-action:none;border-radius:24px}
 .result{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:150px;opacity:0}
 .result.show{animation:stampin .6s cubic-bezier(.3,1.6,.6,1) forwards}
+/* 1218-21 ひ29 い①: はなまるは 大きく ポンと でて、約0.8びょうで みぎうえへ ちいさく うつる（かいた じが みえるように） */
+.padwrap{--pm:108px}
+.result.show.to-corner{animation:stampCorner 1.4s forwards}
+@keyframes stampCorner{0%{transform:scale(2.2) rotate(-20deg);opacity:0;animation-timing-function:cubic-bezier(.3,1.6,.6,1)}30%{transform:scale(1) rotate(-8deg);opacity:.95;animation-timing-function:linear}62%{transform:scale(1) rotate(-8deg);opacity:.95;animation-timing-function:cubic-bezier(.4,0,.2,1)}100%{transform:translate(var(--pm),calc(var(--pm)*-1)) scale(.4) rotate(-8deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.result.show.to-corner{animation:none;opacity:1;transform:translate(var(--pm),calc(var(--pm)*-1)) scale(.4) rotate(-8deg)}}
+/* 1218-21 ひ29 あ①: かず（3 / 46 ⭐）は なぞる板の 左上の すみ */
+.tr-count{position:absolute;left:8px;top:8px;z-index:5;pointer-events:none;font-size:12px;font-weight:700;line-height:1;color:var(--sub);background:rgba(255,255,255,.88);border:1.5px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}
 @keyframes stampin{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:.95}}
 .msg{min-height:28px;text-align:center;font-size:18px;margin:10px 0 6px;font-weight:700}
 .tr-btns{display:flex;gap:8px;justify-content:center}
@@ -124,7 +131,7 @@ html.theme-yumekawa .pen-btn.is-active,body.theme-yumekawa .pen-btn.is-active{ba
 .wc-word.long{font-size:16px}
 .wc-word b,.wc-of b{color:#E11D48}
 .wc-of{font-size:15px;font-weight:700;color:#E11D48;white-space:nowrap}
-.wc-side{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:2px}
+.wc-side{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px}
 .wc-spk{display:block;width:16px;height:16px;color:var(--sub);opacity:.75}
 .wc-spk svg{display:block;width:100%;height:100%}
 .word-card .cur{font-size:11px;color:var(--sub);white-space:nowrap;line-height:1}
@@ -619,13 +626,14 @@ body.is-home .top .icon-btn.home-btn{display:none}
     <div class="tr-head">
       <button class="btn w tr-nav" id="trPrev" aria-label="まえの もじ"><span class="nv" aria-hidden="true">◀</span><span class="lb">まえ</span></button>
       <!-- 1218-17 ひ25: ことばの えカード。おすと「あめの、あ！」と よむ -->
-      <button type="button" class="word-card" id="trWord" aria-label="ことばを きく"><span class="wc-pic" id="trWordPic" aria-hidden="true"></span><span class="wc-txt"><span class="wc-word" id="trWordWord"></span><span class="wc-of" id="trWordOf"></span></span><span class="wc-side"><span class="wc-spk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="currentColor"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="cur" id="trCount"></span></span></button>
+      <button type="button" class="word-card" id="trWord" aria-label="ことばを きく"><span class="wc-pic" id="trWordPic" aria-hidden="true"></span><span class="wc-txt"><span class="wc-word" id="trWordWord"></span><span class="wc-of" id="trWordOf"></span></span><span class="wc-side"><span class="wc-spk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="currentColor"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></span></button>
       <button class="btn w tr-nav" id="trNext" aria-label="つぎの もじ"><span class="nv" aria-hidden="true">▶</span><span class="lb">つぎ</span></button>
     </div>
     <div class="padwrap" id="padwrap">
       <canvas id="pad"></canvas>
       <svg id="traceOrderSvg" class="trace-order-svg is-hidden" viewBox="0 0 100 100" aria-hidden="true"></svg>
       <div class="result" id="trResult"></div>
+      <div class="tr-count" id="trCount" aria-live="polite"></div>
       <div id="traceStartStar" class="trace-start-star is-hidden" aria-hidden="true">★</div>
       <div id="traceSparkLayer" class="trace-spark-layer" aria-hidden="true"></div>
     </div>
@@ -778,7 +786,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-20";
+const VERSION="1218-21";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1558,6 +1566,7 @@ function setupTrace(){
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   pad.width=padSize*dpr;pad.height=padSize*dpr;pad.style.width=padSize+"px";pad.style.height=padSize+"px";
   $("padwrap").style.width=padSize+"px";
+  $("padwrap").style.setProperty("--pm",Math.round(padSize/2-38)+"px");
   loadKana();
 }
 function renderWordCard(k){
@@ -1569,8 +1578,25 @@ function renderWordCard(k){
   wd.innerHTML=w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");
   wd.classList.toggle("long",w.length>=6);
   of.innerHTML="の <b>"+k+"</b>！";
+  fitWordCard();try{requestAnimationFrame(fitWordCard);}catch(e){}
   $("trWord").setAttribute("aria-label",w+"の "+k+"。おすと よむよ");
 }
+/* 1218-21 ひ29 あ①: ことばが 1ぎょうに はいらない ときだけ じを ちいさく（19px→さいしょう14px）。ほそい がめん（360より せまい）だけ 12pxまで */
+const WC_MIN=14,WC_MIN_NARROW=12;
+function fitWordCard(){
+  const wd=$("trWordWord");if(!wd)return;
+  try{
+    wd.style.fontSize="";
+    const base=parseFloat(getComputedStyle(wd).fontSize)||19;
+    let fs=base;
+    if(!wd.clientWidth)return;
+    const min=(window.innerWidth<360)?WC_MIN_NARROW:WC_MIN;
+    while(wd.scrollWidth>wd.clientWidth+0.5&&fs>min){fs=Math.max(min,fs-0.5);wd.style.fontSize=fs+"px";}
+    wd.dataset.fit=fs;
+  }catch(e){}
+}
+if(document.fonts){try{document.fonts.ready.then(()=>{if(current==="trace")fitWordCard();}).catch(()=>{});document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{if(current==="trace")fitWordCard();});}catch(e){}}
+window.addEventListener("resize",()=>{if(current==="trace")fitWordCard();});
 /* 1218-18 まさみさん う①: じを ひらくと「あめの、ア！」の あとに 1かいだけ じどうで おてほん。じに さわると とまる */
 let autoDemoTimer=0,autoDemoToken=0;
 function cancelAutoDemo(){autoDemoToken++;clearTimeout(autoDemoTimer);autoDemoTimer=0;}
@@ -1746,7 +1772,7 @@ function checkTrace(){
   const res=$("trResult");
   if(pass){
     judged=true;
-    res.textContent=great?"💮":"⭕";res.className="result show";
+    res.textContent=great?"💮":"⭕";res.className="result show to-corner";
     $("trMsg").textContent=great?"はなまる！ じょうず！":"できたね！";
     say(great?nameSay("はなまる！ じょうずに かけたね！"):"できたね！ じょうず！");
     cheer(great?[["h",nameLine("{name}、 さいごまで できたね！ はなまるーー！","さいごまで できたね！ はなまるーー！")],["p","がんばったピヨ！ ぴかぴかピヨ！"]]:[["h","じょうず！ もういっかい かいてみる？"],["p","いいかんじピヨ！"]],CELEBRATE_MS,"happy",great);
