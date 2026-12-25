@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-16">
+<meta name="app-version" content="1218-17">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +111,36 @@ html.theme-yumekawa .pen-btn.is-active,body.theme-yumekawa .pen-btn.is-active{ba
 @media (prefers-reduced-motion:reduce){
  .trace-order-svg,#pad.is-demo-dim{transition:none}
 }
+/* 1218-17 ひ25 合体案A: ことばの えカード・ひかる ほしの おてほん・えの ボタン */
+.tr-head{gap:8px;align-items:stretch}
+.tr-head .btn.tr-nav{flex:none;width:58px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.tr-nav .nv{font-size:18px}.tr-nav .lb{font-size:12px}
+.word-card{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);padding:5px 6px 5px 6px;min-height:58px;text-align:left;color:var(--ink)}
+.word-card:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.wc-pic{flex:none;min-width:42px;font-size:34px;line-height:1;text-align:center}
+.wc-pic.two{font-size:22px;letter-spacing:-2px}
+.wc-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.wc-word{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.wc-word.long{font-size:16px}
+.wc-word b,.wc-of b{color:#E11D48}
+.wc-of{font-size:15px;font-weight:700;color:#E11D48;white-space:nowrap}
+.wc-side{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:2px}
+.wc-spk{display:block;width:16px;height:16px;color:var(--sub);opacity:.75}
+.wc-spk svg{display:block;width:100%;height:100%}
+.word-card .cur{font-size:11px;color:var(--sub);white-space:nowrap;line-height:1}
+.word-card.is-saying{animation:wcPulse .55s ease}
+@keyframes wcPulse{40%{transform:scale(1.05)}}
+.tr-btns .btn.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 5px;min-height:62px;line-height:1.1;min-width:0}
+.tr-btns .btn.tb .ti{display:block;width:30px;height:30px;flex:none}
+.tr-btns .btn.tb .ti svg{display:block;width:100%;height:100%}
+.tr-btns .btn.tb .lb{font-size:13px;white-space:nowrap}
+.tr-btns .btn.tb.is-playing .ti{animation:tbSpin 1.2s linear infinite}
+@keyframes tbSpin{to{transform:rotate(360deg)}}
+.demo-star{pointer-events:none}
+.demo-trail{transform-box:fill-box;transform-origin:center;animation:demoTrail .6s ease-out forwards}
+@keyframes demoTrail{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.3) rotate(60deg)}}
+@media (max-width:400px){.tr-btns .btn.tb{padding:6px 1px 5px}.tr-btns .btn.tb .lb{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.word-card.is-saying,.tr-btns .btn.tb.is-playing .ti{animation:none}.demo-trail{display:none}}
 
 /* quiz */
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub);margin-bottom:6px}
@@ -572,9 +602,10 @@ button.sticker:disabled{cursor:default}
   <!-- trace -->
   <section class="screen" id="s-trace">
     <div class="tr-head">
-      <button class="btn w" id="trPrev">◀ まえ</button>
-      <span class="cur" id="trCount"></span>
-      <button class="btn w" id="trNext">つぎ ▶</button>
+      <button class="btn w tr-nav" id="trPrev" aria-label="まえの もじ"><span class="nv" aria-hidden="true">◀</span><span class="lb">まえ</span></button>
+      <!-- 1218-17 ひ25: ことばの えカード。おすと「あめの、あ！」と よむ -->
+      <button type="button" class="word-card" id="trWord" aria-label="ことばを きく"><span class="wc-pic" id="trWordPic" aria-hidden="true"></span><span class="wc-txt"><span class="wc-word" id="trWordWord"></span><span class="wc-of" id="trWordOf"></span></span><span class="wc-side"><span class="wc-spk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="currentColor"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="cur" id="trCount"></span></span></button>
+      <button class="btn w tr-nav" id="trNext" aria-label="つぎの もじ"><span class="nv" aria-hidden="true">▶</span><span class="lb">つぎ</span></button>
     </div>
     <div class="padwrap" id="padwrap">
       <canvas id="pad"></canvas>
@@ -589,10 +620,11 @@ button.sticker:disabled{cursor:default}
     </div>
     <div class="msg" id="trMsg"></div>
     <div class="tr-btns">
-      <button class="btn w" id="trSay">🔊 よむ</button>
-      <button class="btn w" id="trClear">🧽 けす</button>
-      <button type="button" class="btn demo" id="trDemo" aria-pressed="false" hidden>おてほん</button>
-      <button class="btn g" id="trCheck">できた！</button>
+      <!-- 1218-17 ひ25: えが しゅやくの ボタン（スピーカー・けしごむ・ほし・はなまる） -->
+      <button class="btn w tb" id="trSay"><span class="ti"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="#38220F"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="#38220F" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="lb">よむ</span></button>
+      <button class="btn w tb" id="trClear"><span class="ti"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-32 16 16)"><rect x="3.5" y="10.5" width="25" height="11" rx="3" fill="#60A5FA" stroke="#1E3A8A" stroke-width="1.8"/><path d="M18.5 10.5h7a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-7z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/></g><circle cx="7" cy="27" r="1.4" fill="#93C5FD"/><circle cx="11" cy="28.5" r="1.1" fill="#93C5FD"/></svg></span><span class="lb">けす</span></button>
+      <button type="button" class="btn demo tb" id="trDemo" aria-pressed="false" hidden><span class="ti"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16.00,3.00 19.64,11.98 29.31,12.67 21.90,18.92 24.23,28.33 16.00,23.20 7.77,28.33 10.10,18.92 2.69,12.67 12.36,11.98" fill="#FACC15" stroke="#92400E" stroke-width="1.6" stroke-linejoin="round"/><polygon points="13.50,10.30 14.32,12.37 16.54,12.51 14.83,13.93 15.38,16.09 13.50,14.90 11.62,16.09 12.17,13.93 10.46,12.51 12.68,12.37" fill="#FEF9C3"/></svg></span><span class="lb">おてほん</span></button>
+      <button class="btn g tb" id="trCheck"><span class="ti"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#FFFFFF"/><circle cx="25.60" cy="16.00" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="22.79" cy="22.79" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="16.00" cy="25.60" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="9.21" cy="22.79" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="6.40" cy="16.00" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="9.21" cy="9.21" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="16.00" cy="6.40" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="22.79" cy="9.21" r="4.3" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.9"/><circle cx="16" cy="16" r="6.6" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.2"/><path d="M19 16a3 3 0 1 1-3-3" fill="none" stroke="#E11D48" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lb">できた！</span></button>
     </div>
   </section>
 
@@ -726,7 +758,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-16";
+const VERSION="1218-17";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -914,6 +946,8 @@ const kk=k=>String.fromCharCode(k.charCodeAt(0)+0x60);
 const sw=k=>SAYWORD[k]||WORDS[k][0];
 function kanaTalk(k){return kk(k)+"。"+sw(k)+(POS[k]?"。"+POS[k].short+"の "+kk(k):"");}
 function quizTalk(k){return kk(k)+"。"+sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k);}
+/* 1218-17 ひ25: ことばの えカードの こえ「あめの、ア！」。1もじは カタカナで（は→わ に ならない） */
+function wordTalk(k){return sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k)+"！";}
 function stopSpeech(){try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
 const fanfareOld=()=>{if(!save.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();let t=actx.currentTime;
   [[784,.12],[784,.12],[784,.12],[1047,.42],[880,.14],[1047,.5]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.85;});}catch(e){}};
@@ -1269,13 +1303,14 @@ function arrowPolyPoints(x1,y1,x2,y2,size){
  return tipX.toFixed(1)+","+tipY.toFixed(1)+" "+lx.toFixed(1)+","+ly.toFixed(1)+" "+rx.toFixed(1)+","+ry.toFixed(1);
 }
 function hasTraceGuide(ch){return !!TRACE_GUIDES[ch];}
+function setDemoLabel(btn,t){const lb=btn&&btn.querySelector(".lb");if(lb)lb.textContent=t;else if(btn)btn.textContent=t;}
 function updateDemoButton(ch){
  const btn=$("trDemo"),row=document.querySelector(".tr-btns");
  if(!btn||!row)return;
  const ok=hasTraceGuide(ch);
  btn.hidden=!ok;
  row.classList.toggle("has-demo",ok);
- if(!demoState){btn.textContent="おてほん";btn.classList.remove("is-playing");btn.setAttribute("aria-pressed","false");}
+ if(!demoState){setDemoLabel(btn,"おてほん");btn.classList.remove("is-playing");btn.setAttribute("aria-pressed","false");}
 }
 function traceBadge(parent,st,idx){
  const c=TRACE_GUIDE_STYLE[idx%TRACE_GUIDE_STYLE.length];
@@ -1319,7 +1354,7 @@ function stopTraceDemo(skipRestoreMsg){
  demoState=null;
  pad.classList.remove("is-demo-dim");
  const btn=$("trDemo");
- if(btn){btn.textContent="おてほん";btn.classList.remove("is-playing");btn.setAttribute("aria-pressed","false");}
+ if(btn){setDemoLabel(btn,"おてほん");btn.classList.remove("is-playing");btn.setAttribute("aria-pressed","false");}
  if(!skipRestoreMsg&&$("trMsg").textContent==="おてほん さいせいちゅう！"){
   $("trMsg").textContent=st.prevMsg||"";
  }
@@ -1340,7 +1375,7 @@ function startTraceDemo(){
  const st={cancelled:false,raf:0,timer:0,prevMsg:prevMsg,k:k};
  demoState=st;
  const btn=$("trDemo");
- if(btn){btn.textContent="とめる";btn.classList.add("is-playing");btn.setAttribute("aria-pressed","true");}
+ if(btn){setDemoLabel(btn,"とめる");btn.classList.add("is-playing");btn.setAttribute("aria-pressed","true");}
  $("trMsg").textContent="おてほん さいせいちゅう！";
  pad.classList.add("is-demo-dim");
  hideStartStar();
@@ -1359,8 +1394,25 @@ function startTraceDemo(){
   svg.appendChild(g);
   return g;
  });
- const tipDot=svgEl("circle",{cx:"0",cy:"0",r:"4.2",fill:"#FDE047",stroke:"#92400E","stroke-width":"1.2",opacity:"0"});
+ /* 1218-17 ひ25: きいろい まるの かわりに ひかる ★。せんの はじめから おわりへ すべって、キラキラの あとを のこす */
+ const defs=svgEl("defs",{});const flt=svgEl("filter",{id:"demoGlow",x:"-60%",y:"-60%",width:"220%",height:"220%"});
+ flt.appendChild(svgEl("feGaussianBlur",{stdDeviation:"1.8"}));defs.appendChild(flt);svg.appendChild(defs);
+ const trailG=svgEl("g",{});svg.appendChild(trailG);
+ const tipDot=svgEl("g",{class:"demo-star",opacity:"0",transform:"translate(0 0)"});
+ tipDot.appendChild(svgEl("circle",{cx:"0",cy:"0",r:"6.4",fill:"#FDE047",opacity:"0.75",filter:"url(#demoGlow)"}));
+ tipDot.appendChild(svgEl("polygon",{points:"0.00,-5.20 1.41,-1.54 5.33,-1.33 2.28,1.14 3.29,4.93 0.00,2.80 -3.29,4.93 -2.28,1.14 -5.33,-1.33 -1.41,-1.54",fill:"#FACC15",stroke:"#92400E","stroke-width":"0.9","stroke-linejoin":"round"}));
+ tipDot.appendChild(svgEl("polygon",{points:"-1.10,-2.20 -0.78,-1.34 0.14,-1.30 -0.58,-0.73 -0.34,0.15 -1.10,-0.35 -1.86,0.15 -1.62,-0.73 -2.34,-1.30 -1.42,-1.34",fill:"#FFFBEB"}));
  svg.appendChild(tipDot);
+ tipDot.setAttribute("cx","0");tipDot.setAttribute("cy","0");
+ const TRAIL_COLORS=["#FDE047","#FBBF24","#FEF08A","#F9A8D4","#A5F3FC"];let lastTrail=0;
+ function moveStar(x,y){tipDot.setAttribute("transform","translate("+x+" "+y+")");tipDot.setAttribute("cx",x);tipDot.setAttribute("cy",y);}
+ function dropTrail(x,y,now){
+  if(now-lastTrail<70||trailG.childNodes.length>14)return;lastTrail=now;
+  const r=1.2+Math.random()*1.3,ox=(Math.random()-.5)*4,oy=(Math.random()-.5)*4;
+  const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;pts.push((x+ox+Math.cos(a)*rr).toFixed(2)+","+(y+oy+Math.sin(a)*rr).toFixed(2));}
+  const t=svgEl("polygon",{points:pts.join(" "),fill:TRAIL_COLORS[Math.floor(Math.random()*TRAIL_COLORS.length)],class:"demo-trail"});
+  trailG.appendChild(t);setTimeout(()=>{try{t.remove();}catch(e){}},650);
+ }
  pathNodes.forEach(node=>{
   let len=100;
   try{len=node.getTotalLength()||100;}catch(e){}
@@ -1387,6 +1439,7 @@ function startTraceDemo(){
   say(TRACE_COUNT_SAY[stepIdx]||String(stepIdx+1));
   if(reduced){
    node.style.strokeDashoffset="0";
+   try{const pe=node.getPointAtLength(len);moveStar(pe.x.toFixed(1),pe.y.toFixed(1));tipDot.setAttribute("opacity","1");}catch(e){}
    stepIdx++;
    st.timer=setTimeout(runStep,650);
    return;
@@ -1400,9 +1453,9 @@ function startTraceDemo(){
    node.style.strokeDashoffset=String(len*(1-eased));
    try{
     const pt=node.getPointAtLength(len*eased);
-    tipDot.setAttribute("cx",pt.x.toFixed(1));
-    tipDot.setAttribute("cy",pt.y.toFixed(1));
+    moveStar(pt.x.toFixed(1),pt.y.toFixed(1));
     tipDot.setAttribute("opacity","1");
+    if(p>0.02&&p<1)dropTrail(pt.x,pt.y,now);
    }catch(e){}
    if(p<1){
     st.raf=requestAnimationFrame(frame);
@@ -1419,20 +1472,37 @@ function startTraceDemo(){
 const trDemoBtn=$("trDemo");
 if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();startTraceDemo();};
 window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,showTraceHint,startTraceDemo,stopTraceDemo,isPlaying:()=>!!demoState};
+/* 1218-17: カードと ボタンが たかく なった ぶん。なぞる ばしょ いがいの たかさ */
+const TRACE_RESERVE=316;
 function setupTrace(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
-  const h=window.innerHeight-312;
+  const h=window.innerHeight-TRACE_RESERVE;
   padSize=Math.max(220,Math.min(w,h));
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   pad.width=padSize*dpr;pad.height=padSize*dpr;pad.style.width=padSize+"px";pad.style.height=padSize+"px";
   $("padwrap").style.width=padSize+"px";
   loadKana();
 }
+function renderWordCard(k){
+  const pic=$("trWordPic"),wd=$("trWordWord"),of=$("trWordOf");
+  if(!pic||!wd||!of||!WORDS[k])return;
+  const e=WORDS[k][1],w=sw(k);
+  pic.textContent=e;
+  pic.classList.toggle("two",(e.match(/\p{Extended_Pictographic}/gu)||[]).length>1);
+  wd.innerHTML=w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");
+  wd.classList.toggle("long",w.length>=6);
+  of.innerHTML="の <b>"+k+"</b>！";
+  $("trWord").setAttribute("aria-label",w+"の "+k+"。おすと よむよ");
+}
+function sayWord(k){
+  say(wordTalk(k));
+  const c=$("trWord");if(c){c.classList.remove("is-saying");void c.offsetWidth;c.classList.add("is-saying");}
+}
 function loadKana(){
   strokes=[];judged=false;$("trMsg").textContent="";$("trResult").className="result";
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
   $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
-  drawPad();say(kk(KANA[trIndex]));
+  renderWordCard(KANA[trIndex]);drawPad();sayWord(KANA[trIndex]);
   /* 1218-15: Klee One の その じの ぶんが まだ よみこまれて いないとき（「む」など）は、よみこんでから かきなおす。せんと じが ずれないように */
   if(document.fonts&&document.fonts.check&&document.fonts.load){const k=KANA[trIndex],f=fontFor(100);
     try{if(!document.fonts.check(f,k))document.fonts.load(f,k).then(()=>{if(current==="trace"&&KANA[trIndex]===k)drawPad();}).catch(()=>{});}catch(e){}}
@@ -1505,6 +1575,8 @@ function checkTrace(){
 $("trCheck").onclick=checkTrace;
 $("trClear").onclick=()=>{sfx.tap();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
+/* 1218-17 まさみさん お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
+$("trWord").onclick=()=>{if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex]);};
 $("trPrev").onclick=()=>{sfx.tap();trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
 $("trNext").onclick=()=>{sfx.tap();trIndex=(trIndex+1)%KANA.length;loadKana();};
 
