@@ -41,7 +41,7 @@ async function prep(f,theme){const w=f.contentWindow,E=s=>w.eval(s);
   for(const th of THEMES){const f=await mk();const E=await prep(f,th);
    E(`trIndex=KANA.indexOf(${JSON.stringify(K)});loadKana();cancelAutoDemo();`);await sleep(100);
    if(ST!=="card"){E(`strokes=(${GSsrc})(${JSON.stringify(K)});judged=false;voiceGuide=false;$("trCheck").click();`);
-     await sleep(ST==="big"?450:1700);}
+     await sleep(ST==="big"?150:1700);if(ST==="big"||ST==="mid"){E(`(()=>{const a=$("trResult").getAnimations();a.forEach(x=>{x.pause();x.currentTime=${ST==="big"?700:1150};});})()`);}}
   }
   log(`shot W${W} ${K} ${ST}`);
  }
