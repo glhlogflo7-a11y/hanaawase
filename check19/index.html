@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
+<head><script>window.__errs=[];addEventListener("error",e=>__errs.push(e.message));addEventListener("unhandledrejection",e=>__errs.push(String(e.reason)));</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
@@ -2301,6 +2301,9 @@ if(p.get('cel')){const d=+(p.get('d')||0);setTimeout(()=>{judgeTrace=()=>({cover
 if(p.get('frz')){const f=+p.get('frz'),d=+(p.get('d')||0);setTimeout(()=>{document.getAnimations().forEach(a=>a.pause());clearTimeout(cheerT);celebrateTimers.forEach(clearTimeout);},d+f);}
 if(p.get('log')){const lg=document.createElement('div');lg.style.cssText='position:fixed;left:0;top:0;z-index:99;background:#000;color:#0f0;font:11px monospace;padding:2px;white-space:pre';document.body.appendChild(lg);const d=+(p.get('d')||0);
 [300,1000,1500,2000,2600,3200,3400,3700,4200].forEach(t=>setTimeout(()=>{const fx=document.getElementById('fxLayer');lg.textContent+=t+'ms cel='+(celebrating?1:0)+' cheer='+($('cheer').classList.contains('on')?1:0)+' fx='+(fx?fx.children.length:0)+' conf='+document.querySelectorAll('.confetti').length+'\n';},d+t));}
+if(p.get('err')){const lg=document.createElement('div');lg.id='errbox';lg.style.cssText='position:fixed;left:0;top:0;z-index:99;background:#000;color:#ff0;font:12px monospace;padding:4px;white-space:pre';document.body.appendChild(lg);
+const run=[()=>go('trace'),()=>{voiceGuide=true;$('trClear').click();},()=>$('trDemo').click(),()=>$('trDemo').click(),()=>$('trNext').click(),()=>{judgeTrace=()=>({coverage:.9,outside:.1,ink:1});strokes=[[[.3,.3],[.5,.5]]];judged=false;$('trCheck').click();},()=>$('trPrev').click(),()=>$('homeBtn').click(),()=>document.querySelector('[data-go=quiz]').click(),()=>$('homeBtn').click(),()=>document.querySelector('[data-go=whack]').click(),()=>$('themeBtn').click(),()=>$('bgmBtn').click(),()=>$('bgmBtn').click(),()=>$('homeBtn').click(),()=>{openAdult();document.querySelector('.guide-btn[data-guide="0"]').click();$('nameSaveBtn').click();},()=>{openAdult();document.querySelector('.guide-btn[data-guide="1"]').click();$('nameSaveBtn').click();}];
+run.forEach((f,i)=>setTimeout(()=>{try{f();}catch(e){__errs.push('step'+i+':'+e.message);}lg.textContent='steps '+(i+1)+'/'+run.length+' errors='+__errs.length+'\n'+__errs.join('\n');},400+i*700));}
 if(p.get('demo')){setTimeout(()=>{startTraceDemo();},300);}
 })();</script>
 </body>
