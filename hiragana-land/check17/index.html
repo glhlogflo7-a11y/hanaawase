@@ -4,9 +4,9 @@
 <script>
 const P=new URLSearchParams(location.search);
 const mode=P.get('m')||'guide';const W=+(P.get('w')||360),H=+(P.get('h')||640);
-const themes=(P.get('t')||'pastel,himawari,yumekawa,mori').split(',');const kana=P.get('k')||'あ';
+const themes=(P.get('t')||'pastel,himawari,yumekawa,mori').split(',');const KS=(P.get('k')||'あ').split(',');
 const out=[];let done=0;
-themes.forEach((th,ix)=>{const c=document.createElement('div');c.className='c';c.innerHTML='<span>'+th+' '+W+'x'+H+' '+kana+' '+mode+'</span>';
+themes.forEach((th,ix)=>{const kana=KS[ix%KS.length];const c=document.createElement('div');c.className='c';c.innerHTML='<span>'+th+' '+W+'x'+H+' '+kana+' '+mode+'</span>';
  const f=document.createElement('iframe');f.width=W;f.height=H;f.src='app.html#'+ix+'_'+mode;c.appendChild(f);document.getElementById('row').appendChild(c);
  f.onload=()=>setTimeout(()=>{const w=f.contentWindow,E=x=>w.eval(x);
   try{E('save.theme="'+th+'";applyTheme();closeAll&&closeAll();go("trace");trIndex=KANA.indexOf("'+kana+'");loadKana();');}catch(e){out.push(th+' setup err '+e)}
