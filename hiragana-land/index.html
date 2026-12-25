@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-19">
+<meta name="app-version" content="1218-20">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,7 +778,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-19";
+const VERSION="1218-20";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1639,15 +1639,113 @@ function judgeTrace(k,strokesIn){
   for(let i=3;i<G.length;i+=4){const gi=G[i]>100,ui=U[i]>100;if(gi){gN++;if(ui)cov++;}if(ui){uN++;if(W[i]<60)out++;}}
   return{coverage:gN?cov/gN:0,outside:uN?out/uN:1,ink:uN};
 }
+/* 1218-20 ひ28（まさみさん ぜんぶ①）: やさしい はんてい。
+   うすい字に ぴったり かさねなくても、かきじゅんの せん（TRACE_GUIDES）の ちかくを せんの むきに そって とおれば なぞれた とする。
+   ゆびで 字が かくれて ぜんたいが ずれても、ずれを もどして から みる。てん だけ・みじかい せん・ぐちゃぐちゃ・1かく ぬけは できた に しない */
+const TJ={R:0.06,SD:0.07,COS:0.5,MAXSHIFT:0.08,FOLLOW:0.5,MINS:0.3,STRAY:0.3,LEN:0.3,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
+const _tjCache={};
+function tjParsePath(d){
+  const tk=String(d).match(/[MLQC]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[];
+  const pts=[];let i=0,cmd=null,cx=0,cy=0;const num=()=>parseFloat(tk[i++]);
+  const push=(x,y)=>pts.push([x/100,y/100]);
+  while(i<tk.length){
+    if(/^[MLQC]$/i.test(tk[i]))cmd=tk[i++].toUpperCase();
+    if(cmd==="M"){cx=num();cy=num();push(cx,cy);cmd="L";}
+    else if(cmd==="L"){cx=num();cy=num();push(cx,cy);}
+    else if(cmd==="Q"){const x1=num(),y1=num(),x=num(),y=num();for(let s=1;s<=24;s++){const t=s/24,u=1-t;push(u*u*cx+2*u*t*x1+t*t*x,u*u*cy+2*u*t*y1+t*t*y);}cx=x;cy=y;}
+    else if(cmd==="C"){const x1=num(),y1=num(),x2=num(),y2=num(),x=num(),y=num();for(let s=1;s<=32;s++){const t=s/32,u=1-t;push(u*u*u*cx+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x,u*u*u*cy+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y);}cx=x;cy=y;}
+    else{i++;}
+    if(pts.some(p=>!isFinite(p[0])||!isFinite(p[1])))return [];
+  }
+  return pts;
+}
+function tjResample(poly,step){
+  if(!poly.length)return [];
+  const out=[poly[0].slice()];
+  for(let i=1;i<poly.length;i++){const a=poly[i-1],b=poly[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/step);
+    for(let j=1;j<=n;j++){const t=j/(n+1);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}out.push(b.slice());}
+  return out;
+}
+function tjGuide(k){
+  if(_tjCache[k])return _tjCache[k];
+  const list=(typeof TRACE_GUIDES!=="undefined"&&TRACE_GUIDES[k])||null;if(!list)return null;
+  const strokes=list.map(st=>{
+    const raw=tjParsePath(st.d);if(raw.length<2)return null;
+    const pts=[raw[0]];let acc=0;
+    for(let i=1;i<raw.length;i++){acc+=Math.hypot(raw[i][0]-pts[pts.length-1][0],raw[i][1]-pts[pts.length-1][1]);if(acc>=TJ.STEP||i===raw.length-1){pts.push(raw[i]);acc=0;}}
+    const tan=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;return[dx/n,dy/n];});
+    let len=0;for(let i=1;i<raw.length;i++)len+=Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);
+    return{pts,tan,raw,len};
+  });
+  if(strokes.some(s=>!s))return null;
+  return(_tjCache[k]=strokes);
+}
+function tjSegs(strokes,dx,dy){
+  const S=[];
+  strokes.forEach(st=>{
+    if(!st||!st.length)return;
+    if(st.length===1){const x=st[0][0]+dx,y=st[0][1]+dy;S.push([x,y,x,y,0,0]);return;}
+    for(let i=1;i<st.length;i++){const ax=st[i-1][0]+dx,ay=st[i-1][1]+dy,bx=st[i][0]+dx,by=st[i][1]+dy,vx=bx-ax,vy=by-ay,n=Math.hypot(vx,vy);S.push([ax,ay,bx,by,n?vx/n:0,n?vy/n:0]);}
+  });
+  return S;
+}
+function tjDist(px,py,s){const vx=s[2]-s[0],vy=s[3]-s[1],l=vx*vx+vy*vy;let t=l?((px-s[0])*vx+(py-s[1])*vy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(px-s[0]-t*vx,py-s[1]-t*vy);}
+function tjScore(G,strokes,dx,dy){
+  const S=tjSegs(strokes,dx,dy);
+  const per=G.map(g=>{let c=0;g.pts.forEach((p,i)=>{const T=g.tan[i];
+    for(const s of S){if(tjDist(p[0],p[1],s)<=TJ.R){const cs=(s[4]||s[5])?Math.abs(T[0]*s[4]+T[1]*s[5]):1;if(cs>=TJ.COS){c++;break;}}}});return c/g.pts.length;});
+  let tot=0,f=0;G.forEach((g,i)=>{tot+=g.pts.length;f+=per[i]*g.pts.length;});
+  const GS=tjSegs(G.map(g=>g.raw),0,0);
+  const U=[];strokes.forEach(st=>{if(st&&st.length)tjResample(st.map(p=>[p[0]+dx,p[1]+dy]),TJ.STEP).forEach(p=>U.push(p));});
+  let far=0;U.forEach(p=>{let m=9;for(const s of GS){const d=tjDist(p[0],p[1],s);if(d<m)m=d;if(m<=TJ.SD)break;}if(m>TJ.SD)far++;});
+  return{follow:tot?f/tot:0,per,minStroke:per.length?Math.min(...per):0,stray:U.length?far/U.length:1};
+}
+function judgeTraceEasy(k,strokesIn){
+  const G=tjGuide(k);if(!G)return null;
+  const strokes=(strokesIn||[]).filter(st=>st&&st.length).map(st=>st.map(p=>[p[0],p[1]]));
+  let L=0;strokes.forEach(st=>{for(let i=1;i<st.length;i++)L+=Math.hypot(st[i][0]-st[i-1][0],st[i][1]-st[i-1][1]);});
+  let GL=0;G.forEach(g=>GL+=g.len);
+  const lenRatio=GL?L/GL:0;
+  if(!strokes.length)return{follow:0,per:G.map(()=>0),minStroke:0,stray:1,lenRatio:0,missing:G.length,pass:false,great:false,reason:"empty"};
+  let gx=0,gy=0,gn=0;G.forEach(g=>g.pts.forEach(p=>{gx+=p[0];gy+=p[1];gn++;}));gx/=gn;gy/=gn;
+  let ux=0,uy=0,un=0;strokes.forEach(st=>tjResample(st,TJ.STEP).forEach(p=>{ux+=p[0];uy+=p[1];un++;}));ux/=un;uy/=un;
+  const cl=v=>Math.max(-TJ.MAXSHIFT,Math.min(TJ.MAXSHIFT,v));const sx=cl(gx-ux),sy=cl(gy-uy);
+  /* ちかい てんどうしで ずれを はかる（みじかめに なぞった ときも ずれを もどせる） */
+  const GP=[];G.forEach(g=>g.pts.forEach(p=>GP.push(p)));
+  const UP=[];strokes.forEach(st=>tjResample(st,0.02).forEach(p=>UP.push(p)));
+  let ix=0,iy=0;
+  for(let it=0;it<3;it++){let ax=0,ay=0;UP.forEach(p=>{let m=9,bx=0,by=0;const px=p[0]+ix,py=p[1]+iy;for(const q of GP){const d=(q[0]-px)*(q[0]-px)+(q[1]-py)*(q[1]-py);if(d<m){m=d;bx=q[0]-px;by=q[1]-py;}}ax+=bx;ay+=by;});
+    ix=cl(ix+ax/UP.length);iy=cl(iy+ay/UP.length);}
+  let best=null;
+  [[0,0],[sx,sy],[sx/2,sy/2],[ix,iy]].forEach(([dx,dy])=>{const r=tjScore(G,strokes,dx,dy);r.shift=[dx,dy];if(!best||(r.follow-r.stray)>(best.follow-best.stray))best=r;});
+  const missing=best.per.filter(v=>v<TJ.MINS).length;
+  const pass=best.follow>=TJ.FOLLOW&&best.minStroke>=TJ.MINS&&best.stray<=TJ.STRAY&&lenRatio>=TJ.LEN;
+  const great=pass&&best.follow>=TJ.G_FOLLOW&&best.minStroke>=TJ.G_MINS&&best.stray<=TJ.G_STRAY;
+  let reason="ok";
+  if(!pass){
+    if(lenRatio<TJ.LEN)reason="short";
+    else if(best.stray>TJ.STRAY)reason="stray";
+    else if(missing===1&&G.length>1&&best.per.filter(v=>v>=0.5).length===G.length-1)reason="missing1";
+    else reason="short";
+  }
+  return Object.assign(best,{lenRatio,missing,pass,great,reason});
+}
 function checkTrace(){
   stopTraceDemo(true);
   if(judged)return;
   const k=KANA[trIndex];
   if(!strokes.length){$("trMsg").textContent="うすい もじを ゆびで なぞってね";guideSay("うすい もじを ゆびで なぞってね");return;}
-  const r=judgeTrace(k,strokes);
+  /* 1218-20 ひ28: やさしい はんてい（judgeTraceEasy）で みる。Klee One が まだ よみこまれて いない ときは、まえの はんてい（うすい字との かさなり）でも ごうかくに する */
+  let fontOK=true;try{if(document.fonts&&document.fonts.check)fontOK=document.fonts.check(fontFor(100),k);}catch(_){}
+  let easy=null;try{easy=judgeTraceEasy(k,strokes);}catch(e){easy=null;}
+  let pix=null;if(!easy||!fontOK){try{pix=judgeTrace(k,strokes);}catch(e){pix=null;}}
+  const pixPass=!!(pix&&pix.coverage>=0.55&&pix.outside<=0.35),pixGreat=!!(pix&&pix.coverage>=0.75&&pix.outside<=0.2);
+  const pass=(easy&&easy.pass)||pixPass;
+  const great=pass&&((easy&&easy.great)||pixGreat);
+  const r=Object.assign({},easy||{},pix?{coverage:pix.coverage,outside:pix.outside,ink:pix.ink}:{},{pass,great,fontOK,mode:easy?"easy":"pixel"});
   const res=$("trResult");
-  if(r.coverage>=0.55&&r.outside<=0.35){
-    judged=true;const great=r.coverage>=0.75&&r.outside<=0.2;
+  if(pass){
+    judged=true;
     res.textContent=great?"💮":"⭕";res.className="result show";
     $("trMsg").textContent=great?"はなまる！ じょうず！":"できたね！";
     say(great?nameSay("はなまる！ じょうずに かけたね！"):"できたね！ じょうず！");
@@ -1658,7 +1756,8 @@ function checkTrace(){
     $("trCount").textContent=(trIndex+1)+" / "+KANA.length+" ⭐";
   }else{
     sfx.ng();
-    $("trMsg").textContent=r.coverage<0.55?"もうすこし うすい もじを なぞってみよう":"はみだしちゃったね。もういちど！";
+    const why=easy?easy.reason:(pix&&pix.coverage>=0.55?"stray":"short");
+    $("trMsg").textContent=why==="missing1"?"あと ひとつ せんが あるよ":why==="stray"?"はみだしちゃったね。もういちど！":"もうすこし うすい もじを なぞってみよう";
     guideSay($("trMsg").textContent.replace("。"," "));
   }
   window.__lastJudge=r;
