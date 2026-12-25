@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-18">
+<meta name="app-version" content="1218-19">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -419,12 +419,27 @@ button.sticker:disabled{cursor:default}
 .toast .sticker-reward-name{display:block;color:#BE185D;margin-top:2px;white-space:nowrap}
 @media (max-width:380px){.sticker-grid{gap:8px;padding:10px}.sticker-disc{max-width:72px}}
 @media (prefers-reduced-motion:reduce){.sticker-slot.is-pop .sticker-disc,button.sticker.is-pop{animation:none}}
+/* ===== 1218-19 ひ27: おうちボタンを 大きく（角まる52px・太い枠・SVGの おうち） ===== */
+.top .icon-btn.home-btn{width:52px;height:52px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;background:#FF7B92;border:3px solid #38220F;box-shadow:0 4px 0 #9F1239}
+.top .icon-btn.home-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9F1239}
+.top .icon-btn.home-btn svg{width:34px;height:34px;display:block;pointer-events:none}
+.theme-himawari .top .icon-btn.home-btn{background:#FF9E00;border-color:#38220F;box-shadow:0 4px 0 #B45309}
+.theme-yumekawa .top .icon-btn.home-btn{background:#E879F9;border-color:#38220F;box-shadow:0 4px 0 #A21CAF}
+.theme-mori .top .icon-btn.home-btn{background:#86EFAC;border-color:#064E3B;box-shadow:0 4px 0 #15803D}
+body.is-home .top .icon-btn.home-btn{display:none}
+@media (max-width:400px){.top .icon-btn.home-btn{width:52px;height:52px}}
+/* 1218-19 ひ27: ながい お祝い（ひまり・ひよこが 4かい ぴょん） */
+.cheer.on.is-long svg,.cheer.on.is-long .himari-wrap svg{animation-iteration-count:4}
+.guide-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide-btn{padding:10px 8px;min-height:42px;border-radius:12px;border:2px solid var(--border-color,#E6CBB5);background:var(--bg-main,#FFFBF4);color:var(--text-main,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer}
+.guide-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
+.theme-yumekawa .guide-btn.is-active{background:#E879F9;color:#38220F}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
-    <button class="icon-btn home-btn" id="homeBtn" aria-label="おうちへ" style="display:none">🏠</button>
+    <button class="icon-btn home-btn" id="homeBtn" aria-label="おうちへ" style="display:none"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="7.5" y="15.5" width="19" height="14.5" fill="#FFFFFF" stroke="#38220F" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 17.5L17 5l13.5 12.5" fill="#38220F" stroke="#38220F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="13.6" y="21" width="6.8" height="9" rx="1.6" fill="#FACC15" stroke="#38220F" stroke-width="1.6"/><rect x="21.2" y="18.2" width="3.6" height="3.6" fill="#7DD3FC" stroke="#38220F" stroke-width="1.2"/></svg></button>
     <h1 id="topTitle"></h1>
     <button class="icon-btn" id="themeBtn" aria-label="いろ">🎨</button>
     <button class="icon-btn" id="soundBtn" aria-label="おと">🔊</button>
@@ -728,6 +743,11 @@ button.sticker:disabled{cursor:default}
         <button type="button" class="decoy-btn is-active" data-decoys="1" aria-pressed="true">1ぴき</button>
         <button type="button" class="decoy-btn" data-decoys="2" aria-pressed="false">2ひき</button>
       </div>
+      <div class="adult-label">ボタンの こえ あんない</div>
+      <div class="guide-group" role="radiogroup" aria-label="ボタンの こえ あんない">
+        <button type="button" class="guide-btn is-active" data-guide="1" aria-pressed="true">オン</button>
+        <button type="button" class="guide-btn" data-guide="0" aria-pressed="false">オフ</button>
+      </div>
       <div class="adult-actions">
         <button type="button" id="nameSaveBtn" class="adult-primary-btn">ほぞんする</button>
         <button type="button" id="nameClearBtn" class="adult-clear-btn">なまえをけす</button>
@@ -758,7 +778,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-18";
+const VERSION="1218-19";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -939,10 +959,61 @@ if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 /* 1218-18: onEnd を わたすと、よみおわった あとに よぶ（こえが ない ときは すぐ） */
 function say(text,onEnd){
   const done=typeof onEnd==="function"?onEnd:null;
+  text=takeGuideLead()+String(text);
   if(!save.sound||!("speechSynthesis" in window)){if(done)setTimeout(done,500);return;}
   try{if(window.duckBgm)window.duckBgm(Math.min(6000,500+String(text).length*200));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;
     if(done){u.onend=()=>setTimeout(done,350);u.onerror=()=>setTimeout(done,350);}
     speechSynthesis.speak(u);}catch(e){if(done)setTimeout(done,500);}
+}
+
+
+/* ===== 1218-19 ひ27: こえの あんない（ボタンを おした ときの みじかい ひとこと） ===== */
+/* こえは いつも ひとつだけ（say が まえの こえを とめてから はなす）。おなじ ことばの れんだは 0.7びょう いいなおさない */
+const VOICE_GUIDE_KEY="hiragana_land_voice_guide";let voiceGuide=true,draftGuide=true;
+try{voiceGuide=localStorage.getItem(VOICE_GUIDE_KEY)!=="0";}catch(e){}
+function voiceGuideOn(){return voiceGuide&&save.sound;}
+let lastGuide={t:"",at:0},guideLead=null,guideThenTimer=0,guideThenToken=0;
+function guideSay(text){
+  if(!voiceGuideOn())return;
+  const now=Date.now();if(lastGuide.t===text&&now-lastGuide.at<700)return;
+  lastGuide={t:text,at:now};guideLead=null;say(text);
+}
+/* つぎの こえの まえに つける ひとこと（「なぞる だよ。あめの、ア！」のように 1つに つなげて かさならない ように） */
+function takeGuideLead(){const l=guideLead;guideLead=null;return(l&&Date.now()-l.at<1500)?l.t:"";}
+const GUIDE_GO={table:"みる きく だよ",trace:"なぞる だよ",quiz:"クイズ だよ",whack:"もじたたき だよ",book:"スタンプちょう だよ"};
+function guideGo(name){guideLead=null;if(voiceGuideOn()&&GUIDE_GO[name]&&(name==="trace"||name==="quiz"))guideLead={t:GUIDE_GO[name]+"。",at:Date.now()};}
+function guideGoAfter(name){if(GUIDE_GO[name]&&name!=="trace"&&name!=="quiz")guideSay(GUIDE_GO[name]);}
+/* ひとこと いって から つぎを する。こえの おわりが こない スマホの ために よびの タイマーも */
+function guideThen(text,fn){
+  cancelGuideThen();const tok=++guideThenToken;let fired=false;
+  const go=()=>{if(fired||tok!==guideThenToken)return;fired=true;clearTimeout(guideThenTimer);guideThenTimer=0;fn();};
+  lastGuide={t:text,at:Date.now()};guideLead=null;say(text,go);
+  guideThenTimer=setTimeout(go,900+String(text).length*200);
+}
+function cancelGuideThen(){guideThenToken++;clearTimeout(guideThenTimer);guideThenTimer=0;}
+function setDraftGuide(v){draftGuide=!!v;
+  document.querySelectorAll(".guide-btn").forEach(b=>{const a=(b.dataset.guide==="1")===draftGuide;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+
+/* ===== 1218-19 ひ27: 「できた！」の お祝いを 約3.5びょうに（3かいに わけて）。とちゅうで さわると すぐ おわる ===== */
+const CELEBRATE_MS=3500;let celebrating=false,celebrateTimers=[];
+function startCelebration(great){
+  endCelebration(false);celebrating=true;window.__celebrateStart=Date.now();
+  const el=$("cheer");if(el)el.classList.add("is-long");
+  const at=(ms,f)=>celebrateTimers.push(setTimeout(()=>{if(celebrating)f();},ms));
+  at(1300,()=>{try{window.playRewardFX&&window.playRewardFX(great?"big":"small");}catch(e){}confetti(great?16:10);se(great?"sparkle":"ok");});
+  at(2400,()=>{try{window.playRewardFX&&window.playRewardFX("small");}catch(e){}confetti(great?10:6);});
+  at(CELEBRATE_MS,()=>{celebrating=false;celebrateTimers=[];const c=$("cheer");if(c)c.classList.remove("is-long");window.__celebrateEnd=Date.now();});
+}
+function endCelebration(stopVoice){
+  celebrateTimers.forEach(clearTimeout);celebrateTimers=[];
+  const was=celebrating;celebrating=false;
+  const c=$("cheer");if(c)c.classList.remove("is-long");
+  if(!was)return;
+  hideCheer();
+  const fx=document.getElementById("fxLayer");if(fx)fx.innerHTML="";
+  document.querySelectorAll(".confetti").forEach(x=>x.remove());
+  if(stopVoice)stopSpeech();
+  window.__celebrateSkipped=Date.now();
 }
 
 /* 1もじは カタカナで よませる（「は」が「わ」、「へ」が「え」に ならないように） */
@@ -1004,7 +1075,7 @@ function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c
 const TITLES={home:"",table:"みる・きく",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう"};
 let current="home";
 function go(name){
-  stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
+  endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
   $("topTitle").textContent=TITLES[name];
@@ -1018,8 +1089,8 @@ function go(name){
   if(name==="book")buildBook();
   window.scrollTo(0,0);
 }
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();go(b.dataset.go);}));
-$("homeBtn").onclick=()=>{sfx.tap();closeAll();go("home");};
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();guideGo(b.dataset.go);go(b.dataset.go);guideGoAfter(b.dataset.go);}));
+$("homeBtn").onclick=()=>{sfx.tap();closeAll();go("home");guideSay("おうちに もどるよ");};
 const THEMES=[["pastel","パステル"],["himawari","ひまわり"],["yumekawa","ゆめかわ"],["mori","もり"]];
 const THEME_BG={pastel:"#FFFBF4",himawari:"#FFFDF0",yumekawa:"#FAF5FF",mori:"#F4FBF7"};
 function applyTheme(){
@@ -1028,9 +1099,9 @@ function applyTheme(){
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",THEME_BG[save.theme]);
 }
 $("themeBtn").onclick=()=>{sfx.tap();const i=THEMES.findIndex(t=>t[0]===save.theme);save.theme=THEMES[(i+1)%THEMES.length][0];store();applyTheme();
-  toast("🎨 "+THEMES.find(t=>t[0]===save.theme)[1]);};
+  toast("🎨 "+THEMES.find(t=>t[0]===save.theme)[1]);guideSay(THEMES.find(t=>t[0]===save.theme)[1]);};
 function setSoundIcon(){$("soundBtn").textContent=save.sound?"🔊":"🔇";}
-$("soundBtn").onclick=()=>{save.sound=!save.sound;store();setSoundIcon();if(window.himariAudio)himariAudio.syncMuteState();if(save.sound)sfx.tap();else try{speechSynthesis.cancel();}catch(e){}};
+$("soundBtn").onclick=()=>{save.sound=!save.sound;store();setSoundIcon();if(window.himariAudio)himariAudio.syncMuteState();if(save.sound){sfx.tap();guideSay("おと オン");}else try{speechSynthesis.cancel();}catch(e){}};
 function closeAll(){$("ov").classList.remove("on");$("ov2").classList.remove("on");}
 
 /* ===== table ===== */
@@ -1076,7 +1147,7 @@ function spawnTraceSpark(x,y){
   sp.style.setProperty("--sx",Math.round((Math.random()-0.5)*28)+"px");sp.style.setProperty("--sy",Math.round(-10-Math.random()*18)+"px");
   layer.appendChild(sp);setTimeout(()=>sp.remove(),580);}
 function clearSparks(){const l=$("traceSparkLayer");if(l)l.innerHTML="";}
-document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);}));
+document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);guideSay(b.dataset.pen==="normal"?"ふつう":"にじいろ");}));
 window.traceEnhance={TRACE_STARTS,getPenMode:()=>penMode,setPenMode,showStartStar,hideStartStar,spawnTraceSpark,resetRainbowHue};
 /* ===== 1218-12 ひ19: かきじゅん ばんごう・てんせんの やじるし・おてほん さいせい（あ行5文字 試作。Geminiの差分メモ） =====
    せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行、1218-15 で は・ま行、1218-16 で や・ら・わ行を たして 46字 ぜんぶ。★（TRACE_STARTS）の しくみは のこすが、いまは どの じにも でない */
@@ -1472,10 +1543,14 @@ function startTraceDemo(){
  runStep();
 }
 const trDemoBtn=$("trDemo");
-if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();startTraceDemo();};
+if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();
+  /* 1218-19 ひ27: 「おてほん みるよ」の あとで はじめる（とちゅうで おすと とめる は いまのまま） */
+  if(demoState||!voiceGuideOn()){cancelGuideThen();startTraceDemo();return;}
+  const k=KANA[trIndex];
+  guideThen("おてほん みるよ",()=>{if(current==="trace"&&KANA[trIndex]===k&&!demoState&&!drawing)startTraceDemo();});};
 window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,showTraceHint,startTraceDemo,stopTraceDemo,isPlaying:()=>!!demoState};
 /* 1218-17: カードと ボタンが たかく なった ぶん。なぞる ばしょ いがいの たかさ */
-const TRACE_RESERVE=316;
+const TRACE_RESERVE=324;
 function setupTrace(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
   const h=window.innerHeight-TRACE_RESERVE;
@@ -1508,7 +1583,7 @@ function scheduleAutoDemo(k,text){
   return go;
 }
 function sayWord(k,withDemo){
-  const t=wordTalk(k);
+  const t=takeGuideLead()+wordTalk(k);
   if(withDemo)say(t,scheduleAutoDemo(k,t));else say(t);
   const c=$("trWord");if(c){c.classList.remove("is-saying");void c.offsetWidth;c.classList.add("is-saying");}
 }
@@ -1542,7 +1617,7 @@ function drawPad(){
 }
 function ptFromEvent(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
 function ptWithHue(e){const p=ptFromEvent(e);p.push(nextHue());return p;}
-pad.addEventListener("pointerdown",e=>{e.preventDefault();cancelAutoDemo();if(judged){strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";}
+pad.addEventListener("pointerdown",e=>{e.preventDefault();cancelAutoDemo();cancelGuideThen();if(celebrating)endCelebration(true);if(judged){strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";}
   hideStartStar();stopTraceDemo(true);hideTraceGuide();
   try{pad.setPointerCapture(e.pointerId);}catch(_){}drawing=[ptWithHue(e)];strokes.push(drawing);drawPad();});
 pad.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=ptFromEvent(e),l=drawing[drawing.length-1];
@@ -1568,26 +1643,28 @@ function checkTrace(){
   stopTraceDemo(true);
   if(judged)return;
   const k=KANA[trIndex];
-  if(!strokes.length){$("trMsg").textContent="うすい もじを ゆびで なぞってね";return;}
+  if(!strokes.length){$("trMsg").textContent="うすい もじを ゆびで なぞってね";guideSay("うすい もじを ゆびで なぞってね");return;}
   const r=judgeTrace(k,strokes);
   const res=$("trResult");
   if(r.coverage>=0.55&&r.outside<=0.35){
     judged=true;const great=r.coverage>=0.75&&r.outside<=0.2;
     res.textContent=great?"💮":"⭕";res.className="result show";
     $("trMsg").textContent=great?"はなまる！ じょうず！":"できたね！";
-    say(great?nameSay("はなまる"):"できたね");
-    cheer(great?[["h",nameLine("{name}、 さいごまで できたね！ はなまるーー！","さいごまで できたね！ はなまるーー！")],["p","がんばったピヨ！ ぴかぴかピヨ！"]]:[["h","じょうず！ もういっかい かいてみる？"],["p","いいかんじピヨ！"]],2300,"happy",great);
+    say(great?nameSay("はなまる！ じょうずに かけたね！"):"できたね！ じょうず！");
+    cheer(great?[["h",nameLine("{name}、 さいごまで できたね！ はなまるーー！","さいごまで できたね！ はなまるーー！")],["p","がんばったピヨ！ ぴかぴかピヨ！"]]:[["h","じょうず！ もういっかい かいてみる？"],["p","いいかんじピヨ！"]],CELEBRATE_MS,"happy",great);
+    startCelebration(great);
     if(!save.traced[k]){save.traced[k]=1;}
-    reward(great?"big":"small",great?"sparkle":"ok");addStamp(1);
+    reward(great?"big":"small",great?"sparkle":"ok",true);addStamp(1);
     $("trCount").textContent=(trIndex+1)+" / "+KANA.length+" ⭐";
   }else{
     sfx.ng();
     $("trMsg").textContent=r.coverage<0.55?"もうすこし うすい もじを なぞってみよう":"はみだしちゃったね。もういちど！";
+    guideSay($("trMsg").textContent.replace("。"," "));
   }
   window.__lastJudge=r;
 }
 $("trCheck").onclick=()=>{cancelAutoDemo();checkTrace();};
-$("trClear").onclick=()=>{sfx.tap();cancelAutoDemo();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
+$("trClear").onclick=()=>{sfx.tap();cancelAutoDemo();cancelGuideThen();guideSay("けしたよ");strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
 /* 1218-17 まさみさん お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
 /* じどう おてほんを まって いる あいだに カードを おしたら、よみなおして から おてほん */
@@ -1656,7 +1733,7 @@ function endQuiz(){
   else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
   $("rAgain").onclick=()=>{$("ov2").classList.remove("on");startQuiz();};
 }
-$("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");};
+$("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");guideSay("おうちに もどるよ");};
 
 /* ===== whack ===== */
 const W_TIME=40;let wk=null;
@@ -2157,7 +2234,7 @@ function updatePreview(){$("namePreviewText").textContent="「"+previewLine()+"�
 function openAdult(){
   stopSpeech();hideCheer();
   $("childNameInput").value=childName;setDraftSuffix(childSuffix);
-  setDraftWidth(traceWidth);setDraftDecoys(whackDecoys);
+  setDraftWidth(traceWidth);setDraftDecoys(whackDecoys);setDraftGuide(voiceGuide);
   $("adultModal").hidden=false;
 }
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
@@ -2193,6 +2270,7 @@ $("nameSaveBtn").onclick=()=>{
   childName=cleanName($("childNameInput").value);childSuffix=childName?draftSuffix:"";
   traceWidth=draftWidth;try{localStorage.setItem(TRACE_WIDTH_KEY,traceWidth);}catch(e){}
   whackDecoys=draftDecoys;try{localStorage.setItem(WHACK_DECOY_KEY,String(whackDecoys));}catch(e){}
+  voiceGuide=draftGuide;try{localStorage.setItem(VOICE_GUIDE_KEY,voiceGuide?"1":"0");}catch(e){}
   try{if(childName){localStorage.setItem(NAME_KEY,childName);localStorage.setItem(SUFFIX_KEY,childSuffix);}else{localStorage.removeItem(NAME_KEY);localStorage.removeItem(SUFFIX_KEY);}}catch(e){}
   renderHomeBubble();closeAdult();toast(childName?"ほぞんしたよ":"なまえなしで ほぞんしたよ",1600);
 };
@@ -2206,6 +2284,12 @@ document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp()
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
 window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}});
+
+/* 1218-19 ひ27: おとなメニューの こえ あんない・おんがくの こえ・なぞる がめんで さわると お祝いを とばす */
+document.querySelectorAll(".guide-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftGuide(b.dataset.guide==="1");}));
+(function(){const b=$("bgmBtn");if(b)b.addEventListener("click",()=>{try{guideSay(himariAudio.isBgmOn()?"おんがく オン":"おんがく オフ");}catch(e){}});})();
+$("s-trace").addEventListener("pointerdown",e=>{if(celebrating&&e.target!==pad)endCelebration(false);},true);
+window.__guide={guideSay,guideThen,startCelebration,endCelebration,isCelebrating:()=>celebrating,voiceGuideOn};
 </script>
 </body>
 </html>
