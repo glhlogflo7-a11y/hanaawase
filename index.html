@@ -2771,7 +2771,7 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-50 ・ 12月26日(土) 00:16 公開</p>
+    <p id="verStamp">版 1218-51 ・ 12月26日(土) 01:31 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -3961,7 +3961,9 @@ async function chooseDealer(){
     o.innerHTML=`<div class="sheet"><h2>親決め</h2><p id="dmsg" role="status"></p><div class="row" id="dcards"></div><div class="row" id="dnext"></div></div>`;
     $("#layer").replaceChildren(o);
     const m=o.querySelector("#dmsg"), box=o.querySelector("#dcards");
-    m.textContent=`月の早いほうが親です。${G.names[0]}が1枚選んでください。`;
+    /* 花51：言葉の切れ目だけで改行する（1行に入る時は1行のまま。名前は文字として入れる） */
+    const say=(...parts)=>m.replaceChildren(...parts.map(x=>{const e=document.createElement("span");e.style.display="inline-block";e.textContent=x;return e;}));
+    say("月の早いほうが親です。",`${G.names[0]}が1枚選んでください。`);
     let p=0;
     const draw=()=>box.replaceChildren(...pool.map(id=>{
       const who=picks.indexOf(id);
@@ -3979,7 +3981,7 @@ async function chooseDealer(){
         if(isCpu(p))setTimeout(()=>{const rest=pool.filter(x=>!picks.includes(x));pick(rest[Math.random()*rest.length|0]);},(np>2?420:700)*SPEED);
       }else{
         G.dealer=picks.reduce((b,c,i)=>monthOf(c)<monthOf(picks[b])?i:b,0);
-        m.textContent=`${picks.map((c,i)=>`${G.names[i]}:${monthOf(c)}月`).join("・")}。親は${G.names[G.dealer]}です。`;
+        say(...picks.map((c,i)=>`${G.names[i]}:${monthOf(c)}月${i<np-1?"・":"。"}`),`親は${G.names[G.dealer]}です。`);
         SFX.clap();
         const b=document.createElement("button");b.className="btn primary";b.textContent="札を配る";
         b.onclick=()=>{o.remove();if(n===gameNo)done();};o.querySelector("#dnext").append(b);b.focus();
