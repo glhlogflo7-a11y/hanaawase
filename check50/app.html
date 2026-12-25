@@ -1883,6 +1883,8 @@ body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
 .setp .row.h50-g>.btn{width:100%;min-width:0;margin:0;padding:8px 6px;line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .setp .row.h50-g>.h50-wide,.setp .row.h50-g>.h50-lone{grid-column:1/-1}
 .setp .row.h50-g>[hidden]{display:none}
+.setp .h50-desc span,.setp-presets button small span{display:inline-block}
+.setp .h50-desc b{color:#e6be5c;font-weight:700}
 .setp .h50-desc{margin:-2px 0 2px;font-size:min(.72rem,3.2vw);line-height:1.4;color:#c8beaa;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .setp-presets button small{display:block;margin-top:2px;font-size:min(.6rem,2.7vw);font-weight:400;opacity:.82;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .setp-presets button.on small{opacity:.9}
@@ -6594,7 +6596,9 @@ const SET_PRESETS=[
 /* 花50：おすすめ設定のボタンに、何が変わるかを小さく出す */
 const H50_PDESC={std:"3D札・音あり",lite:"元の絵柄・動き軽く",max:"3D札・斜め視点"};
 /* 花50：対局スタイルの説明1行（CPU対戦画面と同じ文） */
-function h50DescText(){let v="doki";try{v=choice("pstyle");}catch(e){}const d=(typeof H48_DESC!=="undefined"&&(H48_DESC[v]||H48_DESC.doki));return d?`${d[0]}：${d[1].join("")}`:"";}
+function h50DescFill(el){let v="doki";try{v=choice("pstyle");}catch(e){}const d=(typeof H48_DESC!=="undefined"&&(H48_DESC[v]||H48_DESC.doki));el.textContent="";if(!d)return;
+  const add=(t,b)=>{const sp=document.createElement("span");if(b){const e=document.createElement("b");e.textContent=t;sp.append(e,"：");}else sp.textContent=t;el.append(sp);};
+  add(d[0],true);d[1].forEach(t=>add(t));}
 /* 花50：2列の並びで、1つだけ余った段のボタンは横いっぱいにする */
 function h50Lone(g){
   if(!g)return;const kids=[...g.children];kids.forEach(c=>c.classList.remove("h50-lone"));
@@ -6669,7 +6673,7 @@ function openSettings(){
   const prWrap=o.querySelector("#spPresets");
   SET_PRESETS.forEach(([k,n])=>{
     const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=n;b.dataset.preset=k;
-    if(H50_PDESC[k]){const sm=document.createElement("small");sm.textContent=H50_PDESC[k];b.append(sm);b.setAttribute("aria-label",`${n}（${H50_PDESC[k]}）`);}
+    if(H50_PDESC[k]){const sm=document.createElement("small");H50_PDESC[k].split(/(?<=・)/).forEach(t=>{const sp=document.createElement("span");sp.textContent=t;sm.append(sp);});b.append(sm);b.setAttribute("aria-label",`${n}（${H50_PDESC[k]}）`);}
     b.onclick=()=>{applyPreset(k);SFX.select();};
     prWrap.append(b);
   });
@@ -6692,7 +6696,7 @@ function openSettings(){
     const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
     pb.classList.add("h50-wide");
     const pd=document.createElement("p");pd.className="h50-desc h50-wide";pd.setAttribute("aria-live","polite");
-    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";pd.hidden=pb.hidden;pd.textContent=h50DescText();h50Lone(po);};
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";pd.hidden=pb.hidden;h50DescFill(pd);h50Lone(po);};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();};
     mb.addEventListener("click",syncPs);
     syncPlay();syncPs();po.append(mb,lb,pb,pd);h50Lone(po);spSyncs.push(syncPs);
@@ -6738,7 +6742,7 @@ function openSettings(){
     const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
     pb.classList.add("h50-wide");
     const pd=document.createElement("p");pd.className="h50-desc h50-wide";pd.setAttribute("aria-live","polite");
-    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pd.textContent=h50DescText();};
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;h50DescFill(pd);};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;};if(false){
       const v=choice("pstyle")==="real"?"doki":"real";
       const r=document.querySelector(`input[name=pstyle][value=${v}]`);if(r)r.checked=true;
