@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-17">
+<meta name="app-version" content="1218-18">
 <title>ひらがなランド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -758,7 +758,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-17";
+const VERSION="1218-18";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -936,9 +936,13 @@ const sfx={tap:()=>se("tap"),ok:()=>se("ok"),ng:()=>se("miss"),stamp:()=>se("spa
 let jaVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang))||vs.find(v=>/^ja/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function say(text){
-  if(!save.sound||!("speechSynthesis" in window))return;
-  try{if(window.duckBgm)window.duckBgm(Math.min(6000,500+String(text).length*200));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}
+/* 1218-18: onEnd を わたすと、よみおわった あとに よぶ（こえが ない ときは すぐ） */
+function say(text,onEnd){
+  const done=typeof onEnd==="function"?onEnd:null;
+  if(!save.sound||!("speechSynthesis" in window)){if(done)setTimeout(done,500);return;}
+  try{if(window.duckBgm)window.duckBgm(Math.min(6000,500+String(text).length*200));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;
+    if(done){u.onend=()=>setTimeout(done,350);u.onerror=()=>setTimeout(done,350);}
+    speechSynthesis.speak(u);}catch(e){if(done)setTimeout(done,500);}
 }
 
 /* 1もじは カタカナで よませる（「は」が「わ」、「へ」が「え」に ならないように） */
@@ -1339,10 +1343,11 @@ function hideTraceGuide(){
  const svg=$("traceOrderSvg");
  if(svg)svg.classList.add("is-hidden");
 }
-/* 46字 ぜんぶ ばんごうと やじるし（1218-16）。ガイドが ない じだけ ★（いまは ない） */
+/* 1218-18 まさみさん い①: なぞる ときは いろの てんせん・やじるし・ばんごうを ださない（うすい じだけ）。
+   かきじゅんは おてほん（じどう／ボタン）で みせる。ガイドが ない じだけ ★（いまは ない） */
 function showTraceHint(k){
  updateDemoButton(k);
- if(hasTraceGuide(k)){hideStartStar();renderTraceGuide(k);}
+ if(hasTraceGuide(k)){hideStartStar();hideTraceGuide();}
  else{hideTraceGuide();showStartStar(k);}
 }
 function stopTraceDemo(skipRestoreMsg){
@@ -1358,11 +1363,7 @@ function stopTraceDemo(skipRestoreMsg){
  if(!skipRestoreMsg&&$("trMsg").textContent==="おてほん さいせいちゅう！"){
   $("trMsg").textContent=st.prevMsg||"";
  }
- const k=KANA[trIndex];
- if(hasTraceGuide(k)){
-  if(!strokes.length)renderTraceGuide(k);
-  else hideTraceGuide();
- }
+ hideTraceGuide();
 }
 function startTraceDemo(){
  const k=KANA[trIndex];
@@ -1441,10 +1442,11 @@ function startTraceDemo(){
    node.style.strokeDashoffset="0";
    try{const pe=node.getPointAtLength(len);moveStar(pe.x.toFixed(1),pe.y.toFixed(1));tipDot.setAttribute("opacity","1");}catch(e){}
    stepIdx++;
-   st.timer=setTimeout(runStep,650);
+   st.timer=setTimeout(runStep,975);
    return;
   }
-  const dur=Math.max(550,Math.min(1350,Math.round(len*14)));
+  /* 1218-18 まさみさん え①: いままでの やく1.5ばいの じかん（550〜1350 → 825〜2025ミリびょう） */
+  const dur=Math.max(825,Math.min(2025,Math.round(len*21)));
   const t0=performance.now();
   function frame(now){
    if(st.cancelled||demoState!==st)return;
@@ -1462,7 +1464,7 @@ function startTraceDemo(){
    }else{
     tipDot.setAttribute("opacity","0");
     stepIdx++;
-    st.timer=setTimeout(runStep,320);
+    st.timer=setTimeout(runStep,480);
    }
   }
   st.raf=requestAnimationFrame(frame);
@@ -1470,7 +1472,7 @@ function startTraceDemo(){
  runStep();
 }
 const trDemoBtn=$("trDemo");
-if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();startTraceDemo();};
+if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();startTraceDemo();};
 window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,showTraceHint,startTraceDemo,stopTraceDemo,isPlaying:()=>!!demoState};
 /* 1218-17: カードと ボタンが たかく なった ぶん。なぞる ばしょ いがいの たかさ */
 const TRACE_RESERVE=316;
@@ -1494,15 +1496,27 @@ function renderWordCard(k){
   of.innerHTML="の <b>"+k+"</b>！";
   $("trWord").setAttribute("aria-label",w+"の "+k+"。おすと よむよ");
 }
-function sayWord(k){
-  say(wordTalk(k));
+/* 1218-18 まさみさん う①: じを ひらくと「あめの、ア！」の あとに 1かいだけ じどうで おてほん。じに さわると とまる */
+let autoDemoTimer=0,autoDemoToken=0;
+function cancelAutoDemo(){autoDemoToken++;clearTimeout(autoDemoTimer);autoDemoTimer=0;}
+function scheduleAutoDemo(k,text){
+  cancelAutoDemo();const tk=autoDemoToken;
+  const go=()=>{if(tk!==autoDemoToken)return;cancelAutoDemo();
+    if(current==="trace"&&KANA[trIndex]===k&&!strokes.length&&!judged&&!demoState&&hasTraceGuide(k))startTraceDemo();};
+  /* こえの おわりが こない スマホの ための よび */
+  autoDemoTimer=setTimeout(go,1400+String(text).length*220);
+  return go;
+}
+function sayWord(k,withDemo){
+  const t=wordTalk(k);
+  if(withDemo)say(t,scheduleAutoDemo(k,t));else say(t);
   const c=$("trWord");if(c){c.classList.remove("is-saying");void c.offsetWidth;c.classList.add("is-saying");}
 }
 function loadKana(){
   strokes=[];judged=false;$("trMsg").textContent="";$("trResult").className="result";
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
   $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
-  renderWordCard(KANA[trIndex]);drawPad();sayWord(KANA[trIndex]);
+  renderWordCard(KANA[trIndex]);drawPad();sayWord(KANA[trIndex],true);
   /* 1218-15: Klee One の その じの ぶんが まだ よみこまれて いないとき（「む」など）は、よみこんでから かきなおす。せんと じが ずれないように */
   if(document.fonts&&document.fonts.check&&document.fonts.load){const k=KANA[trIndex],f=fontFor(100);
     try{if(!document.fonts.check(f,k))document.fonts.load(f,k).then(()=>{if(current==="trace"&&KANA[trIndex]===k)drawPad();}).catch(()=>{});}catch(e){}}
@@ -1528,7 +1542,7 @@ function drawPad(){
 }
 function ptFromEvent(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
 function ptWithHue(e){const p=ptFromEvent(e);p.push(nextHue());return p;}
-pad.addEventListener("pointerdown",e=>{e.preventDefault();if(judged){strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";}
+pad.addEventListener("pointerdown",e=>{e.preventDefault();cancelAutoDemo();if(judged){strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";}
   hideStartStar();stopTraceDemo(true);hideTraceGuide();
   try{pad.setPointerCapture(e.pointerId);}catch(_){}drawing=[ptWithHue(e)];strokes.push(drawing);drawPad();});
 pad.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=ptFromEvent(e),l=drawing[drawing.length-1];
@@ -1572,11 +1586,12 @@ function checkTrace(){
   }
   window.__lastJudge=r;
 }
-$("trCheck").onclick=checkTrace;
-$("trClear").onclick=()=>{sfx.tap();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
+$("trCheck").onclick=()=>{cancelAutoDemo();checkTrace();};
+$("trClear").onclick=()=>{sfx.tap();cancelAutoDemo();strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
 /* 1218-17 まさみさん お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
-$("trWord").onclick=()=>{if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex]);};
+/* じどう おてほんを まって いる あいだに カードを おしたら、よみなおして から おてほん */
+$("trWord").onclick=()=>{const pend=!!autoDemoTimer;cancelAutoDemo();if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex],pend);};
 $("trPrev").onclick=()=>{sfx.tap();trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
 $("trNext").onclick=()=>{sfx.tap();trIndex=(trIndex+1)%KANA.length;loadKana();};
 
