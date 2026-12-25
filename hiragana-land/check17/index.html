@@ -7,7 +7,7 @@ const mode=P.get('m')||'guide';const W=+(P.get('w')||360),H=+(P.get('h')||640);
 const themes=(P.get('t')||'pastel,himawari,yumekawa,mori').split(',');const KS=(P.get('k')||'あ').split(',');
 const out=[];let done=0;
 themes.forEach((th,ix)=>{const kana=KS[ix%KS.length];const c=document.createElement('div');c.className='c';c.innerHTML='<span>'+th+' '+W+'x'+H+' '+kana+' '+mode+'</span>';
- const f=document.createElement('iframe');f.width=W;f.height=H;f.src='app.html#'+ix+'_'+mode;c.appendChild(f);document.getElementById('row').appendChild(c);
+ const f=document.createElement('iframe');f.width=W;f.height=H;f.src='app.html?cb='+Date.now()+'#'+ix+'_'+mode;c.appendChild(f);document.getElementById('row').appendChild(c);
  f.onload=()=>setTimeout(()=>{const w=f.contentWindow,E=x=>w.eval(x);
   try{E('save.theme="'+th+'";applyTheme();closeAll&&closeAll();go("trace");trIndex=KANA.indexOf("'+kana+'");loadKana();');}catch(e){out.push(th+' setup err '+e)}
   setTimeout(()=>{try{
@@ -23,7 +23,7 @@ themes.forEach((th,ix)=>{const kana=KS[ix%KS.length];const c=document.createElem
    const sh=d.documentElement.scrollHeight,pad=E('padSize');
    const head=r('.tr-head'),btnr=r('.tr-btns');
    out.push(th+': oneRow='+oneRow+' btnH='+Math.round(bs[0].height)+' btnW='+Math.round(bs[0].width)+' lbOver=['+lbOver+'] cardOver=['+over+'] scrollH='+sh+' innerH='+w.innerHeight+' pad='+pad+' needReserve='+(sh-pad)+' headH='+Math.round(head.height)+' btnBottom='+Math.round(btnr.bottom)+' errs='+JSON.stringify(w.__errs));
-   if(mode==='demo'){E('startTraceDemo()');setTimeout(()=>{w.requestAnimationFrame=()=>0;try{E('cancelAnimationFrame(demoState.raf)')}catch(e){}},+(P.get('ms')||1600));}
+   if(mode==='demo'){E('startTraceDemo()');setTimeout(()=>{w.requestAnimationFrame=()=>0;w.setTimeout=()=>0;const st=w.document.createElement('style');st.textContent='.demo-trail{animation:none!important;opacity:.95}';w.document.head.appendChild(st);try{E('cancelAnimationFrame(demoState.raf)')}catch(e){}},+(P.get('ms')||1600));}
    if(mode==='saying'){E('sayWord(KANA[trIndex])');}
   }catch(e){out.push(th+' err '+e)}
   if(++done===themes.length)document.getElementById('log').textContent=out.join('\n');},1500);},300);
