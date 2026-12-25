@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<base href="../">
-<script>window.__errs=[];addEventListener("error",e=>__errs.push((e.message||"err")+" @"+(e.lineno||"")));addEventListener("unhandledrejection",e=>__errs.push("rej "+String(e.reason)));</script>
 <!-- ホーム画面に追加すると、ブラウザのバーなしの全画面で遊べる（iPhone/Android） -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2602,9 +2600,6 @@ body.h45-sub #h45Bar #h45Back:active{transform:scale(.97)}
 .h48-desc{width:100%;max-width:min(96vw,440px);margin:-2px auto 4px;box-sizing:border-box;padding:3px 8px;text-wrap:balance;font-size:min(.8rem,3.4vw);line-height:1.35;color:#f6e0a0;text-align:center;letter-spacing:.02em}
 .h48-desc b{color:#ffe38a}
 .h48-desc[hidden]{display:none!important}
-/* ===== 花49：CPU対戦は「対戦」の切り替えの時だけ「はじめる」・説明は言葉の切れ目で折り返す ===== */
-body.h45-sub.h49-nogo #h45Go{display:none!important}
-.h48-desc .h49w{display:inline-block}
 #hana23Other>details{display:none!important}
 #hana23Other>div:has(#setBtn2){grid-column:1/-1!important}
 #menu #hana23Other #setBtn2{display:block;width:100%!important;max-width:min(96vw,420px)!important;margin:0 auto;min-height:42px;font-size:.95rem!important;font-weight:800;letter-spacing:.12em;color:#f6e3a6;background:linear-gradient(180deg,#2a211b,#120d0a);border:2px solid rgba(240,200,100,.85);border-radius:12px;box-shadow:0 0 6px rgba(246,204,90,.2)}
@@ -2687,7 +2682,7 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
       <label class="opt"><input type="radio" name="pace" value="ultra"><span>超高速</span></label>
     </div></fieldset>
     <fieldset id="pstyleSet" class="row"><legend>スタイル</legend><div class="opts">
-      <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>お祭り</span></label>
+      <label class="opt"><input type="radio" name="pstyle" value="doki" checked><span>ドキドキあり</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="real"><span>リアル寄り</span></label>
       <label class="opt"><input type="radio" name="pstyle" value="gachi"><span>ガチリアル</span></label>
     </div></fieldset>
@@ -2761,7 +2756,7 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-49 ・ 12月25日(金) VERTIME 公開</p>
+    <p id="verStamp">版 1218-48 ・ 12月24日(木) 22:27 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2771,15 +2766,15 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
       </ul>
       <h4 class="rule-h">■ 3つの対局スタイル</h4>
       <ul class="rule-list">
-        <li><strong class="hl">お祭り</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいにぎやかな遊び方。</li>
+        <li><strong class="hl">ドキドキあり</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいお祭り仕様。</li>
         <li><strong class="hl">リアル寄り</strong>：配牌アシストあり（25%）。確率を抑えた実戦寄りの仕様。</li>
         <li><strong class="hl">ガチリアル</strong>：配牌アシスト・ボーナス・連チャン・演出すべて無しの<strong class="hl">100%完全ランダム</strong>対局。</li>
       </ul>
       <h4 class="rule-h">■ ボーナス・連チャンのしくみ</h4>
       <ul class="rule-list">
-        <li><strong class="hl">光役チャンス</strong>：開始時に出ると、その役の光札が手札か自分の山札に入り、場に同じ月の札が並びます（手札の光札は早めに出すと取れます）。<br>・お祭り：五光 1/48・四光 1/32・雨四光 1/24・三光 1/18<br>・リアル寄り：五光 1/78・四光 1/52・雨四光 1/40・三光 1/28</li>
-        <li><strong class="hl">花火・「？？？」</strong>（お祭り 各1/38・リアル寄り 各1/60）：あなたに光札が1〜5枚（15%で五光）とセット役札が1〜2枚入ります。</li>
-        <li><strong class="hl">連チャン突入</strong>：花火・「？？？」の次はお祭り70%・リアル寄り50%（<strong class="hl">虹色「？？？」なら80%・65%</strong>）、三光以上のチャンス後は20%、連勝ゲージ満タンでも1〜9回の赤連チャンに入ります。</li>
+        <li><strong class="hl">光役チャンス</strong>：開始時に出ると、その役の光札が手札か自分の山札に入り、場に同じ月の札が並びます（手札の光札は早めに出すと取れます）。<br>・ドキドキ：五光 1/48・四光 1/32・雨四光 1/24・三光 1/18<br>・リアル寄り：五光 1/78・四光 1/52・雨四光 1/40・三光 1/28</li>
+        <li><strong class="hl">花火・「？？？」</strong>（ドキドキ 各1/38・リアル寄り 各1/60）：あなたに光札が1〜5枚（15%で五光）とセット役札が1〜2枚入ります。</li>
+        <li><strong class="hl">連チャン突入</strong>：花火・「？？？」の次はドキドキ70%・リアル寄り50%（<strong class="hl">虹色「？？？」なら80%・65%</strong>）、三光以上のチャンス後は20%、連勝ゲージ満タンでも1〜9回の赤連チャンに入ります。</li>
         <li><strong class="hl">連チャン中</strong>：毎回「？？？」が流れ、五光 1/21・四光 1/15・雨四光 1/11・三光 1/2.7（上位光役時は一部で虹色「？？？」あり）。</li>
       </ul>
       <h4 class="rule-h">■ こいこいと文数の計算</h4>
@@ -6248,7 +6243,7 @@ async function endRound(){
       again?start():toMenu();
       throw ABORT;
     }
-    const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにお祭りモード</p>`:"";
+    const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにドキドキモード</p>`:"";
     const goalNote=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
     const again=await sheet(`<h2>${a===b?"対局は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]],a===b?"":(G.mode==="pvp"||(a>b?0:1)===(G.me??0)?"res-win":"res-lose"));
     again?start():toMenu();
@@ -6374,8 +6369,8 @@ function hana16Sync(){
       const net=choice("play")==="net", np=+choice("np")||2, mpm=!net&&np>2;
       const lad=gameMode==="cpu"&&!mpm&&choice("rounds")==="0"&&choice("endlessopp")==="ladder";
       if(!mpm&&gameMode==="cpu"){
-        if(lad)sub="相手ごとの割合で、対局ごとにお祭りかリアル寄りが決まります";
-        else{const dp=Math.round(((C.doki!=null)?C.doki:.4)*100);sub=`${name}戦は対局ごとに、${dp}%でお祭り・${100-dp}%でリアル寄り`;}
+        if(lad)sub="相手ごとの割合で、対局ごとにドキドキかリアル寄りが決まります";
+        else{const dp=Math.round(((C.doki!=null)?C.doki:.4)*100);sub=`${name}戦は対局ごとに、${dp}%でドキドキ・${100-dp}%でリアル寄り`;}
       }
     }
     const k="m:"+v+":"+sub;
@@ -6671,7 +6666,7 @@ function openSettings(){
     mb.onclick=()=>{gameMode=gameMode==="cpu"?"pvp":"cpu";store.set("hana-mode",gameMode);SFX.select();syncPlay();};
     lb.onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();syncPlay();};
     const pb=document.createElement("button");pb.className="btn";
-    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
+    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"ドキドキあり";
     const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();};
     mb.addEventListener("click",syncPs);
@@ -6715,7 +6710,7 @@ function openSettings(){
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
-    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
+    const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"ドキドキあり";
     const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;};if(false){
       const v=choice("pstyle")==="real"?"doki":"real";
@@ -6860,7 +6855,7 @@ function autoMove(){
   }
   return top;
 }
-const modeName=()=>noBonusMode?"ガチリアル":(G&&G.paceMode==="doki"?"🔥 お祭りモード":"リアル寄りモード");
+const modeName=()=>noBonusMode?"ガチリアル":(G&&G.paceMode==="doki"?"🔥 ドキドキモード":"リアル寄りモード");
 function showModeInfo(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局モード説明");
   const doki=G&&G.paceMode==="doki";
@@ -6874,7 +6869,7 @@ function applyCpuLevel(v){cpuLevel=v==="easy"?"easy":"normal";store.set("hana-le
 $("#cpuBtn").onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();};
 function autoTick(){
   try{
-    {const mb=$("#modeBtn"),on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));mb.hidden=!on;if(on){const t=noBonusMode?"ガチリアル":(G.paceMode==="doki"?"🔥お祭り":"リアル寄り");if(mb.textContent!==t)mb.textContent=t;}syncCpuBtn();}
+    {const mb=$("#modeBtn"),on=!!(G&&G.mode==="cpu"&&document.body.classList.contains("playing"));mb.hidden=!on;if(on){const t=noBonusMode?"ガチリアル":(G.paceMode==="doki"?"🔥ドキドキ":"リアル寄り");if(mb.textContent!==t)mb.textContent=t;}syncCpuBtn();}
     const show=autoOn&&G&&G.mode==="cpu"&&document.body.classList.contains("playing");
     autoBadge.hidden=!show;
     if(show){
@@ -6967,7 +6962,7 @@ function hana17Read(){
   return d&&typeof d==="object"&&d.v===1?d:null;
 }
 function hana17Label(d){
-  const ST={doki:"お祭り",real:"リアル寄り",gachi:"ガチリアル"};
+  const ST={doki:"ドキドキ",real:"リアル寄り",gachi:"ガチリアル"};
   const net=d.play==="net", np=+d.np||2, mpm=!net&&np>2;
   const end=!net&&!mpm&&d.rounds==="0", lad=end&&d.endlessopp==="ladder";
   const r=d.rounds==="goal"?`先取${d.goalpts||300}文`:(d.rounds==="0"?(net||mpm?"3回":"勝ち抜き"):`${d.rounds||3}回`);
@@ -6975,7 +6970,7 @@ function hana17Label(d){
   if(net)a.push("オンライン");
   else if(mpm)a.push(`${np}人`);
   else a.push(lad?"順番に強くなる":(CHARS[d.char]?d.char:"なごみ"));
-  if(!net)a.push(ST[d.pstyle]||"お祭り");
+  if(!net)a.push(ST[d.pstyle]||"ドキドキ");
   a.push(r);
   if(!net&&d.cpulevel==="easy")a.push("やさしい");
   return a.join("・");
@@ -7052,13 +7047,13 @@ function hana33Thumbs(){
 }
 /* 花35：「今の設定」の1行。「いつもの設定」と違う所だけ金色に光る。押すと「対戦設定」のタブが開く */
 function hana35Parts(d){
-  const ST={doki:"お祭り",real:"リアル寄り",gachi:"ガチリアル"},TH={tatami:"畳",urushi:"黒漆",sakura:"桜",momiji:"紅葉",ai:"琉球藍"};
+  const ST={doki:"ドキドキ",real:"リアル寄り",gachi:"ガチリアル"},TH={tatami:"畳",urushi:"黒漆",sakura:"桜",momiji:"紅葉",ai:"琉球藍"};
   const net=d.play==="net",np=+d.np||2,mpm=!net&&np>2,end=!net&&!mpm&&d.rounds==="0",lad=end&&d.endlessopp==="ladder";
   const r=d.rounds==="goal"?`先取${d.goalpts||300}文`:(d.rounds==="0"?(net||mpm?"3回":"勝ち抜き"):`${d.rounds||3}回`);
   const a=[];
   a.push(net?"オンライン":"CPU");
   if(!net)a.push(mpm?`${np}人`:(lad?"順番に強くなる":(CHARS[d.char]?d.char:"なごみ")));
-  if(!net)a.push(ST[d.pstyle]||"お祭り");
+  if(!net)a.push(ST[d.pstyle]||"ドキドキ");
   a.push(r);
   if(!net)a.push(d.cpulevel==="easy"?"やさしい":"ふつう");
   a.push(d.cardstyle==="3d"?"3D":d.cardstyle==="real3d"?"リアル3D":"元の絵柄");
@@ -7190,7 +7185,7 @@ function h45Open(){
   if(ttl&&t){const mn=t.querySelector(".hana31-tab-main");ttl.textContent=(mn?mn.textContent:t.textContent).trim();}
   /* 花48：見出しは「CPU対戦」か「オンライン対戦」 */
   if(ttl){let nt=false;try{nt=choice("play")==="net";}catch(e){}ttl.textContent=nt?"オンライン対戦":"CPU対戦";}
-  document.body.classList.add("h45-sub");document.body.classList.toggle("h45-p0",hana28Cur===0);try{h49GoSync();}catch(e){}
+  document.body.classList.add("h45-sub");document.body.classList.toggle("h45-p0",hana28Cur===0);
   try{if(!(history.state&&history.state.h45))history.pushState({h45:1},"");}catch(e){}
   try{scrollTo(0,0);}catch(e){}try{fitMenu();}catch(e){}
 }
@@ -7208,7 +7203,6 @@ function hana28Tab(i,focus){
   ts.forEach((b,k)=>{const on=k===i;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;});
   ps.forEach((p,k)=>{p.hidden=k!==i;});
   try{h48StripSync();}catch(e){}
-  try{h49GoSync();}catch(e){}
   if(focus)ts[i].focus();
   hana28Sync();hana17Checks();
   requestAnimationFrame(fitMenu);
@@ -7232,23 +7226,19 @@ function hana28Tab(i,focus){
 }
 
 /* ===== 花48：CPU対戦／オンライン対戦を分ける・画面の中の3つの切り替え・スタイル説明 ===== */
-const H48_DESC={doki:["お祭り",["ボーナスチャンスや","連チャンボーナスが","よく出る"]],real:["リアル寄り",["本物に近く、","ボーナスチャンスは少しだけ"]],gachi:["ガチリアル",["ボーナスチャンスも","連チャンボーナスもなし、","本物の花札どおり"]]};
+const H48_DESC={doki:["ドキドキあり","チャンスや連チャンがよく出るお祭り向け"],real:["リアル寄り","チャンスや連チャンは少なめ"],gachi:["ガチリアル","チャンス・連チャン・演出なしで、運だけの本物どおり"]};
 function h48DescSync(){
   const el=document.getElementById("h48Desc"),ps=document.getElementById("pstyleSet");if(!el||!ps)return;
   el.hidden=!!ps.hidden;if(el.hidden)return;
   let v="doki";try{v=choice("pstyle");}catch(e){}const d=H48_DESC[v]||H48_DESC.doki;
-  el.innerHTML=`<span class="h49w"><b>${d[0]}</b>：</span>`+d[1].map(t=>`<span class="h49w">${t}</span>`).join("");
-}
-function h49GoSync(){
-  let nt=false;try{nt=choice("play")==="net";}catch(e){}
-  document.body.classList.toggle("h49-nogo",!nt&&hana28Cur!==0);
+  el.innerHTML=`<b>${d[0]}</b>：${d[1]}`;
 }
 function h48StripSync(){
   document.querySelectorAll("#h48Strip button").forEach(b=>{const on=+b.dataset.i===hana28Cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
 }
 function h48SetPlay(v){
   const r=document.querySelector(`input[name=play][value="${v}"]`);if(!r||r.checked)return;
-  r.checked=true;store.set("hana-play",v);try{syncMenuOpts();}catch(e){}try{h49GoSync();}catch(e){}
+  r.checked=true;store.set("hana-play",v);try{syncMenuOpts();}catch(e){}
 }
 {
   const t0=document.getElementById("hana28T0"),nb=document.getElementById("h48Net");
@@ -7306,7 +7296,7 @@ function hana25Paint(){
   const mpm=!net&&np>2, cpuM=(typeof gameMode==="undefined"||gameMode==="cpu")&&!net&&!mpm;
   const isEnd=cpuM&&rd==="0", lad=isEnd&&eo==="ladder";
   const LV=lv==="easy"?"やさしい":"ふつう";
-  const ST={doki:"お祭り",real:"リアル寄り",gachi:"ガチリアル"}[ps]||"お祭り";
+  const ST={doki:"ドキドキあり",real:"リアル寄り",gachi:"ガチリアル"}[ps]||"ドキドキあり";
   const PC={slow:"ゆっくり",normal:"ふつう",fast:"速い",ultra:"超高速"}[pc]||"ふつう";
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   /* 相手 */
