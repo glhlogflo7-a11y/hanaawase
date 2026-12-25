@@ -148,6 +148,8 @@ html.theme-yumekawa .pen-btn.is-active,body.theme-yumekawa .pen-btn.is-active{ba
 @keyframes demoTrail{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.3) rotate(60deg)}}
 @media (max-width:400px){.tr-btns .btn.tb{padding:6px 1px 5px}.tr-btns .btn.tb .lb{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.word-card.is-saying,.tr-btns .btn.tb.is-playing .ti{animation:none}.demo-trail{display:none}}
+/* 1218-21 ひ29: せまい がめん（文字を おおきく する せってい の スマホも）では、まえ・つぎと えを すこし ほそくして ことばの ばしょを ひろげる */
+@media (max-width:340px){.tr-head{gap:6px}.tr-head .btn.tr-nav{width:48px}.word-card{gap:4px;padding:5px 4px}.wc-pic{min-width:30px;font-size:27px}.wc-pic.two{font-size:17px}}
 
 /* quiz */
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub);margin-bottom:6px}
