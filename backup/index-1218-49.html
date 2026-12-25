@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><base href="../"><script>window.__errs=[];addEventListener("error",e=>__errs.push(String(e.message)));addEventListener("unhandledrejection",e=>__errs.push("rej:"+String(e.reason)));</script>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ホーム画面に追加すると、ブラウザのバーなしの全画面で遊べる（iPhone/Android） -->
@@ -1878,18 +1878,6 @@ body.rush.playing .strip.turn-now{border-color:#ffe38a;box-shadow:inset 0 0 0 1p
   box-shadow:0 4px 14px rgba(180,28,16,.45);
 }
 body.eco .setp-sw::after,body.eco .setp-presets button{transition:none}
-/* ===== 花50：設定画面をわかりやすく（ボタン2列・説明・下に固定の閉じる/卓に戻る） ===== */
-.setp .row.h50-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;justify-content:stretch}
-.setp .row.h50-g>.btn{width:100%;min-width:0;margin:0;padding:8px 6px;line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
-.setp .row.h50-g>.h50-wide,.setp .row.h50-g>.h50-lone{grid-column:1/-1}
-.setp .row.h50-g>[hidden]{display:none}
-.setp .h50-desc span,.setp-presets button small span{display:inline-block}
-.setp .h50-desc b{color:#e6be5c;font-weight:700}
-.setp .h50-desc{margin:-2px 0 2px;font-size:min(.72rem,3.2vw);line-height:1.4;color:#c8beaa;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
-.setp-presets button small{display:block;margin-top:2px;font-size:min(.6rem,2.7vw);font-weight:400;opacity:.82;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
-.setp-presets button.on small{opacity:.9}
-.overlay .sheet.setp .h50-foot{position:sticky;bottom:0;z-index:3;margin:0 -14px -16px;padding:10px 14px 12px;background:linear-gradient(180deg,rgba(20,16,14,0) 0,rgba(20,16,14,.97) 14px);border-top:1px solid rgba(230,190,92,.22)}
-.overlay .sheet.setp .h50-foot .btn-back-table{margin-top:0}
 @media (prefers-reduced-motion:reduce){.setp-sw::after,.setp-presets button{transition:none}}
 /* ===== 花16：タイトル画面の自動記憶バッジ・相手紹介・モード説明（基準 版1218-13）===== */
 .hana16-mem-badge{
@@ -2685,7 +2673,7 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
     </fieldset>
     <div class="hana16-opp-card" id="hana16Opp" aria-live="polite"></div>
     <p class="hana25-note" id="hana25LadNote" hidden>勝ち抜き（順番に強くなる）では、相手はなごみから順番に出てきます</p>
-    <p class="hana25-note" id="hana25PvpNote" hidden>2人で対戦（同じ端末で交代）を選んでいます。設定の「対戦の設定」で変えられます</p>
+    <p class="hana25-note" id="hana25PvpNote" hidden>2人で対戦（同じ端末で交代）を選んでいます。設定の「遊び方・確率」で変えられます</p>
     <fieldset id="cpuSet" class="row"><legend>強さ</legend><div class="opts">
       <label class="opt"><input type="radio" name="cpulevel" value="easy"><span>やさしい</span></label>
       <label class="opt"><input type="radio" name="cpulevel" value="normal" checked><span>ふつう</span></label>
@@ -2771,7 +2759,7 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-50 ・ 12月26日(土) STAMP 公開</p>
+    <p id="verStamp">版 1218-49 ・ 12月25日(金) 10:07 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -6593,18 +6581,6 @@ const SET_PRESETS=[
   ["lite","軽量・省エネ",{style:"classic",tilt:false,eco:true}],
   ["max","演出最大",{style:"3d",tilt:true,eco:false,sound:true}]
 ];
-/* 花50：おすすめ設定のボタンに、何が変わるかを小さく出す */
-const H50_PDESC={std:"3D札・音あり",lite:"元の絵柄・動き軽く",max:"3D札・斜め視点"};
-/* 花50：対局スタイルの説明1行（CPU対戦画面と同じ文） */
-function h50DescFill(el){let v="doki";try{v=choice("pstyle");}catch(e){}const d=(typeof H48_DESC!=="undefined"&&(H48_DESC[v]||H48_DESC.doki));el.textContent="";if(!d)return;
-  const add=(t,b)=>{const sp=document.createElement("span");if(b){const e=document.createElement("b");e.textContent=t;sp.append(e,"：");}else sp.textContent=t;el.append(sp);};
-  add(d[0],true);d[1].forEach(t=>add(t));}
-/* 花50：2列の並びで、1つだけ余った段のボタンは横いっぱいにする */
-function h50Lone(g){
-  if(!g)return;const kids=[...g.children];kids.forEach(c=>c.classList.remove("h50-lone"));
-  let run=[];const end=()=>{if(run.length%2===1)run[run.length-1].classList.add("h50-lone");run=[];};
-  kids.forEach(c=>{if(c.hidden||getComputedStyle(c).display==="none")return;if(c.classList.contains("h50-wide"))end();else run.push(c);});end();
-}
 function setEco(v){ecoMode=!!v;store.set("hana-eco",ecoMode?"1":"0");document.body.classList.toggle("eco",ecoMode);sakuraSync();}
 function presetNow(){
   const m=SET_PRESETS.find(([,,p])=>cardStyle===p.style&&tilt3d===p.tilt&&ecoMode===p.eco&&(p.sound==null||muted===!p.sound));
@@ -6630,26 +6606,27 @@ function openSettings(){
     <div class="setp-cat">⭐ おすすめ設定</div>
     <div class="setp-presets" id="spPresets"></div>
     <div class="setp-cat">🎨 見た目・卓</div>
-    <div class="row h50-g" id="spLook"></div>
+    <div class="row" id="spLook"></div>
     <div class="setp-sws" id="spLookSw"></div>
     <div class="setp-cat">🔊 音・演出</div>
-    <div class="row h50-g" id="spSnd"></div>
+    <div class="row" id="spSnd"></div>
     <div class="setp-sws" id="spSndSw"></div>
     <details class="bonusDet" id="aiDet"><summary>AIセリフ設定（Gemini API）</summary>
       <div class="aiRow"><input class="aiKey" id="aiKeyIn" type="password" placeholder="Gemini APIキー（未入力でもOK）" autocomplete="off"><button class="btn" id="aiTogBtn" type="button"></button><button class="btn" id="aiTestBtn" type="button">テスト</button><button class="btn" id="aiUrlBtn" type="button">自動ON用URLコピー</button></div>
       <p class="aiNote" id="aiCnt"></p><p class="aiNote" id="aiMsg">未入力時はオフラインのAI風セリフで動きます。キーはこの端末内にのみ保存されます。</p>
     </details>
-    <div class="setp-cat">⚙ 対戦の設定</div>
-    ${playing?"":`<div class="row h50-g" id="spPlayOpts"></div>`}
-    <div class="row h50-g" id="spBtns"></div>
+    <div class="setp-cat">⚙ 遊び方・確率</div>
+    ${playing?"":`<div class="row" id="spPlayOpts"></div>`}
+    <div class="row" id="spBtns"></div>
     <div class="setp-sws" id="spPlaySw"></div>
     <details class="bonusDet" id="bonusDet"><summary id="bonusSum">ボーナス・演出</summary>
       <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
       <div class="fbacts" id="fbActs"></div>
       <div class="fbnow" id="fbNow"></div>
     </details>
-    <details class="bonusDet" id="spRules"><summary>📖 遊び方と文数</summary><div class="h48-rules" id="spRulesBody"></div></details>
-    <div class="row h50-foot"><button class="btn primary btn-back-table" id="spClose">${playing?"卓に戻る":"閉じる"}</button></div></div>`;
+    <div class="setp-cat">📖 遊び方と文数</div>
+    <details class="bonusDet" id="spRules"><summary>遊び方と文数</summary><div class="h48-rules" id="spRulesBody"></div></details>
+    <div class="row"><button class="btn primary btn-back-table" id="spClose">${playing?"卓に戻る":"閉じる"}</button></div></div>`;
   document.body.append(o);
   /* 花48：遊び方と文数（タイトルにあった中身をそのまま写す） */
   try{const src=document.querySelector("#hana23Other>details"),dst=o.querySelector("#spRulesBody");
@@ -6673,7 +6650,6 @@ function openSettings(){
   const prWrap=o.querySelector("#spPresets");
   SET_PRESETS.forEach(([k,n])=>{
     const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=n;b.dataset.preset=k;
-    if(H50_PDESC[k]){const sm=document.createElement("small");H50_PDESC[k].split(/(?<=・)/).forEach(t=>{const sp=document.createElement("span");sp.textContent=t;sm.append(sp);});b.append(sm);b.setAttribute("aria-label",`${n}（${H50_PDESC[k]}）`);}
     b.onclick=()=>{applyPreset(k);SFX.select();};
     prWrap.append(b);
   });
@@ -6694,12 +6670,10 @@ function openSettings(){
     lb.onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();syncPlay();};
     const pb=document.createElement("button");pb.className="btn";
     const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
-    pb.classList.add("h50-wide");
-    const pd=document.createElement("p");pd.className="h50-desc h50-wide";pd.setAttribute("aria-live","polite");
-    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";pd.hidden=pb.hidden;h50DescFill(pd);h50Lone(po);};
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;pb.hidden=gameMode!=="cpu";};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();};
     mb.addEventListener("click",syncPs);
-    syncPlay();syncPs();po.append(mb,lb,pb,pd);h50Lone(po);spSyncs.push(syncPs);
+    syncPlay();syncPs();po.append(mb,lb,pb);
   }
   const mk=(id,label)=>{const b=document.createElement("button");b.className="btn";const src=$("#"+id);const sync=()=>{b.textContent=label?label():src.textContent;};sync();b.onclick=()=>{src.click();setTimeout(sync,30);};return b;};
   const row=o.querySelector("#spBtns");
@@ -6725,7 +6699,7 @@ function openSettings(){
   o.querySelector("#spLook").append(sb,thb);
   const lookSw=o.querySelector("#spLookSw");
   lookSw.append(
-    mkSw("斜め3D視点","ON＝卓をななめから見る（OFF＝真上から）",()=>tilt3d,()=>tb.onclick()),
+    mkSw("視点：斜め3D","",()=>tilt3d,()=>tb.onclick()),
     mkSw("札の目印","",()=>!document.body.classList.contains("nolabel"),()=>$("#labelBtn").click()),
     mkSw("狙える役アシスト","あと1枚の役と手札の★を出す",()=>hana18On,()=>{hana18Set(!hana18On);SFX.select();})
   );
@@ -6735,14 +6709,12 @@ function openSettings(){
     mkSw("音（効果音・声）","",()=>!muted,()=>$("#muteBtn").click()),
     mkSw("曲（BGM）","",()=>bgmOn,()=>{$("#bgmBtn").click();SFX.select();})
   );
-  row.append(mk("paceBtn",()=>$("#paceBtn").textContent.replace(/\s*:\s*/,": ")));
+  row.append(mk("paceBtn"));
   if(G&&G.mode==="cpu"&&playing){
     const mi=document.createElement("button");mi.className="btn";mi.textContent=`今回: ${modeName()}`;mi.onclick=()=>{SFX.select();showModeInfo();};
     const pb=document.createElement("button");pb.className="btn";
     const psLabel=v=>v==="gachi"?"ガチリアル":v==="real"?"リアル寄り":"お祭り";
-    pb.classList.add("h50-wide");
-    const pd=document.createElement("p");pd.className="h50-desc h50-wide";pd.setAttribute("aria-live","polite");
-    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;h50DescFill(pd);};
+    const syncPs=()=>{pb.textContent=`対局スタイル: ${psLabel(choice("pstyle"))}`;};
     pb.onclick=()=>{const cur=choice("pstyle"),v=cur==="doki"?"real":cur==="real"?"gachi":"doki";applyPstyle(v);SFX.select();syncPs();mi.textContent=`今回: ${modeName()}`;};if(false){
       const v=choice("pstyle")==="real"?"doki":"real";
       const r=document.querySelector(`input[name=pstyle][value=${v}]`);if(r)r.checked=true;
@@ -6754,7 +6726,7 @@ function openSettings(){
     const lb=document.createElement("button");lb.className="btn";
     const syncLb=()=>{lb.textContent=cpuLevel==="easy"?"CPU: やさしい":"CPU: ふつう";};
     lb.onclick=()=>{applyCpuLevel(cpuLevel==="easy"?"normal":"easy");SFX.select();syncLb();};
-    syncLb();syncPs();row.append(lb,pb,pd,mi);spSyncs.push(syncPs);
+    syncLb();syncPs();row.append(lb,pb,mi);
   }
   sndSw.append(mkSw("省エネ演出","動きを軽くして電池を節約",()=>ecoMode,()=>{setEco(!ecoMode);SFX.select();}));
   o.querySelector("#spPlaySw").append(mkSw("自動モード","",()=>autoOn,()=>{setAuto(!autoOn);SFX.select();},()=>!(gameMode!=="cpu"&&!(G&&G.mode==="cpu"))));
@@ -6765,7 +6737,6 @@ function openSettings(){
     });
     lookSw.append(fsw);
   }
-  spSyncs.push(()=>{o.querySelectorAll(".h50-g").forEach(h50Lone);});
   spRefresh();
   let selBonus=forceNext||"goko";
   const acts=o.querySelector("#fbActs");
@@ -7099,19 +7070,7 @@ function hana35Paint(){
   el.textContent="";
   const h=document.createElement("span");h.className="hana35-h";h.textContent="今の設定";el.appendChild(h);
   p.forEach((t,i)=>{const b=document.createElement("b");b.textContent=t;if(q&&(q.length!==p.length||q[i]!==t))b.className="df";el.appendChild(b);});
-  h50FitSum();requestAnimationFrame(h50FitSum);
 }
-/* 花50：「今の設定」の1行が入りきらない時だけ字を少し小さくする（真ん中寄せで左右が切れないように） */
-function h50FitSum(){
-  const el=document.getElementById("hana35Sum");if(!el)return;
-  el.style.fontSize="";el.style.flexWrap="";
-  const cs=getComputedStyle(el),avail=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(avail>0))return;
-  const need=()=>{const k=[...el.children];let w=0;k.forEach(c=>{w+=c.getBoundingClientRect().width;});return w+Math.max(0,k.length-1)*(parseFloat(cs.columnGap)||0);};
-  let fs=parseFloat(cs.fontSize),n=0;
-  while(need()>avail+.5&&n<16&&fs>8.5){fs-=.5;el.style.fontSize=fs+"px";n++;}
-  if(need()>avail+.5)el.style.flexWrap="wrap";
-}
-addEventListener("resize",()=>{try{h50FitSum();}catch(e){}});
 try{
   document.getElementById("hana35Sum").addEventListener("click",()=>{let nt=false;try{nt=choice("play")==="net";}catch(e){}const t=document.getElementById(nt?"h48Net":"hana28T0");if(t)t.click();});
   document.addEventListener("change",()=>setTimeout(hana35Paint,0));
