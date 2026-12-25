@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>check50</title>
+<style>body{background:#333;color:#fff;font:12px sans-serif;margin:4px}.w{display:inline-block;vertical-align:top;margin:3px}iframe{border:1px solid #888;background:#000}p{margin:2px 0;max-width:420px;word-break:break-all}</style></head><body>
+<div id="g"></div>
+<script>
+try{localStorage.clear();}catch(e){}
+const Q=new URLSearchParams(location.search);const set=(Q.get("s")||"top360,bot360,bot412,pvp360").split(",");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(name,fr,info){
+  const w=fr.contentWindow,d=fr.contentDocument;await sleep(900);
+  const sheet=()=>d.querySelector(".sheet.setp");
+  try{
+    if(name.startsWith("auto")){
+      w.setPace("ultra");w.setAuto(true);d.getElementById("startBtn").click();
+      const t0=Date.now();let ok=false;
+      while(Date.now()-t0<150000){await sleep(1500);const t=d.body.innerText;if(/最終/.test(t)){ok=true;break;}
+        const b=[...d.querySelectorAll(".overlay button")].find(x=>/次の|つぎ|続ける|こいこい|あがる/.test(x.textContent));}
+      info.textContent+=` final=${ok} ${Math.round((Date.now()-t0)/1000)}s`;
+    }else if(name.startsWith("sum")){
+    }else{
+      if(name.startsWith("play")){d.getElementById("startBtn").click();await sleep(4500);}
+      if(name.startsWith("pvp")){w.openSettings();await sleep(300);sheet().querySelector("#spPlayOpts button").click();await sleep(300);}
+      else w.openSettings();
+      await sleep(400);const sh=sheet();
+      if(name.includes("gachi")){const b=[...sh.querySelectorAll("button")].find(x=>/対局スタイル/.test(x.textContent));b.click();await sleep(200);b.click();await sleep(300);}
+      if(name.includes("std")){sh.querySelector('[data-preset=std]').click();await sleep(300);}
+      if(name.includes("bot"))sh.scrollTop=sh.scrollHeight;
+      if(name.includes("mid")){const c=[...sh.querySelectorAll(".setp-cat")].find(x=>/対戦の設定/.test(x.textContent));sh.scrollTop=c.offsetTop-60;}
+      await sleep(300);
+      const ft=sh.querySelector(".h50-foot").getBoundingClientRect(),shr=sh.getBoundingClientRect();
+      info.textContent+=` footInView=${ft.bottom<=shr.bottom+1&&ft.top>=shr.top} sheetOX=${sh.scrollWidth>sh.clientWidth}`;
+      const wide=[...sh.querySelectorAll(".h50-g>.btn:not([hidden])")].map(b=>Math.round(b.getBoundingClientRect().width)).join("/");info.textContent+=` w=${wide}`;
+    }
+    const s=d.getElementById("hana35Sum");if(s){const r=s.getBoundingClientRect();const k=[...s.children];info.textContent+=` sum fs=${getComputedStyle(s).fontSize} wrap=${getComputedStyle(s).flexWrap} first=${k[0]?Math.round(k[0].getBoundingClientRect().left-r.left):"-"} last=${k.length?Math.round(r.right-k[k.length-1].getBoundingClientRect().right):"-"}`;}
+    info.textContent+=` docOX=${d.documentElement.scrollWidth>d.documentElement.clientWidth} errs=${w.__errs.length}${w.__errs.length?":"+w.__errs.join("|"):""}`;
+  }catch(e){info.textContent+=" HARNESS:"+e.message;}
+  info.textContent+=" DONE";
+}
+set.forEach((name,i)=>{
+  const W=+(name.match(/(\d{3})$/)||[0,360])[1],H=+(Q.get("h")||640);
+  const box=document.createElement("div");box.className="w";const p=document.createElement("p");p.textContent=name;
+  const fr=document.createElement("iframe");fr.width=W;fr.height=H;
+  setTimeout(()=>{fr.src="app.html?nosplash#"+name;},i*1500);
+  fr.onload=()=>run(name,fr,p);box.append(fr,p);document.getElementById("g").append(box);
+});
+</script></body></html>
