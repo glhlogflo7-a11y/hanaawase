@@ -39,7 +39,7 @@ set.forEach((name,i)=>{
   const W=+(name.match(/(\d{3})$/)||[0,360])[1],H=+(Q.get("h")||640);
   const box=document.createElement("div");box.className="w";const p=document.createElement("p");p.textContent=name;
   const fr=document.createElement("iframe");fr.width=W;fr.height=H;
-  setTimeout(()=>{fr.src="app.html?nosplash#"+name;},i*1500);
-  fr.onload=()=>run(name,fr,p);box.append(fr,p);document.getElementById("g").append(box);
+  setTimeout(()=>{fr.onload=()=>run(name,fr,p);fr.src="app.html?nosplash#"+name;},i*1500);
+  box.append(fr,p);document.getElementById("g").append(box);
 });
 </script></body></html>
