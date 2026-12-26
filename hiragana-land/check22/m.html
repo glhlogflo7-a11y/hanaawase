@@ -25,5 +25,5 @@ T.forEach(t=>{const row=document.createElement('div');row.className='r';box.appe
      if(scr==='home'){const wb=d.getElementById('weakBox').getBoundingClientRect();if(wb.right>w+0.5||wb.left<0)errs.push(t+w+' weakbox out');}
    }catch(e){errs.push(t+w+' eval '+e.message)}
    done++;document.getElementById('info').textContent='done '+done+'/'+total+' errs '+JSON.stringify(errs);},1500);};
-  }));});
+  });});
 </script></body></html>
