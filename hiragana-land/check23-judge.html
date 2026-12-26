@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>judge23</title></head><body><pre id="out">running</pre>
-<iframe id="f" width="360" height="300" src="check23.html?v=j1"></iframe>
+<iframe id="f" width="360" height="300" src="check23.html?v=j2"></iframe>
 <script>
 const f=document.getElementById('f');
 f.onload=()=>setTimeout(()=>{const W=f.contentWindow;const out=document.getElementById('out');try{
- const K=Object.keys(W.TRACE_GUIDES);
- const gs=(k,dx,dy)=>W.TRACE_GUIDES[k].map(st=>W.tjParsePath(st.d).map(p=>[p[0]+dx,p[1]+dy]));
+ const TG=W.eval('TRACE_GUIDES');const K=Object.keys(TG);
+ const gs=(k,dx,dy)=>TG[k].map(st=>W.tjParsePath(st.d).map(p=>[p[0]+dx,p[1]+dy]));
  let r={perfect:0,shift4:0,other:0,otherN:0,n:K.length,ms:[],fontOK:W.document.fonts.check('600 100px "Klee One"','あ')};
  K.forEach((k,i)=>{let t=performance.now();if(W.judgeTraceEasy(k,gs(k,0,0)).pass)r.perfect++;r.ms.push(performance.now()-t);
    if(W.judgeTraceEasy(k,gs(k,-0.04,0)).pass)r.shift4++;
