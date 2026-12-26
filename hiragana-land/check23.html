@@ -1295,7 +1295,7 @@ window.addEventListener("resize",()=>{try{setTopTitle(titleName);fitAdultBtns();
 try{if(document.fonts){const refit=()=>{try{setTopTitle(titleName);const m=$("adultModal");if(m&&!m.hidden)fitAdultBtns();}catch(_){}};
   if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",refit);}}catch(_){}
 /* 画面の なかみが できた あとで はばが かわる（スクロールバーなど）ことが あるので、題の はばが かわったら あわせなおす */
-try{if(window.ResizeObserver){let lastTW=-1;new ResizeObserver(()=>{const h=$("topTitle");if(!h)return;const w=h.clientWidth;if(w!==lastTW){lastTW=w;setTopTitle(titleName);}}).observe($("topTitle"));}}catch(_){}
+try{if(window.ResizeObserver){let lastTW=-1;let roRaf=0;new ResizeObserver(()=>{if(roRaf)return;roRaf=requestAnimationFrame(()=>{roRaf=0;const h=$("topTitle");if(!h)return;const w=h.clientWidth;if(w!==lastTW){lastTW=w;setTopTitle(titleName);}});}).observe($("topTitle"));}}catch(_){}
 let current="home";
 function go(name){
   endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
