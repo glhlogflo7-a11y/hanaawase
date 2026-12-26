@@ -458,6 +458,7 @@ button.sticker:disabled{cursor:default}
 .install-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .offline-state{font-size:.8rem;margin:6px 2px 0;font-weight:bold}
 .offline-state.is-ready{color:#15803D}
+.toast .gb-sub{display:block;font-size:.8em;color:#92400E;margin-top:2px;white-space:nowrap}
 /* ===== 1218-19 ひ27: おうちボタンを 大きく（角まる52px・太い枠・SVGの おうち） ===== */
 .top .icon-btn.home-btn{width:52px;height:52px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;background:#FF7B92;border:3px solid #38220F;box-shadow:0 4px 0 #9F1239}
 .top .icon-btn.home-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9F1239}
@@ -1224,7 +1225,7 @@ function graduateWeak(k,delay){
   },delay||1600);
 }
 function ganbariToast(i){const el=$("toast"),g=GANBARI_LIST[i];
-  el.innerHTML="<span class='sticker-reward-svg'>"+g.svg+"</span><span class='sticker-reward-title'>✨ にがて こくふく！ ✨</span><span class='sticker-reward-name'>がんばりシール「"+g.name+"」</span>";
+  el.innerHTML="<span class='sticker-reward-svg'>"+g.svg+"</span><span class='sticker-reward-title'>✨ にがて こくふく！ ✨</span><span class='gb-sub'>がんばりシール</span><span class='sticker-reward-name'>「"+g.name+"」</span>";
   el.classList.add("has-sticker","sparkle");el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2800);}
 /* おうちの「にがてな じ」 */
