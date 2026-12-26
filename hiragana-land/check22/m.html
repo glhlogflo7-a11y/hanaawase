@@ -9,7 +9,7 @@ const box=document.getElementById('box');
 T.forEach(t=>{const row=document.createElement('div');row.className='r';box.appendChild(row);
  W.forEach(w=>{total++;const f=document.createElement('iframe');f.width=w;f.height=H;row.appendChild(f);
   localStorage.setItem('hiraganaland_v1',JSON.stringify({stamps:23,traced:{"あ":1},sound:false,theme:t,weak:wk,ganbari:+(P.get('g')||2)}));
-  f.src='index.html#'+t+w;
+  f.src='index.html?cv='+(P.get('v')||'0')+'#'+t+w;
   f.onload=()=>{const cw=f.contentWindow;cw.addEventListener('error',e=>errs.push(t+w+':'+e.message));
    setTimeout(()=>{try{cw.eval('voiceGuide=false;save.theme="'+t+'";applyTheme();renderWeakBox();');
      if(scr==='trace')cw.eval('startWeakPractice()');
