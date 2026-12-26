@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-22">
+<meta name="app-version" content="1218-23">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -474,6 +474,15 @@ body.is-home .top .icon-btn.home-btn{display:none}
 .guide-btn{padding:10px 8px;min-height:42px;border-radius:12px;border:2px solid var(--border-color,#E6CBB5);background:var(--bg-main,#FFFBF4);color:var(--text-main,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer}
 .guide-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
 .theme-yumekawa .guide-btn.is-active{background:#E879F9;color:#38220F}
+/* 1218-23 ひ31: はば300でも 上の題と ボタンの字が きれない ように */
+.top h1.two-line{white-space:normal;text-overflow:clip;line-height:1.12;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.top h1.two-line span{display:block;white-space:nowrap}
+@media (max-width:340px){
+  .top .icon-btn:not(.home-btn){width:36px;height:36px;font-size:17px}
+  body:not(.is-home) .top{gap:6px;padding-left:8px;padding-right:8px}
+}
+.adult-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.adult-primary-btn,.adult-clear-btn{white-space:nowrap;padding:12px 6px;overflow:hidden;text-overflow:clip;min-width:0}
 </style>
 </head>
 <body>
@@ -831,7 +840,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-22";
+const VERSION="1218-23";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1263,13 +1272,37 @@ function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c
 
 /* ===== navigation ===== */
 const TITLES={home:"",table:"みる・きく",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう"};
+/* 1218-23 ひ31: 題が 1ぎょうに はいらない ときだけ、ことばの きれめで 2ぎょうに（それでも はいらない ときは 字を 小さく・さいしょう 11px） */
+const TITLE_BREAK={table:["みる・","きく"],whack:["もじ","たたき"],book:["スタンプ","ちょう"]};
+let titleName="home";
+function setTopTitle(name){
+  titleName=name;const h=$("topTitle");if(!h)return;
+  h.classList.remove("two-line");h.style.fontSize="";h.textContent=TITLES[name]||"";
+  try{fitTopTitle();}catch(_){}
+}
+function fitTopTitle(){
+  const h=$("topTitle");if(!h||!h.textContent||!h.clientWidth)return;
+  const over=()=>h.scrollWidth>h.clientWidth+1;
+  if(!over())return;
+  const br=TITLE_BREAK[titleName];
+  if(br){h.classList.add("two-line");h.innerHTML="";br.forEach(t=>{const sp=document.createElement("span");sp.textContent=t;h.appendChild(sp);});h.style.fontSize="15px";}
+  let fs=parseFloat(getComputedStyle(h).fontSize)||16;
+  const wide=()=>{if(!br)return over();let m=0;h.querySelectorAll("span").forEach(sp=>{m=Math.max(m,sp.scrollWidth);});return m>h.clientWidth+1;};
+  while(wide()&&fs>11){fs-=1;h.style.fontSize=fs+"px";}
+}
+window.addEventListener("resize",()=>{try{setTopTitle(titleName);fitAdultBtns();}catch(_){}});
+/* 字の形（Zen Maru Gothic）が あとから よみこまれると はばが かわるので、よみこんだ あとにも もういちど あわせる */
+try{if(document.fonts){const refit=()=>{try{setTopTitle(titleName);const m=$("adultModal");if(m&&!m.hidden)fitAdultBtns();}catch(_){}};
+  if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",refit);}}catch(_){}
+/* 画面の なかみが できた あとで はばが かわる（スクロールバーなど）ことが あるので、題の はばが かわったら あわせなおす */
+try{if(window.ResizeObserver){let lastTW=-1;let roRaf=0;new ResizeObserver(()=>{if(roRaf)return;roRaf=requestAnimationFrame(()=>{roRaf=0;const h=$("topTitle");if(!h)return;const w=h.clientWidth;if(w!==lastTW){lastTW=w;setTopTitle(titleName);}});}).observe($("topTitle"));}}catch(_){}
 let current="home";
 function go(name){
   endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
   if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
-  $("topTitle").textContent=TITLES[name];
+  setTopTitle(name);
   $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
@@ -1851,7 +1884,17 @@ function judgeTrace(k,strokesIn){
 /* 1218-20 ひ28（まさみさん ぜんぶ①）: やさしい はんてい。
    うすい字に ぴったり かさねなくても、かきじゅんの せん（TRACE_GUIDES）の ちかくを せんの むきに そって とおれば なぞれた とする。
    ゆびで 字が かくれて ぜんたいが ずれても、ずれを もどして から みる。てん だけ・みじかい せん・ぐちゃぐちゃ・1かく ぬけは できた に しない */
-const TJ={R:0.06,SD:0.07,COS:0.5,MAXSHIFT:0.08,FOLLOW:0.5,MINS:0.3,STRAY:0.3,LEN:0.3,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
+/* 1218-23 ひ31（まさみさん ぜんぶ①・ふつう）: べつの字の すりぬけを へらす。かいた線の 75%いじょうが かきじゅんの せんに そって いること（UF）・1かくごとに 4わり（MINS 0.3→0.4） */
+const TJ={R:0.06,SD:0.07,COS:0.5,MAXSHIFT:0.08,FOLLOW:0.5,MINS:0.4,STRAY:0.3,LEN:0.3,UF:0.75,UF_W:4,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
+/* かいた線の てんの うち、かきじゅんの せん（ずれを もどした あと）の ちかく（R）を おなじ むき（|cos|>=COS、まえ と うしろ UF_W てんで ならす）で とおる わりあい */
+function tjUserFollow(G,strokes,dx,dy){
+  const GS=tjSegs(G.map(g=>g.raw),0,0);let tot=0,ok=0;
+  strokes.forEach(st=>{if(!st||!st.length)return;const P=tjResample(st.map(p=>[p[0]+dx,p[1]+dy]),TJ.STEP);
+    for(let q=0;q<P.length;q++){const a=P[Math.max(0,q-TJ.UF_W)],b=P[Math.min(P.length-1,q+TJ.UF_W)];const tx=b[0]-a[0],ty=b[1]-a[1],tn=Math.hypot(tx,ty);
+      let hit=false;for(const s of GS){if(tjDist(P[q][0],P[q][1],s)<=TJ.R){const cs=tn?Math.abs((tx*s[4]+ty*s[5])/tn):1;if(cs>=TJ.COS){hit=true;break;}}}
+      tot++;if(hit)ok++;}});
+  return tot?ok/tot:0;
+}
 const _tjCache={};
 function tjParsePath(d){
   const tk=String(d).match(/[MLQC]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[];
@@ -1928,7 +1971,8 @@ function judgeTraceEasy(k,strokesIn){
   let best=null;
   [[0,0],[sx,sy],[sx/2,sy/2],[ix,iy]].forEach(([dx,dy])=>{const r=tjScore(G,strokes,dx,dy);r.shift=[dx,dy];if(!best||(r.follow-r.stray)>(best.follow-best.stray))best=r;});
   const missing=best.per.filter(v=>v<TJ.MINS).length;
-  const pass=best.follow>=TJ.FOLLOW&&best.minStroke>=TJ.MINS&&best.stray<=TJ.STRAY&&lenRatio>=TJ.LEN;
+  const uf=tjUserFollow(G,strokes,best.shift[0],best.shift[1]);
+  const pass=best.follow>=TJ.FOLLOW&&best.minStroke>=TJ.MINS&&best.stray<=TJ.STRAY&&lenRatio>=TJ.LEN&&uf>=TJ.UF;
   const great=pass&&best.follow>=TJ.G_FOLLOW&&best.minStroke>=TJ.G_MINS&&best.stray<=TJ.G_STRAY;
   let reason="ok";
   if(!pass){
@@ -1937,7 +1981,7 @@ function judgeTraceEasy(k,strokesIn){
     else if(missing===1&&G.length>1&&best.per.filter(v=>v>=0.5).length===G.length-1)reason="missing1";
     else reason="short";
   }
-  return Object.assign(best,{lenRatio,missing,pass,great,reason});
+  return Object.assign(best,{lenRatio,missing,uf,pass,great,reason});
 }
 function checkTrace(){
   stopTraceDemo(true);
@@ -2561,6 +2605,13 @@ function openAdult(){
   setDraftWidth(traceWidth);setDraftDecoys(whackDecoys);setDraftGuide(voiceGuide);
   updateInstallUI();updateOfflineState();
   $("adultModal").hidden=false;
+  try{fitAdultBtns();}catch(_){}
+}
+/* 1218-23 ひ31: 「ほぞんする」「なまえをけす」を 1ぎょうに。はいらない ときだけ 字を 小さく（さいしょう 12px） */
+function fitAdultBtns(){
+  ["nameSaveBtn","nameClearBtn"].forEach(id=>{const b=$(id);if(!b||!b.clientWidth)return;b.style.fontSize="";
+    let fs=parseFloat(getComputedStyle(b).fontSize)||16;
+    while(b.scrollWidth>b.clientWidth+1&&fs>12){fs-=0.5;b.style.fontSize=fs+"px";}});
 }
 /* 1218-22 ひ30: ホーム画面に おく・電波なしの じゅんび */
 let installEvt=null;
