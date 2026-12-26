@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#888;font:12px sans-serif}iframe{border:0;background:#fff;vertical-align:top;margin:2px}.r{white-space:nowrap}</style></head><body>
+<div id="info">..</div><div id="box"></div>
+<script>
+const P=new URLSearchParams(location.search.slice(1));const scr=P.get('s')||'home',W=(P.get('w')||'300,360,412').split(',').map(Number),T=(P.get('t')||'pastel,himawari,yumekawa,mori').split(','),H=+(P.get('h')||740);
+const weak={"ぬ":{m:0,w:1,ok:1},"ね":{m:0,w:1,ok:0},"む":{m:0,w:1,ok:0},"ゆ":{m:0,w:1,ok:0},"を":{m:0,w:1,ok:0},"き":{m:0,w:1,ok:0},"ほ":{m:0,w:1,ok:0}};
+const nW=+(P.get('n')??7);const wk={};Object.keys(weak).slice(0,nW).forEach(k=>wk[k]=weak[k]);
+const errs=[];let done=0,total=0;
+const box=document.getElementById('box');
+T.forEach(t=>{const row=document.createElement('div');row.className='r';box.appendChild(row);
+ W.forEach(w=>{total++;const f=document.createElement('iframe');f.width=w;f.height=H;row.appendChild(f);
+  localStorage.setItem('hiraganaland_v1',JSON.stringify({stamps:23,traced:{"あ":1},sound:false,theme:t,weak:wk,ganbari:+(P.get('g')||2)}));
+  f.src='index.html#'+t+w;
+  f.onload=()=>{const cw=f.contentWindow;cw.addEventListener('error',e=>errs.push(t+w+':'+e.message));
+   setTimeout(()=>{try{cw.eval('voiceGuide=false');
+     if(scr==='trace')cw.eval('startWeakPractice()');
+     if(scr==='tracen')cw.eval('go("trace")');
+     if(scr==='book')cw.eval('go("book")');
+     if(scr==='adult')cw.eval('openAdult()');
+     if(scr==='toast')cw.eval('ganbariToast('+(+(P.get('i')||0))+')');
+     if(scr==='quiz')cw.eval('go("quiz")');
+     const d=cw.document,de=d.documentElement;let over=[];
+     d.querySelectorAll('.weak-box *, .weak-bar *, .ganbari-box *, .install-row *, #offlineState, .tr-count').forEach(el=>{if(el.offsetParent&&el.scrollWidth>el.clientWidth+1&&getComputedStyle(el).overflow!=='visible')over.push(el.className||el.id);});
+     if(de.scrollWidth>w+1)over.push('page-x:'+de.scrollWidth);
+     errs.push(...over.map(o=>t+w+' over '+o));
+     if(scr==='home'){const wb=d.getElementById('weakBox').getBoundingClientRect();if(wb.right>w+0.5||wb.left<0)errs.push(t+w+' weakbox out');}
+   }catch(e){errs.push(t+w+' eval '+e.message)}
+   done++;document.getElementById('info').textContent='done '+done+'/'+total+' errs '+JSON.stringify(errs);},1500);};
+  }));});
+</script></body></html>
