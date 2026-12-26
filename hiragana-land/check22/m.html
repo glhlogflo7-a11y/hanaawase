@@ -16,7 +16,7 @@ T.forEach(t=>{const row=document.createElement('div');row.className='r';box.appe
      if(scr==='tracen')cw.eval('go("trace")');
      if(scr==='book')cw.eval('go("book")');
      if(scr==='adult')cw.eval('openAdult()');
-     if(scr==='toast')cw.eval('ganbariToast('+(+(P.get('i')||0))+')');
+     if(scr==='toast')cw.eval('ganbariToast('+(+(P.get('i')||0))+');clearTimeout(toast.t)');const tb=cw.document.getElementById('toast').getBoundingClientRect();[...cw.document.querySelectorAll('#toast span')].forEach(sp=>{const r=sp.getBoundingClientRect();if(r.right>tb.right+0.5||r.left<tb.left-0.5)errs.push(t+w+' toast span out '+sp.className);});if(tb.right>w||tb.left<0)errs.push(t+w+' toast out');
      if(scr==='quiz')cw.eval('go("quiz")');
      const d=cw.document,de=d.documentElement;let over=[];
      d.querySelectorAll('.weak-box *, .weak-bar *, .ganbari-box *, .install-row *, #offlineState, .tr-count').forEach(el=>{if(el.offsetParent&&el.scrollWidth>el.clientWidth+1&&getComputedStyle(el).overflow!=='visible')over.push(el.className||el.id);});
