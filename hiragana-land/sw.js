@@ -3,7 +3,7 @@
    ・ページ（index.html）は ネットを さきに みる。ネットが ない／おそい ときは しまった版で ひらく
    ・字の形・アイコンは しまった ものを さきに つかう
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-24";
+const VERSION="1218-25";
 const CACHE="hiragana-land-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
