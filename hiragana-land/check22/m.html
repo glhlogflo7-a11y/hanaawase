@@ -11,7 +11,7 @@ T.forEach(t=>{const row=document.createElement('div');row.className='r';box.appe
   localStorage.setItem('hiraganaland_v1',JSON.stringify({stamps:23,traced:{"あ":1},sound:false,theme:t,weak:wk,ganbari:+(P.get('g')||2)}));
   f.src='index.html#'+t+w;
   f.onload=()=>{const cw=f.contentWindow;cw.addEventListener('error',e=>errs.push(t+w+':'+e.message));
-   setTimeout(()=>{try{cw.eval('voiceGuide=false');
+   setTimeout(()=>{try{cw.eval('voiceGuide=false;save.theme="'+t+'";applyTheme();renderWeakBox();');
      if(scr==='trace')cw.eval('startWeakPractice()');
      if(scr==='tracen')cw.eval('go("trace")');
      if(scr==='book')cw.eval('go("book")');
