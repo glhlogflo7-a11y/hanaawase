@@ -4,12 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-21">
+<meta name="app-version" content="1218-22">
 <title>ひらがなランド</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/klee-one-600.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Klee One";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/klee-one-600.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/zen-maru-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/zen-maru-700.woff2) format("woff2")}
 :root{
   --bg:#fff7e6; --card:#ffffff; --ink:#3d3a4f; --sub:#8a86a0;
   --pink:#ff8fab; --orange:#ffb35c; --green:#6fcf97; --blue:#6aa8ff; --purple:#b48cff; --yellow:#ffd43b;
@@ -428,6 +433,32 @@ button.sticker:disabled{cursor:default}
 .toast .sticker-reward-name{display:block;color:#BE185D;margin-top:2px;white-space:nowrap}
 @media (max-width:380px){.sticker-grid{gap:8px;padding:10px}.sticker-disc{max-width:72px}}
 @media (prefers-reduced-motion:reduce){.sticker-slot.is-pop .sticker-disc,button.sticker.is-pop{animation:none}}
+/* 1218-22 ひ30: にがてな じ（おうち）・にがて れんしゅう（なぞる）・がんばりシール */
+.weak-box{margin:14px 0 4px;padding:12px 12px 12px;border-radius:22px;background:#FFFFFF;border:3px solid #F59E0B;box-shadow:0 4px 0 rgba(146,64,14,.18);color:#38220F}
+.weak-box.is-empty{border-style:dashed;border-color:#F5C26B;box-shadow:none;padding:10px 12px;text-align:center}
+.wk-head{display:flex;align-items:center;gap:6px;font-size:1.05rem;font-weight:700;color:#92400E;line-height:1.3}
+.wk-head b{font-size:1.25rem}
+.wk-none{font-size:.92rem;font-weight:700;color:#92400E;line-height:1.4;word-break:keep-all;overflow-wrap:break-word}
+.wk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 10px}
+.wk-chip{width:48px;height:48px;border-radius:14px;border:2.5px solid #F59E0B;background:#FEF3C7;color:#38220F;font-family:var(--kana);font-weight:600;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 3px 0 rgba(146,64,14,.2)}
+.wk-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(146,64,14,.2)}
+.wk-more{align-self:center;font-size:.85rem;font-weight:700;color:#92400E;white-space:nowrap}
+.wk-go{display:block;width:100%;min-height:48px;border-radius:999px;background:#F59E0B;color:#FFFFFF;font-size:1.08rem;font-weight:700;box-shadow:0 4px 0 #B45309;text-shadow:0 1px 0 rgba(120,53,15,.35)}
+.wk-go:active{transform:translateY(3px);box-shadow:0 1px 0 #B45309}
+.weak-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:6px 6px 6px 12px;border-radius:999px;background:#FEF3C7;border:2.5px solid #F59E0B;color:#92400E;font-weight:700;font-size:.95rem;line-height:1.2}
+.weak-bar[hidden]{display:none}
+.weak-bar .wb-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
+.weak-bar button{flex-shrink:0;min-height:40px;padding:0 12px;border-radius:999px;background:#FFFFFF;border:2px solid #F59E0B;color:#92400E;font-size:.85rem;font-weight:700}
+.tr-count.is-weak{color:#92400E;border-color:#F59E0B;background:rgba(254,243,199,.95)}
+.ganbari-box{width:100%;max-width:320px;margin:4px auto 14px;padding:10px 0 0;box-sizing:border-box}
+.ganbari-title{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem;font-weight:700;color:#92400E}
+.ganbari-title span{font-size:.85rem;padding:2px 10px;border-radius:999px;background:#FDE68A;border:2px solid #92400E;color:#38220F}
+.ganbari-note{text-align:center;font-size:.8rem;font-weight:700;color:#785A3D;margin:4px 0 8px;word-break:keep-all;overflow-wrap:break-word}
+.ganbari-grid{border-color:#F59E0B;background:#FFFBEB}
+.install-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.offline-state{font-size:.8rem;margin:6px 2px 0;font-weight:bold}
+.offline-state.is-ready{color:#15803D}
+.toast .gb-sub{display:block;font-size:.8em;color:#92400E;margin-top:2px;white-space:nowrap}
 /* ===== 1218-19 ひ27: おうちボタンを 大きく（角まる52px・太い枠・SVGの おうち） ===== */
 .top .icon-btn.home-btn{width:52px;height:52px;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;background:#FF7B92;border:3px solid #38220F;box-shadow:0 4px 0 #9F1239}
 .top .icon-btn.home-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9F1239}
@@ -615,6 +646,8 @@ body.is-home .top .icon-btn.home-btn{display:none}
       <button class="m4" data-go="whack"><span class="em">🔨</span>もじたたき<small>40びょう たたくよ</small></button>
       <button class="m5" data-go="book"><span class="em">📒</span>スタンプちょう</button>
     </div>
+    <!-- 1218-22 ひ30: にがてな じ（2かい まちがえた じ）。おすと にがて れんしゅう -->
+    <div class="weak-box" id="weakBox" aria-live="polite"></div>
   </section>
 
   <!-- table -->
@@ -625,6 +658,7 @@ body.is-home .top .icon-btn.home-btn{display:none}
 
   <!-- trace -->
   <section class="screen" id="s-trace">
+    <div class="weak-bar" id="weakBar" hidden><span class="wb-t">🎯 にがて <b id="weakPos">1 / 1</b></span><button type="button" id="weakExit">ふつうに もどる</button></div>
     <div class="tr-head">
       <button class="btn w tr-nav" id="trPrev" aria-label="まえの もじ"><span class="nv" aria-hidden="true">◀</span><span class="lb">まえ</span></button>
       <!-- 1218-17 ひ25: ことばの えカード。おすと「あめの、あ！」と よむ -->
@@ -691,6 +725,11 @@ body.is-home .top .icon-btn.home-btn{display:none}
       <div id="stickerChickBubble" class="sticker-chick-bubble" aria-live="polite">シールを あつめようピヨ！</div>
     </div>
     <div id="stickerGrid" class="sticker-grid" role="list" aria-label="シールちょう"></div>
+    <div class="ganbari-box">
+      <div class="ganbari-title">がんばりシール <span id="ganbariCount">0 / 6</span></div>
+      <div class="ganbari-note">にがてな じが ひとつ なくなると 1まい もらえるよ</div>
+      <div id="ganbariGrid" class="sticker-grid ganbari-grid" role="list" aria-label="がんばりシール"></div>
+    </div>
     <div class="book" id="bookGrid"></div>
     <p class="ver" id="verLabel"></p>
   </section>
@@ -758,6 +797,10 @@ body.is-home .top .icon-btn.home-btn{display:none}
         <button type="button" class="guide-btn is-active" data-guide="1" aria-pressed="true">オン</button>
         <button type="button" class="guide-btn" data-guide="0" aria-pressed="false">オフ</button>
       </div>
+      <div class="adult-label">ホーム画面・電波なし</div>
+      <div class="install-row"><button type="button" id="installBtn" class="adult-sub-btn" hidden>📲 ホーム画面に おく</button></div>
+      <p class="adult-hint" id="installHint">Chromeの メニュー（︙）の「ホーム画面に追加」でも おけます</p>
+      <p class="offline-state" id="offlineState">電波なしの じゅんび：かくにん中</p>
       <div class="adult-actions">
         <button type="button" id="nameSaveBtn" class="adult-primary-btn">ほぞんする</button>
         <button type="button" id="nameClearBtn" class="adult-clear-btn">なまえをけす</button>
@@ -788,7 +831,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-21";
+const VERSION="1218-22";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -921,11 +964,81 @@ const STICKER_LIST=[
 '</svg>'}
 ];
 window.stickerSVGs={LIST:STICKER_LIST,getSvg:i=>(STICKER_LIST[i]||{}).svg||""};
+/* 1218-22 ひ30（ひ10 だい2だん）: がんばりシール 6まい。にがてな じが 1つ なくなるたびに 1まい。え の あんは Gemini、SVG は Claude */
+const GB_RAINBOW=["#FB7185","#FBBF24","#4ADE80","#60A5FA","#C084FC"];
+const GANBARI_LIST=[
+{id:'nijimaru',name:'にじはなまる',say:'にじいろ はなまる',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="にじはなまる シール">'+
+GB_RAINBOW.map((c,i)=>{const a0=i*72-90,a1=a0+86,r=34,cx=50,cy=50,p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(1)).join(" ");return '<path d="M'+p(a0)+' A'+r+' '+r+' 0 0 1 '+p(a1)+'" fill="none" stroke="'+c+'" stroke-width="9" stroke-linecap="round"/>';}).join('')+
+'<circle cx="50" cy="50" r="22" fill="#FBCFE8" stroke="#38220F" stroke-width="2.4"/>'+
+'<path d="M49 39 C58 39 61 48 54 54 C48 59 39 54 42 47 C45 42 52 43 53 48 C54 51 50 52 48.5 50.5" fill="none" stroke="#E11D48" stroke-width="3.4" stroke-linecap="round"/>'+
+'<path d="M16 14 L17.8 18.5 L22 20.2 L17.8 22 L16 26.5 L14.2 22 L10 20.2 L14.2 18.5 Z" fill="#FDE047" stroke="#B45309" stroke-width="1"/>'+
+'<path d="M85 76 L86.5 79.8 L90 81.2 L86.5 82.8 L85 86.5 L83.5 82.8 L80 81.2 L83.5 79.8 Z" fill="#FDE047" stroke="#B45309" stroke-width="1"/>'+
+'</svg>'},
+{id:'oukan',name:'おうかん',say:'きらきら おうかん',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="おうかん シール">'+
+'<path d="M18 70 L14 34 L33 50 L50 24 L67 50 L86 34 L82 70 Z" fill="#FBBF24" stroke="#38220F" stroke-width="2.8" stroke-linejoin="round"/>'+
+'<path d="M22 64 L78 64" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>'+
+'<rect x="17" y="68" width="66" height="13" rx="5" fill="#FB923C" stroke="#38220F" stroke-width="2.6"/>'+
+'<circle cx="14" cy="32" r="4.5" fill="#FDE047" stroke="#38220F" stroke-width="2"/><circle cx="50" cy="22" r="5" fill="#FDE047" stroke="#38220F" stroke-width="2"/><circle cx="86" cy="32" r="4.5" fill="#FDE047" stroke="#38220F" stroke-width="2"/>'+
+'<circle cx="32" cy="74.5" r="4.2" fill="#EF4444" stroke="#38220F" stroke-width="1.6"/><circle cx="50" cy="74.5" r="4.2" fill="#3B82F6" stroke="#38220F" stroke-width="1.6"/><circle cx="68" cy="74.5" r="4.2" fill="#22C55E" stroke="#38220F" stroke-width="1.6"/>'+
+'<ellipse cx="50" cy="52" rx="5" ry="6.5" fill="#EF4444" stroke="#38220F" stroke-width="1.8"/>'+
+'<path d="M30 44 L31.4 47.4 L34.8 48.8 L31.4 50.2 L30 53.6 L28.6 50.2 L25.2 48.8 L28.6 47.4 Z" fill="#FFFFFF"/>'+
+'</svg>'},
+{id:'nikousagi',name:'うさぎ',say:'にこにこ うさぎ',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="うさぎ シール">'+
+'<ellipse cx="37" cy="27" rx="8.5" ry="20" transform="rotate(-10 37 27)" fill="#FFFFFF" stroke="#38220F" stroke-width="2.6"/>'+
+'<ellipse cx="63" cy="27" rx="8.5" ry="20" transform="rotate(10 63 27)" fill="#FFFFFF" stroke="#38220F" stroke-width="2.6"/>'+
+'<ellipse cx="37" cy="28" rx="4" ry="13" transform="rotate(-10 37 28)" fill="#F9A8D4"/>'+
+'<ellipse cx="63" cy="28" rx="4" ry="13" transform="rotate(10 63 28)" fill="#F9A8D4"/>'+
+'<circle cx="50" cy="59" r="27" fill="#FFFFFF" stroke="#38220F" stroke-width="2.6"/>'+
+'<path d="M37 56 Q40.5 52 44 56" fill="none" stroke="#38220F" stroke-width="2.6" stroke-linecap="round"/>'+
+'<path d="M56 56 Q59.5 52 63 56" fill="none" stroke="#38220F" stroke-width="2.6" stroke-linecap="round"/>'+
+'<ellipse cx="34" cy="65" rx="5" ry="3.2" fill="#FDA4AF" opacity="0.85"/><ellipse cx="66" cy="65" rx="5" ry="3.2" fill="#FDA4AF" opacity="0.85"/>'+
+'<path d="M47.5 62 L52.5 62 L50 65 Z" fill="#F472B6" stroke="#38220F" stroke-width="1.4" stroke-linejoin="round"/>'+
+'<path d="M45 68 Q50 73 55 68" fill="none" stroke="#38220F" stroke-width="2" stroke-linecap="round"/>'+
+'<path d="M80 30 C80 26 85 25 86 29 C87 25 92 26 92 30 C92 34 86 37 86 39 C86 37 80 34 80 30 Z" fill="#F43F5E" stroke="#38220F" stroke-width="1.4"/>'+
+'</svg>'},
+{id:'nijihoshi',name:'にじのほし',say:'にじの ほし',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="にじのほし シール">'+
+'<path d="M12 84 Q50 58 88 84" fill="none" stroke="#FB7185" stroke-width="6" stroke-linecap="round"/>'+
+'<path d="M17 90 Q50 66 83 90" fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>'+
+'<path d="M22 96 Q50 74 78 96" fill="none" stroke="#60A5FA" stroke-width="6" stroke-linecap="round"/>'+
+'<path d="M50 12 L59.5 32 L81 35 L65.5 50 L69.5 71 L50 61 L30.5 71 L34.5 50 L19 35 L40.5 32 Z" fill="#FDE047" stroke="#92400E" stroke-width="3.2" stroke-linejoin="round"/>'+
+'<circle cx="43" cy="44" r="3" fill="#38220F"/><circle cx="57" cy="44" r="3" fill="#38220F"/>'+
+'<ellipse cx="37" cy="51" rx="3.8" ry="2.4" fill="#FDA4AF" opacity="0.85"/><ellipse cx="63" cy="51" rx="3.8" ry="2.4" fill="#FDA4AF" opacity="0.85"/>'+
+'<path d="M45.5 50 Q50 54.5 54.5 50" fill="none" stroke="#38220F" stroke-width="2.2" stroke-linecap="round"/>'+
+'</svg>'},
+{id:'ichigocake',name:'いちごけーき',say:'いちごの けーき',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="いちごけーき シール">'+
+'<ellipse cx="50" cy="84" rx="38" ry="6" fill="#E0F2FE" stroke="#38220F" stroke-width="2.2"/>'+
+'<rect x="20" y="56" width="60" height="26" rx="6" fill="#F9A8D4" stroke="#38220F" stroke-width="2.6"/>'+
+'<rect x="26" y="38" width="48" height="20" rx="6" fill="#FBCFE8" stroke="#38220F" stroke-width="2.6"/>'+
+'<path d="M20 63 Q25 69 30 63 Q35 69 40 63 Q45 69 50 63 Q55 69 60 63 Q65 69 70 63 Q75 69 80 63" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>'+
+'<path d="M26 44 Q30 50 34 44 Q38 50 42 44 Q46 50 50 44 Q54 50 58 44 Q62 50 66 44 Q70 50 74 44" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>'+
+'<path d="M50 20 C58 20 62 27 58 34 C55 39 50 40 50 40 C50 40 45 39 42 34 C38 27 42 20 50 20 Z" fill="#EF4444" stroke="#38220F" stroke-width="2.4"/>'+
+'<path d="M43 20 Q50 15 57 20 Q50 24 43 20 Z" fill="#22C55E" stroke="#38220F" stroke-width="1.8"/>'+
+'<circle cx="46" cy="28" r="1.2" fill="#FEF3C7"/><circle cx="54" cy="28" r="1.2" fill="#FEF3C7"/><circle cx="50" cy="33" r="1.2" fill="#FEF3C7"/>'+
+'</svg>'},
+{id:'heartmedal',name:'はーとめだる',say:'はーとの めだる',svg:
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="はーとめだる シール">'+
+'<path d="M30 8 L46 8 L58 44 L42 44 Z" fill="#7DD3FC" stroke="#38220F" stroke-width="2.4" stroke-linejoin="round"/>'+
+'<path d="M70 8 L54 8 L42 44 L58 44 Z" fill="#F9A8D4" stroke="#38220F" stroke-width="2.4" stroke-linejoin="round"/>'+
+'<circle cx="50" cy="64" r="25" fill="#FBBF24" stroke="#38220F" stroke-width="2.8"/>'+
+'<circle cx="50" cy="64" r="19" fill="#FDE047" stroke="#D97706" stroke-width="2"/>'+
+'<path d="M50 76 C42 70 37 65 37 60 C37 55 41 52 45 52 C47.5 52 49.2 53.4 50 55 C50.8 53.4 52.5 52 55 52 C59 52 63 55 63 60 C63 65 58 70 50 76 Z" fill="#EF4444" stroke="#38220F" stroke-width="2"/>'+
+'<path d="M43 57 Q44.5 55 46.5 55.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>'+
+'</svg>'}
+];
+window.ganbariSVGs={LIST:GANBARI_LIST};
 
 /* ===== save ===== */
 const KEY="hiraganaland_v1";
-let save={stamps:0,traced:{},bestWhack:0,sound:true,theme:"pastel"};
+let save={stamps:0,traced:{},bestWhack:0,sound:true,theme:"pastel",weak:{},ganbari:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)save=Object.assign(save,s);}catch(e){}
+/* 1218-22 ひ30: にがての きろくが こわれて いても うごく ように なおす */
+if(!save.weak||typeof save.weak!=="object"||Array.isArray(save.weak))save.weak={};
+save.ganbari=Math.max(0,Math.floor(+save.ganbari||0));
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
 /* 1218-09 ひ17: なぞりの ふとさ（みための 線だけ。はんていは かえない） */
 const TRACE_WIDTH_KEY="hiragana_land_trace_width";let traceWidth="normal",draftWidth="normal";
@@ -1079,6 +1192,73 @@ function setFace(face,spin){["himariChar","himariCheer"].forEach(id=>{const w=$(
   w.classList.remove("is-spin");if(spin){void w.offsetWidth;w.classList.add("is-spin");}});
   clearTimeout(faceT);if(spin)faceT=setTimeout(()=>["himariChar","himariCheer"].forEach(id=>$(id)&&$(id).classList.remove("is-spin")),1500);}
 function updateStamp(){$("stampCount").textContent=save.stamps;}
+/* ===== 1218-22 ひ30: にがてな じ =====
+   きまり（まさみさん う①）: 2かい まちがえたら「にがて」、にがての あいだに 2かい できたら「こくふく」（がんばりシール 1まい）。
+   かぞえるのは クイズで さいしょの こたえを はずした とき／なぞるで ごうかく しなかった とき。もじたたきは かぞえない。
+   にがて じゃない ときに できたら、まちがいの かずを 1つ へらす（たまたま 1かいの まちがいで にがてに しない） */
+const WEAK_NEED=2,WEAK_CLEAR=2,WEAK_HOME_MAX=6,QUIZ_WEAK_MAX=3;
+function weakRec(k){let r=save.weak[k];if(!r||typeof r!=="object"){r={m:0,w:0,ok:0};save.weak[k]=r;}
+  r.m=Math.max(0,Math.floor(+r.m||0));r.ok=Math.max(0,Math.floor(+r.ok||0));r.w=r.w?1:0;return r;}
+function tidyWeak(k){const r=save.weak[k];if(r&&!r.w&&!r.m&&!r.ok)delete save.weak[k];}
+function isWeak(k){const r=save.weak[k];return !!(r&&r.w);}
+function weakList(){return KANA.filter(isWeak);}
+function weakOk(k){const r=save.weak[k];return r&&r.w?Math.min(WEAK_CLEAR,Math.max(0,Math.floor(+r.ok||0))):0;}
+function noteMiss(k){if(KANA.indexOf(k)<0)return false;const r=weakRec(k);let became=false;
+  if(!r.w){r.m++;if(r.m>=WEAK_NEED){r.w=1;r.m=0;r.ok=0;became=true;}}
+  store();return became;}
+/* できた とき。こくふく したら true（がんばりシールは graduateWeak で） */
+function noteSuccess(k){if(KANA.indexOf(k)<0||!save.weak[k])return false;const r=weakRec(k);
+  if(r.w){r.ok++;if(r.ok>=WEAK_CLEAR){r.w=0;r.ok=0;r.m=0;tidyWeak(k);store();return true;}store();return false;}
+  if(r.m>0)r.m--;tidyWeak(k);store();return false;}
+function stickerComingNext(){return Math.floor((save.stamps+1)/5)>Math.floor(save.stamps/5)&&Math.floor((save.stamps+1)/5)<=STICKERS.length;}
+/* こくふく: がんばりシールを 1まい。スタンプの シールと かさならない ように あとで だす */
+function graduateWeak(k,delay){
+  save.ganbari=(save.ganbari||0)+1;store();
+  const gi=save.ganbari-1,scr=current;
+  setTimeout(()=>{
+    if(gi<GANBARI_LIST.length){ganbariToast(gi);}else toast("✨ にがて こくふく！ ✨",2400,true);
+    reward("super","fanfare",true);
+    say(nameSay(kk(k)+"が できる ように なったね！"));
+    cheer([["h",nameLine("{name}、 にがてな じを こくふく！ すごーい！","にがてな じを こくふく！ すごーい！")],["p","がんばりシールだピヨ！"]],2600,"happy",true);
+    if(scr==="trace"&&current==="trace")$("trCount").textContent=trCountText();
+    if(current==="home")renderWeakBox();
+  },delay||1600);
+}
+function ganbariToast(i){const el=$("toast"),g=GANBARI_LIST[i];
+  el.innerHTML="<span class='sticker-reward-svg'>"+g.svg+"</span><span class='sticker-reward-title'>✨ にがて こくふく！ ✨</span><span class='gb-sub'>がんばりシール</span><span class='sticker-reward-name'>「"+g.name+"」</span>";
+  el.classList.add("has-sticker","sparkle");el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
+  clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2800);}
+/* おうちの「にがてな じ」 */
+function renderWeakBox(){
+  const box=$("weakBox");if(!box)return;const list=weakList();
+  if(!list.length){
+    const any=Object.keys(save.weak).length>0||save.stamps>0||save.ganbari>0;
+    box.className="weak-box is-empty";
+    box.innerHTML="<div class='wk-none'>🎯 "+(any?"にがてな じは いま ないよ！ すごい！":"2かい まちがえた じが ここに でるよ")+"</div>";
+    return;}
+  box.className="weak-box";
+  const shown=list.slice(0,WEAK_HOME_MAX),more=list.length-shown.length;
+  box.innerHTML="<div class='wk-head'>🎯 にがてな じ <b>"+list.length+"</b>こ</div>"+
+    "<div class='wk-chips'>"+shown.map(k=>"<button type='button' class='wk-chip' data-k='"+k+"' aria-label='"+k+" を れんしゅう'>"+k+"</button>").join("")+
+    (more>0?"<span class='wk-more'>ほか "+more+"こ</span>":"")+"</div>"+
+    "<button type='button' class='wk-go' id="+"'weakGo'"+">✏️ にがてを れんしゅう</button>";
+  box.querySelectorAll(".wk-chip").forEach(b=>b.addEventListener("click",()=>{sfx.tap();startWeakPractice(b.dataset.k);}));
+  $("weakGo").onclick=()=>{sfx.tap();startWeakPractice();};
+}
+/* なぞるの にがて れんしゅう（にがてな じだけ じゅんばんに） */
+let traceWeak=null,weakEntering=false;
+function startWeakPractice(first){
+  const list=weakList();if(!list.length){renderWeakBox();return;}
+  traceWeak=list;const k=(first&&list.indexOf(first)>=0)?first:list[0];
+  trIndex=KANA.indexOf(k);guideGo("trace");weakEntering=true;try{go("trace");}finally{weakEntering=false;}
+}
+function updateWeakBar(){const bar=$("weakBar");if(!bar)return;
+  bar.hidden=!traceWeak;
+  if(traceWeak){const i=traceWeak.indexOf(KANA[trIndex]);$("weakPos").textContent=(i<0?1:i+1)+" / "+traceWeak.length;}}
+function trCountText(){const k=KANA[trIndex];
+  if(traceWeak){return isWeak(k)?"にがて "+"●".repeat(weakOk(k))+"○".repeat(WEAK_CLEAR-weakOk(k)):"こくふく！ ⭐";}
+  return (trIndex+1)+" / "+KANA.length+(save.traced[k]?" ⭐":"")+(isWeak(k)?" 🎯":"");}
+function weakStep(d){const L=traceWeak,i=Math.max(0,L.indexOf(KANA[trIndex]));trIndex=KANA.indexOf(L[(i+d+L.length)%L.length]);}
 function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");}
 
 /* ===== navigation ===== */
@@ -1086,6 +1266,7 @@ const TITLES={home:"",table:"みる・きく",trace:"なぞる",quiz:"クイズ"
 let current="home";
 function go(name){
   endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
+  if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
   $("topTitle").textContent=TITLES[name];
@@ -1094,7 +1275,7 @@ function go(name){
   if(name==="table")buildTable();
   if(name==="trace"){setPenMode("rainbow");setupTrace();}
   if(name==="quiz")startQuiz();
-  if(name==="home"){quizStreak=0;renderHomeBubble();}
+  if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();}
   if(name==="whack"){setWhackSpeed("slow");resetWhack();}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
@@ -1563,7 +1744,7 @@ window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,sh
 const TRACE_RESERVE=324;
 function setupTrace(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
-  const h=window.innerHeight-TRACE_RESERVE;
+  const h=window.innerHeight-TRACE_RESERVE-(traceWeak?48:0);
   padSize=Math.max(220,Math.min(w,h));
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   pad.width=padSize*dpr;pad.height=padSize*dpr;pad.style.width=padSize+"px";pad.style.height=padSize+"px";
@@ -1618,7 +1799,7 @@ function sayWord(k,withDemo){
 function loadKana(){
   strokes=[];judged=false;$("trMsg").textContent="";$("trResult").className="result";
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
-  $("trCount").textContent=(trIndex+1)+" / "+KANA.length+(save.traced[KANA[trIndex]]?" ⭐":"");
+  $("trCount").textContent=trCountText();$("trCount").classList.toggle("is-weak",!!traceWeak||isWeak(KANA[trIndex]));updateWeakBar();
   renderWordCard(KANA[trIndex]);drawPad();sayWord(KANA[trIndex],true);
   /* 1218-15: Klee One の その じの ぶんが まだ よみこまれて いないとき（「む」など）は、よみこんでから かきなおす。せんと じが ずれないように */
   if(document.fonts&&document.fonts.check&&document.fonts.load){const k=KANA[trIndex],f=fontFor(100);
@@ -1780,10 +1961,12 @@ function checkTrace(){
     cheer(great?[["h",nameLine("{name}、 さいごまで できたね！ はなまるーー！","さいごまで できたね！ はなまるーー！")],["p","がんばったピヨ！ ぴかぴかピヨ！"]]:[["h","じょうず！ もういっかい かいてみる？"],["p","いいかんじピヨ！"]],CELEBRATE_MS,"happy",great);
     startCelebration(great);
     if(!save.traced[k]){save.traced[k]=1;}
+    const stk=stickerComingNext(),grad=noteSuccess(k);
     reward(great?"big":"small",great?"sparkle":"ok",true);addStamp(1);
-    $("trCount").textContent=(trIndex+1)+" / "+KANA.length+" ⭐";
+    if(grad)graduateWeak(k,stk?3400:1800);
+    $("trCount").textContent=trCountText();
   }else{
-    sfx.ng();
+    sfx.ng();noteMiss(k);$("trCount").textContent=trCountText();$("trCount").classList.toggle("is-weak",!!traceWeak||isWeak(k));
     const why=easy?easy.reason:(pix&&pix.coverage>=0.55?"stray":"short");
     $("trMsg").textContent=why==="missing1"?"あと ひとつ せんが あるよ":why==="stray"?"はみだしちゃったね。もういちど！":"もうすこし うすい もじを なぞってみよう";
     guideSay($("trMsg").textContent.replace("。"," "));
@@ -1796,8 +1979,9 @@ $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
 /* 1218-17 まさみさん お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
 /* じどう おてほんを まって いる あいだに カードを おしたら、よみなおして から おてほん */
 $("trWord").onclick=()=>{const pend=!!autoDemoTimer;cancelAutoDemo();if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex],pend);};
-$("trPrev").onclick=()=>{sfx.tap();trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
-$("trNext").onclick=()=>{sfx.tap();trIndex=(trIndex+1)%KANA.length;loadKana();};
+$("trPrev").onclick=()=>{sfx.tap();if(traceWeak)weakStep(-1);else trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
+$("trNext").onclick=()=>{sfx.tap();if(traceWeak)weakStep(1);else trIndex=(trIndex+1)%KANA.length;loadKana();};
+$("weakExit").onclick=()=>{sfx.tap();cancelAutoDemo();traceWeak=null;updateWeakBar();guideSay("ふつうの なぞる だよ");setupTrace();};
 
 /* ===== quiz ===== */
 const QN=10;let quiz=null;
@@ -1810,7 +1994,11 @@ function getStreakMessage(n){return STREAK_MSG[n]||null;}
 function startQuiz(){
   closeAll();
   stopQuiz();quizStreak=0;
-  quiz={list:shuffle(KANA.slice()).slice(0,QN),i:0,score:0,miss:false,res:[],timers:[]};
+  /* 1218-22 ひ30: にがてな じを 3もんまで まぜる */
+  const wl=shuffle(weakList()).slice(0,QUIZ_WEAK_MAX);
+  const others=shuffle(KANA.filter(x=>!isWeak(x))).concat(shuffle(KANA.filter(x=>isWeak(x)&&wl.indexOf(x)<0)));
+  const qlist=shuffle(wl.concat(others.slice(0,QN-wl.length)));
+  quiz={list:qlist,i:0,score:0,miss:false,res:[],timers:[]};
   showQ();
 }
 function stopQuiz(){if(quiz&&quiz.timers){quiz.timers.forEach(clearTimeout);quiz.timers=[];}}
@@ -1837,15 +2025,15 @@ function answer(btn,o){
     let sm=null;
     if(!quiz.miss){quizStreak++;
       /* シールが もらえる ときと、さいごの 10もんめ（けっかの おいわい）は いままでの おいわいを さきに */
-      const sticker=Math.floor((save.stamps+1)/5)>Math.floor(save.stamps/5)&&Math.floor((save.stamps+1)/5)<=STICKERS.length;
+      const sticker=stickerComingNext();
       if(!sticker&&quiz.i<QN-1)sm=getStreakMessage(quizStreak);}
     if(sm){say(sm.voice);reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
     else{say("せいかい");reward("small","ok");cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);}
-    if(!quiz.miss){quiz.score++;addStamp(1);}
+    if(!quiz.miss){const stk=stickerComingNext(),grad=noteSuccess(k);quiz.score++;addStamp(1);if(grad)graduateWeak(k,stk?3400:1400);}
     quiz.res[quiz.i]=!quiz.miss;
     document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
     qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},sm?2400:1100);
-  }else{btn.classList.add("ng");sfx.ng();quiz.miss=true;quizStreak=0;say("おしい");
+  }else{btn.classList.add("ng");sfx.ng();if(!quiz.miss)noteMiss(k);quiz.miss=true;quizStreak=0;say("おしい");
     cheer([["h","おしい！ つぎは できるよ！"],["p","こっちかな？ ピヨ！"]],2000,"cheer");
     document.querySelectorAll(".choice").forEach(b=>{if(b.textContent===k){b.classList.remove("hintme");void b.offsetWidth;b.classList.add("hintme");}});}
 }
@@ -2086,6 +2274,15 @@ function buildBook(){
     if(ok){b.setAttribute("aria-label",STICKER_LIST[i].name+" の シール");b.innerHTML="<span class='sticker-disc'>"+STICKER_LIST[i].svg+"</span><span class='sticker-label'>"+STICKER_LIST[i].name+"</span>";b.onclick=()=>tapSticker(b,i);}
     else{b.disabled=true;b.setAttribute("aria-label","まだ ひみつの シール");b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
     g.appendChild(b);}
+  /* 1218-22 ひ30: がんばりシール */
+  const gn=Math.min(GANBARI_LIST.length,save.ganbari||0),gg=$("ganbariGrid");gg.innerHTML="";
+  $("ganbariCount").textContent=gn+" / "+GANBARI_LIST.length;
+  GANBARI_LIST.forEach((gs,i)=>{const ok=i<gn,b=document.createElement("button");b.type="button";b.setAttribute("role","listitem");
+    b.className="sticker-slot "+(ok?"is-unlocked":"is-locked");
+    if(ok){b.setAttribute("aria-label","がんばりシール "+gs.name);b.innerHTML="<span class='sticker-disc'>"+gs.svg+"</span><span class='sticker-label'>"+gs.name+"</span>";
+      b.onclick=()=>{b.classList.remove("is-pop");void b.offsetWidth;b.classList.add("is-pop");sfx.tap();$("stickerChickBubble").textContent="がんばりシール「"+gs.name+"」！ すごいピヨ！";say(gs.say+" の がんばりシール");};}
+    else{b.disabled=true;b.setAttribute("aria-label","まだ ひみつの がんばりシール");b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
+    gg.appendChild(b);});
   const bg=$("bookGrid");bg.innerHTML="";
   for(let i=top;i<total;i++){const ok=i<n,b=document.createElement("button");b.type="button";b.className="sticker"+(ok?"":" lock");
     if(ok){b.textContent=STICKERS[i];b.setAttribute("aria-label",STICKER_NAMES[i]+" の シール");b.onclick=()=>tapSticker(b,i);}
@@ -2362,8 +2559,23 @@ function openAdult(){
   stopSpeech();hideCheer();
   $("childNameInput").value=childName;setDraftSuffix(childSuffix);
   setDraftWidth(traceWidth);setDraftDecoys(whackDecoys);setDraftGuide(voiceGuide);
+  updateInstallUI();updateOfflineState();
   $("adultModal").hidden=false;
 }
+/* 1218-22 ひ30: ホーム画面に おく・電波なしの じゅんび */
+let installEvt=null;
+function isStandalone(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}catch(e){return false;}}
+function updateInstallUI(){const b=$("installBtn"),h=$("installHint");if(!b||!h)return;
+  b.hidden=!installEvt||isStandalone();
+  h.textContent=isStandalone()?"いまは ホーム画面から ひらいて います":installEvt?"おすと ホーム画面に アイコンが できます":"Chromeの メニュー（︙）の「ホーム画面に追加」でも おけます";}
+window.addEventListener("beforeinstallprompt",e=>{try{e.preventDefault();}catch(_){}installEvt=e;updateInstallUI();});
+window.addEventListener("appinstalled",()=>{installEvt=null;updateInstallUI();});
+$("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;installEvt=null;try{ev.prompt();await ev.userChoice;}catch(e){}updateInstallUI();};
+function updateOfflineState(){const el=$("offlineState");if(!el)return;
+  const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
+  if(!("serviceWorker" in navigator)||!window.caches){set("この ブラウザでは できません",false);return;}
+  caches.keys().then(ks=>{const k=ks.indexOf("hiragana-land-"+VERSION)>=0;
+    set(k?"できたよ（ネットが なくても ひらけます）":"まだ（ネットが ある ときに いちど ひらいてね）",k);}).catch(()=>set("かくにん できませんでした",false));}
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
 /* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
 function setDraftWidth(w){draftWidth=w==="thick"?"thick":"normal";
@@ -2375,7 +2587,7 @@ function setDraftDecoys(n){draftDecoys=(+n===2)?2:1;
 document.querySelectorAll(".decoy-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftDecoys(b.dataset.decoys);}));
 let resetStep=0;
 function openReset(){resetStep=1;$("resetConfirmTitle").textContent="かくにん（1/2）";
-  $("resetConfirmText").textContent="スタンプと シールを ぜんぶ けしますか？\nおなまえと せっていは のこります。";
+  $("resetConfirmText").textContent="スタンプと シールを ぜんぶ けしますか？\nにがてな じ と がんばりシールも けします。\nおなまえと せっていは のこります。";
   $("resetNextBtn").textContent="はい、つぎへ";$("resetNextBtn").classList.remove("is-danger");$("resetConfirmModal").hidden=false;}
 function closeReset(){resetStep=0;const m=$("resetConfirmModal");if(m)m.hidden=true;}
 $("openResetConfirmBtn").onclick=()=>{sfx.tap();openReset();};
@@ -2385,7 +2597,7 @@ $("resetNextBtn").onclick=()=>{
   if(resetStep===1){sfx.tap();resetStep=2;$("resetConfirmTitle").textContent="さいごの かくにん（2/2）";
     $("resetConfirmText").textContent="ほんとうに けしますか？\nけした あとは もどせません。";
     $("resetNextBtn").textContent="ぜんぶ けす";$("resetNextBtn").classList.add("is-danger");return;}
-  if(resetStep===2){save.stamps=0;store();updateStamp();buildBook();closeAdult();sfx.tap();toast("スタンプと シールを けしたよ",2400);}
+  if(resetStep===2){save.stamps=0;save.weak={};save.ganbari=0;store();updateStamp();buildBook();renderWeakBox();closeAdult();sfx.tap();toast("スタンプと シールを けしたよ",2400);}
 };
 $("adultCloseBtn").onclick=closeAdult;
 $("adultModal").addEventListener("click",e=>{if(e.target===$("adultModal"))closeAdult();});
@@ -2407,7 +2619,9 @@ $("nameClearBtn").onclick=()=>{
   renderHomeBubble();toast("なまえを けしたよ",1600);
 };
 renderHomeBubble();
-document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;
+document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
+/* 1218-22 ひ30: 電波なしでも ひらける（hiragana-land/ の 中だけ。花合わせの sw.js には さわらない） */
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});}catch(e){}
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
 window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}});
