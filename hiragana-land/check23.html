@@ -1291,6 +1291,9 @@ function fitTopTitle(){
   while(wide()&&fs>11){fs-=1;h.style.fontSize=fs+"px";}
 }
 window.addEventListener("resize",()=>{try{setTopTitle(titleName);fitAdultBtns();}catch(_){}});
+/* 字の形（Zen Maru Gothic）が あとから よみこまれると はばが かわるので、よみこんだ あとにも もういちど あわせる */
+try{if(document.fonts){const refit=()=>{try{setTopTitle(titleName);const m=$("adultModal");if(m&&!m.hidden)fitAdultBtns();}catch(_){}};
+  if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",refit);}}catch(_){}
 let current="home";
 function go(name){
   endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
@@ -2667,7 +2670,7 @@ $("nameClearBtn").onclick=()=>{
 renderHomeBubble();
 document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
 /* 1218-22 ひ30: 電波なしでも ひらける（hiragana-land/ の 中だけ。花合わせの sw.js には さわらない） */
-/* check23: service worker は 登録しない */
+/* check: no sw */
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
 window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}});
