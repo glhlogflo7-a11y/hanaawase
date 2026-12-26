@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-23">
+<meta name="app-version" content="1218-24">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -483,6 +483,24 @@ body.is-home .top .icon-btn.home-btn{display:none}
 }
 .adult-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .adult-primary-btn,.adult-clear-btn{white-space:nowrap;padding:12px 6px;overflow:hidden;text-overflow:clip;min-width:0}
+
+/* 1218-24 ひ32: しゃべる ひまりちゃん（口 ぱくぱく）・「ひ」の絵は ひまりちゃん */
+.himari-wrap .hm-mouth-o{display:none}
+.himari-wrap.mouth-open .hm-mouth-o{display:inline}
+.himari-wrap.mouth-open .hm-mouth-c{display:none}
+.pop-talk{display:flex;align-items:center;gap:8px;margin:0 0 6px;text-align:left}
+.pop-talker{flex:none;width:46px;height:46px;line-height:0}
+.pop-talker .himari-wrap{width:46px;height:46px;animation:none}
+.pop-bubble{position:relative;flex:1;min-width:0;background:var(--card);border:3px solid var(--accent);border-radius:14px;padding:5px 10px;font-size:14px;font-weight:700;line-height:1.4;color:var(--ink,#3d3a4f);word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.pop-bubble::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--accent);border-left:0}
+.pop-bubble:empty{visibility:hidden}
+#ov.on{overflow-y:auto;align-items:safe center}
+#ov .pop{margin:auto 0;flex:none}
+.pic-himari{display:inline-block;width:1.15em;height:1.15em;line-height:0;vertical-align:middle}
+.pic-himari .himari-wrap{width:100%;height:100%;animation:none}
+#s-home #himariChar{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#s-home #himariChar:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}
+@media (max-width:340px){.pop{padding:16px 14px 14px}.pop-talker,.pop-talker .himari-wrap{width:42px;height:42px}.pop-bubble{font-size:13px;padding:4px 8px}.pop .big{font-size:104px}}
 </style>
 </head>
 <body>
@@ -587,7 +605,8 @@ body.is-home .top .icon-btn.home-btn{display:none}
       <circle cx="48" cy="53.5" r="0.7" fill="#FFFFFF" />
       <circle cx="70" cy="53.5" r="0.7" fill="#FFFFFF" />
       <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
-      <path d="M55 62 Q60 67 65 62" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <path class="hm-mouth-c" d="M55 62 Q60 67 65 62" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
+      <g class="hm-mouth-o"><path d="M54.5 60.5 Q60 71 65.5 60.5 Q60 58 54.5 60.5 Z" fill="#FF6B8A" stroke="#4A250D" stroke-width="1.8" stroke-linejoin="round" /><ellipse cx="60" cy="65.6" rx="2.9" ry="1.6" fill="#FFB3C1" /></g>
     </g>
     <!-- 表情2：うれしい -->
     <g class="face-happy">
@@ -746,6 +765,7 @@ body.is-home .top .icon-btn.home-btn{display:none}
 
 <div class="overlay" id="ov">
   <div class="pop">
+    <div class="pop-talk"><span class="pop-talker" id="popTalker" aria-hidden="true"></span><div class="pop-bubble" id="pBubble" aria-live="polite"></div></div>
     <div class="big" id="pBig"></div>
     <div class="pic" id="pPic"></div>
     <div class="word" id="pWord"></div>
@@ -840,14 +860,14 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-23";
+const VERSION="1218-24";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
  "さ":["さかな","🐟"],"し":["しか","🦌"],"す":["すいか","🍉"],"せ":["せっけん","🧼"],"そ":["そり","🛷"],
  "た":["たまご","🥚"],"ち":["ちょうちょ","🦋"],"つ":["つき","🌙"],"て":["て","✋"],"と":["とけい","⏰"],
  "な":["なす","🍆"],"に":["にんじん","🥕"],"ぬ":["ぬいぐるみ","🧸"],"ね":["ねこ","🐱"],"の":["のりもの","🚌"],
- "は":["はな","🌸"],"ひ":["ひよこ","🐤"],"ふ":["ふね","🚢"],"へ":["へび","🐍"],"ほ":["ほし","⭐"],
+ "は":["はな","🌸"],"ひ":["ひまり","👧"],"ふ":["ふね","🚢"],"へ":["へび","🐍"],"ほ":["ほし","⭐"],
  "ま":["まんげつ","🌕"],"み":["みかん","🍊"],"む":["むし","🐛"],"め":["めがね","👓"],"も":["もも","🍑"],
  "や":["やま","⛰️"],"ゆ":["ゆきだるま","⛄"],"よ":["よる","🌃"],
  "ら":["らっぱ","🎺"],"り":["りんご","🍎"],"る":["るすばん","🏠🔑"],"れ":["れもん","🍋"],"ろ":["ろうそく","🕯️"],
@@ -1089,13 +1109,17 @@ let jaVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang))||vs.find(v=>/^ja/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 /* 1218-18: onEnd を わたすと、よみおわった あとに よぶ（こえが ない ときは すぐ） */
-function say(text,onEnd){
+function say(text,onEnd,talker){
   const done=typeof onEnd==="function"?onEnd:null;
   text=takeGuideLead()+String(text);
+  if(typeof stopMouth==="function")stopMouth();
   if(!save.sound||!("speechSynthesis" in window)){if(done)setTimeout(done,500);return;}
   try{if(window.duckBgm)window.duckBgm(Math.min(6000,500+String(text).length*200));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;
-    if(done){u.onend=()=>setTimeout(done,350);u.onerror=()=>setTimeout(done,350);}
-    speechSynthesis.speak(u);}catch(e){if(done)setTimeout(done,500);}
+    /* 1218-24 ひ32: talker（ひまりちゃん）が いれば、こえの あいだ 口 ぱくぱく */
+    const mine=talker?{}:null;if(mine)say.cur=mine;
+    const fin=()=>{if(mine&&say.cur===mine)stopMouth();};
+    u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(done)setTimeout(done,350);};
+    speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
 }
 
 
@@ -1155,7 +1179,7 @@ function kanaTalk(k){return kk(k)+"。"+sw(k)+(POS[k]?"。"+POS[k].short+"の "+
 function quizTalk(k){return kk(k)+"。"+sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k);}
 /* 1218-17 ひ25: ことばの えカードの こえ「あめの、ア！」。1もじは カタカナで（は→わ に ならない） */
 function wordTalk(k){return sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k)+"！";}
-function stopSpeech(){try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
+function stopSpeech(){try{if(typeof stopMouth==="function")stopMouth();if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
 const fanfareOld=()=>{if(!save.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();let t=actx.currentTime;
   [[784,.12],[784,.12],[784,.12],[1047,.42],[880,.14],[1047,.5]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.85;});}catch(e){}};
 
@@ -1194,6 +1218,26 @@ function hideCheer(){clearTimeout(cheerT);$("cheer").classList.remove("on");setF
   hm.querySelectorAll("[fill]").forEach(e=>{const f=e.getAttribute("fill");if(f.indexOf("url(#")===0)e.setAttribute("fill",f.replace(/url\(#(\w+)\)/,"url(#$1-c)"));});
   c.appendChild(hm);
   const n=$("chickSvg").cloneNode(true);n.removeAttribute("id");n.removeAttribute("class");c.appendChild(n);})();
+/* 1218-24 ひ32: ひまりちゃんの コピー（色の名前 id を べつに して、ホームが かくれても 色が きえないように） */
+let himariCloneN=0;
+function himariClone(){const hm=$("himariChar").cloneNode(true);const sfx="-k"+(++himariCloneN);hm.removeAttribute("id");
+  hm.classList.remove("himari-happy","himari-cheer","is-spin","mouth-open");hm.classList.add("himari-normal");hm.removeAttribute("tabindex");hm.removeAttribute("role");hm.removeAttribute("aria-label");
+  hm.querySelectorAll("[id]").forEach(e=>{e.id=e.id+sfx;});
+  hm.querySelectorAll("[fill]").forEach(e=>{const f=e.getAttribute("fill");if(f.indexOf("url(#")===0)e.setAttribute("fill",f.replace(/url\(#([\w-]+)\)/,"url(#$1"+sfx+")"));});
+  hm.querySelectorAll("[stroke]").forEach(e=>{const f=e.getAttribute("stroke");if(f.indexOf("url(#")===0)e.setAttribute("stroke",f.replace(/url\(#([\w-]+)\)/,"url(#$1"+sfx+")"));});
+  const sv=hm.querySelector("svg");if(sv){sv.setAttribute("aria-hidden","true");sv.removeAttribute("role");sv.removeAttribute("aria-label");}
+  return hm;}
+/* 絵: 「ひ」だけ ひまりちゃんの え、ほかは いままでの えもじ */
+function setPic(el,k){if(!el)return;
+  if(k==="ひ"){el.textContent="";const w=document.createElement("span");w.className="pic-himari";w.appendChild(himariClone());el.appendChild(w);}
+  else el.textContent=WORDS[k][1];}
+/* 口 ぱくぱく: こえの あいだだけ。とまらない時の ほけんで じかんでも とめる */
+var talkers=new Set(),mouthIv=null,mouthSafe=null;
+function stopMouth(){if(!talkers)return;clearInterval(mouthIv);mouthIv=null;clearTimeout(mouthSafe);mouthSafe=null;talkers.forEach(t=>t.classList.remove("mouth-open"));talkers.clear();}
+function startMouth(el,text){stopMouth();if(!el)return;talkers.add(el);let o=false;
+  mouthIv=setInterval(()=>{o=!o;talkers.forEach(t=>t.classList.toggle("mouth-open",o));},180);
+  mouthSafe=setTimeout(stopMouth,Math.min(9000,1500+String(text).length*260));}
+window.__talk={startMouth,stopMouth,isTalking:()=>!!mouthIv};
 /* 表情: normal / happy / cheer、spin=true で ひまわり クルクル */
 let faceT=null;
 function setFace(face,spin){["himariChar","himariCheer"].forEach(id=>{const w=$(id);if(!w)return;
@@ -1336,14 +1380,19 @@ function buildTable(){
     if(k&&save.traced[k]){const s=document.createElement("span");s.className="star";s.textContent="⭐";b.appendChild(s);}
     if(k)b.onclick=()=>openPop(k);g.appendChild(b);});
 }
-function openPop(k){popKana=k;$("pBig").textContent=k;$("pPic").textContent=WORDS[k][1];$("pWord").innerHTML=wordHTML(k);
+/* 1218-24 ひ32: カードの上の ひまりちゃんが ふきだしで はなす（「ひ」は「わたしの『ひ』！」） */
+function popTalkText(k){return "『"+k+"』だね！ "+(k==="ひ"?"わたしの":sw(k)+"の "+(POS[k]?POS[k].short+"の ":""))+"『"+k+"』！";}
+function popTalker(){const box=$("popTalker");if(!box.firstChild)box.appendChild(himariClone());return box.firstChild;}
+function popSpeak(){say(kanaTalk(popKana),null,popTalker());}
+function closePop(){$("ov").classList.remove("on");stopSpeech();}
+function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWord").innerHTML=wordHTML(k);
   $("pTagBox").innerHTML=POS[k]?"<span class='postag'>"+POS[k].tag+"</span>":"";
-  $("ov").classList.add("on");say(kanaTalk(k));
-  cheer([["h","『"+k+"』だね！ "+sw(k)+"の "+(POS[k]?POS[k].short+"の ":"")+"『"+k+"』！"]],2000);}
-$("pSay").onclick=()=>say(kanaTalk(popKana));
-$("pClose").onclick=()=>{$("ov").classList.remove("on");};
+  $("pBubble").textContent=popTalkText(k);
+  hideCheer();$("ov").classList.add("on");popSpeak();}
+$("pSay").onclick=()=>popSpeak();
+$("pClose").onclick=()=>closePop();
 $("pTrace").onclick=()=>{$("ov").classList.remove("on");trIndex=KANA.indexOf(popKana);go("trace");};
-$("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").classList.remove("on");});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")closePop();});
 
 /* ===== trace ===== */
 let trIndex=0,strokes=[],drawing=null,padSize=300,dpr=1,judged=false;
@@ -1789,8 +1838,8 @@ function renderWordCard(k){
   const pic=$("trWordPic"),wd=$("trWordWord"),of=$("trWordOf");
   if(!pic||!wd||!of||!WORDS[k])return;
   const e=WORDS[k][1],w=sw(k);
-  pic.textContent=e;
-  pic.classList.toggle("two",(e.match(/\p{Extended_Pictographic}/gu)||[]).length>1);
+  setPic(pic,k);
+  pic.classList.toggle("two",k!=="ひ"&&(e.match(/\p{Extended_Pictographic}/gu)||[]).length>1);
   wd.innerHTML=w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");
   wd.classList.toggle("long",w.length>=6);
   of.innerHTML="の <b>"+k+"</b>！";
@@ -2052,7 +2101,7 @@ function showQ(){
   const k=quiz.list[quiz.i];quiz.miss=false;
   $("qNum").textContent=(quiz.i+1)+" もんめ";
   $("qDots").innerHTML=Array.from({length:QN},(_,i)=>"<i class='"+(i<quiz.i?(quiz.res[i]?"ok":"ng"):i===quiz.i?"now":"")+"'></i>").join("");
-  $("qPic").textContent=WORDS[k][1];
+  setPic($("qPic"),k);
   $("qAsk").innerHTML="こえを きいて、あう もじを えらんでね"+(POS[k]?"<br><span class='postag' style='margin:6px 0 0'>ことばの "+POS[k].tag+"</span>":"");
   const others=shuffle(KANA.filter(x=>x!==k)).slice(0,2);
   const opts=shuffle([k,...others]);
@@ -2575,6 +2624,12 @@ function getGreetingParts(hasName,d){const slot=getTimeSlot(d);
   if(slot==="day")return{slot,lead:"こんにちは！ ",tail:hasName?" きょうも いっしょに あそぼうね！":"ひまりだよ！ きょうも いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};
   return{slot,lead:"こんばんは！ ",tail:hasName?" いっしょに あそぼうね！":"ひまりだよ！ いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};}
 window.himariTalk={getTimeSlot,getGreetingParts,getStreakMessage};
+/* 1218-24 ひ32: おうちの ひまりちゃんを おすと、いまの あいさつを こえで はなす（じぶんからは はなさない） */
+function homeHimariLine(){const d=$("homeBubble")&&$("homeBubble").firstElementChild;if(!d)return "";
+  const c=d.cloneNode(true);const b=c.querySelector("b");if(b)b.remove();return c.textContent.replace(/[「」]/g,"").trim();}
+function homeHimariTalk(){const t=homeHimariLine();if(!t)return;setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
+(function(){const h=$("himariChar");if(!h)return;h.setAttribute("role","button");h.setAttribute("tabindex","0");h.setAttribute("aria-label","ひまりちゃん。おすと おはなしするよ");
+  h.addEventListener("click",homeHimariTalk);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();homeHimariTalk();}});})();
 function renderHomeBubble(d){
   const c=callName();const NAME_TOKEN="\u0001";const g=getGreetingParts(!!c,d);
   $("homeBubble").innerHTML="<div><b class='nm-h'>ひまり</b>「"+nameHTML(c?g.lead+NAME_TOKEN+"、"+g.tail:g.lead+g.tail,c)+"」</div><div><b class='nm-p'>ひよこ</b>「"+nameHTML(g.chick,c)+"」</div>";
