@@ -2622,6 +2622,12 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
 #spRules .h48-rules .rule-h:first-child{margin-top:6px}
 #spRules .h48-rules th{white-space:nowrap}
 #spRules .h48-rules table{font-size:.84rem}
+/* 花52：獲得札の画面では、上のボタンを出さない（光札の段に重なるため） */
+body.h52-piles.playing header{visibility:hidden}
+/* 花52：3〜4人戦の連チャンの印を、せまい所に収める */
+body.multi.land #dockInfo{flex-direction:row;justify-content:center;gap:4px}
+body.multi #dockInfo #rushBadge{padding:1px 5px}
+body.playing.multi.land #dockInfo #roundInfo{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2771,12 +2777,13 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-51 ・ 12月26日(土) 01:31 公開</p>
+    <p id="verStamp">版 1218-52 ・ 12月26日(土) 23:31 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
         <li>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。</li>
-        <li><strong class="hl">手札6枚ずつ・場8枚・山28枚</strong>で開始し、手札6枚を出し切ると1回の終わりです。</li>
+        <li><strong class="hl">2人戦は手札6枚ずつ・場8枚・山28枚</strong>で開始し、手札を出し切ると1回の終わりです。</li>
+        <li><strong class="hl">3人戦は手札7枚・場6枚・山21枚、4人戦は手札5枚・場8枚・山20枚</strong>です。</li>
         <li>同じ月が場に2枚あれば1枚を選び、3枚あれば<strong class="hl">4枚すべて取れます</strong>。手札の丸印は「場に同じ月がある」目印です。</li>
       </ul>
       <h4 class="rule-h">■ 3つの対局スタイル</h4>
@@ -2784,12 +2791,13 @@ body.h45-sub.h49-nogo #h45Go{display:none!important}
         <li><strong class="hl">お祭り</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいにぎやかな遊び方。</li>
         <li><strong class="hl">リアル寄り</strong>：配牌アシストあり（25%）。確率を抑えた実戦寄りの仕様。</li>
         <li><strong class="hl">ガチリアル</strong>：配牌アシスト・ボーナス・連チャン・演出すべて無しの<strong class="hl">100%完全ランダム</strong>対局。</li>
+        <li><strong class="hl">オンライン（2〜4人）</strong>：ボーナス・連チャンなし。配牌アシストあり（25%・全員に同じ割合）。スタイルの設定に関係なく同じです。</li>
       </ul>
-      <h4 class="rule-h">■ ボーナス・連チャンのしくみ</h4>
+      <h4 class="rule-h">■ ボーナス・連チャンのしくみ（オンラインでは出ません）</h4>
       <ul class="rule-list">
         <li><strong class="hl">光役チャンス</strong>：開始時に出ると、その役の光札が手札か自分の山札に入り、場に同じ月の札が並びます（手札の光札は早めに出すと取れます）。<br>・お祭り：五光 1/48・四光 1/32・雨四光 1/24・三光 1/18<br>・リアル寄り：五光 1/78・四光 1/52・雨四光 1/40・三光 1/28</li>
         <li><strong class="hl">花火・「？？？」</strong>（お祭り 各1/38・リアル寄り 各1/60）：あなたに光札が1〜5枚（15%で五光）とセット役札が1〜2枚入ります。</li>
-        <li><strong class="hl">連チャン突入</strong>：花火・「？？？」の次はお祭り70%・リアル寄り50%（<strong class="hl">虹色「？？？」なら80%・65%</strong>）、三光以上のチャンス後は20%、連勝ゲージ満タンでも1〜9回の赤連チャンに入ります。</li>
+        <li><strong class="hl">連チャン突入</strong>：花火・「？？？」の次はお祭り70%・リアル寄り50%（<strong class="hl">虹色「？？？」なら80%・65%</strong>）、三光以上のチャンス後は20%、連勝ゲージ満タン（2人のCPU戦だけ）でも1〜9回の赤連チャンに入ります。</li>
         <li><strong class="hl">連チャン中</strong>：毎回「？？？」が流れ、五光 1/21・四光 1/15・雨四光 1/11・三光 1/2.7（上位光役時は一部で虹色「？？？」あり）。</li>
       </ul>
       <h4 class="rule-h">■ こいこいと文数の計算</h4>
@@ -3460,7 +3468,7 @@ function render(){
   const rh=$("#reachHint");if(rh){const rt=reachText(G.taken[view],othersTaken(view));rh.hidden=!rt||hana18On;rh.textContent=rt;}
   hana18Paint(view);
   document.body.classList.toggle("hana13-big-reach",document.body.classList.contains("playing")&&hana13BigReach(view));
-  const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on)rb.textContent=`🔥 連チャン ${rush.count}回目`;}
+  const rb=$("#rushBadge");if(rb){const on=document.body.classList.contains("rush")&&rush.count>0;rb.hidden=!on;if(on){rb.textContent=isMulti()?`🔥${rush.count}連`:`🔥 連チャン ${rush.count}回目`;rb.setAttribute("aria-label",`連チャン ${rush.count}回目`);}}
   layoutMyTaken();fit();
   const pilesEl=$("#piles");
   for(let p=0;p<np;p++){let el=$("#pile"+p);if(!el){el=document.createElement("div");el.className="pile";el.id="pile"+p;pilesEl.append(el);}renderPile(el,p);}
@@ -3469,7 +3477,7 @@ function render(){
 }
 /* 花13: 自分が五光・四光・雨四光のあと1枚（まだ取れる光札が残っている）か。reachText と同じ数え方 */
 function hana13BigReach(view){
-  if(noBonusMode||!G||!G.taken||!G.taken[view]||G.turn==null||G.stopped!=null)return false;
+  if(noBonusNow()||!G||!G.taken||!G.taken[view]||G.turn==null||G.stopped!=null)return false;
   const has=new Set(G.taken[view]), opp=new Set(othersTaken(view));
   const nr=HIKARI.filter(i=>i!==RAIN), gotNR=nr.filter(i=>has.has(i)).length, gotR=has.has(RAIN);
   const availNR=nr.filter(i=>!has.has(i)&&!opp.has(i)).length, availR=!gotR&&!opp.has(RAIN);
@@ -3481,7 +3489,7 @@ function hana13BigReach(view){
 }
 /* ② 自分が「五光・四光・雨四光」のあと1枚（リーチ）状態のときだけ、場の当たり光札を判定 */
 function isLightReachTarget(view,cardId){
-  if(noBonusMode||!G||!G.taken||!G.taken[view])return false;
+  if(noBonusNow()||!G||!G.taken||!G.taken[view])return false;
   if(!HIKARI.includes(cardId))return false;
   const myH=HIKARI.filter(i=>G.taken[view].includes(i));
   return myH.length>=3&&!myH.includes(cardId);
@@ -3780,7 +3788,7 @@ function syncPileTabs(){
 function openPiles(focusP=null){
   pileFilter=isMulti()?focusP:null;
   syncPileTabs();
-  $("#piles").classList.add("open");
+  $("#piles").classList.add("open");document.body.classList.add("h52-piles");
 }
 function renderPile(el,p){
   const ids=G.taken[p], other=othersTaken(p), has=new Set(ids), done=new Set(findYaku(ids).map(y=>y.key));
@@ -3923,7 +3931,7 @@ function cutin(y,player){
   });
 }
 function lightLevelUp(prevKey,y,player){
-  if(noBonusMode&&!previewBusy)return Promise.resolve();
+  if(noBonusNow()&&!previewBusy)return Promise.resolve();
   const n=gameNo, tier=y.key==="goko"?3:y.key==="shiko"?2:1, isGoko=y.key==="goko", isShiko=y.key==="shiko", isByobu=isGoko||isShiko;
   return new Promise(async res=>{
     const b=document.createElement("button");b.id="lightLvUp";
@@ -4347,7 +4355,7 @@ function startNet(seat,d){
 /* 役チャンス: 光札は手札か、自分がめくる山札に。同じ月の1枚は場、残り2枚は山の底 */
 const ODDS=[["goko",1/48],["shiko",1/32],["ameshiko",1/24],["sanko",1/18],["mystery",1/38],["hanabi",1/38]];
 const ODDS_REAL=[["goko",1/78],["shiko",1/52],["ameshiko",1/40],["sanko",1/28],["mystery",1/60],["hanabi",1/60]];
-const isRealMode=()=>!!(G&&/^cpu/.test(G.mode)&&G.paceMode==="real");
+const isRealMode=()=>!!(G&&(G.mode==="net"||(/^cpu/.test(G.mode)&&G.paceMode==="real")));
 /* 花火のあとに光札が流れるときの重み（高い役ほど流れにくい） */
 const FLOW_ODDS=[["goko",1/180],["shiko",1/120],["ameshiko",1/60],["sanko",1/8]];
 function pickFlowLight(){const tot=FLOW_ODDS.reduce((a,[,o])=>a+o,0);let r=rnd()*tot;for(const [k,o] of FLOW_ODDS){if(r<o)return k;r-=o;}return "sanko";}
@@ -4489,8 +4497,10 @@ function pickKey(){
   for(const [key,odds] of tbl){if(r<odds)return key;r-=odds;}
   return null;
 }
+/* オンラインは、この端末のスタイルに関係なく、いつも同じ決まり（全員の配り札をそろえる） */
+const noBonusNow=()=>noBonusMode&&!(G&&G.mode==="net");
 function pickChance(){
-  if(noBonusMode)return null;
+  if(noBonusMode||(G&&G.mode==="net"))return null; /* オンラインはボーナスチャンスなし（花52） */
   lastFlowSpecial=false;
   const key=pickKey();
   if(!key)return null;
@@ -4529,12 +4539,12 @@ function pickChance(){
   }
   /* CPU戦のチャンスは「あなた」 */
   const fp=forcePlayerNext;forcePlayerNext=null;
-  return {key,flowSpecial:lastFlowSpecial,player:fp!=null?fp:G.mode==="cpu"?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
+  return {key,flowSpecial:lastFlowSpecial,player:fp!=null?fp:/^cpu/.test(G.mode)?0:rnd()*2|0,lights,mates,buried,inHand,inDeck};
 }
 function pickNormalAssist(){
   /* 通常対戦時の自然な役配牌アシスト（35%・あなたとCPU半々・演出なし） */
-  if(noBonusMode||rnd()>=(isRealMode()?0.25:0.35))return null;
-  const player=rnd()<.5?0:1, inHand=[], inDeck=[], mates=[];
+  if(noBonusNow()||rnd()>=(isRealMode()?0.25:0.35))return null;
+  const player=isMulti()?(rnd()*G.np|0):(rnd()<.5?0:1), inHand=[], inDeck=[], mates=[];
   const roll=rnd();
   if(roll<0.48){
     /* 50文役4種 各12%（計48%） */
@@ -4570,24 +4580,48 @@ function pickNormalAssist(){
   }
   return {player,inHand,inDeck,mates,buried:[]};
 }
+/* 花52：人数に合わせて、手札と場に入りきらない分を山札へ回す */
+function fitSeed(s,hn,fn){
+  if(!s)return null;
+  const r={...s,inHand:s.inHand.slice(),inDeck:s.inDeck.slice(),mates:s.mates.slice(),buried:s.buried.slice()};
+  while(r.inHand.length>hn)r.inDeck.push(r.inHand.pop());
+  while(r.inDeck.length>hn&&r.inHand.length<hn)r.inHand.push(r.inDeck.pop());
+  while(r.mates.length>fn)r.buried.push(r.mates.pop());
+  return r;
+}
 function deal(){
   if(isMulti()){
     const np=G.np, hn=handN(), fn=np===3?6:8;
     const most=set=>Math.max(...MONTHS.map((_,m)=>set.filter(i=>monthOf(i)===m+1).length));
+    /* 花52：3〜4人戦も、ボーナス（CPU戦だけ・あなたに来る）と、役ができやすい配り方（だれに来るかは同じ割合）を入れる */
+    const ch=pickChance(), seed=fitSeed(ch||pickNormalAssist(),hn,fn), sp=seed?seed.player:-1;
+    const used=new Set(seed?[...seed.inHand,...seed.inDeck,...seed.mates,...seed.buried]:[]);
     let hands, field, d, tries=0;
     do{
-      d=shuffle([...CARDS.keys()]);let k=0;
-      hands=Array.from({length:np},()=>d.slice(k,k+=hn));
-      field=d.slice(k,k+=fn);
-      G.deck=d.slice(k);
+      d=shuffle([...CARDS.keys()].filter(i=>!used.has(i)));let k=0;
+      hands=Array.from({length:np},(_,q)=>q===sp?shuffle([...seed.inHand,...d.slice(k,k+=hn-seed.inHand.length)]):d.slice(k,k+=hn));
+      field=seed?shuffle([...seed.mates,...d.slice(k,k+=fn-seed.mates.length)]):d.slice(k,k+=fn);
+      if(!seed)G.deck=d.slice(k);
+      else{
+        /* order[t] は t 回目にめくる札。親から順番にめくる */
+        const deckN=48-hn*np-fn, order=Array(deckN).fill(null), first=G.dealer??0;
+        const all=[...Array(deckN).keys()].filter(t=>(first+t)%np===sp);
+        const early=ch&&(ch.key==="goko"||ch.key==="shiko"||ch.key==="ameshiko")?Math.max(3,seed.inDeck.length):0;
+        const my=[...shuffle(all.slice(0,early)),...shuffle(all.slice(early))];
+        seed.inDeck.forEach((c,i)=>order[my[i]]=c);
+        /* 同じ月の残りは、できるだけ後ろでめくられるようにする */
+        let e=deckN-1;shuffle(seed.buried.slice()).forEach(c=>{while(order[e]!==null)e--;order[e]=c;});
+        for(let t=0;t<deckN;t++)if(order[t]===null)order[t]=d[k++];
+        G.deck=order.reverse();
+      }
     }while((hands.some(h=>most(h)>=3)||most(field)===4)&&++tries<40);
     G.hands=hands;G.field=field;G.reserve=Array.from({length:np},()=>[]);
-    G.koi=Array(np).fill(false);G.stopped=null;G.chance=null;
+    G.koi=Array(np).fill(false);G.stopped=null;G.chance=ch;
     G.taken=Array.from({length:np},()=>[]);G.last=Array.from({length:np},()=>[]);
     G.seen=Array.from({length:np},()=>new Set());G.selected=null;G.choice=null;G.awaiting=false;G.fresh=null;
     return;
   }
-  const ch=pickChance(), as=ch?null:pickNormalAssist(), seed=ch||as;
+  const ch=pickChance(), as=ch?null:pickNormalAssist(), seed=fitSeed(ch||as,HAND,8);
   const h=seed?seed.inHand.length:0, n=seed?seed.mates.length:0;
   const used=new Set(seed?[...seed.inHand,...seed.inDeck,...seed.mates,...seed.buried]:[]);
   let d,k,mine,other,field,rm,ro,bad,tries=0;
@@ -5011,9 +5045,9 @@ async function playMatch(saved){
       /* 連チャン抽選: 前の回にチャンスがあったら、配る前に？？？を流して、この回が連チャンになるか抽選する */
       const mp=isMulti();
       let forceRush=false,entered=false;
-      if(!mp&&forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
+      if(forceNext==="rush"&&G.mode!=="net"){forceNext=null;forceRush=true;rush.pending=true;rush.left=0;}
       const gaugeFull=!mp&&!noBonusMode&&G.mode==="cpu"&&streak>=5;
-      if(!mp&&!noBonusMode&&G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
+      if(!noBonusMode&&G.mode!=="net"&&(rush.pending||gaugeFull)&&rush.left===0){
         rush.pending=false;store.set("hana-rushp","0");const ppUsed=rush.pp;rush.pp=0;store.set("hana-rushpp","0");
         if(gaugeFull){streak=0;streakNew=-1;store.set("hana-streak","0");}
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
@@ -5024,7 +5058,7 @@ async function playMatch(saved){
           await flashRush();entered=true;
         }
         store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
-      }else if(!mp&&!noBonusMode&&G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??(isRealMode()?1/50:1/30))){
+      }else if(!noBonusMode&&G.mode!=="net"&&rush.left===0&&Math.random()<(window.__hanaPrecursor??(isRealMode()?1/50:1/30))){
         ["#field","#hand","#oppTaken","#myTaken","#drawn"].forEach(s=>$(s).replaceChildren());msg("");
         await flashPrecursor();
         const win=Math.random()<(window.__hanaNormalRush??(isRealMode()?0.25:0.28));
@@ -5035,8 +5069,8 @@ async function playMatch(saved){
           store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));
         }
       }
-      deal();const red=!mp&&G.mode!=="net"&&rush.left>0;
-      if(!mp&&G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");store.set("hana-rushpp",String(rush.pp||0));}
+      deal();const red=G.mode!=="net"&&rush.left>0;
+      if(G.mode!=="net"){rushStep(red);store.set("hana-rush",String(rush.left));store.set("hana-rushc",String(rush.count));store.set("hana-rushp",rush.pending?"1":"0");store.set("hana-rushpp",String(rush.pp||0));}
       G.turn=G.dealer;G.view=G.mode==="net"?G.me:0;G.hideHand=G.mode==="pvp";$("#drawn").replaceChildren();
       saveGame("turn");render();msg("札を配りました。");SFX.clap();aiMaybeRefill();G.placedBy={};if((G.mode==="cpu3"||G.mode==="cpu4")&&G.round>1){const t=G.total,mx=Math.max(...t),mn=Math.min(...t);const lastC=[...Array(G.np).keys()].filter(q=>q>0&&t[q]===mn&&mn<mx);if(t[0]===mx&&t.filter(v=>v===mx).length===1&&mx>0)say("mp_stopleader");else if(lastC.length)say("mp_last",{},lastC[0]);else say("start");}else say("start");await wait(500);
       if(G.chance){
@@ -5073,7 +5107,7 @@ async function playMatch(saved){
       }else if(red){
         if(!entered)await flashRush();
         SFX.pon();
-        await flowRed("？？？",G.mode==="cpu"?`${G.names[0]}のチャンス`:"");
+        await flowRed("？？？",/^cpu/.test(G.mode)?`${G.names[0]}のチャンス`:"");
       }
       if(red)redOn();
     }
@@ -5117,7 +5151,7 @@ async function decide(p,canDraw){
 function markTargets(ids){ids.forEach(i=>{const el=$(`#field [data-id="${i}"]`);if(!el)return;el.classList.add("target","hana13-hit");setTimeout(()=>el.classList.remove("hana13-hit"),450);});}
 /* ③ 光札や役が絡むアツい山札めくり判定 */
 function isHotDeckFlip(p,d){
-  if(noBonusMode)return false;
+  if(noBonusNow())return false;
   const m=matches(d);
   if(!m.length||(!HIKARI.includes(d)&&!m.some(i=>HIKARI.includes(i))))return false;
   const lightKeys=new Set(["sanko","ameshiko","shiko","goko"]);
@@ -6016,7 +6050,7 @@ function cpuMove(p=1){
 
 /* ===== 花火 ===== */
 function fireworks(){
-  if(noBonusMode&&!previewBusy)return Promise.resolve();
+  if(noBonusNow()&&!previewBusy)return Promise.resolve();
   const n=gameNo, is3d=cardStyle!=="classic", fk=Math.min(1,FX_HS()), dur=(ecoMode?2800:(is3d?7200:6400))*fk;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="hanabi";b.setAttribute("aria-label","花火。タップで閉じる");
@@ -6197,7 +6231,7 @@ async function endRound(){
       tr("役",y.map(yl=>yl.map(v=>v.name).join("<br>")||"なし"))+
       tr("今回の文",s.map(v=>signed(v)+"文"))+tr("通算",G.total.map(v=>signed(v)+"文"))+`</table>`;
     const last=G.goal>0?Math.max(...G.total)>=G.goal:G.round>=G.rounds;
-    if(last)clearSave();else saveGame("between");
+    if(last){clearSave();resetRush();}else saveGame("between");
     const big=`<div class="bigscore">${G.names.map((nm,i)=>`<div class="${winner===i?"win":""}"><b>${nm}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
     let mq="";if(winner!==null){const who=winner>0?winner:1+Math.floor(Math.random()*(G.np-1));sayWho=who;let t="";try{t=lineOf(winner>0?"win":"lose",{gain:Math.abs(s[winner]||0)});}finally{sayWho=1;}
       if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>{if(!(winner>0&&shout(G.names[who],"win")))charVoice(G.names[who],t,true);},300);}}
@@ -6460,7 +6494,7 @@ function resume(){
 }
 function toMenu(){
   gameNo++;redPending=false;stampStop();netStop();G=null;Object.keys(mpMoodT).forEach(k=>clearTimeout(mpMoodT[k]));for(const k in mpMood)delete mpMood[k];document.body.classList.remove("playing","rush","multi","land","hana13-big-reach");$("#rushFlash")?.remove();sakuraSync();bgmSync();
-  $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#piles").classList.remove("open");
+  $("#layer").replaceChildren();$("#cutLayer").replaceChildren();$("#piles").classList.remove("open");document.body.classList.remove("h52-piles");
   $("#menu").hidden=false;$("#game").hidden=true;$("#quitBtn").hidden=true;$("#pileBtn").hidden=true;$("#roundInfo").textContent="";showResume();fitMenu();
 }
 /* 全画面: ブラウザの決まりで、押したときにだけ始められる。使えない画面では何もしない */
@@ -6528,7 +6562,7 @@ $("#quitBtn").onclick=()=>{
 $("#pileBtn").onclick=()=>openPiles(null);
 $("#oppTaken").onclick=()=>openPiles(null);
 $("#myTaken").onclick=()=>openPiles(G?G.view:null);
-$("#closePiles").onclick=()=>$("#piles").classList.remove("open");
+$("#closePiles").onclick=()=>{$("#piles").classList.remove("open");document.body.classList.remove("h52-piles");};
 function toggles(){toggles0();[["mMute","muteBtn"],["mBgm","bgmBtn"],["mLabel","labelBtn"]].forEach(([m,h])=>{const el=$("#"+m);if(el)el.textContent=$("#"+h).textContent;});}
 function toggles0(){$("#bgmBtn").textContent=bgmOn?"曲 入":"曲 切";$("#muteBtn").textContent=muted?"音 切":"音 入";$("#labelBtn").textContent=document.body.classList.contains("nolabel")?"目印 切":"目印 入";}
 muted=store.get("hana-mute")==="1";bgmOn=store.get("hana-bgm")!=="0";
