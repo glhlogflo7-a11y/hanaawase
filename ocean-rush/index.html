@@ -400,8 +400,8 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '1220-05';
-const PUBLISHED = '12/27 日 19:50公開'; // 公開日時（画面の版の横に出す）
+const VERSION = '1220-06';
+const PUBLISHED = '12/27 日 20:12公開'; // 公開日時（画面の版の横に出す）
 const showErr = (m) => { try { window.__showErr(m); } catch (e) {} };
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -569,6 +569,7 @@ const COLORS = [
 // ゴールドバイク（Sランク＝16,500点以上か、CPU「つよい」に勝つと解放。保存は sSet＝try-catch つき）
 const goldOK = () => sGet('or_gold') === '1';
 const CPU_N_MAX = 248, CPU_H_MAX = 277; // 1220-05: ふつう 243→248、つよい 265→277
+const CPU_H_HARD_SLOW = 9; // 1220-06: 車の多さ「むずかしい」の時だけ CPU つよい を 9km/h 遅く（277→268km/h）
 const RIVALS = {
   easy: { name: 'CPU よわい', max: 212, acc: 0.8, mist: 0.18, nitro: 0, delay: 0.45 },
   normal: { name: 'CPU ふつう', max: CPU_N_MAX, acc: 0.98, mist: 0.07, nitro: 0.3, delay: 0.22 },
@@ -1489,6 +1490,26 @@ function drawFarSec(key, s, x, w, h, sc) {
     for (let xx = 0; xx <= w; xx += w / 16) x.lineTo(xx, h * (0.15 + 0.5 * Math.abs(Math.sin(xx / w * Math.PI * 4 + 1 + s)) * (0.6 + rnd() * 0.4)));
     x.lineTo(w, h); x.closePath(); x.fill();
     x.fillStyle = 'rgba(180,200,255,0.08)'; x.fillRect(0, 0, w, h);
+    if (s === 2) {
+      // 1220-06: 山頂の見晴らし。朝焼けの帯と、2列の山並み（奥＝むらさき、手前＝こい紺）
+      x.clearRect(0, 0, w, h);
+      const dawn = x.createLinearGradient(0, 0, 0, h);
+      dawn.addColorStop(0, 'rgba(255,170,120,0)'); dawn.addColorStop(0.55, 'rgba(255,160,110,0.45)'); dawn.addColorStop(0.9, 'rgba(255,190,140,0.7)');
+      x.fillStyle = dawn; x.fillRect(0, 0, w, h);
+      const ridge = (col, top, amp, step) => {
+        x.fillStyle = col; x.beginPath(); x.moveTo(0, h);
+        let yy = h * top;
+        for (let xx = 0; xx <= w + step; xx += step) {
+          yy = clamp(yy + (rnd() - 0.5) * h * amp, h * (top - amp), h * (top + amp * 1.4));
+          x.lineTo(xx, yy);
+          if (rnd() < 0.35) x.lineTo(xx + step * 0.5, yy - h * amp * (0.6 + rnd()));
+        }
+        x.lineTo(w, h); x.closePath(); x.fill();
+      };
+      ridge('#4a3a70', 0.3, 0.16, w / 22);
+      ridge('#2a2c58', 0.5, 0.12, w / 30);
+      ridge('#151b3a', 0.7, 0.08, w / 40);
+    }
     if (s === 2) for (let i = 0; i < 160; i++) { x.fillStyle = ['#ffd27a', '#fff', '#ff9a6a', '#9ad8ff'][i % 4]; x.globalAlpha = 0.5 + rnd() * 0.5; x.fillRect(rnd() * w, h * (0.86 + rnd() * 0.13), 1.6 * sc, 1.6 * sc); }
     x.globalAlpha = 1;
   } else {
@@ -1794,6 +1815,7 @@ function resetRival() {
   G.data = useGhost ? ghostData() : null;
   R.ghost = !!(useGhost && G.data && G.data.d && G.data.d.length > 5);
   R.prm = RIVALS[R.ghost ? 'normal' : (RIVALS[cfg.rival] ? cfg.rival : 'normal')];
+  if (!R.ghost && cfg.rival === 'hard' && cfg.diff === 'hard') R.prm = Object.assign({}, R.prm, { max: R.prm.max - CPU_H_HARD_SLOW });
   Object.assign(R, { pos: 0, speed: 0, x: LANE_X[2] * 0.6, tx: LANE_X[2] * 0.6, nitroT: 0, mistCd: 3, nitroCd: 6, done: false, time: 0, delay: R.prm.delay });
   G.rec = []; G.recT = 0;
   buildRivalSprites();
@@ -2569,6 +2591,7 @@ function drawSprite(spr, scale, destX, destY, offX, offY, clipY) {
   if (sh < 1) return;
   g.drawImage(spr.c, 0, 0, spr.c.width, sh, dx, dy, dw, dh - clipH);
 }
+const TORII_FADE_N = 9; // 鳥居を透けさせ始める近さ（区切りの数）
 function drawLayer(img, off, y, h) {
   if (!img) return;
   const tw = BG.tw;
@@ -2660,7 +2683,12 @@ function render() {
       const sc = seg.p1.screen.scale;
       const sx = seg.p1.screen.x + sc * sp.offset * ROADW * VIEW.hw;
       const ox = sp.offset === 0 || sp.road ? -0.5 : (sp.offset < 0 ? -1 : 0);
-      drawSprite(sp.s, sc, sx, seg.p1.screen.y, ox, -1, seg.clip);
+      if (sp.s === SPR.torii && n < TORII_FADE_N) {
+        // 1220-06: 鳥居をくぐる直前は柱が画面をおおうので、近いほど透けさせる（いちばん近くで 0.25）
+        g.globalAlpha = lerp(0.25, 1, clamp((n - 1) / (TORII_FADE_N - 1), 0, 1));
+        drawSprite(sp.s, sc, sx, seg.p1.screen.y, ox, -1, seg.clip);
+        g.globalAlpha = 1;
+      } else drawSprite(sp.s, sc, sx, seg.p1.screen.y, ox, -1, seg.clip);
     }
     for (let i = 0; i < seg.cars.length; i++) {
       const car = seg.cars[i];
