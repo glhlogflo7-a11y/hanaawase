@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-25">
+<meta name="app-version" content="1218-26">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -102,10 +102,38 @@ button{font-family:var(--ui);color:var(--ink);border:none;cursor:pointer;touch-a
 .trace-spark-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;border-radius:24px}
 .trace-spark{position:absolute;font-size:16px;line-height:1;pointer-events:none;transform:translate(-50%,-50%);animation:traceSparkFade .55s ease-out forwards}
 @keyframes traceSparkFade{0%{opacity:1;transform:translate(-50%,-50%) scale(.75) rotate(0deg)}100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-18px))) scale(1.25) rotate(45deg)}}
-.pen-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px auto 0;width:100%;max-width:300px}
+.pen-toggle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:6px;margin:8px auto 0;width:100%;max-width:380px}
 .pen-btn{padding:8px 10px;min-height:42px;border-radius:999px;border:2px solid var(--line,#E6CBB5);background:var(--bg-card,#FFFFFF);color:var(--text-main,#38220F);font-size:.92rem;font-weight:bold;cursor:pointer;white-space:nowrap}
 .pen-btn.is-active{background:var(--accent,#FF7B92);border-color:var(--text-main,#38220F);color:#38220F}
 html.theme-yumekawa .pen-btn.is-active,body.theme-yumekawa .pen-btn.is-active{background:#E879F9;color:#38220F}
+/* 1218-26 ひ34: ぎょう えらびの ボタン（なぞるの中）と えらぶ がめん */
+.pen-toggle .pen-btn{padding-left:6px;padding-right:6px;overflow:hidden;text-overflow:clip}
+.pen-btn.rowpick-btn{background:#FEF3C7;border-color:#F59E0B;color:#38220F}
+@media (max-width:360px){.pen-toggle .pen-btn{font-size:.85rem;padding-left:4px;padding-right:4px}}
+#s-trow{padding-bottom:28px}
+.trow-q{margin:2px 0 10px;text-align:center;font-size:20px;line-height:1.3;color:var(--ink)}
+.btn.trow-cont{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:60px;margin:0 0 14px;padding:8px 12px;font-size:20px;background:var(--accent);color:#38220F;white-space:nowrap}
+.btn.trow-cont .tc-a{font-size:16px}
+body.theme-yumekawa .btn.trow-cont{background:#E879F9;color:#38220F}
+.trow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trow-btn{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center;min-height:68px;padding:6px 10px 7px;border-radius:16px;background:var(--card);border:2.5px solid var(--line);box-shadow:0 3px 0 var(--line);color:#38220F;text-align:left;cursor:pointer}
+.trow-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.trow-btn .rk{grid-row:1;grid-column:1;font-family:var(--kana);font-size:32px;line-height:1.05;font-weight:600}
+.trow-btn .rc{grid-row:1;grid-column:2;justify-self:end;font-size:14px;font-weight:700;white-space:nowrap}
+.trow-btn .rl{grid-row:2;grid-column:1/3;font-family:var(--kana);font-size:14px;letter-spacing:1px;color:#6B5B4B;white-space:nowrap;overflow:hidden}
+.trow-btn.is-done{background:#FFFBEB}
+.trow-btn.is-cur{border:3px solid var(--accent)}
+body.theme-yumekawa .trow-btn.is-cur{border-color:#E879F9}
+.trow-btn .now{position:absolute;top:-9px;right:8px;background:var(--accent);color:#38220F;font-size:11px;font-weight:700;line-height:1.4;border-radius:999px;padding:0 7px;border:1.5px solid #38220F}
+body.theme-yumekawa .trow-btn .now{background:#E879F9}
+@media (orientation:landscape) and (max-height:520px){
+  body.is-trow #app{max-width:760px}
+  .trow-q{margin-bottom:6px;font-size:18px}
+  .btn.trow-cont{min-height:46px;margin-bottom:10px;font-size:18px}
+  .trow-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .trow-btn{min-height:60px;padding:5px 7px}
+  .trow-btn .rk{font-size:26px}.trow-btn .rc{font-size:12px}.trow-btn .rl{font-size:12px;letter-spacing:0}
+}
 @media (prefers-reduced-motion:reduce){.trace-start-star{animation:none}.trace-spark{animation-duration:.25s}}
 /* 1218-12 ひ19: あ行5文字 かきじゅん番号・やじるし・おてほん さいせい（Geminiの差分メモ） */
 .trace-order-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:24px;transition:opacity .2s ease}
@@ -349,7 +377,7 @@ html,body{max-width:100%;overflow-x:clip}
 #s-home{padding-bottom:14px}
 /* ひ7 ゆめかわ: えらんだ ボタン・ほぞん・🎵ON の 字を 見やすく（案A #E879F9 × #38220F ≒ 6.08） */
 .theme-yumekawa .suffix-btn.is-active,.theme-yumekawa .adult-primary-btn,.theme-yumekawa .bgm-btn.is-on,.theme-yumekawa .icon-btn.is-on{background:#E879F9;color:#38220F}
-/* ===== 1218-08 ひ12〜ひ16（まさみさん ぜんぶ①・Geminiの色案） ===== */
+/* ===== 1218-08 ひ12〜ひ16（オーナー ぜんぶ①・Geminiの色案） ===== */
 /* ひ12 けっかの 字は ことばの きれめで 改行 */
 .pop .word,.btn,.speak{word-break:keep-all;overflow-wrap:break-word}
 /* ひ15・ひ16 お題の字と けっかの数字は こい ピンク（白に 6.0） */
@@ -365,7 +393,7 @@ html,body{max-width:100%;overflow-x:clip}
 .nm-h,.nm-p{display:inline-block;border-radius:999px;padding:0 7px;margin-right:3px;line-height:1.35;font-size:.92em}
 .nm-p{background:#FEF3C7;color:#38220F;border:2px solid #92400E}
 .nm-h{background:#FCE7F3;color:#9D174D;border:2px solid #9D174D}
-/* ===== 1218-09 ひ17・ひ18（Geminiメモ hi17-18 ＋ まさみさん あ①い①か①・ゆっくり5秒／ふつう3秒） ===== */
+/* ===== 1218-09 ひ17・ひ18（Geminiメモ hi17-18 ＋ オーナー あ①い①か①・ゆっくり5秒／ふつう3秒） ===== */
 /* ひ17 なぞりの ふとさ・スタンプを けす */
 .width-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .width-btn{padding:10px 8px;min-height:42px;border-radius:12px;border:2px solid var(--border-color,#E6CBB5);background:var(--bg-main,#FFFBF4);color:var(--text-main,#38220F);font-size:.95rem;font-weight:bold;cursor:pointer;font-family:var(--ui)}
@@ -701,7 +729,7 @@ body.is-home .top .icon-btn.home-btn{display:none}
     </div>
     <div class="menu">
       <button class="m1" data-go="table"><span class="em">👀</span>みる・きく<small>おすと よむよ</small></button>
-      <button class="m2" data-go="trace"><span class="em">✏️</span>なぞる<small>ゆびで なぞるよ</small></button>
+      <button class="m2" data-go="trow"><span class="em">✏️</span>なぞる<small>ゆびで なぞるよ</small></button>
       <button class="m3" data-go="quiz"><span class="em">❓</span>クイズ<small>きいて えらぶよ</small></button>
       <button class="m4" data-go="whack"><span class="em">🔨</span>もじたたき<small>40びょう たたくよ</small></button>
       <button class="m5" data-go="book"><span class="em">📒</span>スタンプちょう</button>
@@ -715,6 +743,13 @@ body.is-home .top .icon-btn.home-btn{display:none}
   <section class="screen" id="s-table">
     <p class="hint">もじを おしてね。こえで よむよ。⭐は なぞれた もじ。</p>
     <div class="grid" id="kanaGrid"></div>
+  </section>
+
+  <!-- 1218-26 ひ34: なぞる の ぎょう えらび（オーナーの選択①・Gemini hira35） -->
+  <section class="screen" id="s-trow">
+    <h2 class="trow-q">どの ぎょうから なぞる？</h2>
+    <button type="button" class="btn trow-cont" id="trowCont"><span class="tc-a" aria-hidden="true">▶</span><span class="tc-t" id="trowContT">さいしょから「あ」</span></button>
+    <div class="trow-grid" id="trowGrid"></div>
   </section>
 
   <!-- trace -->
@@ -734,9 +769,11 @@ body.is-home .top .icon-btn.home-btn{display:none}
       <div id="traceStartStar" class="trace-start-star is-hidden" aria-hidden="true">★</div>
       <div id="traceSparkLayer" class="trace-spark-layer" aria-hidden="true"></div>
     </div>
-    <div class="pen-toggle" role="radiogroup" aria-label="ペンのいろ">
+    <div class="pen-toggle" role="group" aria-label="ペンの いろと ぎょう えらび">
       <button type="button" class="pen-btn is-active" data-pen="rainbow" aria-pressed="true">🌈 にじいろ</button>
       <button type="button" class="pen-btn" data-pen="normal" aria-pressed="false">🖍 ふつう</button>
+      <!-- 1218-26 ひ34: とちゅうでも ぎょうを かえられる -->
+      <button type="button" class="pen-btn rowpick-btn" id="trRowPick" aria-label="ぎょうを えらぶ">あかさ えらぶ</button>
     </div>
     <div class="msg" id="trMsg"></div>
     <div class="tr-btns">
@@ -893,7 +930,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-25";
+const VERSION="1218-26";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1169,7 +1206,7 @@ function guideSay(text){
 }
 /* つぎの こえの まえに つける ひとこと（「なぞる だよ。あめの、ア！」のように 1つに つなげて かさならない ように） */
 function takeGuideLead(){const l=guideLead;guideLead=null;return(l&&Date.now()-l.at<1500)?l.t:"";}
-const GUIDE_GO={table:"みる きく だよ",trace:"なぞる だよ",quiz:"クイズ だよ",whack:"もじたたき だよ",book:"スタンプちょう だよ"};
+const GUIDE_GO={table:"みる きく だよ",trow:"どの ぎょうから なぞる",trace:"なぞる だよ",quiz:"クイズ だよ",whack:"もじたたき だよ",book:"スタンプちょう だよ"};
 function guideGo(name){guideLead=null;if(voiceGuideOn()&&GUIDE_GO[name]&&(name==="trace"||name==="quiz"))guideLead={t:GUIDE_GO[name]+"。",at:Date.now()};}
 function guideGoAfter(name){if(GUIDE_GO[name]&&name!=="trace"&&name!=="quiz")guideSay(GUIDE_GO[name]);}
 /* ひとこと いって から つぎを する。こえの おわりが こない スマホの ために よびの タイマーも */
@@ -1279,7 +1316,7 @@ function setFace(face,spin){["himariChar","himariCheer"].forEach(id=>{const w=$(
   clearTimeout(faceT);if(spin)faceT=setTimeout(()=>["himariChar","himariCheer"].forEach(id=>$(id)&&$(id).classList.remove("is-spin")),1500);}
 function updateStamp(){$("stampCount").textContent=save.stamps;}
 /* ===== 1218-22 ひ30: にがてな じ =====
-   きまり（まさみさん う①）: 2かい まちがえたら「にがて」、にがての あいだに 2かい できたら「こくふく」（がんばりシール 1まい）。
+   きまり（オーナー う①）: 2かい まちがえたら「にがて」、にがての あいだに 2かい できたら「こくふく」（がんばりシール 1まい）。
    かぞえるのは クイズで さいしょの こたえを はずした とき／なぞるで ごうかく しなかった とき。もじたたきは かぞえない。
    にがて じゃない ときに できたら、まちがいの かずを 1つ へらす（たまたま 1かいの まちがいで にがてに しない） */
 const WEAK_NEED=2,WEAK_CLEAR=2,WEAK_HOME_MAX=6,QUIZ_WEAK_MAX=3;
@@ -1350,7 +1387,7 @@ function weakStep(d){const L=traceWeak,i=Math.max(0,L.indexOf(KANA[trIndex]));tr
 function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");}
 
 /* ===== navigation ===== */
-const TITLES={home:"",table:"みる・きく",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう"};
+const TITLES={home:"",table:"みる・きく",trow:"なぞる",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう"};
 /* 1218-23 ひ31: 題が 1ぎょうに はいらない ときだけ、ことばの きれめで 2ぎょうに（それでも はいらない ときは 字を 小さく・さいしょう 11px） */
 const TITLE_BREAK={table:["みる・","きく"],whack:["もじ","たたき"],book:["スタンプ","ちょう"]};
 let titleName="home";
@@ -1382,10 +1419,11 @@ function go(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
   setTopTitle(name);
-  $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");
+  $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
   if(name==="trace"){setPenMode("rainbow");setupTrace();}
+  if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
   if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();}
   if(name==="whack"){setWhackSpeed("slow");resetWhack();}
@@ -1722,7 +1760,7 @@ function hideTraceGuide(){
  const svg=$("traceOrderSvg");
  if(svg)svg.classList.add("is-hidden");
 }
-/* 1218-18 まさみさん い①: なぞる ときは いろの てんせん・やじるし・ばんごうを ださない（うすい じだけ）。
+/* 1218-18 オーナー い①: なぞる ときは いろの てんせん・やじるし・ばんごうを ださない（うすい じだけ）。
    かきじゅんは おてほん（じどう／ボタン）で みせる。ガイドが ない じだけ ★（いまは ない） */
 function showTraceHint(k){
  updateDemoButton(k);
@@ -1815,7 +1853,7 @@ function startTraceDemo(){
   const node=pathNodes[stepIdx];
   const len=parseFloat(node.dataset.len)||100;
   badgeNodes[stepIdx].setAttribute("opacity","1");
-  /* 1218-12 まさみさん い①: 1かくごとに「いち」「に」「さん」と こえで かぞえる */
+  /* 1218-12 オーナー い①: 1かくごとに「いち」「に」「さん」と こえで かぞえる */
   say(TRACE_COUNT_SAY[stepIdx]||String(stepIdx+1));
   if(reduced){
    node.style.strokeDashoffset="0";
@@ -1824,7 +1862,7 @@ function startTraceDemo(){
    st.timer=setTimeout(runStep,975);
    return;
   }
-  /* 1218-18 まさみさん え①: いままでの やく1.5ばいの じかん（550〜1350 → 825〜2025ミリびょう） */
+  /* 1218-18 オーナー え①: いままでの やく1.5ばいの じかん（550〜1350 → 825〜2025ミリびょう） */
   const dur=Math.max(825,Math.min(2025,Math.round(len*21)));
   const t0=performance.now();
   function frame(now){
@@ -1871,7 +1909,37 @@ function setupTrace(){
   $("padwrap").style.width=padSize+"px";
   $("padwrap").style.setProperty("--pm",Math.round(padSize/2-38)+"px");
   loadKana();
+  fitPenRow();
 }
+/* 1218-26 ひ34: ペンの ボタンの 字が 1ぎょうに はいらない ときだけ ちいさく（さいしょう10px） */
+function fitPenRow(){
+  try{document.querySelectorAll(".pen-toggle .pen-btn").forEach(b=>{
+    b.style.fontSize="";if(!b.clientWidth)return;
+    let fs=parseFloat(getComputedStyle(b).fontSize)||14;
+    while(b.scrollWidth>b.clientWidth+0.5&&fs>10){fs=Math.max(10,fs-0.5);b.style.fontSize=fs+"px";}
+  });}catch(e){}
+}
+/* 1218-26 ひ34: ぎょう えらびの がめん（オーナーの選択①・Gemini hira35） */
+function rowOfKana(k){return ROWS.findIndex(r=>r.includes(k));}
+function lastTraceKana(){const k=save.lastTrace;return KANA.includes(k)?k:null;}
+function buildTraceRows(){
+  const last=lastTraceKana(),cur=last?rowOfKana(last):-1;
+  $("trowContT").textContent=last?"つづきから「"+last+"」":"さいしょから「あ」";
+  $("trowCont").setAttribute("aria-label",last?"つづきから。"+last+"から なぞる":"さいしょの あから なぞる");
+  const g=$("trowGrid");g.innerHTML="";
+  ROWS.forEach((r,i)=>{
+    const ks=r.filter(Boolean),n=ks.filter(k=>save.traced[k]).length,done=n===ks.length;
+    const b=document.createElement("button");b.type="button";
+    b.className="trow-btn"+(i===cur?" is-cur":"")+(done?" is-done":"");b.dataset.row=String(i);
+    b.innerHTML='<span class="rk" aria-hidden="true">'+ks[0]+'</span><span class="rc" aria-hidden="true">'+(done?'⭐ ':'')+n+' / '+ks.length+'</span><span class="rl" aria-hidden="true">'+ks.join(' ')+'</span>'+(i===cur?'<span class="now" aria-hidden="true">いま</span>':'');
+    b.setAttribute("aria-label",ks[0]+"の ぎょう。"+ks.join("、")+"。"+ks.length+"こ のうち "+n+"こ なぞれたよ");
+    b.onclick=()=>{sfx.tap();startTraceAt(ks[0]);};
+    g.appendChild(b);
+  });
+}
+function startTraceAt(k){trIndex=Math.max(0,KANA.indexOf(k));guideGo("trace");go("trace");}
+$("trowCont").onclick=()=>{sfx.tap();startTraceAt(lastTraceKana()||"あ");};
+$("trRowPick").onclick=()=>{sfx.tap();cancelAutoDemo();go("trow");guideSay("どの ぎょうから なぞる");};
 function renderWordCard(k){
   const pic=$("trWordPic"),wd=$("trWordWord"),of=$("trWordOf");
   if(!pic||!wd||!of||!WORDS[k])return;
@@ -1898,9 +1966,9 @@ function fitWordCard(){
     wd.dataset.fit=fs;
   }catch(e){}
 }
-if(document.fonts){try{document.fonts.ready.then(()=>{if(current==="trace")fitWordCard();}).catch(()=>{});document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{if(current==="trace")fitWordCard();});}catch(e){}}
-window.addEventListener("resize",()=>{if(current==="trace")fitWordCard();});
-/* 1218-18 まさみさん う①: じを ひらくと「あめの、ア！」の あとに 1かいだけ じどうで おてほん。じに さわると とまる */
+if(document.fonts){try{document.fonts.ready.then(()=>{if(current==="trace"){fitWordCard();fitPenRow();}}).catch(()=>{});document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{if(current==="trace"){fitWordCard();fitPenRow();}});}catch(e){}}
+window.addEventListener("resize",()=>{if(current==="trace"){fitWordCard();fitPenRow();}});
+/* 1218-18 オーナー う①: じを ひらくと「あめの、ア！」の あとに 1かいだけ じどうで おてほん。じに さわると とまる */
 let autoDemoTimer=0,autoDemoToken=0;
 function cancelAutoDemo(){autoDemoToken++;clearTimeout(autoDemoTimer);autoDemoTimer=0;}
 function scheduleAutoDemo(k,text){
@@ -1917,6 +1985,8 @@ function sayWord(k,withDemo){
   const c=$("trWord");if(c){c.classList.remove("is-saying");void c.offsetWidth;c.classList.add("is-saying");}
 }
 function loadKana(){
+  /* 1218-26 ひ34: さいごに ひらいた 字を おぼえる（つぎに「つづきから」） */
+  if(save.lastTrace!==KANA[trIndex]){save.lastTrace=KANA[trIndex];store();}
   strokes=[];judged=false;tuckNotice();$("trMsg").textContent="";$("trResult").className="result";
   resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);
   $("trCount").textContent=trCountText();$("trCount").classList.toggle("is-weak",!!traceWeak||isWeak(KANA[trIndex]));updateWeakBar();
@@ -1968,10 +2038,10 @@ function judgeTrace(k,strokesIn){
   for(let i=3;i<G.length;i+=4){const gi=G[i]>100,ui=U[i]>100;if(gi){gN++;if(ui)cov++;}if(ui){uN++;if(W[i]<60)out++;}}
   return{coverage:gN?cov/gN:0,outside:uN?out/uN:1,ink:uN};
 }
-/* 1218-20 ひ28（まさみさん ぜんぶ①）: やさしい はんてい。
+/* 1218-20 ひ28（オーナー ぜんぶ①）: やさしい はんてい。
    うすい字に ぴったり かさねなくても、かきじゅんの せん（TRACE_GUIDES）の ちかくを せんの むきに そって とおれば なぞれた とする。
    ゆびで 字が かくれて ぜんたいが ずれても、ずれを もどして から みる。てん だけ・みじかい せん・ぐちゃぐちゃ・1かく ぬけは できた に しない */
-/* 1218-23 ひ31（まさみさん ぜんぶ①・ふつう）: べつの字の すりぬけを へらす。かいた線の 75%いじょうが かきじゅんの せんに そって いること（UF）・1かくごとに 4わり（MINS 0.3→0.4） */
+/* 1218-23 ひ31（オーナー ぜんぶ①・ふつう）: べつの字の すりぬけを へらす。かいた線の 75%いじょうが かきじゅんの せんに そって いること（UF）・1かくごとに 4わり（MINS 0.3→0.4） */
 const TJ={R:0.06,SD:0.07,COS:0.5,MAXSHIFT:0.08,FOLLOW:0.5,MINS:0.4,STRAY:0.3,LEN:0.3,UF:0.75,UF_W:4,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
 /* かいた線の てんの うち、かきじゅんの せん（ずれを もどした あと）の ちかく（R）を おなじ むき（|cos|>=COS、まえ と うしろ UF_W てんで ならす）で とおる わりあい */
 function tjUserFollow(G,strokes,dx,dy){
@@ -2107,7 +2177,7 @@ function checkTrace(){
 $("trCheck").onclick=()=>{cancelAutoDemo();checkTrace();};
 $("trClear").onclick=()=>{sfx.tap();cancelAutoDemo();cancelGuideThen();guideSay("けしたよ");strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
-/* 1218-17 まさみさん お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
+/* 1218-17 オーナー お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
 /* じどう おてほんを まって いる あいだに カードを おしたら、よみなおして から おてほん */
 $("trWord").onclick=()=>{const pend=!!autoDemoTimer;cancelAutoDemo();if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex],pend);};
 $("trPrev").onclick=()=>{sfx.tap();if(traceWeak)weakStep(-1);else trIndex=(trIndex-1+KANA.length)%KANA.length;loadKana();};
