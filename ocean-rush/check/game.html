@@ -1979,7 +1979,7 @@ function buildBackground() {
     for (let s = 0; s < 3; s++) {
       if (ai) {
         // 1220-08: 空と遠くの景色は ChatGPT の1枚絵（区間ごとに色をかぶせる）
-        const lh = Math.round(cy + 36), lw = Math.round(lh * ai.width / ai.height), t = (ART_SEC[key] || [])[s] || {};
+        const bo = Math.round(cy * 0.22) + 10, lh = Math.round(cy + 26 + bo), lw = Math.round(lh * ai.width / ai.height), t = (ART_SEC[key] || [])[s] || {};
         BG.set.push({
           sky: mk(Math.round(W * sc), Math.round((cy + 4) * sc), (x, w, h) => drawSkySec(key, s, x, w, h, sc)),
           art: mk(lw * 2 * sc, lh * sc, (x, w, h) => {
@@ -1990,7 +1990,7 @@ function buildBackground() {
             x.globalCompositeOperation = 'source-over';
             if (t.haze) { x.fillStyle = t.haze; x.fillRect(0, 0, w, h); }
           }),
-          artW: lw * 2, artH: lh, artIW: lw, far: null, mid: null
+          artW: lw * 2, artH: lh, artIW: lw, artBo: bo, far: null, mid: null
         });
         continue;
       }
@@ -2864,7 +2864,7 @@ function render() {
     if (!B) return;
     g.drawImage(B.sky, 0, 0, W, VIEW.cy + 4);
     if (B.art) {
-      const tw = B.artW, y = VIEW.cy - B.artH + 10 + hOff * 0.3;
+      const tw = B.artW, y = VIEW.cy - B.artH + B.artBo + hOff * 0.3;
       let ax = -(((skyOff * 0.4 * tw + (B.artIW - W) / 2) % tw) + tw) % tw;
       for (; ax < W; ax += tw) g.drawImage(B.art, ax, y, tw, B.artH);
       return;
