@@ -400,8 +400,8 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '1220-06';
-const PUBLISHED = '12/27 日 20:12公開'; // 公開日時（画面の版の横に出す）
+const VERSION = '1220-07';
+const PUBLISHED = '12/27 日 20:24公開'; // 公開日時（画面の版の横に出す）
 const showErr = (m) => { try { window.__showErr(m); } catch (e) {} };
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -2329,9 +2329,18 @@ function updateRace(dt) {
   if (position >= GOAL_U) finishRace();
 }
 
+const REAR_BRAKE_U = 3000; // 後ろの車がブレーキを始める近さ（30m）
 function updateCars(dt, collide) {
   const pz = position + PLAYERZ;
   for (const car of cars) {
+    // 1220-07: 後ろの車は、バイクに近づいたらブレーキして追突しない（スタートでも途中でも）
+    if (car.v0 == null) car.v0 = car.speed;
+    let bz = car.z - pz;
+    if (bz > trackLen / 2) bz -= trackLen;
+    else if (bz < -trackLen / 2) bz += trackLen;
+    const lane = Math.abs(P.x - car.x) < ((car.big ? 0.25 : 0.22) + 0.15) * RK + 0.06;
+    if (bz < -car.len * 0.5 && bz > -REAR_BRAKE_U && lane && mode !== 'title') car.speed = Math.max(0, Math.min(car.v0, P.speed * 0.92));
+    else car.speed = car.v0;
     car.z += car.speed * dt;
     if (car.z >= trackLen) car.z -= trackLen;
     placeCar(car);
@@ -2346,7 +2355,8 @@ function updateCars(dt, collide) {
     const gap = Math.abs(P.x - car.x) - lim;
     if (dz < 120 && dz > -car.len) {
       if (gap < car.minGap) car.minGap = gap;
-      if (gap < 0 && !car.hit && P.alt < 150 && P.inv <= 0) crash(car);
+      // 後ろから来た車（車の方が速い）とは、ぶつからない。バイクが前の車にぶつかった時だけクラッシュ
+      if (gap < 0 && !car.hit && P.alt < 150 && P.inv <= 0 && !(dz < 0 && car.speed > P.speed)) crash(car);
     }
     if (dz <= -car.len && car.st === 0) {
       car.st = 1;
