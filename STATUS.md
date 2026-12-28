@@ -1,6 +1,6 @@
 # 進行表（全ゲーム共通・この1枚だけ）
 
-- 最終更新: 2026-12-29 07:15 JST ・ Claude（ひらがなランドの案内ページの実機OKを記録・公開なし）
+- 最終更新: 2026-12-29 07:38 JST ・ Claude（ひらがなランドの hira46 受け取りを記録・公開なし）
 - 作業中: なし
   - 書き方: 作業を始める Claude が「ゲーム名 ・ 2026-12-26 18:00 ・ 何をするか」に書きかえて公開し、終わったら「なし」にもどす。ほかの印がある時は、同じゲームにさわらず、オーナーに聞く。3時間以上前の印は消し忘れかもしれないので、勝手に外さずオーナーに聞く。
 - AIは作業前に、このリポジトリ直下の AGENTS.md（AI共通の開発ルール）と、この STATUS.md を読みます。
@@ -22,7 +22,7 @@
 - 公開: https://glhlogflo7-a11y.github.io/hiragana-land/ （新しい場所・リポジトリ glhlogflo7-a11y/hiragana-land の main 直下。1218-31 から）
 - 古い場所: https://glhlogflo7-a11y.github.io/hanaawase/hiragana-land/ （このリポジトリの hiragana-land/）。2026-12-29 07:09 JST に「おひっこし しました」の案内ページに変えた（自動では とばない・大きいボタンで新しい場所へ・記録は消さない）。変えたのは index.html と sw.js（古いしまい場所 hiragana-land-… だけを片づけて終わる）の2つ。1218-30 にもどす方法: `git checkout ec7b369 -- hiragana-land/index.html hiragana-land/sw.js` して公開。**次の版は ここではなく、新しいリポジトリ hiragana-land で作る**
 - 最新版: **1218-31**（2026-12-29 00:20 JST 公開・新しいリポジトリの commit a04e2db・index.html 250,275 バイト＋img/ の絵57まい（1218-30 のまま）＋sw.js（VERSION 1218-31）・manifest.webmanifest・アイコン3つ・fonts/・全部で 約1.6MB・ドライブ hiragana-land-1218-31-claude.html）
-- いまの番: **Gemini**（hira45-diff-memo は受け取りずみ＝直しなし・待機。案内ページの知らせへの返事 hira46-diff-memo（1行目「ひ46 ・ 基準 版1218-31」）を待つ）
+- いまの番: **オーナー**（hira46-diff-memo は受け取りずみ＝基準1218-31・直しなし・待機、【おわり】あり。次に何をするかを オーナーが決める。Geminiの次の返事は hira47-diff-memo）
 - 次にやること:
   1. 終わったこと: 1218-31 はオーナーの実機で「全部合格」。古い場所（hanaawase/hiragana-land/）を「おひっこし しました」の案内ページに変えた
   2. 次にやること: 案内ページは オーナーの実機でOK（2026-12-29 07:15「大丈夫でした」）。次の直しの案は まだなし
