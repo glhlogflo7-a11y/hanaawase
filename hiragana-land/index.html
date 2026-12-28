@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-29">
+<meta name="app-version" content="1218-30">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -605,6 +605,97 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
 .field.tall .hole{aspect-ratio:var(--hole-ar,.9);clip-path:inset(-30% -12% 0 -12%)}
 .field.tall .mole{left:4%;right:4%;font-size:clamp(30px,12vw,60px)}
 .field.tall .hole::after,.field.tall .front{left:-6%;right:-6%}
+
+/* 1218-30 ひ38: タイトル＋ホーム・あいうえお表・なぞるの 大きい ことばカード・画面いっぱいの 字の カード・ホーム画面に追加（オーナー え①） */
+/* ===== カードを 画面いっぱいに ===== */
+#ov{padding:0;background:var(--bg)}
+#ov .pop{box-sizing:border-box;margin:0;max-width:none;width:100%;height:calc(var(--vh,1vh)*100);border-radius:0;animation:none;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1.45fr) auto auto auto;justify-items:center;align-items:center;padding:12px 16px 20px;gap:4px;container-type:size}
+#ov .pop-talk{width:100%;max-width:480px;margin:0}#ov .pop-talker,#ov .pop-talker .himari-wrap{width:64px;height:64px}#ov .pop-bubble{font-size:18px;padding:8px 12px}
+#ov .big{font-size:min(50vw,calc((calc(var(--vh,1vh)*100) - 340px)*.38),300px);line-height:1}
+#ov .pic{height:100%;line-height:0;display:flex;align-items:center;justify-content:center;font-size:min(56vw,calc(var(--vh,1vh)*30))}
+#ov .pic .pic-img{height:min(68vw,calc((calc(var(--vh,1vh)*100) - 340px)*.57),420px)}
+#ov .word{font-size:min(14vw,calc(var(--vh,1vh)*7),72px);line-height:1.15;margin:2px 0}
+#ov .row{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:10px}#ov .row .btn{min-height:60px;font-size:20px;padding:8px}#ov #pSay{grid-column:1/3}
+@media (orientation:landscape){#ov .pop{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:18px;padding:8px 18px 12px}
+#ov .pop-talk{grid-column:2;grid-row:1}#ov .big{grid-column:2;grid-row:2;font-size:min(calc(var(--vh,1vh)*38),24vw)}#ov .pic{grid-column:1;grid-row:1/5}#ov .pic .pic-img{height:min(calc(var(--vh,1vh)*80),42vw)}#ov .word{grid-column:2;grid-row:3;font-size:min(calc(var(--vh,1vh)*13),60px)}#ov #pTagBox{display:none}#ov .row{grid-column:2;grid-row:4;grid-template-columns:1.2fr 1fr 1fr}#ov .row .btn{min-height:46px;font-size:16px;white-space:nowrap}#ov #pSay{grid-column:auto}#ov .pop-talker,#ov .pop-talker .himari-wrap{width:46px;height:46px}#ov .pop-bubble{font-size:15px;padding:4px 10px}}
+/* ===== なぞる: ことばの カードを 大きく。まえ・つぎは メッセージの よこ。カードの たかさ --wc は あきから きめる（fitTraceCard） ===== */
+#s-trace .tr-head{display:block;margin-bottom:8px}
+#s-trace .word-card{width:100%;height:var(--wc,66px);box-sizing:border-box;padding:5px 12px;gap:12px;border-width:3px;position:relative}
+#s-trace .wc-pic{min-width:0;font-size:calc(var(--wc,66px) - 26px)}#s-trace .wc-pic .pic-img{height:calc(var(--wc,66px) - 24px)}
+#s-trace .wc-pic .pic-himari{width:auto;height:calc(var(--wc,66px) - 20px);aspect-ratio:1}
+#s-trace .wc-word{font-size:min(11.2vw,calc(var(--wc,66px)*.36),50px)!important;line-height:1.12;letter-spacing:.01em}
+#s-trace .wc-word.n5{font-size:min(8.8vw,calc(var(--wc,66px)*.33),42px)!important}
+#s-trace .wc-of{font-size:min(7vw,calc(var(--wc,66px)*.25),30px);line-height:1.15}
+#s-trace .wc-side{position:absolute;right:8px;top:8px}#s-trace .wc-spk{width:20px;height:20px}
+#s-trace .navrow{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;align-items:center;gap:8px;margin:8px 0 6px;min-height:48px}
+#s-trace .navrow .msg{margin:0;min-height:0;font-size:16px;line-height:1.3}
+#s-trace .navrow .btn.tr-nav{flex:none;width:84px;min-height:46px;display:flex;flex-direction:row;gap:5px;align-items:center;justify-content:center;padding:4px;line-height:1.15}#s-trace .navrow .lb{font-size:16px}
+@media (max-width:380px){#s-trace .navrow{grid-template-columns:66px minmax(0,1fr) 66px;gap:5px}#s-trace .navrow .btn.tr-nav{width:66px;gap:3px}#s-trace .navrow .lb,#s-trace .navrow .nv{font-size:14px}#s-trace .navrow .msg{font-size:14.5px}}
+@media (orientation:landscape) and (max-height:520px){
+  #s-trace .navrow{grid-column:2;margin:4px 0;min-height:44px}#s-trace .tr-head{grid-column:2;margin-bottom:4px}
+  #s-trace .wc-word{font-size:min(4.2vw,calc(var(--wc,60px)*.36),34px)!important}#s-trace .wc-word.n5{font-size:min(3.2vw,calc(var(--wc,60px)*.33),28px)!important}#s-trace .wc-of{font-size:min(3vw,calc(var(--wc,60px)*.25),24px)}
+}
+/* ===== あいうえお ひょう ===== */
+body.is-table{--bg-t:linear-gradient(#59C8F2,#BDEBE6 45%,#9ADB78)}
+body.is-table #app{max-width:none;background:var(--bg-t);height:calc(var(--vh,1vh)*100);min-height:0}
+body.is-table .top{padding:6px 10px 4px}
+body.is-table .top h1{height:46px;font-size:0;background:url(img/h-logo.webp) center/contain no-repeat}
+#s-table{padding:2px 8px 10px;min-height:0}#s-table .hint{display:none}
+#s-table .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:5px;max-width:none;width:100%}
+#s-table .cell{aspect-ratio:auto;min-height:0;border-radius:12px;border:2.5px solid var(--c);background:linear-gradient(#fff,color-mix(in srgb,var(--c) 14%,#fff));box-shadow:0 2px 0 #0002;font-weight:700;color:var(--d);display:flex;align-items:center;justify-content:center;gap:1px;padding:0 1px;overflow:hidden;font-size:min(8.6vw,calc(var(--vh,1vh)*4.7),60px);line-height:1}
+#s-table .cell.blank{border:0;background:none;box-shadow:none}
+#s-table .cell .p{height:min(7.6vw,calc(var(--vh,1vh)*4.7),72px);width:auto;font-size:0;line-height:0;display:flex;align-items:center}#s-table .cell .p .pic-img{height:100%;width:auto;max-width:none;border:0;padding:0;margin:0;border-radius:0;box-shadow:none;background:none;mix-blend-mode:multiply}#s-table .cell .p .pic-himari{height:100%;aspect-ratio:1;width:auto}#s-table .cell .p .himari-wrap{width:100%;height:100%}
+#s-table .cell .star{right:2px;top:1px;font-size:10px}
+@media (orientation:landscape){#s-table .grid{grid-auto-flow:column;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));direction:rtl}#s-table .cell{direction:ltr;font-size:min(4.6vw,calc(var(--vh,1vh)*9.4))}#s-table .cell .p{height:min(4.4vw,calc(var(--vh,1vh)*9.6))}body.is-table .top h1{height:38px}body.is-table .top{padding:3px 12px 2px}body.is-table .top .icon-btn{width:36px;height:36px;font-size:17px}}
+/* ===== タイトルと ホームを 1まいに（たて用のB） ===== */
+body.is-home{background:#BDEBE6}
+body.is-home #app{max-width:none;background:linear-gradient(#35BDF0,#BDEBE6 45%,#8FD36A)}
+#s-home{padding:0}
+.hb{box-sizing:border-box;min-height:calc(calc(var(--vh,1vh)*100) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 12px;color:#38220F;--b:min(calc((100vw - 30px)/2),calc(calc(var(--vh,1vh)*50)/3*1.58))}
+.hb .lg{flex:none;width:min(100%,calc(calc(var(--vh,1vh)*14.5)*3.67));aspect-ratio:814/222;background:url(img/h-logo.webp) center/100% 100%;border-radius:16px;box-shadow:0 3px 10px #0003;margin:0}
+.hb .md{flex:none;width:calc(var(--b)*2 + 10px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;align-items:center}
+.hb .gl{grid-row:1/4;height:min(calc(var(--vh,1vh)*24),calc(var(--b)*1.04),260px);aspect-ratio:416/560;padding:0;background:url(img/h-girl.webp) center/100% 100%;border-radius:20px;border:4px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px #0003;cursor:pointer}
+.hb .gl:focus-visible,.hb .bt button:focus-visible,.hb .hy:focus-visible{outline:4px solid #38220F;outline-offset:2px}
+body.is-home .top{position:static}
+#s-home .hb .top{display:flex;width:100%;padding:0;gap:2px;justify-content:space-between}#s-home .hb .top h1,#s-home .hb .top .home-btn{display:none!important}
+#s-home .hb .top .icon-btn{width:min(11vw,44px);height:min(11vw,44px);background-color:#fff;box-shadow:0 3px 0 #0002}
+#s-home .hb .bubble{margin:0;max-width:none;width:100%;box-sizing:border-box;background:#fff;color:#38220F;border:3px solid #F472B6;border-radius:18px;padding:5px 8px;font-weight:700;font-size:min(4.1vw,calc(var(--vh,1vh)*2.3),21px);line-height:1.35;text-align:center;position:relative;box-shadow:none;word-break:keep-all;overflow-wrap:anywhere}
+#s-home .hb .bubble::after{display:none}
+#s-home .hb .bubble::before{content:"";position:absolute;left:-13px;top:50%;margin:-7px 0 0;width:0;height:0;border:7px solid transparent;border-right:11px solid #F472B6;border-left:0;background:none;transform:none;bottom:auto;right:auto}
+#s-home .hb .bubble>div+div,#s-home .hb .bubble .nm-h{display:none}
+#s-home .hb .stampbar{justify-self:center;margin:0;background:#FEF3C7;color:#38220F;border:2.5px solid #F59E0B;border-radius:99px;font-weight:700;font-size:min(4vw,calc(var(--vh,1vh)*2.1),20px);line-height:1.4;padding:2px 14px;box-shadow:none}
+.hb .bt{flex:none;display:grid;grid-template-columns:repeat(2,var(--b));gap:8px 10px;justify-content:center}
+.hb .bt button{grid-column:auto!important;grid-row:auto;min-height:0;margin:0;padding:0;border:0;aspect-ratio:1.58;border-radius:calc(var(--b)*.13);background:center/100% 100% no-repeat;box-shadow:0 4px 0 #0003;width:100%}
+.hb .bt button:active,.hb .hy:active,.hb .gl:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.hb .hy{flex:none;width:calc(var(--b)*2 + 10px);min-height:50px;height:calc(var(--vh,1vh)*8);max-height:90px;box-sizing:border-box;border:3px solid #8B5E34;border-radius:18px;background:linear-gradient(#FFF7E0,#F6DFB0);box-shadow:0 4px 0 #0003;display:flex;align-items:center;justify-content:space-between;padding:2px 10px;gap:4px;color:#7C2D12;font-weight:700;font-size:min(4.4vw,calc(var(--vh,1vh)*2.5),24px);line-height:1.15;text-align:center}
+.hb .hy span{white-space:nowrap}.hb .hy .k{display:flex;align-items:center;font-family:var(--kana);font-size:min(5vw,calc(var(--vh,1vh)*2.9),28px)}.hb .hy .k img{height:min(8vw,calc(var(--vh,1vh)*5),60px);width:auto;mix-blend-mode:multiply}
+#s-home .duo.keep{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;opacity:0;pointer-events:none}
+#s-home .weak-box{margin:0 auto 14px;width:calc(100% - 28px);max-width:520px;box-sizing:border-box}#s-home .weak-box.is-empty{display:none}
+@media (orientation:landscape){.hb{--b:min(calc((100vw - 60px - calc(var(--vh,1vh)*44))/3.1),calc((calc(var(--vh,1vh)*100) - 170px)/2*1.58));display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;gap:7px 14px;align-content:space-evenly;justify-items:center;padding:8px 16px}
+.hb .lg{grid-column:2;grid-row:1;width:min(calc(calc(var(--vh,1vh)*22)*3.67),100%)}.hb .bt{grid-column:2;grid-row:2;grid-template-columns:repeat(3,var(--b))}.hb .hy{grid-column:2;grid-row:3;width:calc(var(--b)*3 + 20px);min-height:42px;height:calc(var(--vh,1vh)*13);font-size:min(calc(var(--vh,1vh)*5),22px)}.hb .hy .k{font-size:min(calc(var(--vh,1vh)*5.6),26px)}.hb .hy .k img{height:min(calc(var(--vh,1vh)*10),60px)}
+.hb .md{grid-column:1;grid-row:1/4;height:calc(calc(var(--vh,1vh)*100) - 16px);width:calc(var(--vh,1vh)*44);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;gap:6px}#s-home .hb .top{order:-1}.hb .gl{grid-row:auto;height:100%;max-width:100%}#s-home .hb .bubble::before{display:none}#s-home .hb .bubble{font-size:min(calc(var(--vh,1vh)*4.2),19px);padding:2px 8px;line-height:1.25}#s-home .hb .top .icon-btn{width:min(calc(var(--vh,1vh)*9.4),42px);height:min(calc(var(--vh,1vh)*9.4),42px)}#s-home .hb .stampbar{font-size:min(calc(var(--vh,1vh)*4.2),18px);padding:0 14px}}
+/* ===== 「ホーム画面に追加」の あんない ===== */
+.a2hs{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(56,34,15,.28)}
+.a2hs[hidden]{display:none}
+.a2hs-card{box-sizing:border-box;width:100%;max-width:520px;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;color:#38220F;border:3px solid #FACC15;border-radius:22px;padding:14px;box-shadow:0 -4px 18px rgba(0,0,0,.2);max-height:calc(var(--vh,1vh)*88);overflow:auto}
+.theme-yumekawa .a2hs-card{border-color:#E879F9}
+.a2hs-top{display:flex;gap:12px;align-items:center}.a2hs-top img{width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.a2hs-top b{display:block;font-size:18px;line-height:1.35}.a2hs-top p{margin:3px 0 0;font-size:14px;line-height:1.5}.a2hs-top p span,.a2hs-steps span{display:inline-block}
+.a2hs-steps{margin:10px 0 0;padding:10px 12px 10px 32px;background:#FEF3C7;border-radius:12px;font-size:15px;line-height:1.6}
+.a2hs-btns{display:flex;gap:8px;margin-top:12px}.a2hs-btns button{font-family:inherit;font-weight:700;color:#38220F;border-radius:14px;min-height:52px;border:2.5px solid #38220F;padding:6px 8px;font-size:clamp(15px,4.4vw,18px);line-height:1.25}
+.a2hs-go{flex:1;background:#FACC15;box-shadow:0 5px 0 #D97706}.theme-yumekawa .a2hs-go{background:#E879F9;box-shadow:0 5px 0 #A21CAF}.a2hs-later{flex:none;background:#fff;min-width:84px}.a2hs-later.is-wide{flex:1}
+/* ===== Gemini hira42 の案: テーマの色を 題・丸ボタン・絵ボタンの ふちに／表は 字を大きめ・絵は小さくそえる・★は みぎうえ／ホームの たかさ ===== */
+.hb{--hc:var(--accent)}.theme-yumekawa .hb{--hc:#E879F9}
+.hb .lg{box-shadow:0 0 0 3px var(--hc),0 4px 10px #0003}
+#s-home .hb .top .icon-btn{border:2.5px solid var(--hc);box-sizing:border-box}
+#s-home .hb .bubble{border-color:var(--hc)}#s-home .hb .bubble::before{border-right-color:var(--hc)}
+.hb .bt button{box-shadow:0 0 0 2.5px var(--hc),0 5px 0 #0003}
+.hb .hy{border-color:var(--hc)}
+#s-table .cell{position:relative;font-size:min(9.4vw,calc(var(--vh,1vh)*5.1),64px)}#s-table .cell .p{height:min(6.8vw,calc(var(--vh,1vh)*4.2),64px);aspect-ratio:1;justify-content:center}#s-table .cell .p .pic-img{width:100%;object-fit:contain}
+#s-table .cell .star{right:1px;top:1px;font-size:min(2.6vw,11px);line-height:1}
+@media (orientation:portrait){.hb{--b:min(calc((100vw - 30px)/2),calc(calc(var(--vh,1vh)*46.5)/3*1.58))}.hb .lg{width:min(100%,calc(calc(var(--vh,1vh)*13.4)*3.67))}.hb .gl{height:min(calc(var(--vh,1vh)*22),calc(var(--b)*1.02),260px)}}
+@media (orientation:landscape){#s-table .cell{font-size:min(4.9vw,calc(var(--vh,1vh)*10),64px)}#s-table .cell .p{height:min(4vw,calc(var(--vh,1vh)*8.6),64px)}.hb{gap:5px 14px;padding:6px 16px}}
+#s-trace .weak-bar:not([hidden]){margin-bottom:5px}#s-trace .weak-bar:not([hidden])~.navrow{margin:4px 0 3px}
 </style>
 </head>
 <body>
@@ -654,9 +745,26 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
 
   <!-- home -->
   <section class="screen on" id="s-home">
-    <div class="hero">
-      <div class="bubble" id="homeBubble"><div><b class="nm-h">ひまり</b>「やっほー！ ひまりだよ！ きょうも いっしょに あそぼうね！」</div><div><b class="nm-p">ひよこ</b>「ピヨピヨ！ どの あそびに する？」</div></div>
-      <div class="duo">
+    <!-- 1218-30 ひ38: タイトルと ホームを 1まいに。絵は オーナーが 使ってよいと 答えた Ver.2.0.0 の絵から 切り出し（かお・からだは そのまま） -->
+    <div class="hb">
+      <h2 class="lg" aria-label="ひらがなランド"></h2>
+      <div class="md">
+        <button type="button" class="gl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"></button>
+        <div id="homeTopSlot" style="display:contents"></div>
+        <div class="bubble" id="homeBubble"><div><b class="nm-h">ひまり</b>「やっほー！ ひまりだよ！ きょうも いっしょに あそぼうね！」</div><div><b class="nm-p">ひよこ</b>「ピヨピヨ！ どの あそびに する？」</div></div>
+        <div class="stampbar">スタンプ <b id="stampCount">0</b> こ</div>
+      </div>
+      <div class="bt">
+        <button type="button" class="m1" data-go="table" aria-label="みる・きく。おすと よむよ" style="background-image:url(img/h-table.webp)"></button>
+        <button type="button" class="m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ" style="background-image:url(img/h-trace.webp)"></button>
+        <button type="button" class="m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ" style="background-image:url(img/h-quiz.webp)"></button>
+        <button type="button" class="m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ" style="background-image:url(img/h-whack.webp)"></button>
+        <button type="button" class="m5" data-go="book" aria-label="スタンプちょう" style="background-image:url(img/h-book.webp)"></button>
+        <button type="button" class="m6" id="weakGo" aria-label="にがて れんしゅう" style="background-image:url(img/h-weak.webp)"></button>
+      </div>
+      <button type="button" class="hy" data-go="table" aria-label="あいうえお ひょう"><span>あいうえお<br>ひょう</span><span class="k" aria-hidden="true">あ<img src="img/w-3042.webp" alt=""></span><span class="k" aria-hidden="true">い<img src="img/w-3044.webp" alt=""></span><span class="k" aria-hidden="true">う<img src="img/w-3046.webp" alt=""></span><span class="k" aria-hidden="true">▶</span></button>
+    </div>
+    <div class="duo keep" aria-hidden="true">
       <div class="himari-wrap himari-normal" id="himariChar">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-label="ひまりちゃん" role="img">
     <defs><linearGradient id="hmHair" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#704222"/><stop offset="100%" stop-color="#4A250D"/></linearGradient><linearGradient id="hmSkin" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFF5EC"/><stop offset="100%" stop-color="#FFE7D4"/></linearGradient><linearGradient id="hmDress" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFD338"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
@@ -768,19 +876,6 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
         <path d="M48 104l-4 8M72 104l4 8" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
       </svg>
       </div>
-      <div class="title"><span>ひ</span><span>ら</span><span>が</span><span>な</span><span>ラ</span><span>ン</span><span>ド</span></div>
-      <div class="stampbar">スタンプ <b id="stampCount">0</b> こ</div>
-    </div>
-    <!-- 1218-28 ひ36: ボタンの絵は ChatGPT の 3D イラスト（字なし）。字は 下の おびに アプリが のせる -->
-    <div class="menu art-menu">
-      <button class="m1" data-go="table" aria-label="みる・きく。おすと よむよ"><img class="menu-art" src="img/m-table.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">みる・きく</span><span class="sr-only">みる・きく。おすと よむよ</span></button>
-      <button class="m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ"><img class="menu-art" src="img/m-trace.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">なぞる</span><span class="sr-only">なぞる。ゆびで なぞるよ</span></button>
-      <button class="m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ"><img class="menu-art" src="img/m-quiz.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">クイズ</span><span class="sr-only">クイズ。きいて えらぶよ</span></button>
-      <button class="m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ"><img class="menu-art" src="img/m-whack.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">もじたたき</span><span class="sr-only">もじたたき。40びょう たたくよ</span></button>
-      <button class="m5" data-go="book" aria-label="スタンプちょう"><img class="menu-art" src="img/m-book.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">スタンプちょう</span><span class="sr-only">スタンプちょう</span></button>
-      <button type="button" class="m6" id="weakGo" aria-label="にがて れんしゅう"><img class="menu-art" src="img/m-weak.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">にがて れんしゅう</span><span class="sr-only">にがて れんしゅう</span></button>
-    </div>
-    <!-- 1218-22 ひ30: にがてな じ（2かい まちがえた じ）。おすと にがて れんしゅう -->
     <div class="weak-box" id="weakBox" aria-live="polite"></div>
   </section>
 
@@ -801,10 +896,8 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
   <section class="screen" id="s-trace">
     <div class="weak-bar" id="weakBar" hidden><span class="wb-t">🎯 にがて <b id="weakPos">1 / 1</b></span><button type="button" id="weakExit">ふつうに もどる</button></div>
     <div class="tr-head">
-      <button class="btn w tr-nav" id="trPrev" aria-label="まえの もじ"><span class="nv" aria-hidden="true">◀</span><span class="lb">まえ</span></button>
       <!-- 1218-17 ひ25: ことばの えカード。おすと「あめの、あ！」と よむ -->
       <button type="button" class="word-card" id="trWord" aria-label="ことばを きく"><span class="wc-pic" id="trWordPic" aria-hidden="true"></span><span class="wc-txt"><span class="wc-word" id="trWordWord"></span><span class="wc-of" id="trWordOf"></span></span><span class="wc-side"><span class="wc-spk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="currentColor"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></span></button>
-      <button class="btn w tr-nav" id="trNext" aria-label="つぎの もじ"><span class="nv" aria-hidden="true">▶</span><span class="lb">つぎ</span></button>
     </div>
     <div class="padwrap" id="padwrap">
       <canvas id="pad"></canvas>
@@ -820,7 +913,12 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
       <!-- 1218-26 ひ34: とちゅうでも ぎょうを かえられる -->
       <button type="button" class="pen-btn rowpick-btn" id="trRowPick" aria-label="ぎょうを えらぶ">あかさ えらぶ</button>
     </div>
-    <div class="msg" id="trMsg"></div>
+    <!-- 1218-30 ひ38: ことばの カードを 大きく するため、まえ・つぎは ここ -->
+    <div class="navrow">
+      <button class="btn w tr-nav" id="trPrev" aria-label="まえの もじ"><span class="nv" aria-hidden="true">◀</span><span class="lb">まえ</span></button>
+      <div class="msg" id="trMsg"></div>
+      <button class="btn w tr-nav" id="trNext" aria-label="つぎの もじ"><span class="nv" aria-hidden="true">▶</span><span class="lb">つぎ</span></button>
+    </div>
     <div class="tr-btns">
       <!-- 1218-17 ひ25: えが しゅやくの ボタン（スピーカー・けしごむ・ほし・はなまる） -->
       <button class="btn w tb" id="trSay"><span class="ti"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12.5h5.5L17 6v20l-7.5-6.5H4z" fill="#38220F"/><path d="M21 11.5a6 6 0 0 1 0 9M24.6 8a11 11 0 0 1 0 16" fill="none" stroke="#38220F" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="lb">よむ</span></button>
@@ -967,6 +1065,13 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
   </div>
 </div>
 
+<!-- 1218-30 ひ38: ホーム画面に 追加の あんない -->
+<div class="a2hs" id="a2hs" hidden role="dialog" aria-labelledby="a2hsT"><div class="a2hs-card">
+  <div class="a2hs-top"><img src="icon-192.png" alt="" width="64" height="64"><div><b id="a2hsT"></b><p id="a2hsP"></p></div></div>
+  <ol class="a2hs-steps" id="a2hsS"></ol>
+  <div class="a2hs-btns"><button type="button" class="a2hs-go" id="a2hsGo">📲 ホーム画面に追加</button><button type="button" class="a2hs-later" id="a2hsNo">あとで</button></div>
+</div></div>
+
 <script>
 "use strict";
 /* ===== data ===== */
@@ -975,7 +1080,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-29";
+const VERSION="1218-30";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1406,7 +1511,7 @@ function ganbariToast(i){const el=$("toast"),g=GANBARI_LIST[i];el.classList.togg
 /* おうちの「にがてな じ」 */
 function renderWeakBox(){
   const box=$("weakBox");if(!box)return;const list=weakList();
-  document.querySelector("#s-home .menu").classList.toggle("has-weak",list.length>0);
+  $("weakGo").onclick=()=>{sfx.tap();if(weakList().length)startWeakPractice();else{toast("にがてな じは いま ないよ！",1800);guideSay("にがてな じは いま ないよ");}};
   if(!list.length){
     const any=Object.keys(save.weak).length>0||save.stamps>0||save.ganbari>0;
     box.className="weak-box is-empty";
@@ -1418,7 +1523,6 @@ function renderWeakBox(){
     "<div class='wk-chips'>"+shown.map(k=>"<button type='button' class='wk-chip' data-k='"+k+"' aria-label='"+k+" を れんしゅう'>"+k+"</button>").join("")+
     (more>0?"<span class='wk-more'>ほか "+more+"こ</span>":"")+"</div>";
   box.querySelectorAll(".wk-chip").forEach(b=>b.addEventListener("click",()=>{sfx.tap();startWeakPractice(b.dataset.k);}));
-  $("weakGo").onclick=()=>{sfx.tap();startWeakPractice();};
 }
 /* なぞるの にがて れんしゅう（にがてな じだけ じゅんばんに） */
 let traceWeak=null,weakEntering=false;
@@ -1463,19 +1567,27 @@ try{if(document.fonts){const refit=()=>{try{setTopTitle(titleName);const m=$("ad
 /* 画面の なかみが できた あとで はばが かわる（スクロールバーなど）ことが あるので、題の はばが かわったら あわせなおす */
 try{if(window.ResizeObserver){let lastTW=-1;let roRaf=0;new ResizeObserver(()=>{if(roRaf)return;roRaf=requestAnimationFrame(()=>{roRaf=0;const h=$("topTitle");if(!h)return;const w=h.clientWidth;if(w!==lastTW){lastTW=w;setTopTitle(titleName);}});}).observe($("topTitle"));}}catch(_){}
 let current="home";
+/* 1218-30 ひ38: ホームでは 🎨🔊🎵⚙ を ひまりちゃんの よこに おく。ほかの がめんでは いちばん上 */
+const topBar=document.querySelector(".top");
+function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
+  if(name==="home"){if(topBar.parentNode!==slot)slot.appendChild(topBar);}
+  else if(topBar.parentNode!==$("app"))$("app").insertBefore(topBar,$("app").firstChild);}
+/* いま 見えている がめんの たかさ（アドレスの ぼうを のぞく）。CSS の --vh */
+function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
+setVh();window.addEventListener("resize",setVh);
 function go(name){
   endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
   if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
   setTopTitle(name);
-  $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");
+  $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");document.body.classList.toggle("is-table",name==="table");placeTop(name);
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
-  if(name==="trace"){setPenMode("rainbow");setupTrace();}
+  if(name==="trace"){setPenMode("rainbow");setupTrace();fitTraceCard();}
   if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
-  if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();}
+  if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();a2hsSoon();}else a2hsClose();
   if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
@@ -1497,9 +1609,13 @@ function closeAll(){$("ov").classList.remove("on");$("ov2").classList.remove("on
 
 /* ===== table ===== */
 let popKana="あ";
+const ROW_COLORS=[["#F472B6","#BE185D"],["#F59E0B","#92400E"],["#22C55E","#166534"],["#38BDF8","#075985"],["#A78BFA","#5B21B6"]];
 function buildTable(){
   const g=$("kanaGrid");g.innerHTML="";
-  ROWS.flat().forEach(k=>{const b=document.createElement("button");b.className="cell"+(k?"":" blank");b.textContent=k;
+  ROWS.flat().forEach((k,i)=>{const b=document.createElement("button");b.className="cell"+(k?"":" blank");b.textContent=k;
+    /* 1218-30 ひ38: ぎょうごとの いろ＋いまの 絵 */
+    const C=ROW_COLORS[Math.floor(i/5)%ROW_COLORS.length];b.style.setProperty("--c",C[0]);b.style.setProperty("--d",C[1]);
+    if(k){b.setAttribute("aria-label",k+"。"+WORDS[k][0]);const p=document.createElement("span");p.className="p";p.setAttribute("aria-hidden","true");setPic(p,k);b.appendChild(p);}else b.tabIndex=-1;
     if(k&&save.traced[k]){const s=document.createElement("span");s.className="star";s.textContent="⭐";b.appendChild(s);}
     if(k)b.onclick=()=>openPop(k);g.appendChild(b);});
 }
@@ -1947,6 +2063,16 @@ if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();
 window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,showTraceHint,startTraceDemo,stopTraceDemo,isPlaying:()=>!!demoState};
 /* 1218-17: カードと ボタンが たかく なった ぶん。なぞる ばしょ いがいの たかさ */
 const TRACE_RESERVE=324;
+/* 1218-30 ひ38: ことばの カードの たかさを 下の あきから きめる（66〜170px）。なぞる ばしょ（padSize）は かえない */
+function fitTraceCard(){
+  const sc=$("s-trace");if(!sc||current!=="trace")return;
+  try{const min=matchMedia("(orientation:landscape) and (max-height:520px)").matches?58:66;
+    sc.style.setProperty("--wc",min+"px");
+    const free=window.innerHeight-(document.querySelector("#s-trace .tr-btns").getBoundingClientRect().bottom+window.scrollY)-12;
+    sc.style.setProperty("--wc",Math.round(Math.max(min,Math.min(170,min+free)))+"px");
+  }catch(_){}
+  fitWordCard();
+}
 function setupTrace(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
   const h=window.innerHeight-TRACE_RESERVE-(traceWeak?48:0);
@@ -1997,7 +2123,7 @@ function renderWordCard(k){
   setPic(pic,k);
   pic.classList.toggle("two",k!=="ひ"&&!PIC_IMG[k]&&(e.match(/\p{Extended_Pictographic}/gu)||[]).length>1);
   wd.innerHTML=w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");
-  wd.classList.toggle("long",w.length>=6);
+  wd.classList.toggle("long",w.length>=6);wd.classList.toggle("n5",w.length>=5);
   of.innerHTML="の <b>"+k+"</b>！";
   fitWordCard();try{requestAnimationFrame(fitWordCard);}catch(e){}
   $("trWord").setAttribute("aria-label",w+"の "+k+"。おすと よむよ");
@@ -2790,8 +2916,7 @@ window.himariTalk={getTimeSlot,getGreetingParts,getStreakMessage};
 function homeHimariLine(){const d=$("homeBubble")&&$("homeBubble").firstElementChild;if(!d)return "";
   const c=d.cloneNode(true);const b=c.querySelector("b");if(b)b.remove();return c.textContent.replace(/[「」]/g,"").trim();}
 function homeHimariTalk(){const t=homeHimariLine();if(!t)return;setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
-(function(){const h=$("himariChar");if(!h)return;h.setAttribute("role","button");h.setAttribute("tabindex","0");h.setAttribute("aria-label","ひまりちゃん。おすと おはなしするよ");
-  h.addEventListener("click",homeHimariTalk);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();homeHimariTalk();}});})();
+(function(){const h=$("himariChar");if(!h)return;  const g=$("homeGirl");if(g)g.addEventListener("click",homeHimariTalk);})();
 function renderHomeBubble(d){
   const c=callName();const NAME_TOKEN="\u0001";const g=getGreetingParts(!!c,d);
   $("homeBubble").innerHTML="<div><b class='nm-h'>ひまり</b>「"+nameHTML(c?g.lead+NAME_TOKEN+"、"+g.tail:g.lead+g.tail,c)+"」</div><div><b class='nm-p'>ひよこ</b>「"+nameHTML(g.chick,c)+"」</div>";
@@ -2836,8 +2961,44 @@ function isStandalone(){try{return (window.matchMedia&&matchMedia("(display-mode
 function updateInstallUI(){const b=$("installBtn"),h=$("installHint");if(!b||!h)return;
   b.hidden=!installEvt||isStandalone();
   h.textContent=isStandalone()?"いまは ホーム画面から ひらいて います":installEvt?"おすと ホーム画面に アイコンが できます":"Chromeの メニュー（︙）の「ホーム画面に追加」でも おけます";}
-window.addEventListener("beforeinstallprompt",e=>{try{e.preventDefault();}catch(_){}installEvt=e;updateInstallUI();});
-window.addEventListener("appinstalled",()=>{installEvt=null;updateInstallUI();});
+window.addEventListener("beforeinstallprompt",e=>{try{e.preventDefault();}catch(_){}installEvt=e;updateInstallUI();a2hsSoon();});
+window.addEventListener("appinstalled",()=>{installEvt=null;updateInstallUI();a2hsClose();toast("ホーム画面に おけたよ！",2200);});
+/* 1218-30 ひ38: 「ホーム画面に追加」の あんない（オーナー い①）。ホームの ときだけ 下から でる。
+   ・ボタンの かくにん（prompt）は おした ときだけ だせる（ブラウザの きまり）。かってに 追加は できない
+   ・追加ずみ なら ブラウザが あいず（beforeinstallprompt）を ださない → あんないも でない。アイコンから ひらいた ときも ださない
+   ・「あとで」は つぎの日。ボタンが つかえない iPhone と LINEなどの 中は やりかたを だし、「とじる」で 7日 やすむ */
+const A2HS_KEY="hiragana_land_a2hs_next";
+const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);};
+function a2hsRest(days){try{localStorage.setItem(A2HS_KEY,String(dayNo()+days));}catch(_){}}
+function a2hsKind(){
+  if(isStandalone())return "";
+  const u=navigator.userAgent||"";
+  if(installEvt)return "btn";
+  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/.test(u))return "app";
+  if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return "ios";
+  return "";}
+const A2HS_TEXT={
+  btn:["ホーム画面に おけるよ",["おうちの かたへ：","つぎからは","アイコンを","おすだけで","ひらけます"],[]],
+  ios:["ホーム画面に おけるよ",["おうちの かたへ：","iPhoneは","この","じゅんばんで","できます"],["Safariの したの「↑」の ボタンを おす","「ホーム画面に追加」を おす","「追加」を おす"]],
+  app:["Chromeで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニュー（︙）を おす","ほかの ブラウザで ひらく ボタンを おす","Chromeで ひらいたら 追加できます"]]};
+let a2hsT=null;
+function a2hsBusy(){return current!=="home"||["adultModal","resetConfirmModal"].some(id=>$(id)&&!$(id).hidden)||$("toast").classList.contains("on");}
+function a2hsSoon(ms){clearTimeout(a2hsT);a2hsT=setTimeout(a2hsShow,ms||1200);}
+function a2hsShow(){
+  const kind=a2hsKind();if(!kind||!$("a2hs").hidden)return;
+  let next=0;try{next=+localStorage.getItem(A2HS_KEY)||0;}catch(_){}
+  if(dayNo()<next||current!=="home")return;
+  if(a2hsBusy()){a2hsSoon(2500);return;}
+  const t=A2HS_TEXT[kind];$("a2hs").dataset.kind=kind;$("a2hsT").textContent=t[0];
+  $("a2hsP").innerHTML=t[1].map(x=>"<span>"+x+"</span>").join(" ");
+  const ol=$("a2hsS");ol.innerHTML=t[2].map(x=>"<li>"+x+"</li>").join("");ol.hidden=!t[2].length;
+  $("a2hsGo").hidden=kind!=="btn";const no=$("a2hsNo");no.textContent=kind==="btn"?"あとで":"とじる";no.classList.toggle("is-wide",kind!=="btn");
+  $("a2hs").hidden=false;}
+function a2hsClose(){clearTimeout(a2hsT);const m=$("a2hs");if(m)m.hidden=true;}
+$("a2hsNo").onclick=()=>{sfx.tap();a2hsRest($("a2hs").dataset.kind==="btn"?1:7);a2hsClose();};
+$("a2hsGo").onclick=async()=>{sfx.tap();const ev=installEvt;a2hsClose();if(!ev)return;installEvt=null;a2hsRest(1);
+  try{ev.prompt();await ev.userChoice;}catch(_){}updateInstallUI();};
+a2hsSoon(2500);
 $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;installEvt=null;try{ev.prompt();await ev.userChoice;}catch(e){}updateInstallUI();};
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
   const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
@@ -2887,12 +3048,13 @@ $("nameClearBtn").onclick=()=>{
   renderHomeBubble();toast("なまえを けしたよ",1600);
 };
 renderHomeBubble();
-document.body.classList.add("is-home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
+document.body.classList.add("is-home");placeTop("home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
 /* 1218-22 ひ30: 電波なしでも ひらける（hiragana-land/ の 中だけ。花合わせの sw.js には さわらない） */
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});}catch(e){}
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
-window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}});
+window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}
+  fitTraceCard();});
 
 /* 1218-19 ひ27: おとなメニューの こえ あんない・おんがくの こえ・なぞる がめんで さわると お祝いを とばす */
 document.querySelectorAll(".guide-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setDraftGuide(b.dataset.guide==="1");}));
