@@ -12,10 +12,12 @@ V = r"(\d{4}-\d{2})"
 # 名前: (進行表の見出し, ファイル, 画面の版番号の書き方)
 GAMES = {
     "hana": ("花合わせ2026", "index.html", r'id="verStamp">版 ' + V),
-    "hiragana": ("ひらがなランド", "hiragana-land/index.html", r'VERSION\s*=\s*["\']' + V),
+    "hiragana": ("ひらがなランド", "index.html", r'VERSION\s*=\s*["\']' + V),
     "ocean": ("OCEAN RUSH 3D", "ocean-rush/index.html", r'VERSION\s*=\s*["\']' + V),
     "offline": ("オフラインAI", "offline-ai/index.html", r'VER\s*=\s*["\']' + V),
 }
+# 1218-31（ひ39）から、ひらがなランドは別のリポジトリ hiragana-land。となりのフォルダにあるものを見る（ない時は「未確認」）
+OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land"))}
 WIDTHS = (300, 360, 412)
 KEEP = set()  # オーナーが「残す」と決めた確認用フォルダだけ書く 例: "ocean-rush/check"
 results = []
@@ -31,14 +33,22 @@ def read(path):
         return f.read()
 
 
+def root_of(n):
+    return OTHER.get(n, ROOT)
+
+
 def check_versions(names, status):
     pages = {}
     for n in names:
         title, path, pat = GAMES[n]
         try:
-            m = re.search(pat, read(path))
+            with open(os.path.join(root_of(n), path), encoding="utf-8") as f:
+                m = re.search(pat, f.read())
         except OSError as e:
-            add("不合格", f"{title}: ファイルを読めない", str(e))
+            if n in OTHER:
+                add("未確認", f"{title}: 別のリポジトリが手元にない", root_of(n))
+            else:
+                add("不合格", f"{title}: ファイルを読めない", str(e))
             continue
         sec = re.search(r"^## " + re.escape(title) + r".*?(?=^## |\Z)", status, re.S | re.M)
         s = re.search(r"^- 最新版:[^\n]*?\*\*" + V + r"\*\*(?:（(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}))?", sec.group(0), re.M) if sec else None
@@ -116,9 +126,13 @@ def check_browser(names):
         def log_message(self, *a):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{srv.server_port}/"
+    names = [n for n in names if os.path.exists(os.path.join(root_of(n), GAMES[n][1]))]  # 手元にない物は check_versions で「未確認」にした
+    srvs, bases = [], {}
+    for d in {root_of(n) for n in names}:
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=d))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        srvs.append(srv)
+        bases[d] = f"http://127.0.0.1:{srv.server_port}/"
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=chrome(), args=["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
@@ -126,14 +140,15 @@ def check_browser(names):
                 title, path, _ = GAMES[n]
                 for w in WIDTHS:
                     try:
-                        one_page(b, base, path, title, w)
+                        one_page(b, bases[root_of(n)], path, title, w)
                     except Exception as e:  # 1つの失敗で全体を止めない
                         add("不合格", f"{title} 幅{w}: 開けない", str(e).splitlines()[0][:150])
             b.close()
     except Exception as e:
         add("未確認", label, "ブラウザを動かせない: " + str(e).splitlines()[0][:150])
     finally:
-        srv.shutdown()
+        for srv in srvs:
+            srv.shutdown()
 
 
 def one_page(b, base, path, title, w):
