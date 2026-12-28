@@ -3,14 +3,14 @@
    ・ページ（index.html）は ネットを さきに みる。ネットが ない／おそい ときは しまった版で ひらく
    ・字の形・アイコンは しまった ものを さきに つかう
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-27";
+const VERSION="1218-28";
 const CACHE="hiragana-land-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png",
   "./fonts/klee-one-600.woff2","./fonts/zen-maru-500.woff2","./fonts/zen-maru-700.woff2",
-  /* 1218-27 ひ35: イラストの絵（Ver.2.0.0 の絵・WebP） */
-  "./img/m-book.webp","./img/m-quiz.webp","./img/m-table.webp","./img/m-trace.webp","./img/m-weak.webp","./img/m-whack.webp","./img/w-3044.webp","./img/w-3046.webp","./img/w-304a.webp","./img/w-304d.webp","./img/w-3059.webp","./img/w-306a.webp","./img/w-306b.webp","./img/w-306c.webp","./img/w-306d.webp","./img/w-306f.webp","./img/w-3078.webp","./img/w-307b.webp","./img/w-3080.webp","./img/w-3081.webp","./img/w-3082.webp","./img/w-3084.webp","./img/w-3086.webp","./img/w-308a.webp","./img/w-308c.webp","./img/w-308d.webp","./img/w-308f.webp"];
+  /* 1218-28 ひ36: ChatGPT の 3D イラスト 55まい（ことば45・ボタン6・もじたたき4、WebP） */
+  "./img/g-field.webp","./img/g-hole.webp","./img/g-mole-hit.webp","./img/g-mole.webp","./img/m-book.webp","./img/m-quiz.webp","./img/m-table.webp","./img/m-trace.webp","./img/m-weak.webp","./img/m-whack.webp","./img/w-3042.webp","./img/w-3044.webp","./img/w-3046.webp","./img/w-3048.webp","./img/w-304a.webp","./img/w-304b.webp","./img/w-304d.webp","./img/w-304f.webp","./img/w-3051.webp","./img/w-3053.webp","./img/w-3055.webp","./img/w-3057.webp","./img/w-3059.webp","./img/w-305b.webp","./img/w-305d.webp","./img/w-305f.webp","./img/w-3061.webp","./img/w-3064.webp","./img/w-3066.webp","./img/w-3068.webp","./img/w-306a.webp","./img/w-306b.webp","./img/w-306c.webp","./img/w-306d.webp","./img/w-306e.webp","./img/w-306f.webp","./img/w-3075.webp","./img/w-3078.webp","./img/w-307b.webp","./img/w-307e.webp","./img/w-307f.webp","./img/w-3080.webp","./img/w-3081.webp","./img/w-3082.webp","./img/w-3084.webp","./img/w-3086.webp","./img/w-3088.webp","./img/w-3089.webp","./img/w-308a.webp","./img/w-308b.webp","./img/w-308c.webp","./img/w-308d.webp","./img/w-308f.webp","./img/w-3092.webp","./img/w-3093.webp"];
 const NET_WAIT=3500;
 
 self.addEventListener("install",e=>{

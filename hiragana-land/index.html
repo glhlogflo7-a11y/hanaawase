@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-27">
+<meta name="app-version" content="1218-28">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -206,17 +206,17 @@ body.theme-yumekawa .trow-btn .now{background:#E879F9}
 .target{background:var(--card);border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 var(--line);font-size:16px}
 .target b{font-family:var(--kana);font-size:44px;color:#ff5d8f;line-height:1}
 .wstat{font-size:17px;text-align:right;line-height:1.4}
-.field{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#bfe7a7;border-radius:26px;padding:14px;box-shadow:0 4px 0 #9fd086}
-.hole{aspect-ratio:1;position:relative;overflow:hidden;border-radius:50% 50% 40% 40%/30% 30% 70% 70%}
-.hole::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:34%;background:#6b4f3a;border-radius:50%;z-index:1}
-.mole{position:absolute;left:14%;right:14%;bottom:-80%;height:78%;background:#c99a6e;border-radius:50% 50% 20% 20%;z-index:2;display:flex;align-items:center;justify-content:center;font-family:var(--kana);font-size:clamp(30px,10vw,46px);color:#3d2a1c;transition:bottom .18s ease-out;padding:0;border:none}
-.mole::before,.mole::after{content:"";position:absolute;top:14%;width:9%;height:9%;background:#3d2a1c;border-radius:50%}
-.mole::before{left:22%}.mole::after{right:22%}
-.mole span{background:#fff5e8;border-radius:50%;width:66%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;margin-top:24%}
-.mole.up{bottom:14%}
+.field{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:transparent url("img/g-field.webp") center/100% 100% no-repeat;border-radius:26px;padding:7% 7% 6%;box-shadow:none}
+/* 1218-28 ひ36: あな・もぐら・はたけを ChatGPT の え に。かさね順は あなの おく＜もぐら＜あなの てまえ（Gemini hira38） */
+.hole{aspect-ratio:1;position:relative;overflow:visible;clip-path:inset(-45% -12% 0 -12%)}
+.hole::after{content:"";position:absolute;left:2%;right:2%;bottom:3%;aspect-ratio:320/204;background:url("img/g-hole.webp") center/100% 100% no-repeat;z-index:1}
+.mole{position:absolute;left:14%;right:14%;bottom:-95%;aspect-ratio:300/370;height:auto;background:url("img/g-mole.webp") center/100% 100% no-repeat;z-index:2;display:block;font-family:var(--kana);font-size:clamp(24px,8vw,40px);color:#3d2a1c;transition:bottom .18s ease-out;padding:0;border:none;border-radius:0}
+.mole span{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);background:#fff5e8;border:2px solid #5b3a24;border-radius:50%;width:60%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.mole.up{bottom:20%}
+.mole.hit{background-image:url("img/g-mole-hit.webp")}
 .mole.hit span{background:#c9f2d6}
 .mole.miss{animation:shake .35s}
-.front{position:absolute;left:0;right:0;bottom:0;height:22%;background:#bfe7a7;z-index:3}
+.front{position:absolute;left:2%;right:2%;bottom:3%;aspect-ratio:320/204;background:url("img/g-hole.webp") center/100% 100% no-repeat;clip-path:inset(50% 0 0 0);z-index:3;pointer-events:none}
 .pts{position:absolute;z-index:5;font-size:26px;font-weight:700;color:#ff5d8f;pointer-events:none;animation:rise .8s ease-out forwards}
 @keyframes rise{to{transform:translateY(-50px);opacity:0}}
 
@@ -531,7 +531,12 @@ body.is-home .top .icon-btn.home-btn{display:none}
 #s-home .menu.art-menu button{display:block!important;padding:0!important;min-height:0!important;background:#fff;overflow:hidden;border-radius:18px;border:2.5px solid var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.12);line-height:0}
 #s-home .menu.art-menu button:active{transform:translateY(3px);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 body.theme-yumekawa #s-home .menu.art-menu button{border-color:#E879F9}
-#s-home .menu.art-menu .menu-art{display:block;width:100%;height:auto;aspect-ratio:337/210;object-fit:cover}
+#s-home .menu.art-menu .menu-art{display:block;width:100%;height:auto;aspect-ratio:2.2/1;object-fit:contain;background:#fff}
+/* 1218-28 ひ36: ボタンの 字の おび（こげ茶 #38220F。Gemini hira38: 左右に よはく・字は clamp で はみださない） */
+#s-home .menu.art-menu .menu-lab{display:block;margin:0;padding:3px 6px 4px;background:var(--accent);color:#38220F;font-family:var(--kana);font-weight:700;font-size:clamp(13px,4.2vw,18px);line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.02em}
+body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#38220F}
+#s-home .menu.art-menu .m6 .menu-lab{font-size:clamp(12px,3.9vw,17px)}
+@media (orientation:landscape) and (max-height:500px){#s-home .menu.art-menu .menu-art{max-height:28vh;object-fit:contain}}
 #s-home .menu.art-menu .m5{grid-column:1/3;justify-self:center;width:calc(50% - 5px)}
 #s-home .menu.art-menu.has-weak .m5{grid-column:auto;width:auto;justify-self:stretch}
 #s-home .menu.art-menu .m6{display:none!important}
@@ -740,14 +745,14 @@ body.theme-yumekawa #s-home .menu.art-menu button{border-color:#E879F9}
       <div class="title"><span>ひ</span><span>ら</span><span>が</span><span>な</span><span>ラ</span><span>ン</span><span>ド</span></div>
       <div class="stampbar">スタンプ <b id="stampCount">0</b> こ</div>
     </div>
-    <!-- 1218-27 ひ35: ボタンの絵は Ver.2.0.0 の イラスト（オーナーの選択・WebP 品質90） -->
+    <!-- 1218-28 ひ36: ボタンの絵は ChatGPT の 3D イラスト（字なし）。字は 下の おびに アプリが のせる -->
     <div class="menu art-menu">
-      <button class="m1" data-go="table" aria-label="みる・きく。おすと よむよ"><img class="menu-art" src="img/m-table.webp" alt="" width="337" height="206" decoding="async"><span class="sr-only">みる・きく。おすと よむよ</span></button>
-      <button class="m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ"><img class="menu-art" src="img/m-trace.webp" alt="" width="338" height="206" decoding="async"><span class="sr-only">なぞる。ゆびで なぞるよ</span></button>
-      <button class="m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ"><img class="menu-art" src="img/m-quiz.webp" alt="" width="338" height="206" decoding="async"><span class="sr-only">クイズ。きいて えらぶよ</span></button>
-      <button class="m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ"><img class="menu-art" src="img/m-whack.webp" alt="" width="337" height="218" decoding="async"><span class="sr-only">もじたたき。40びょう たたくよ</span></button>
-      <button class="m5" data-go="book" aria-label="スタンプちょう"><img class="menu-art" src="img/m-book.webp" alt="" width="338" height="218" decoding="async"><span class="sr-only">スタンプちょう</span></button>
-      <button type="button" class="m6" id="weakGo" aria-label="にがて れんしゅう"><img class="menu-art" src="img/m-weak.webp" alt="" width="360" height="218" decoding="async"><span class="sr-only">にがて れんしゅう</span></button>
+      <button class="m1" data-go="table" aria-label="みる・きく。おすと よむよ"><img class="menu-art" src="img/m-table.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">みる・きく</span><span class="sr-only">みる・きく。おすと よむよ</span></button>
+      <button class="m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ"><img class="menu-art" src="img/m-trace.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">なぞる</span><span class="sr-only">なぞる。ゆびで なぞるよ</span></button>
+      <button class="m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ"><img class="menu-art" src="img/m-quiz.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">クイズ</span><span class="sr-only">クイズ。きいて えらぶよ</span></button>
+      <button class="m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ"><img class="menu-art" src="img/m-whack.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">もじたたき</span><span class="sr-only">もじたたき。40びょう たたくよ</span></button>
+      <button class="m5" data-go="book" aria-label="スタンプちょう"><img class="menu-art" src="img/m-book.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">スタンプちょう</span><span class="sr-only">スタンプちょう</span></button>
+      <button type="button" class="m6" id="weakGo" aria-label="にがて れんしゅう"><img class="menu-art" src="img/m-weak.webp" alt="" width="600" height="400" decoding="async"><span class="menu-lab" aria-hidden="true">にがて れんしゅう</span><span class="sr-only">にがて れんしゅう</span></button>
     </div>
     <!-- 1218-22 ひ30: にがてな じ（2かい まちがえた じ）。おすと にがて れんしゅう -->
     <div class="weak-box" id="weakBox" aria-live="polite"></div>
@@ -944,7 +949,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-27";
+const VERSION="1218-28";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1313,7 +1318,8 @@ function himariClone(){const hm=$("himariChar").cloneNode(true);const sfx="-k"+(
   return hm;}
 /* 絵: 「ひ」だけ ひまりちゃんの え、ほかは いままでの えもじ */
 /* 1218-27 ひ35: ことばが Ver.2.0.0 と おなじ 21字は イラスト（WebP 品質90）。のこりは いままでの えもじ */
-const PIC_IMG={"い": "img/w-3044.webp", "う": "img/w-3046.webp", "お": "img/w-304a.webp", "き": "img/w-304d.webp", "す": "img/w-3059.webp", "な": "img/w-306a.webp", "に": "img/w-306b.webp", "ぬ": "img/w-306c.webp", "ね": "img/w-306d.webp", "は": "img/w-306f.webp", "へ": "img/w-3078.webp", "ほ": "img/w-307b.webp", "む": "img/w-3080.webp", "め": "img/w-3081.webp", "も": "img/w-3082.webp", "や": "img/w-3084.webp", "ゆ": "img/w-3086.webp", "り": "img/w-308a.webp", "れ": "img/w-308c.webp", "ろ": "img/w-308d.webp", "わ": "img/w-308f.webp"};
+/* 1218-28 ひ36: ChatGPT の 3D イラスト 45語（「ひ」は ひまりちゃんの え のまま）・400点 WebP 品質90 */
+const PIC_IMG={"あ": "img/w-3042.webp", "い": "img/w-3044.webp", "う": "img/w-3046.webp", "え": "img/w-3048.webp", "お": "img/w-304a.webp", "か": "img/w-304b.webp", "き": "img/w-304d.webp", "く": "img/w-304f.webp", "け": "img/w-3051.webp", "こ": "img/w-3053.webp", "さ": "img/w-3055.webp", "し": "img/w-3057.webp", "す": "img/w-3059.webp", "せ": "img/w-305b.webp", "そ": "img/w-305d.webp", "た": "img/w-305f.webp", "ち": "img/w-3061.webp", "つ": "img/w-3064.webp", "て": "img/w-3066.webp", "と": "img/w-3068.webp", "な": "img/w-306a.webp", "に": "img/w-306b.webp", "ぬ": "img/w-306c.webp", "ね": "img/w-306d.webp", "の": "img/w-306e.webp", "は": "img/w-306f.webp", "ふ": "img/w-3075.webp", "へ": "img/w-3078.webp", "ほ": "img/w-307b.webp", "ま": "img/w-307e.webp", "み": "img/w-307f.webp", "む": "img/w-3080.webp", "め": "img/w-3081.webp", "も": "img/w-3082.webp", "や": "img/w-3084.webp", "ゆ": "img/w-3086.webp", "よ": "img/w-3088.webp", "ら": "img/w-3089.webp", "り": "img/w-308a.webp", "る": "img/w-308b.webp", "れ": "img/w-308c.webp", "ろ": "img/w-308d.webp", "わ": "img/w-308f.webp", "を": "img/w-3092.webp", "ん": "img/w-3093.webp"};
 function setPic(el,k){if(!el)return;
   if(k==="ひ"){el.textContent="";const w=document.createElement("span");w.className="pic-himari";w.appendChild(himariClone());el.appendChild(w);}
   else if(PIC_IMG[k]){el.textContent="";const im=document.createElement("img");im.className="pic-img";im.src=PIC_IMG[k];im.alt="";im.decoding="async";
