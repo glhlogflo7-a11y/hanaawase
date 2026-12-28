@@ -146,7 +146,7 @@ def one_page(b, base, path, title, w):
         g.goto(base + os.path.dirname(path) + ("/" if os.path.dirname(path) else ""), wait_until="load", timeout=60000)
         g.wait_for_timeout(3500)
         r = g.evaluate("""w=>{
-          const over=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-w;
+          const over=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-Math.max(w,window.innerWidth); /* 1218-29: 画面に合わせて大きさを変える版は 中の はばが w と ちがう */
           const img=[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).length;
           return {over,img};}""", w)
         bad = []

@@ -3,8 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script>/* 1218-29 ひ37: 画面の大きさに あわせて ぜんたいを 自動で 大きく・小さく（オーナー「小さいスマホや大きいタブレットなど自動で合わせたい」）
+   タブレットの たて＝大きく（さいだい1.9倍）／タブレットの よこ＝高さに あわせて ひかえめ（さいだい1.4倍・Gemini hira40）／はば360未満の スマホ＝0.86倍まで小さく／ふつうの スマホ＝そのまま */
+(function(){function fit(){try{var m=document.querySelector('meta[name=viewport]');if(!m)return;var a=screen.width,b=screen.height;if(!a||!b)return;
+var land=a>b,sw=Math.min(a,b),sh=Math.max(a,b),w=land?sh:sw,s=1;
+if(sw>=600&&!land){s=Math.min(sw/412,sh/860,1.9);}else if(sw>=600&&land){s=Math.min(sw/700,1.4);}else if(sw<360&&!land){s=sw/360;}
+s=Math.max(.86,s);if(Math.abs(s-1)<.04)s=1;
+var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no':'width='+Math.round(w/s)+', initial-scale='+s.toFixed(3)+', minimum-scale='+s.toFixed(3)+', maximum-scale='+s.toFixed(3)+', user-scalable=no';
+if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
+fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-28">
+<meta name="app-version" content="1218-29">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -579,6 +588,23 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
   #s-trace .tr-btns .btn.tb .ti{width:26px;height:26px}
   #s-trace .msg{min-height:22px;font-size:16px;margin:5px 0 4px}
 }
+
+/* 1218-29 ひ37: 絵を 大きく（オーナー「イラストの画像が小さい」）。たての 長さにも あわせる */
+.pop .pic .pic-img{height:min(40vw,19vh,190px);max-width:none}
+.qcard .pic .pic-img{height:min(60vw,29vh,280px);max-width:none}
+.wc-pic .pic-img{height:46px;max-width:none}
+@media (max-aspect-ratio:10/17){.choice{aspect-ratio:auto;min-height:min(31vw,20vh);font-size:clamp(48px,17vw,80px)}}
+/* もじたたき: もぐらと あなを 大きく。たてが ながい 画面では あなを たてに のばして 下の あきを つかう（fitWhack） */
+.field{gap:2px 4px;padding:5% 4% 5%}
+.hole{aspect-ratio:.9}
+.hole::after,.front{left:-3%;right:-3%}
+.mole{left:9%;right:9%;font-size:clamp(28px,10.5vw,54px)}
+.mole.up{bottom:18%}
+.mole span{width:62%}
+.field.tall{row-gap:10px}
+.field.tall .hole{aspect-ratio:var(--hole-ar,.9);clip-path:inset(-30% -12% 0 -12%)}
+.field.tall .mole{left:4%;right:4%;font-size:clamp(30px,12vw,60px)}
+.field.tall .hole::after,.field.tall .front{left:-6%;right:-6%}
 </style>
 </head>
 <body>
@@ -949,7 +975,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-28";
+const VERSION="1218-29";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1450,7 +1476,7 @@ function go(name){
   if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
   if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();}
-  if(name==="whack"){setWhackSpeed("slow");resetWhack();}
+  if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
 }
@@ -2873,6 +2899,16 @@ document.querySelectorAll(".guide-btn").forEach(b=>b.addEventListener("click",()
 (function(){const b=$("bgmBtn");if(b)b.addEventListener("click",()=>{try{guideSay(himariAudio.isBgmOn()?"おんがく オン":"おんがく オフ");}catch(e){}});})();
 $("s-trace").addEventListener("pointerdown",e=>{if(celebrating&&e.target!==pad)endCelebration(false);},true);
 window.__guide={guideSay,guideThen,startCelebration,endCelebration,isCelebrating:()=>celebrating,voiceGuideOn};
+
+/* 1218-29 ひ37: もじたたきは 画面の たかさに あわせて あなを たてに のばし、もぐらを 大きく（下の あきを つかう・スタートは 画面に入れる） */
+function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.classList.remove("tall");f.style.removeProperty("--hole-ar");
+ const r=f.getBoundingClientRect(),btn=$("wStart").getBoundingClientRect(),msg=$("wMsg").getBoundingClientRect();
+ const below=(btn.bottom-r.bottom)+16;const avail=innerHeight-r.top-below;
+ const cs=getComputedStyle(f);const padV=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+ const cellW=f.querySelector(".hole").getBoundingClientRect().width;const cellH=(avail-padV-2*10)/3;
+ if(cellH>cellW*1.08){const ar=Math.max(.7,cellW/Math.min(cellH,cellW*1.4));f.style.setProperty("--hole-ar",ar.toFixed(3));f.classList.add("tall");}
+}catch(e){}}
+window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
 </body>
 </html>
