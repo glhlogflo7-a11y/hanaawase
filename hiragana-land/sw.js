@@ -3,12 +3,14 @@
    ・ページ（index.html）は ネットを さきに みる。ネットが ない／おそい ときは しまった版で ひらく
    ・字の形・アイコンは しまった ものを さきに つかう
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-26";
+const VERSION="1218-27";
 const CACHE="hiragana-land-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png",
-  "./fonts/klee-one-600.woff2","./fonts/zen-maru-500.woff2","./fonts/zen-maru-700.woff2"];
+  "./fonts/klee-one-600.woff2","./fonts/zen-maru-500.woff2","./fonts/zen-maru-700.woff2",
+  /* 1218-27 ひ35: イラストの絵（Ver.2.0.0 の絵・WebP） */
+  "./img/m-book.webp","./img/m-quiz.webp","./img/m-table.webp","./img/m-trace.webp","./img/m-weak.webp","./img/m-whack.webp","./img/w-3044.webp","./img/w-3046.webp","./img/w-304a.webp","./img/w-304d.webp","./img/w-3059.webp","./img/w-306a.webp","./img/w-306b.webp","./img/w-306c.webp","./img/w-306d.webp","./img/w-306f.webp","./img/w-3078.webp","./img/w-307b.webp","./img/w-3080.webp","./img/w-3081.webp","./img/w-3082.webp","./img/w-3084.webp","./img/w-3086.webp","./img/w-308a.webp","./img/w-308c.webp","./img/w-308d.webp","./img/w-308f.webp"];
 const NET_WAIT=3500;
 
 self.addEventListener("install",e=>{
