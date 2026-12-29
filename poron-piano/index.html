@@ -8,8 +8,8 @@
 <meta name="description" content="ひかった ところを おして ひく、子どもむけの ピアノゲーム">
 <title>ぽろんピアノ</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192-2.png">
+<link rel="apple-touch-icon" href="icon-192-2.png">
 <link rel="preload" href="fonts/zmg-900-1.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"ZMG";font-weight:500;font-display:swap;src:url(fonts/zmg-500-1.woff2) format("woff2")}
@@ -36,6 +36,8 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 .home h1{font-size:clamp(36px,12.2vw,48px);font-weight:900;line-height:1.2;white-space:nowrap}
 .pics{display:flex;justify-content:center;gap:18px;margin:4px 0 8px}
 .pics svg{width:74px;height:74px}
+.pics img{display:block;object-fit:contain;width:100%;height:clamp(74px,calc(100vh - 478px),250px);height:clamp(74px,calc(100dvh - 478px),250px)}
+img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .home .big{height:84px;font-size:29px}
 .two{display:flex;gap:12px}.two .big{height:80px;font-size:20px;line-height:1.3;font-weight:700}
 .home .set{align-self:center;min-height:44px;padding:0 18px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
@@ -43,12 +45,12 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 /* 曲をえらぶ */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;padding:10px 12px;max-width:900px;margin:0 auto}
 .tile{min-height:136px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 4px;font-size:19px;font-weight:700;line-height:1.25}
-.tile>svg{width:42px;height:42px}
+.tile>img{width:92px;height:48px;object-fit:contain}
 .sm{display:flex;justify-content:center;gap:3px}.sm svg{width:24px;height:24px}.sm .off path,.stars .off path{fill:#ddd2b8}
 
 /* 弾く前の画面 */
 .ready{min-height:100%;max-width:440px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
-.ready>svg,.ready #dPic svg{width:min(150px,24vh);height:min(150px,24vh)}
+.ready #dPic img{object-fit:contain;width:min(180px,27vh);height:min(180px,27vh)}
 .ready h3{font-size:clamp(22px,7.8vw,30px);font-weight:900;line-height:1.3}.ready p{font-size:16px}
 .ready .sm{gap:10px;margin-bottom:12px}.ready .sm svg{width:50px;height:50px}
 .ready .big{height:82px;font-size:28px}
@@ -71,11 +73,11 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:90px;font-weight:900;pointer-events:none}
 #sf .kb{flex:1;height:auto;min-height:0}
 #sf .top{flex:none;height:34%;display:flex;align-items:center;justify-content:center;gap:16px;background:var(--lane)}
-#sf .top svg{height:min(74px,70%);width:74px}
+#sf .top img{height:min(110px,78%);width:auto;max-width:27%;object-fit:contain}
 
 /* 弾く画面（池と丘）。よこ向きは、印の場所が 鍵盤の上まで かさなる */
 .stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.bg{position:absolute;left:0;top:0;right:0}.bg svg{position:absolute;display:block}
+.bg{position:absolute;left:0;top:0;right:0}.bg img{position:absolute;display:block}.bg .wide,.bg .tall{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}.bg .tall{object-position:50% 100%}
 #pLane{background:none;z-index:3;pointer-events:none}
 #pLane::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#23314f22 0 1px,transparent 1px var(--kw,12.5%))}
 #pKb .bk{pointer-events:none}
@@ -105,7 +107,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 /* 結果 */
 .res{min-height:100%;max-width:400px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
 .res h3{font-size:clamp(26px,8.6vw,32px);font-weight:900;white-space:nowrap}.res p{font-size:18px}
-.res .pics{margin:0}
+.res .pics{margin:0}.res .pics img{height:clamp(74px,calc(100vh - 534px),210px);height:clamp(74px,calc(100dvh - 534px),210px)}
 .stars svg{width:62px;height:62px}
 .res dl{display:grid;grid-template-columns:1fr auto;font-size:18px;text-align:left;margin:0 10px 8px}
 .res dt,.res dd{padding:8px 4px;border-bottom:1px solid var(--line)}.res dd{font-weight:700;text-align:right}
@@ -150,7 +152,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 @media (orientation:landscape){
  .home{max-width:760px;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:10px 18px;padding:12px 20px}
  .home h1{font-size:clamp(30px,6vw,48px)}
- .home .pics svg{width:54px;height:54px}.home .pics{margin:0}
+ .home .pics{margin:0}.home .pics img{height:clamp(54px,calc(100vh - 236px),230px);height:clamp(54px,calc(100dvh - 236px),230px)}
  .home .big{height:66px;font-size:25px}.two{grid-column:1/3}.two .big{height:58px;font-size:18px}.two br{display:none}
  .home .set{grid-column:1/3;justify-self:center}
  .kb{height:clamp(104px,42%,300px)}
@@ -162,9 +164,9 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
  .vid{width:50%;height:max(200px,min(100%,28.125vw));max-height:none}
  #sv .kb{height:clamp(104px,50%,300px)}
  #sv.mwatch .info,#sv.mrec .info{padding:4px 10px}
- .grid{grid-template-columns:repeat(4,1fr)}.tile{min-height:118px}
+ .grid{grid-template-columns:repeat(4,1fr)}.tile{min-height:118px}.tile>img{height:38px}
  .ready{max-width:760px;display:grid;grid-template-columns:1fr 1.2fr;align-content:center;gap:4px 24px}
- .ready #dPic{grid-row:1/3}.ready #dPic svg{width:96px;height:96px}.ready p{display:none}.ready .sm{margin:0}.ready .sm svg{width:36px;height:36px}
+ .ready #dPic{grid-row:1/3}.ready #dPic img{width:min(170px,42vh);height:min(170px,42vh)}.ready p{display:none}.ready .sm{margin:0}.ready .sm svg{width:36px;height:36px}
  .ready .big{height:64px;font-size:23px;margin-top:8px}
  .res{max-width:760px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 24px}
  .res .pics:not(.stars){display:none}
@@ -177,7 +179,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 </head>
 <body>
 <section class="scr on" id="sh"><div class="scroll"><div class="home">
-  <h1>ぽろんピアノ</h1><div class="pics" data-pics="frog bee star"></div>
+  <h1>ぽろんピアノ</h1><div class="pics" data-pics="title"></div>
   <button class="big red" id="hSong">きょくを ひく</button>
   <button class="big teal" id="hFree">じゆうに ひく</button>
   <div class="two"><button class="big" id="hVid"><span>どうがを<br> みる</span></button><button class="big" id="hRec"><span>じぶんの<br> ろくおん</span></button></div>
@@ -198,7 +200,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 <section class="scr" id="sf"><div class="bar"><button data-back>‹ もどる</button><h2>じゆうに ひく</h2></div><div class="top" data-pics="frog bee star"></div><div class="kb" id="fKb"></div></section>
 
 <section class="scr" id="sr"><div class="bar"><button data-back>‹ もどる</button><h2>おしまい</h2></div><div class="scroll"><div class="res">
-  <div class="pics" data-pics="frog bee"></div><h3 id="rHead"></h3><p id="rName"></p><div class="pics stars" id="rStars"></div><p class="new" id="rNew">ほしが ふえたよ！</p><dl id="rList"></dl>
+  <div class="pics" data-pics="clear"></div><h3 id="rHead"></h3><p id="rName"></p><div class="pics stars" id="rStars"></div><p class="new" id="rNew">ほしが ふえたよ！</p><dl id="rList"></dl>
   <button class="big red" id="rAgain">もういちど ひく</button><button class="big" id="rOther">ほかの きょく</button>
 </div></div></section>
 
@@ -218,30 +220,22 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 
 <script>
 "use strict";
-const VERSION = "1230-03", PUBLISHED = "2026-12-30（水）01:38 公開";
+const VERSION = "1230-04", PUBLISHED = "2026-12-30（水）01:58 公開";
 const $ = id => document.getElementById(id);
 
-/* ---------- 絵（仮の絵。Gemini の絵が届いたら ここを差し替える） ---------- */
-const PIC = {
-star:'<path d="M24 5l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 20l14-2z" fill="#e0a020"/>',
-sheep:'<g fill="#fff" stroke="#23314f" stroke-width="2.5"><circle cx="18" cy="22" r="10"/><circle cx="29" cy="20" r="10"/><circle cx="24" cy="29" r="10"/></g><ellipse cx="37" cy="26" rx="6" ry="8" fill="#23314f"/><path d="M18 37v7M29 37v7" stroke="#23314f" stroke-width="3"/>',
-fly:'<g fill="#e0a020" stroke="#23314f" stroke-width="2"><ellipse cx="14" cy="17" rx="10" ry="11"/><ellipse cx="34" cy="17" rx="10" ry="11"/><ellipse cx="16" cy="34" rx="8" ry="7"/><ellipse cx="32" cy="34" rx="8" ry="7"/></g><path d="M24 10v30" stroke="#23314f" stroke-width="4" stroke-linecap="round"/>',
-sun:'<circle cx="24" cy="24" r="11" fill="#d9482b"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5" stroke="#d9482b" stroke-width="3.5" stroke-linecap="round"/>',
-frog:'<ellipse cx="24" cy="29" rx="19" ry="14" fill="#4f8a3a"/><circle cx="13" cy="14" r="8" fill="#4f8a3a"/><circle cx="35" cy="14" r="8" fill="#4f8a3a"/><circle cx="13" cy="13" r="4" fill="#fff"/><circle cx="35" cy="13" r="4" fill="#fff"/><circle cx="13" cy="13" r="2" fill="#23314f"/><circle cx="35" cy="13" r="2" fill="#23314f"/><path d="M14 31q10 8 20 0" fill="none" stroke="#23314f" stroke-width="2.5" stroke-linecap="round"/>',
-bee:'<ellipse cx="19" cy="14" rx="7" ry="10" fill="#cfe3e6" stroke="#23314f" stroke-width="2"/><ellipse cx="30" cy="14" rx="7" ry="10" fill="#cfe3e6" stroke="#23314f" stroke-width="2"/><ellipse cx="24" cy="30" rx="17" ry="11" fill="#e0a020" stroke="#23314f" stroke-width="2"/><path d="M18 20v20M26 19v22" stroke="#23314f" stroke-width="4"/><circle cx="35" cy="28" r="2" fill="#23314f"/>',
-bridge:'<path d="M3 36h42M3 28h42" stroke="#23314f" stroke-width="3"/><rect x="11" y="10" width="7" height="30" fill="#2f6db5"/><rect x="30" y="10" width="7" height="30" fill="#2f6db5"/><path d="M3 26Q14 14 14 12Q24 34 34 12Q36 20 45 26" fill="none" stroke="#2f6db5" stroke-width="2.5"/>',
-own:'<path d="M18 36V10l20-4v26" fill="none" stroke="#7a55b0" stroke-width="4"/><ellipse cx="13" cy="37" rx="7" ry="5.5" fill="#7a55b0"/><ellipse cx="33" cy="33" rx="7" ry="5.5" fill="#7a55b0"/>'};
-const pic = (k, c = "") => `<svg class="${c}" viewBox="0 0 48 48" aria-hidden="true">${PIC[k]}</svg>`;
+/* ---------- 絵（Gemini の絵。直す時は 新しいファイル名にする） ---------- */
+const IMG = k => "img/" + k + "-1.webp";
+const pic = k => `<img src="${IMG(k)}" alt="" draggable="false">`;
+/* ほしの記録と ゲージに使う 小さな星 */
+const mark = (c = "", st = "") => `<svg class="${c}" style="${st}" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 20l14-2z" fill="#e0a020"/></svg>`;
 document.querySelectorAll("[data-pics]").forEach(e => e.innerHTML = e.dataset.pics.split(" ").map(k => pic(k)).join(""));
 
-/* 弾く画面の 背景・はすの葉・花びら（これも仮の絵） */
-function backdrop(w, h) {
-  const y = k => h * k;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#cfe8ea"/><circle cx="${w * .8}" cy="${y(.26)}" r="${Math.min(w, h) * .13}" fill="#f6d98a"/><path d="M0 ${y(.62)}Q${w * .2} ${y(.3)} ${w * .45} ${y(.58)}T${w} ${y(.5)}V${h}H0Z" fill="#a9cf9a"/><path d="M0 ${y(.78)}Q${w * .3} ${y(.6)} ${w * .6} ${y(.75)}T${w} ${y(.7)}V${h}H0Z" fill="#7fb58a"/><ellipse cx="${w * .5}" cy="${h}" rx="${w * .46}" ry="${y(.2)}" fill="#8cc7cf"/><g fill="#fff" opacity=".9"><ellipse cx="${w * .2}" cy="${y(.2)}" rx="34" ry="9"/><ellipse cx="${w * .2 + 18}" cy="${y(.2)}" rx="18" ry="14"/><ellipse cx="${w * .56}" cy="${y(.14)}" rx="28" ry="7"/></g></svg>`;
-}
-const PAD = '<path d="M50 31L92 14A48 29 0 1 0 97 38Z" fill="#7fb58a" stroke="#4f8a3a" stroke-width="3"/><path d="M50 31L12 24M50 31L20 48M50 31V58M50 31L80 50" stroke="#4f8a3a" stroke-width="2" opacity=".6"/><ellipse class="ring" cx="50" cy="31" rx="58" ry="38" fill="none" stroke="#d9482b" stroke-width="4" stroke-dasharray="13 8"/>';
+/* 弾く画面の はすの葉・水の輪・花びら */
+const PAD = `<image href="${IMG("leaf")}" x="1" y="0" width="98" height="62" preserveAspectRatio="none"/><ellipse class="ring" cx="50" cy="31" rx="58" ry="38" fill="none" stroke="#d9482b" stroke-width="4" stroke-dasharray="13 8"/>`;
 const RINGS = '<ellipse rx="58" ry="36" fill="none" stroke="#1f8a86" stroke-width="5" opacity=".8"/><ellipse rx="80" ry="50" fill="none" stroke="#1f8a86" stroke-width="3" opacity=".4"/>';
-const PETALS = [[-62,-46,0,20],[-28,-70,1,60],[20,-74,0,100],[60,-48,1,150],[74,-8,0,30],[-78,-6,1,80]].map(a => `<path transform="translate(${a[0]} ${a[1]}) rotate(${a[3]})" d="M0-11C9-6 9 6 0 11C-9 6-9-6 0-11Z" fill="${a[2] ? "#e0a020" : "#e98a9a"}"/>`).join("");
+const PETALS = [[-62,-46,20],[-28,-70,60],[20,-74,100],[60,-48,150],[74,-8,30],[-78,-6,80]].map(a => `<image href="${IMG("petal")}" x="-13" y="-14" width="26" height="28" transform="translate(${a[0]} ${a[1]}) rotate(${a[2]})"/>`).join("");
+/* 弾く時に おくれて出ないよう、先に読んでおく */
+const EARLY = ["bg-wide", "bg-tall", "leaf", "petal", "frog", "bee"].map(k => { const i = new Image(); i.src = IMG(k); return i; });
 
 /* ---------- 音の名前と鍵盤（0=ド 〜 12=高いド） ---------- */
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12], BLACK = [1, 3, 6, 8, 10];
@@ -259,12 +253,12 @@ function span(notes) { const w = WHITE.filter(n => n >= Math.min(...notes) && n 
 const SONGS = [
  {id:"star", pic:"star", name:"きらきらぼし", bpm:104, s:"C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2"},
  {id:"mary", pic:"sheep", name:"メリーさんの ひつじ", bpm:112, s:"E D C D E E E2 D D D2 E G G2 E D C D E E E2 D D E D C4"},
- {id:"butterfly", pic:"fly", name:"ちょうちょう", bpm:116, s:"G E E2 F D D2 C D E F G G G2 G E E E F D D D C E G G E E E2 D D D D D E F2 E E E E E F G2 G E E E F D D2 C E G G E E E2"},
- {id:"joy", pic:"sun", name:"よろこびの うた", bpm:112, s:"E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2"},
+ {id:"butterfly", pic:"butterfly", name:"ちょうちょう", bpm:116, s:"G E E2 F D D2 C D E F G G G2 G E E E F D D D C E G G E E E2 D D D D D E F2 E E E E E F G2 G E E E F D D2 C E G G E E E2"},
+ {id:"joy", pic:"joy", name:"よろこびの うた", bpm:112, s:"E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2"},
  {id:"frog", pic:"frog", name:"かえるの がっしょう", bpm:112, s:"C D E F E D C2 E F G A G F E2 C r C r C r C r C.5 C.5 D.5 D.5 E.5 E.5 F.5 F.5 E D C2"},
  {id:"bee", pic:"bee", name:"ぶんぶんぶん", bpm:96, s:"G F E2 D.5 E.5 F.5 D.5 C2 E.5 F.5 G.5 E.5 D.5 E.5 F.5 D.5 E.5 F.5 G.5 E.5 D.5 E.5 F.5 D.5 G F E2 D.5 E.5 F.5 D.5 C2"},
  {id:"bridge", pic:"bridge", name:"ロンドンばし", bpm:112, s:"G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G2 E C3"},
- {id:"own", pic:"own", name:"じさくの きょく", bpm:108, s:"C E G E A G E2 F A G E D E D2 C E G E A B c2 c A G F E D C2"}];
+ {id:"own", pic:"original", name:"じさくの きょく", bpm:108, s:"C E G E A G E2 F A G E D E D2 C E G E A B c2 c A G F E D C2"}];
 const LET = {C:0,D:2,E:4,F:5,G:7,A:9,B:11,c:12};
 for (const g of SONGS) {
   let t = 0; g.notes = [];
@@ -283,7 +277,7 @@ const set = {}; { const old = load("poron.set", {}) || {}; for (const [k, , a, d
 const okRec = r => r && Array.isArray(r.ev) && r.ev.length && r.ev.every(e => Array.isArray(e) && isFinite(e[0]) && NAME[e[1]]);
 let recs = load("poron.recs", []); recs = Array.isArray(recs) ? recs.filter(okRec) : [];
 let stars = {}; { const o = load("poron.stars", {}) || {}; for (const g of SONGS) if ([1, 2, 3].includes(o[g.id])) stars[g.id] = o[g.id]; }
-const starRow = n => [1, 2, 3].map(i => pic("star", i > n ? "off" : "")).join("");
+const starRow = n => [1, 2, 3].map(i => mark(i > n ? "off" : "")).join("");
 let sel = recs.length ? recs[0].id : null;
 
 /* ---------- ピアノの音（計算で作る自作の音） ---------- */
@@ -388,8 +382,8 @@ class Pond extends Lane {
     if (!this.kb || !this.pos) return; this.w = this.el.clientWidth; this.h = this.el.clientHeight; if (!this.h) return;
     const kh = this.kb.offsetHeight, all = this.el.parentNode.clientHeight, over = this.over = this.h > all - 2, kw = this.pos[this.notes[0] ? this.notes[0].n : 0][1] * this.w;
     this.r = Math.min(50, kw * .45, over ? Math.max(22, (kh * .35 - 36) / .76) : 50); this.cy = over ? this.h - kh * .35 : this.h - 44 - this.r * .8;
-    const bh = Math.ceil(over ? all - kh + 6 : this.h + 2), f = over ? Math.min(44, bh * .42) : Math.min(110, this.w * .18), b = f * .87, at = (k, z, x, y) => pic(k).replace("<svg", `<svg width="${z}" height="${z}" style="left:${x}px;top:${y}px"`);
-    this.bg.style.height = bh + "px"; this.bg.innerHTML = backdrop(this.w, bh) + (over ? at("frog", f, this.w * .12, bh - f - 4) + at("bee", b, this.w * .66, bh * .36) : at("frog", f, 6, bh * .667) + at("bee", b, this.w * .73, bh * .29));
+    const bh = Math.ceil(over ? all - kh + 6 : this.h + 2), f = over ? Math.min(44, bh * .42) : Math.min(110, this.w * .18), b = f * .87, at = (k, z, x, y) => pic(k).replace("<img", `<img style="width:${z}px;height:${z}px;left:${x}px;top:${y}px"`);
+    this.bg.style.height = bh + "px"; this.bg.innerHTML = pic(over ? "bg-wide" : "bg-tall").replace("<img", `<img class="${over ? "wide" : "tall"}"`) + (over ? at("frog", f, this.w * .12, bh - f - 4) + at("bee", b, this.w * .66, bh * .36) : at("frog", f, 6, bh * .667) + at("bee", b, this.w * .73, bh * .29));
     for (const p of this.pads) { p.setAttribute("width", this.r * 2); p.setAttribute("height", this.r * 1.24); p.style.top = this.cy - this.r * .62 + "px"; }
     this.wipe(); for (const e of this.kids.values()) e.remove(); this.kids.clear();
   }
@@ -423,7 +417,7 @@ class Pond extends Lane {
 
 /* 星のゲージ。星の場所は、結果の星が ふえる所（3つ目は「ぴったり」が 85% から） */
 const STAR_AT = [30, 60, 85];
-$("pGauge").insertAdjacentHTML("beforeend", STAR_AT.map(a => pic("star").replace("<svg", `<svg style="left:${a}%"`)).join(""));
+$("pGauge").insertAdjacentHTML("beforeend", STAR_AT.map(a => mark("", `left:${a}%`)).join(""));
 function gauge(g) {
   const all = g.notes.length, r = 100 * g.perfect / all, q = 100 * (g.perfect + g.near) / all, w = r >= 85 ? q : Math.min(q, 83), n = r >= 85 ? 3 : q >= 60 ? 2 : q >= 30 ? 1 : 0, e = $("pGauge");
   e.firstElementChild.style.width = w + "%"; e.querySelectorAll("svg").forEach((s, i) => s.classList.toggle("got", i < n)); e.setAttribute("aria-label", "ほし " + n + "こ");
