@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """公開の前の自動チェック。使い方: python3 tools/check.py [ゲーム名 ...]
-ゲーム名: hana hiragana ocean offline（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
+ゲーム名: hana hiragana ocean piano offline（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
 終わりの番号: 0=不合格なし / 1=不合格あり（公開しない）。「未確認」は合格ではない。
 """
 import functools, http.server, os, re, shutil, subprocess, sys, threading, urllib.parse
@@ -14,6 +14,7 @@ GAMES = {
     "hana": ("花合わせ2026", "index.html", r'id="verStamp">版 ' + V),
     "hiragana": ("ひらがなランド", "index.html", r'VERSION\s*=\s*["\']' + V),
     "ocean": ("OCEAN RUSH 3D", "ocean-rush/index.html", r'VERSION\s*=\s*["\']' + V),
+    "piano": ("ぽろんピアノ", "poron-piano/index.html", r'VERSION\s*=\s*["\']' + V),
     "offline": ("オフラインAI", "offline-ai/index.html", r'VER\s*=\s*["\']' + V),
 }
 # 1218-31（ひ39）から、ひらがなランドは別のリポジトリ hiragana-land。となりのフォルダにあるものを見る（ない時は「未確認」）
