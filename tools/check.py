@@ -3,7 +3,7 @@
 ゲーム名: hana hiragana ocean offline（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
 終わりの番号: 0=不合格なし / 1=不合格あり（公開しない）。「未確認」は合格ではない。
 """
-import functools, http.server, os, re, shutil, sys, threading, urllib.parse
+import functools, http.server, os, re, shutil, subprocess, sys, threading, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.environ.get("CHECK_ROOT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -89,6 +89,27 @@ def check_status(status, now):
         old = bool(t) and now - parse(t.group(0)) > timedelta(hours=3)
         note = w.group(1).strip() + ("（3時間以上。消し忘れかオーナーに聞く）" if old or not t else "")
         add("不合格", "進行表: 作業中の印が残っている（自分の印なら外してから公開）", note)
+
+
+def check_asset_names(names):
+    """ひらがなランド: 絵・字の形の中身を、同じ名前のまま変えていないか（変えると、しまい場所の古い絵が新しい画面にまざる。LESSONS 学27）"""
+    if "hiragana" not in names:
+        return
+    root, base = root_of("hiragana"), "a8b8138"  # 1218-33。これより後の変えかたを見る
+    git = lambda *a: subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+    if git("cat-file", "-e", base + "^{commit}").returncode:
+        add("未確認", "ひらがなランド: 同じ名前で中身がちがう絵", "前の版の記録（git）が手元にない")
+        return
+    out = git("log", "--no-renames", "--diff-filter=M", "--name-only", "--format=", base + "..HEAD", "--", "img", "fonts").stdout
+    out += git("diff", "--no-renames", "--diff-filter=M", "--name-only", "HEAD", "--", "img", "fonts").stdout
+    bad = sorted(set(out.split()))
+    add("不合格" if bad else "合格", "ひらがなランド: 同じ名前で中身がちがう絵", "、".join(bad) + "（新しいファイル名にする）" if bad else "なし")
+    page, sw = open(os.path.join(root, "index.html"), encoding="utf-8").read(), open(os.path.join(root, "sw.js"), encoding="utf-8").read()
+    used = set(re.findall(r"(?:img|fonts)/[\w.-]+\.(?:webp|png|jpg|svg|woff2)", page))
+    lost = sorted(u for u in used if not os.path.exists(os.path.join(root, u)) or f'"./{u}"' not in sw)
+    if "caches.match(" in sw:
+        lost.append("sw.js の caches.match（全部の版の しまい場所を見てしまう）")
+    add("不合格" if lost else "合格", "ひらがなランド: 使う絵が全部 sw.js にある", "、".join(lost) if lost else f"{len(used)}こ")
 
 
 def check_leftovers():
@@ -192,6 +213,7 @@ def main():
         return 1
     check_versions(names, status)
     check_status(status, datetime.now(JST))
+    check_asset_names(names)
     check_leftovers()
     if "--no-browser" in sys.argv:
         add("未確認", "画面のチェック", "飛ばした")
