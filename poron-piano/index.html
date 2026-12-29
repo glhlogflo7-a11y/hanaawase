@@ -41,21 +41,30 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 .home .set{align-self:center;min-height:44px;padding:0 18px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 
 /* 曲をえらぶ */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;padding:12px;max-width:900px;margin:0 auto}
-.tile{min-height:136px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;font-size:19px;font-weight:700;line-height:1.25}
-.tile svg{width:56px;height:56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;padding:10px 12px;max-width:900px;margin:0 auto}
+.tile{min-height:136px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 4px;font-size:19px;font-weight:700;line-height:1.25}
+.tile>svg{width:42px;height:42px}
+.sm{display:flex;justify-content:center;gap:3px}.sm svg{width:24px;height:24px}.sm .off path,.stars .off path{fill:#ddd2b8}
+
+/* 弾く前の画面 */
+.ready{min-height:100%;max-width:440px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.ready>svg,.ready #dPic svg{width:min(150px,24vh);height:min(150px,24vh)}
+.ready h3{font-size:clamp(22px,7.8vw,30px);font-weight:900;line-height:1.3}.ready p{font-size:16px}
+.ready .sm{gap:10px;margin-bottom:12px}.ready .sm svg{width:50px;height:50px}
+.ready .big{height:82px;font-size:28px}
+.new{color:var(--teal);font-weight:900}.res p.new{font-size:20px}
 
 /* 鍵盤と印 */
 .kb{container-type:inline-size;flex:none;position:relative;width:100%;height:clamp(110px,33%,260px);touch-action:none;user-select:none;-webkit-user-select:none}
 .kb button{position:absolute;top:0;touch-action:none}
-.wk{height:100%;width:12.5%;background:#fff;border:1.5px solid var(--ink);border-radius:0 0 8px 8px}
-.wk span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:16px;font-size:clamp(12px,4.8cqw,24px);white-space:nowrap;font-weight:900;color:var(--c);pointer-events:none}
-.bk{height:58%;width:7.25%;background:var(--ink);border-radius:0 0 6px 6px;z-index:2}
+.wk{height:100%;background:#fff;border:1.5px solid var(--ink);border-radius:0 0 8px 8px}
+.wk span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:16px;font-size:clamp(12px,calc(38.4cqw / var(--n,8)),30px);white-space:nowrap;font-weight:900;color:var(--c);pointer-events:none}
+.bk{height:58%;background:var(--ink);border-radius:0 0 6px 6px;z-index:2}
 .wk.lit{background:var(--c)}.wk.lit span{color:#fff}
 .bk.lit{background:var(--gold)}
 .wk.down{background:#dfe5e6}.wk.lit.down{background:var(--c);filter:brightness(.82)}.bk.down{background:#5a6a8e}
 .white .bk{display:none}
-.lane{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--lane) repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12.5%)}
+.lane{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--lane) repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--kw,12.5%))}
 .nt{position:absolute;top:0;left:0;border-radius:12px;color:#fff;font-weight:900;display:grid;place-items:center;will-change:transform;line-height:1}
 .hit{position:absolute;left:0;right:0;height:3px;background:var(--ink)}
 .msg{position:absolute;left:0;right:0;text-align:center;font-size:clamp(16px,5.6vw,24px);font-weight:700;padding:0 6px;pointer-events:none}
@@ -70,7 +79,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 .res{min-height:100%;max-width:400px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
 .res h3{font-size:clamp(26px,8.6vw,32px);font-weight:900;white-space:nowrap}.res p{font-size:18px}
 .res .pics{margin:0}
-.stars svg{width:62px;height:62px}.stars .off path{fill:#ddd2b8}
+.stars svg{width:62px;height:62px}
 .res dl{display:grid;grid-template-columns:1fr auto;font-size:18px;text-align:left;margin:0 10px 8px}
 .res dt,.res dd{padding:8px 4px;border-bottom:1px solid var(--line)}.res dd{font-weight:700;text-align:right}
 .res .big{height:66px;font-size:24px}.res .big+.big{height:58px;font-size:21px}
@@ -123,12 +132,16 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
  .vid{width:50%;height:max(200px,min(100%,28.125vw));max-height:none}
  #sv .kb{height:clamp(104px,50%,300px)}
  #sv.mwatch .info,#sv.mrec .info{padding:4px 10px}
+ .grid{grid-template-columns:repeat(4,1fr)}.tile{min-height:118px}
+ .ready{max-width:760px;display:grid;grid-template-columns:1fr 1.2fr;align-content:center;gap:4px 24px}
+ .ready #dPic{grid-row:1/3}.ready #dPic svg{width:96px;height:96px}.ready p{display:none}.ready .sm{margin:0}.ready .sm svg{width:36px;height:36px}
+ .ready .big{height:64px;font-size:23px;margin-top:8px}
  .res{max-width:760px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 24px}
  .res .pics:not(.stars){display:none}
- .res h3,.res p,.res .stars{grid-column:1}.res dl{grid-column:2;grid-row:1/4;margin:0}
+ .res h3,.res p,.res .stars{grid-column:1}.res dl{grid-column:2;grid-row:1/3;margin:0}.res p.new{font-size:16px;line-height:1.2;grid-column:2;grid-row:3;align-self:center}.res{padding-top:6px;padding-bottom:6px}.res dt,.res dd{padding:4px}
  .res .stars svg{width:46px;height:46px}.res .big,.res .big+.big{height:52px;font-size:20px}
 }
-@media (max-width:340px){.bar{grid-template-columns:68px 1fr 68px}.bar h2{font-size:15px}.bar button{font-size:14px}.rec{font-size:16px}}
+@media (max-width:340px){.bar{grid-template-columns:68px 1fr 68px}.bar h2{font-size:15px}.bar button{font-size:13px}.rec{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.rec.on i{animation:none}}
 </style>
 </head>
@@ -143,17 +156,22 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 
 <section class="scr" id="ss"><div class="bar"><button data-back>‹ もどる</button><h2>きょくを えらぶ</h2></div><div class="scroll"><div class="grid" id="grid"></div></div></section>
 
-<section class="scr" id="sp"><div class="bar"><button data-back>‹ もどる</button><h2 id="pName"></h2><button data-pause>Ⅱ とめる</button></div><div class="prog"><i id="pBar"></i></div><div class="lane" id="pLane"></div><div class="kb white" id="pKb"></div></section>
+<section class="scr" id="sd"><div class="bar"><button data-back>‹ もどる</button><h2 id="dBar"></h2></div><div class="scroll"><div class="ready">
+  <div id="dPic"></div><h3 id="dName"></h3><p>いちばん よかった とき</p><div class="sm" id="dStars" role="img"></div>
+  <button class="big red" id="dPlay">ひく</button><button class="big teal" id="dDemo">おてほんを きく</button>
+</div></div></section>
+
+<section class="scr" id="sp"><div class="bar"><button data-back>‹ もどる</button><h2 id="pName"></h2><button id="pBtn">Ⅱ とめる</button></div><div class="prog"><i id="pBar"></i></div><div class="lane" id="pLane"></div><div class="kb white" id="pKb"></div></section>
 
 <section class="scr" id="sf"><div class="bar"><button data-back>‹ もどる</button><h2>じゆうに ひく</h2></div><div class="top" data-pics="frog bee star"></div><div class="kb" id="fKb"></div></section>
 
 <section class="scr" id="sr"><div class="bar"><button data-back>‹ もどる</button><h2>おしまい</h2></div><div class="scroll"><div class="res">
-  <div class="pics" data-pics="frog bee"></div><h3 id="rHead"></h3><p id="rName"></p><div class="pics stars" id="rStars"></div><dl id="rList"></dl>
+  <div class="pics" data-pics="frog bee"></div><h3 id="rHead"></h3><p id="rName"></p><div class="pics stars" id="rStars"></div><p class="new" id="rNew">ほしが ふえたよ！</p><dl id="rList"></dl>
   <button class="big red" id="rAgain">もういちど ひく</button><button class="big" id="rOther">ほかの きょく</button>
 </div></div></section>
 
 <section class="scr" id="so"><div class="bar"><button data-back>‹ もどる</button><h2>おとなの せってい</h2></div><div class="scroll"><div class="opt"><div id="segs"></div>
-  <p class="note">「まってくれる」は、ただしい おとを おすまで<br>しるしが とまって まちます。</p><p class="ver" id="ver"></p></div></div></section>
+  <p class="note">「まってくれる」は、ただしい おとを おすまで<br>しるしが とまって まちます。<br>「おおきい」けんばんは、その きょくで<br>つかう おとだけを だします。</p><button class="btn" id="starDel" style="margin-top:18px">ほしの きろくを けす</button><p class="ver" id="ver"></p></div></div></section>
 
 <section class="scr" id="sv"><div class="bar"><button data-back>‹ もどる</button><h2 id="vTitle"></h2><button data-pause id="vPause">Ⅱ とめる</button></div><div class="vw"><div class="vid" id="vBox"></div><div class="side">
   <div class="info"><h3 id="vHead"></h3><p id="vSub"></p><div class="chips" id="vChips"></div><button class="rec" id="vRec"><i></i><span id="vRecT"></span><u id="vRecB"></u></button><p id="vMsg" role="status"></p><a class="btn" id="vOpen" target="_blank" rel="noopener">YouTubeで ひらく</a></div>
@@ -168,7 +186,7 @@ button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 
 <script>
 "use strict";
-const VERSION = "1230-01", PUBLISHED = "2026-12-30（水）01:08 公開";
+const VERSION = "1230-02", PUBLISHED = "2026-12-30（水）01:23 公開";
 const $ = id => document.getElementById(id);
 
 /* ---------- 絵（仮の絵。Gemini の絵が届いたら ここを差し替える） ---------- */
@@ -192,6 +210,8 @@ const COLOR = {0:"#d9482b",2:"#b8620f",4:"#8a6a00",5:"#4f8a3a",7:"#1a7f7b",9:"#2
 const POS = {};
 WHITE.forEach((n, i) => POS[n] = [i / 8, 1 / 8]);
 BLACK.forEach(n => { const b = WHITE.findIndex(w => w > n); POS[n] = [b / 8 - .03625, .0725]; });
+/* 曲で使う はんいの白い鍵だけを、画面いっぱいに ならべる（大きい鍵盤） */
+function span(notes) { const w = WHITE.filter(n => n >= Math.min(...notes) && n <= Math.max(...notes)), p = {}; w.forEach((n, i) => p[n] = [i / w.length, 1 / w.length]); return p; }
 
 /* ---------- 曲。元の旋律は 古い民謡か 19世紀までの曲。歌詞は入れない ----------
    C D E F G A B c = ド〜高いド。うしろの数字は 長さ（拍）。書かなければ 1。r は 休み */
@@ -217,10 +237,12 @@ const VIDEOS = [{id:"ZVUxJsPfoX8", label:"ミュージックビデオ", short:"M
 /* ---------- 記録 ---------- */
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const SETS = [["way","ひきかた",["まってくれる","リズムで"],0],["speed","はやさ",["ゆっくり","ふつう","はやい"],0],["vol","おとの おおきさ",["ちいさい","ちゅう","おおきい"],1],["names","おとの なまえ",["ドレミを だす","かくす"],0],["video","どうがの ボタン",["だす","かくす"],0]];
+const SETS = [["keys","けんばんの おおきさ",["おおきい","ふつう（8つ）"],0],["way","ひきかた",["まってくれる","リズムで"],0],["speed","はやさ",["ゆっくり","ふつう","はやい"],0],["vol","おとの おおきさ",["ちいさい","ちゅう","おおきい"],1],["names","おとの なまえ",["ドレミを だす","かくす"],0],["video","どうがの ボタン",["だす","かくす"],0]];
 const set = {}; { const old = load("poron.set", {}) || {}; for (const [k, , a, d] of SETS) set[k] = Number.isInteger(old[k]) && a[old[k]] ? old[k] : d; }
 const okRec = r => r && Array.isArray(r.ev) && r.ev.length && r.ev.every(e => Array.isArray(e) && isFinite(e[0]) && NAME[e[1]]);
 let recs = load("poron.recs", []); recs = Array.isArray(recs) ? recs.filter(okRec) : [];
+let stars = {}; { const o = load("poron.stars", {}) || {}; for (const g of SONGS) if ([1, 2, 3].includes(o[g.id])) stars[g.id] = o[g.id]; }
+const starRow = n => [1, 2, 3].map(i => pic("star", i > n ? "off" : "")).join("");
 let sel = recs.length ? recs[0].id : null;
 
 /* ---------- ピアノの音（計算で作る自作の音） ---------- */
@@ -266,7 +288,7 @@ function keyboard(el, cb) {
   const map = {};
   for (const n of [...WHITE, ...BLACK]) {
     const k = document.createElement("button"), w = WHITE.includes(n);
-    k.className = w ? "wk" : "bk"; k.style.left = POS[n][0] * 100 + "%"; k.setAttribute("aria-label", NAME[n]);
+    k.className = w ? "wk" : "bk"; k.setAttribute("aria-label", NAME[n]);
     if (w) { k.style.setProperty("--c", COLOR[n]); k.innerHTML = `<span>${NAME[n]}</span>`; }
     const press = () => { k.classList.add("down"); sound(n); cb(n); };
     k.addEventListener("pointerdown", e => { e.preventDefault(); if (e.pointerType === "mouse" && e.button) return; try { k.setPointerCapture(e.pointerId); } catch (x) {} press(); });
@@ -275,13 +297,14 @@ function keyboard(el, cb) {
     k.addEventListener("contextmenu", e => e.preventDefault());
     el.append(k); map[n] = k;
   }
-  const o = {el, map, lit: null, light(n) { if (o.lit === n) return; if (o.lit != null) map[o.lit].classList.remove("lit"); o.lit = n; if (n != null) map[n].classList.add("lit"); },
+  const o = {el, map, lit: null, pos: POS,
+    fit(p) { this.pos = p; const c = WHITE.filter(n => p[n]).length; el.style.setProperty("--n", c); for (const n in map) { map[n].hidden = !p[n]; if (p[n]) { map[n].style.left = p[n][0] * 100 + "%"; map[n].style.width = p[n][1] * 100 + "%"; } } }, light(n) { if (o.lit === n) return; if (o.lit != null) map[o.lit].classList.remove("lit"); o.lit = n; if (n != null) map[n].classList.add("lit"); },
     press(n) { map[n].classList.add("down"); sound(n); cb(n); }, up(n) { map[n].classList.remove("down"); }};
-  kbs.push(o); return o;
+  o.fit(POS); kbs.push(o); return o;
 }
 const PC = {a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
 const curKb = () => ({sp: pKb, sf: fKb, sv: vKb})[cur];
-addEventListener("keydown", e => { const n = PC[e.key], k = curKb(); if (n == null || !k || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$("dlg").hidden) return; if (cur === "sp" && BLACK.includes(n)) return; k.press(n); });
+addEventListener("keydown", e => { const n = PC[e.key], k = curKb(); if (n == null || !k || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$("dlg").hidden) return; if (!k.pos[n] || (cur === "sp" && BLACK.includes(n))) return; k.press(n); });
 addEventListener("keyup", e => { const n = PC[e.key]; if (n != null) kbs.forEach(k => k.up(n)); });
 
 /* ---------- 落ちてくる印 ---------- */
@@ -292,7 +315,7 @@ class Lane {
     this.y = this.h - text - 3; this.hit.style.top = this.y + "px"; this.msg.style.top = text ? this.y + text * .32 + "px" : "4px";
     for (const e of this.kids.values()) e.remove(); this.kids.clear();
   }
-  start(notes, see, gap) { this.notes = notes; this.see = see; this.gap = gap; this.size(); }
+  start(notes, see, gap, pos) { this.notes = notes; this.see = see; this.gap = gap; this.pos = pos; this.el.style.setProperty("--kw", pos[0] ? pos[0][1] * 100 + "%" : "12.5%"); this.size(); }
   /* t と x.t は同じ単位。see は 画面の上から線までの長さ、gap は いちばん短い間 */
   draw(t) {
     if (!this.h) return;
@@ -301,7 +324,7 @@ class Lane {
       if (x.done) continue; const d = x.t - t; if (d > this.see + .4) break; if (d * per < -(this.h - this.y) - nh) continue;
       now.add(x); let e = this.kids.get(x);
       if (!e) {
-        e = document.createElement("div"); e.className = "nt"; const [l, w] = POS[x.n], bl = BLACK.includes(x.n), pw = bl ? w * this.w * 1.15 : w * this.w - 3;
+        e = document.createElement("div"); e.className = "nt"; const [l, w] = this.pos[x.n], bl = BLACK.includes(x.n), pw = bl ? w * this.w * 1.15 : w * this.w - 3;
         x.x = l * this.w + (w * this.w - pw) / 2;
         e.style.cssText = `width:${pw}px;height:${nh}px;background:${COLOR[x.n] || "#23314f"};font-size:${Math.min(nh * .62, pw * (NAME[x.n].length > 1 ? .4 : .55), 26)}px`;
         if (!set.names) e.textContent = bl ? "♯" : NAME[x.n]; this.el.insertBefore(e, this.hit); this.kids.set(x, e);
@@ -320,7 +343,7 @@ const GOOD = .16, NEAR = .36;
 function run(o) {
   stopGame();
   game = Object.assign({perfect: 0, near: 0, miss: 0, i: 0, paused: false, last: performance.now(), sayT: 0}, o);
-  game.lane.start(game.notes, game.see, game.gap); raf = requestAnimationFrame(tick);
+  game.lane.start(game.notes, game.see, game.gap, game.kb.pos); raf = requestAnimationFrame(tick);
 }
 function stopGame() { cancelAnimationFrame(raf); if (game) { game.lane.clear(); game.kb.light(null); } game = null; }
 function flash(s, c) { game.lane.say(s, c); game.sayT = performance.now() + 650; }
@@ -331,18 +354,19 @@ function tick() {
     const nx = () => { while (g.i < g.notes.length && g.notes[g.i].done) g.i++; return g.notes[g.i]; };
     let x = nx();
     if (g.clock) g.t = g.clock(); else { g.t += dt; if (g.wait && x && g.t > x.t) g.t = x.t; }
-    if (!g.wait) for (const y of g.notes) { if (y.t > g.t - NEAR) break; if (!y.done) { y.done = true; g.miss++; } }
-    x = nx(); g.kb.light(x && x.t - g.t < (g.wait ? 9 : .5) ? x.n : null);
+    if (g.demo) for (const y of g.notes) { if (y.t > g.t) break; if (!y.done) { y.done = true; g.kb.light(y.n); sound(y.n); const k = g.kb.map[y.n]; k.classList.add("down"); setTimeout(() => k.classList.remove("down"), 130); } }
+    else if (!g.wait) for (const y of g.notes) { if (y.t > g.t - NEAR) break; if (!y.done) { y.done = true; g.miss++; } }
+    x = nx(); if (!g.demo) g.kb.light(x && x.t - g.t < (g.wait ? 9 : .5) ? x.n : null);
     const left = Math.ceil(-g.t / g.beat); g.lane.count.textContent = !g.clock && g.t < 0 && left <= 3 ? left : "";
-    if (now > g.sayT) g.lane.say(g.idle && ytState() !== 1 ? g.idle() : g.lane.h < 200 ? "" : g.wait ? "ひかった ところを おしてね" : "せんに きたら おしてね");
+    if (now > g.sayT) g.lane.say(g.idle && (g.demo ? g.lane.h >= 200 : ytState() !== 1) ? g.idle() : g.lane.h < 200 ? "" : g.wait ? "ひかった ところを おしてね" : "せんに きたら おしてね");
     if (g.bar) g.bar.style.width = 100 * g.notes.filter(y => y.done).length / g.notes.length + "%";
     g.lane.draw(g.t);
-    if (!x) { g.endT = g.endT || g.t + g.tail; if (g.t >= g.endT) return finish(); }
+    if (!x) { g.endT = g.endT || g.t + g.tail; if (g.t >= g.endT) return g.demo ? ready(g.song) : finish(); }
   }
   raf = requestAnimationFrame(tick);
 }
 function judge(n) {
-  const g = game; if (!g || g.paused) return;
+  const g = game; if (!g || g.paused || g.demo) return;
   if (g.wait) {
     const x = g.notes[g.i]; if (!x || x.done) return;
     if (x.n === n) { if (x.t - g.t > g.beat * 1.2) return; x.done = true; g.i++; if (x.bad) { g.near++; flash("できた！", "good"); } else { g.perfect++; flash("ぴったり！", "good"); } }
@@ -361,19 +385,29 @@ function pause(v) {
 function finish() {
   const g = game, all = g.notes.length, r = g.perfect / all, st = r >= .85 ? 3 : (g.perfect + g.near) / all >= .6 ? 2 : 1;
   $("rHead").textContent = st > 1 ? "よく ひけたね！" : "さいごまで ひけたね！"; $("rName").textContent = g.name;
-  $("rStars").innerHTML = [1, 2, 3].map(i => pic("star", i > st ? "off" : "")).join(""); $("rStars").setAttribute("aria-label", "ほし " + st + "こ"); $("rStars").setAttribute("role", "img");
+  $("rStars").innerHTML = starRow(st); const up = !!g.song && st > (stars[g.song.id] || 0); if (up) { stars[g.song.id] = st; save("poron.stars", stars); } $("rNew").hidden = !up; $("rStars").setAttribute("aria-label", "ほし " + st + "こ"); $("rStars").setAttribute("role", "img");
   $("rList").innerHTML = [["ぴったり", g.perfect], ["おしい", g.near], ...(g.wait ? [] : [["とおりすぎた", g.miss]])].map(a => `<dt>${a[0]}</dt><dd>${a[1]} こ</dd>`).join("");
   $("rAgain").onclick = g.again; $("rOther").textContent = g.rec ? "ろくおんに もどる" : "ほかの きょく"; PARENT.sr = g.rec ? "sl" : "ss"; go("sr");
 }
 
 /* ---------- 曲を弾く ---------- */
 const pLane = new Lane($("pLane")), pKb = keyboard($("pKb"), judge);
-function playSong(g) {
-  go("sp"); $("pName").textContent = g.name;
+function playSong(g, demo = false) {
+  go("sp"); $("pName").textContent = demo ? "おてほん" : g.name;
+  $("pBtn").textContent = demo ? "ひいてみる" : "Ⅱ とめる"; $("pBtn").onclick = demo ? () => playSong(g) : () => pause(true);
+  stopGame(); pKb.fit(set.keys === 0 ? span(g.notes.map(x => x.n)) : POS);
   const beat = 60 / (g.bpm * [.6, .8, 1][set.speed]);
-  run({name: g.name, notes: g.notes.map(x => ({t: x.b * beat, n: x.n})), beat, t: -3 * beat, wait: set.way === 0, see: 3 * beat, gap: g.min * beat, tail: 1.2, lane: pLane, kb: pKb, bar: $("pBar"), again: () => playSong(g)});
+  run({name: g.name, song: g, demo, notes: g.notes.map(x => ({t: x.b * beat, n: x.n})), beat, t: -3 * beat, wait: !demo && set.way === 0, see: 3 * beat, gap: g.min * beat, tail: 1.2, lane: pLane, kb: pKb, bar: $("pBar"), idle: demo ? () => "みて きいて いてね" : null, again: () => playSong(g)});
 }
-$("grid").append(...SONGS.map(g => { const b = document.createElement("button"); b.className = "tile"; b.dataset.song = g.id; b.innerHTML = pic(g.pic) + "<span>" + g.name.replace(" ", "<br>") + "</span>"; b.onclick = () => { wake(); playSong(g); }; return b; }));
+/* 弾く前の画面。ここで「ひく」か「おてほん」を選ぶ */
+let song = null;
+function ready(g) {
+  song = g; const n = stars[g.id] || 0; $("dBar").textContent = $("dName").textContent = g.name; $("dPic").innerHTML = pic(g.pic); $("dStars").innerHTML = starRow(n); $("dStars").setAttribute("aria-label", "ほし " + n + "こ"); go("sd");
+}
+$("dPlay").onclick = () => { wake(); playSong(song); }; $("dDemo").onclick = () => { wake(); playSong(song, true); };
+function drawSongs() {
+  $("grid").replaceChildren(...SONGS.map(g => { const b = document.createElement("button"), n = stars[g.id] || 0; b.className = "tile"; b.dataset.song = g.id; b.setAttribute("aria-label", g.name + " ほし " + n + "こ"); b.innerHTML = pic(g.pic) + "<span>" + g.name.replace(" ", "<br>") + "</span><span class=\"sm\">" + starRow(n) + "</span>"; b.onclick = () => { wake(); ready(g); }; return b; }));
+}
 const fKb = keyboard($("fKb"), () => {});
 
 /* ---------- 公式動画 ---------- */
@@ -476,6 +510,8 @@ $("segs").append(...SETS.flatMap(([k, t, a]) => {
 }));
 $("ver").textContent = "版 " + VERSION + " ・ " + PUBLISHED;
 
+$("starDel").onclick = () => ask("ほしの きろくを ほんとうに けす？", "けさない", () => {}, "けす", () => { stars = {}; save("poron.stars", stars); });
+
 /* ---------- 確かめる窓 ---------- */
 let dlgBack = null;
 /* 動画の画面では、再生画面の上に窓を重ねない（YouTube の決まり） */
@@ -487,12 +523,12 @@ function ask(t, a, fa, b, fb) {
 }
 
 /* ---------- 画面の行き来（スマホの「戻る」でも1つ前へ） ---------- */
-const PARENT = {ss: "sh", sp: "ss", sf: "sh", sr: "ss", so: "sh", sv: "sh", sl: "sh"};
+const PARENT = {ss: "sh", sd: "ss", sp: "sd", sf: "sh", sr: "ss", so: "sh", sv: "sh", sl: "sh"};
 let cur = "sh", skip = 0;
 function show(n) {
   if (cur === "sv" && n !== "sv") { if (rec) endRec(); }
   if (n !== cur || n === "sp") stopGame(); if (n !== "sv") killVideo();
-  if (n !== cur) { $(cur).classList.remove("on"); cur = n; } $(n).classList.add("on"); if (n === "sl") drawRecs();
+  if (n !== cur) { $(cur).classList.remove("on"); cur = n; } $(n).classList.add("on"); if (n === "sl") drawRecs(); if (n === "ss") drawSongs();
   const s = $(n).querySelector(".scroll"); if (s) s.scrollTop = 0;
 }
 function go(n) { const was = cur; show(n); if (was === "sh" && n !== "sh") history.pushState({p: 1}, ""); else if (was !== "sh" && n === "sh") { skip++; history.back(); } }
