@@ -202,7 +202,7 @@
 
 ## ぽろんピアノ（ピ）
 - 公開: https://glhlogflo7-a11y.github.io/hanaawase/poron-piano/ （poron-piano/index.html・名前は仮）
-- 最新版: **1230-01**（2026-12-30 01:08 JST 公開・水曜・43,722 バイト＋fonts/ の字の形3つ・アイコン2つ・manifest.webmanifest。sw.js はなし）
+- 最新版: **1230-01**（2026-12-30 01:08 JST 公開・水曜・43,722 バイト＋fonts/ の字の形3つ・アイコン2つ・manifest.webmanifest。sw.js はなし・ドライブ poron-piano-1230-01-claude.html）
 - いまの番: **オーナー と Gemini**（オーナーはスマホで音・動画・録音を見る。Gemini はイラスト11枚をドライブに「piano01-img」で置く）
 - 次にやること:
   1. 終わったこと: 1230-01 を公開。8曲・自由に弾く・公式動画・自分の録音・設定
