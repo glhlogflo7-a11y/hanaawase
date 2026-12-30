@@ -14,11 +14,12 @@ GAMES = {
     "hana": ("花合わせ2026", "index.html", r'id="verStamp">版 ' + V),
     "hiragana": ("ひらがなランド", "index.html", r'VERSION\s*=\s*["\']' + V),
     "ocean": ("OCEAN RUSH 3D", "ocean-rush/index.html", r'VERSION\s*=\s*["\']' + V),
-    "piano": ("ぽろんピアノ", "poron-piano/index.html", r'VERSION\s*=\s*["\']' + V),
+    "piano": ("ぽろんピアノ", "index.html", r'VERSION\s*=\s*["\']' + V),
     "offline": ("オフラインAI", "offline-ai/index.html", r'VER\s*=\s*["\']' + V),
 }
-# 1218-31（ひ39）から、ひらがなランドは別のリポジトリ hiragana-land。となりのフォルダにあるものを見る（ない時は「未確認」）
-OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land"))}
+# ひらがなランド（1218-31 から）は hiragana-land、ぽろんピアノ（1230-07 から）は poron-piano という別のリポジトリ。となりのフォルダにあるものを見る（ない時は「未確認」）
+OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land")),
+         "piano": os.path.abspath(os.environ.get("PIANO_ROOT") or os.path.join(ROOT, "..", "poron-piano"))}
 WIDTHS = (300, 360, 412)
 KEEP = set()  # オーナーが「残す」と決めた確認用フォルダだけ書く 例: "ocean-rush/check"
 results = []
