@@ -5,7 +5,7 @@
    ・新しい版は、全部しまい終わってから使い始める。画面の入れかえは index.html の「花54」が、タイトルにいる時だけ行う。
    ・しまった物を使わずに開きたい時は、住所の後ろに ?fresh をつける。 */
 "use strict";
-const VER="1218-54",HASH="19f3ddb9fc3168df";
+const VER="1218-55",HASH="95c989752290a2c2";
 const BASE=new URL("./",self.location).pathname,PAGE=BASE+"index.html";
 const APP="hanaawase-app-",MINE=APP+VER+"-"+HASH,FONT="hanaawase-font-1",R3D="hanaawase-real3d-1";
 const VOICE=["atsushi","hikoaza","nagomi","takuya","youhei"].flatMap(n=>["koi","shobu","win","yaku"].map(k=>BASE+"voice/"+n+"-"+k+".mp3"));

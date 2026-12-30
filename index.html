@@ -2668,6 +2668,17 @@ body.h54-off:not(.h45-sub) #hana28Tabs #h48Net small{display:block;font-size:.74
 .h54-note{grid-column:1/-1;flex:1 1 100%;text-align:left;margin:6px 0 0;font-size:.76rem;line-height:1.5;color:#e9dcb8;word-break:auto-phrase}
 .h54-note[hidden]{display:none}
 #h54Veil{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,16,22,.94);color:#f0d98c;font-size:1.02rem;font-weight:700;letter-spacing:.06em}
+/* ===== 花55：オンラインの「もう一度」・電波が切れた時 ===== */
+.nx-list{display:grid;gap:7px;margin:10px auto 4px;width:100%;max-width:280px;text-align:left}
+.nx-list div{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid rgba(214,174,82,.45);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.nx-list b{font-weight:400;min-width:0;overflow-wrap:anywhere}
+.nx-list i{font-style:normal;color:#d9c48a;text-align:right;word-break:keep-all}
+.nx-list i.on{color:#8fe0b0;font-weight:700;white-space:nowrap}
+.nx-list i.ng{color:#ffb3a0}
+.nx-note{font-size:.86rem;line-height:1.55;color:#e9dcb8}
+#nxCut h2,.nx-end h2{overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
+#nxCut .code{color:#f2c14e;font-size:1.3em;letter-spacing:.12em}
+@media (max-height:420px){.nx-end .sheet,#nxCut .sheet{padding-block:8px;gap:5px}.nx-end .sheet p,#nxCut .sheet p{line-height:1.35}.nx-end .sheet p,#nxCut .sheet p{margin:3px 0}.nx-list{max-width:520px;grid-template-columns:repeat(2,minmax(0,1fr));margin:4px auto}.nx-list div{padding:4px 10px}}
 </style>
 </head>
 <body>
@@ -2817,7 +2828,7 @@ body.h54-off:not(.h45-sub) #hana28Tabs #h48Net small{display:block;font-size:.74
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-54 ・ 12月30日(水) 12:40 公開</p>
+    <p id="verStamp">版 1218-55 ・ 12月30日(水) 13:58 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2831,7 +2842,7 @@ body.h54-off:not(.h45-sub) #hana28Tabs #h48Net small{display:block;font-size:.74
         <li><strong class="hl">お祭り</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいにぎやかな遊び方。2人のCPU戦では、対局ごとに「お祭り」か「リアル寄り」のどちらかになります（割合は相手で変わります）。</li>
         <li><strong class="hl">リアル寄り</strong>：配牌アシストあり（25%）。確率を抑えた実戦寄りの仕様。</li>
         <li><strong class="hl">ガチリアル</strong>：配牌アシスト・ボーナス・連チャン・演出すべて無しの<strong class="hl">100%完全ランダム</strong>対局。</li>
-        <li><strong class="hl">オンライン（2〜4人）</strong>：ボーナス・連チャンなし。配牌アシストあり（25%・全員に同じ割合）。スタイルの設定に関係なく同じです。</li>
+        <li><strong class="hl">オンライン（2〜4人）</strong>：ボーナス・連チャンなし。配牌アシストあり（25%・全員に同じ割合）。スタイルの設定に関係なく同じです。終わった後、全員が「同じ部屋でもう一度」を押すと、番号を送り直さずに続けられます。電波が切れた人は、もどると続きから遊べます（ゲームを閉じてしまった時は、同じ番号の部屋に入り直します）。</li>
       </ul>
       <h4 class="rule-h">■ ボーナス・連チャンのしくみ（オンラインでは出ません）</h4>
       <ul class="rule-list">
@@ -3426,7 +3437,7 @@ function showResume(){showA2hs();
   if(d)b.textContent=d.G.goal>0?`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}戦目・目標${d.G.goal}文）`:d.G.endless?`続きから遊ぶ（勝ち抜き ${d.phase==="between"?d.G.round+1:d.G.round}戦目・持${d.G.bank}文）`:`続きから遊ぶ（${d.phase==="between"?d.G.round+1:d.G.round}/${d.G.rounds}回戦）`;
 }
 const ABORT=Symbol("abort");
-async function wait(ms){const n=gameNo;await new Promise(r=>setTimeout(r,ms*SPEED));if(n!==gameNo)throw ABORT;}
+async function wait(ms){const n=gameNo;if(netReplay()){if(Date.now()-(NX.yield||0)>300){await new Promise(r=>setTimeout(r,0));NX.yield=Date.now();}else await null;if(n!==gameNo)throw ABORT;return;}await new Promise(r=>setTimeout(r,ms*SPEED));if(n!==gameNo)throw ABORT;}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const monthOf=i=>CARDS[i].m;
 const matches=i=>G.field.filter(f=>monthOf(f)===monthOf(i));
@@ -3890,6 +3901,7 @@ function renderPile(el,p){
 /* ===== 重ね表示 ===== */
 function sheet(html,buttons,extraClass){
   const n=gameNo;
+  if(netReplay())return Promise.resolve(buttons[0][1]); /* 花55：もどった人が、これまでの手を早送りしている間は出さない */
   return new Promise(res=>{
     const o=document.createElement("div");o.className="overlay"+(extraClass?" "+extraClass:"");o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
     o.innerHTML=`<div class="sheet">${html}<div class="row"></div></div>`;
@@ -4068,7 +4080,7 @@ async function chooseDealer(){
         say(...picks.map((c,i)=>`${G.names[i]}:${monthOf(c)}月${i<np-1?"・":"。"}`),`親は${G.names[G.dealer]}です。`);
         SFX.clap();
         const b=document.createElement("button");b.className="btn primary";b.textContent="札を配る";
-        b.onclick=()=>{o.remove();if(n===gameNo)done();};o.querySelector("#dnext").append(b);b.focus();
+        b.onclick=()=>{o.remove();if(n===gameNo)done();};o.querySelector("#dnext").append(b);b.focus();if(netReplay())b.onclick();
       }
     }
     draw();
@@ -4082,6 +4094,221 @@ async function chooseDealer(){
 /* ===== オンライン対戦: 2台で同じ乱数の種から対局を進め、各自の手だけを共有する ===== */
 let rngState=null;
 function rnd(){if(rngState==null)return Math.random();rngState=(rngState+0x6D2B79F5)|0;let t=rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
+/* ===== 花55：オンラインの「同じ部屋でもう一度」と、電波が切れた時の つなぎ直し =====
+   対局は「乱数の種＋手の並び」だけで進むので、切れていた間の手を送り直せば、同じ所から続けられる。
+   前の版（1218-54 まで）の相手とは、対局は今まで通りできる。「もう一度」と つなぎ直しだけ使えない（join と h の x で見分ける）。
+   席0（部屋を作った人）が、まとめ役。3〜4人では、席0が ほかの人へ手や知らせを取りつぐ。 */
+const NX_WAIT=window.__nxWait||60000;
+const NX={sid:"",gno:0,cfg:null,again:{},over:new Set(),lost:new Set(),left:new Set(),gone:new Set(),oldSeats:new Set(),end:null,at:0,hold:false,hb:0,tick:0,timer:0,trying:false,mute:null};
+const nxIn=()=>!!(G&&G.mode==="net");
+const nxLinks=()=>NET.isHost?NET.conns:NET.conn?[NET.conn]:[];
+const nxName=p=>G.names[p]||`P${p+1}`;
+function nxSend(o,except){const t=JSON.stringify(o);nxLinks().forEach(c=>{if(c!==except&&c.open)try{c.send(t);}catch(e){}});}
+/* 3〜4人の時、席0が ほかの人へ取りつぐ */
+function nxRelay(o,src){if(NET.isHost&&src)nxSend(o,src);}
+function nxReset(){
+  clearInterval(NX.hb);clearInterval(NX.timer);document.getElementById("nxCut")?.remove();
+  if(NX.mute!==null){muted=NX.mute;NX.mute=null;}
+  Object.assign(NX,{sid:"",gno:0,cfg:null,again:{},end:null,at:0,hold:false,hb:0,timer:0,trying:false});
+  [NX.over,NX.lost,NX.left,NX.gone,NX.oldSeats].forEach(x=>x.clear());
+}
+/* 「もう一度」や つなぎ直しが使えない人（前の版） */
+function nxOld(){const o=new Set(NX.oldSeats);nxLinks().forEach(c=>{if(!c._x&&!NX.lost.has(c._seat)&&!NX.left.has(c._seat)&&!NX.gone.has(c._seat))o.add(c._seat);});return o;}
+function nxSeats(){
+  if(NET.isHost)NET.conns.forEach((c,i)=>{c._seat=i+1;});
+  else if(NET.conn)NET.conn._seat=G.me===0?1:0;
+}
+/* 対局が始まるたびに呼ぶ */
+function nxBegin(d){
+  NX.gno=d.g||0;NX.cfg={s:d.seed,r:d.rounds||3,np:d.np||2};if(d.sid)NX.sid=d.sid;
+  NX.again={};NX.over.clear();NX.end=null;(d.old||[]).forEach(p=>NX.oldSeats.add(p));
+  nxSeats();const now=Date.now();NX.tick=now;nxLinks().forEach(c=>{c._last=now;});
+  clearInterval(NX.hb);NX.hb=setInterval(nxBeat,3000);
+}
+/* 3秒ごとの合図。13秒 返事がなければ、切れたことにする（画面を消していた後は、少し待つ） */
+function nxBeat(){
+  if(!nxIn()){clearInterval(NX.hb);return;}
+  const now=Date.now(),slept=now-NX.tick>8000;NX.tick=now;
+  nxLinks().forEach(c=>{
+    if(slept)c._last=now;
+    if(c.open)try{c.send('{"t":"p"}');}catch(e){}
+    if(c._x&&c.open&&now-(c._last||now)>13000){try{c.close();}catch(e){}nxDrop(c);}
+  });
+  const p=NET.peer;if(G.me===0&&p&&p.disconnected&&!p.destroyed&&navigator.onLine!==false)try{p.reconnect();}catch(e){}
+}
+/* 相手との線が切れた */
+function nxDrop(c){
+  if(!nxIn()||c._gone||!nxLinks().includes(c))return;c._gone=true;
+  const p=c._seat;if(NX.left.has(p))return;
+  if(c._x&&NX.sid&&NET.code){
+    NX.lost.add(p);if(!NX.at){NX.at=Date.now();NX.hold=false;}
+    if(G.me===0)nxSend({t:"cut",p});else nxRetry();
+  }else NX.gone.add(p);
+  nxPaint();
+}
+function nxBack(p){
+  if(!NX.lost.delete(p)&&!NX.gone.delete(p))return;
+  if(!NX.lost.size){NX.at=0;NX.hold=false;}
+  const o=document.getElementById("nxCut");
+  if(o&&!nxCutOn()){o.querySelector("h2").textContent="もどりました";o.querySelectorAll("p,.row").forEach(e=>e.remove());const m=document.createElement("p");m.textContent="続きから始めます。";o.querySelector(".sheet").append(m);o.id="nxOk";setTimeout(()=>o.remove(),1300);}
+  nxPaint();nxCheck();
+}
+/* 対局中に、続けられない人がいるか（自分が最後まで終わっている時と、終わってから抜けた人の時は、じゃまをしない） */
+function nxCutOn(){if(!nxIn()||G.netOver)return false;return [...NX.lost,...NX.left,...NX.gone].some(p=>!NX.over.has(p));}
+const nxSelf=()=>navigator.onLine===false||!!(NET.peer&&!NET.peer.open&&NX.lost.size);
+const nxSec=()=>Math.max(0,Math.ceil((NX.at+NX_WAIT-Date.now())/1000));
+function nxPaint(){
+  if(!nxIn())return;
+  if(NX.end)nxEndPaint();
+  let o=document.getElementById("nxCut");
+  if(!nxCutOn()){o?.remove();}
+  else{
+    if(!o){
+      o=document.createElement("div");o.id="nxCut";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","通信のお知らせ");
+      o.innerHTML='<div class="sheet"><h2></h2><p class="nx-w" role="status"></p><p class="nx-pt"></p><div class="row"><button class="btn primary"></button><button class="btn"></button></div></div>';
+      const [a,b]=o.querySelectorAll("button");
+      a.onclick=()=>{SFX.select();if(NX.left.size||NX.gone.size){toMenu();return;}if(nxSelf()||G.me!==0&&NX.lost.has(0)){NX.at=Date.now();NX.hold=false;nxKick();}else NX.hold=true;nxPaint();};
+      b.onclick=()=>toMenu();
+      document.getElementById("nxOk")?.remove();document.body.append(o);
+    }
+    const set=(q,t)=>{const e=o.querySelector(q);if(e.innerHTML!==t)e.innerHTML=t;},esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    const who=x=>esc([...x].map(nxName).join("・")),[a,b]=o.querySelectorAll("button"),sec=nxSec();
+    const over=NX.left.size||NX.gone.size,self=nxSelf();
+    set("h2",NX.left.size?`${who(NX.left)}が部屋を出ました`:NX.gone.size?`${who(NX.gone)}との通信が切れました`:self?"あなたの電波が切れました":`${who(NX.lost)}の電波が切れました`);
+    const num=`部屋の番号 <b class="code">${NET.code}</b>`;
+    set(".nx-w",over?"この対局は、ここで終わりです。":self?(sec?`つなぎ直しています…（あと${sec}秒）`:"まだつながりません。電波がある所で「もう一度つなぐ」を押してください。")
+      :NX.hold?`${num}<br>もどってくるまで待っています。もどると、続きから始まります。`:sec?`もどってくるのを待っています…（あと${sec}秒）`:"まだもどっていません。このまま待つか、ここで終わるかを選んでください。");
+    set(".nx-pt","ここまでの点数<br>"+G.names.map((n,i)=>`<span class="h53-nb">${esc(n)} ${signed(G.total[i])}文</span>`).join(" ／ "));
+    a.textContent=over?"最初に戻る":self||G.me!==0&&NX.lost.has(0)?"もう一度つなぐ":"同じ番号の部屋で待つ";
+    a.hidden=!over&&!self&&NX.hold;b.textContent="ここで終わる";b.hidden=!!over;
+  }
+  clearInterval(NX.timer);NX.timer=0;
+  if(NX.lost.size)NX.timer=setInterval(nxPaint,500);
+}
+/* --- 終わった画面：全員が押すと、同じ部屋で次が始まる --- */
+function nxEnd(html,cls){
+  return new Promise(res=>{
+    const n=gameNo,o=document.createElement("div");o.className="overlay nx-end"+(cls?" "+cls:"");o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+    o.innerHTML=`<div class="sheet">${html}<div class="nx-list" role="status"></div><p class="nx-note"></p><div class="row"><button class="btn primary">同じ部屋でもう一度</button><button class="btn">部屋を出る</button></div></div>`;
+    const [a,b]=o.querySelectorAll("button");
+    a.onclick=()=>{audio();if(a.dataset.end){o.remove();if(n===gameNo)res(false);return;}SFX.select();NX.again[G.me]=1;nxSend({t:"a",from:G.me,g:NX.gno});nxPaint();nxCheck();};
+    b.onclick=()=>{audio();o.remove();if(n===gameNo)res(false);};
+    NX.end=o;$("#layer").replaceChildren(o);nxPaint();a.focus();nxCheck();
+  });
+}
+function nxEndPaint(){
+  const o=NX.end;if(!o||!o.isConnected)return;
+  const old=nxOld(),stop=NX.left.size||NX.gone.size||old.size,sec=nxSec(),l=o.querySelector(".nx-list"),[a,b]=o.querySelectorAll("button"),note=o.querySelector(".nx-note");
+  l.replaceChildren(...G.names.map((nm,p)=>{
+    const d=document.createElement("div"),t=document.createElement("b"),i=document.createElement("i");t.textContent=nm;
+    const [x,c]=NX.left.has(p)?["部屋を出ました","ng"]:NX.gone.has(p)?["通信が切れました","ng"]:p!==G.me&&NX.lost.has(p)?[sec?`電波が切れました（あと${sec}秒）`:"電波が切れました","ng"]:old.has(p)?["前の版です",""]:NX.again[p]?["✓ もう一度","on"]:p===G.me?["",""]:["考え中…",""];
+    i.textContent=x;i.className=c;d.append(t,i);return d;}));
+  const nm=x=>[...x].map(nxName).join("・");
+  note.textContent=NX.left.size?"全員がそろわないので、続けられません。":NX.gone.size?"通信が切れたので、続けられません。":old.size?`${nm(old)}のゲームが前の版なので、「もう一度」は使えません。ゲームを開き直すと、新しい版になります。`
+    :NX.lost.size?(nxSelf()?"あなたの電波が切れました。つなぎ直しています…":"もどってくるのを待っています。"):NX.again[G.me]?"全員が押すと、次が始まります。":"";
+  note.hidden=!note.textContent;
+  if(stop){a.textContent="最初に戻る";a.dataset.end="1";a.disabled=false;b.hidden=true;}
+  else{delete a.dataset.end;b.hidden=false;a.disabled=!!NX.again[G.me];a.textContent=NX.again[G.me]?"待っています…":"同じ部屋でもう一度";}
+}
+/* 席0だけ：全員そろったら、新しい種を配って始める */
+function nxCheck(){
+  if(!nxIn()||G.me!==0||!G.netOver||!NX.end||NX.lost.size||NX.left.size||NX.gone.size||nxOld().size)return;
+  for(let p=0;p<G.np;p++)if(!NX.again[p])return;
+  const c={t:"go",g:NX.gno+1,s:(Math.random()*2**31)|0,r:G.rounds,np:G.np};
+  nxSend(c);nxGo(c,[]);
+}
+function nxGo(c,moves){
+  if(!nxIn())return;const names=G.names.slice(),me=G.me;
+  NET.moves=moves;NET.waiters=[];
+  startNet(me,{seed:c.s,rounds:c.r,np:c.np,names,g:c.g});
+}
+/* --- つなぎ直し（切れた人の側） --- */
+let nxWake=null;
+function nxKick(){if(nxWake)nxWake();if(G.me!==0&&NX.lost.has(0))nxRetry();else if(G.me===0)nxBeat();}
+async function nxRetry(){
+  if(NX.trying)return;NX.trying=true;const sid=NX.sid;
+  while(NX.sid===sid&&nxIn()&&NX.lost.has(0)){
+    if(navigator.onLine!==false)try{await nxTry(sid);}catch(e){}
+    if(NX.sid!==sid||!NX.lost.has(0))break;
+    await new Promise(r=>{nxWake=r;setTimeout(r,2000);});
+  }
+  if(NX.sid===sid)NX.trying=false;
+}
+const nxTime=(ms,f)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("time")),ms);f(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e||new Error("ng"));});});
+async function nxTry(sid){
+  const Peer=await loadPeerJS();if(NX.sid!==sid)return;let p=NET.peer;
+  if(!p||p.destroyed||p.disconnected){
+    try{p&&p.destroy();}catch(e){}
+    p=new Peer({debug:0});NET.peer=p;
+    try{await nxTime(8000,(ok,ng)=>{p.on("open",ok);p.on("error",ng);});}catch(e){try{p.destroy();}catch(_){}throw e;}
+    if(NX.sid!==sid){try{p.destroy();}catch(e){}return;}
+  }
+  const c=p.connect(ROOM_PREFIX+NET.code,{reliable:true});
+  try{
+    await nxTime(8000,(ok,ng)=>{c.on("open",ok);c.on("close",()=>ng());c.on("error",ng);p.on("error",ng);});
+    if(NX.sid!==sid)throw new Error("end");
+    bindPeerConn(c);c._x=true;c._seat=0;c._last=Date.now();
+    c.send(JSON.stringify({t:"re",x:1,sid,seat:G.me,g:NX.gno,have:NET.moves.length}));
+    await nxTime(7000,(ok,ng)=>{c._onOk=ok;c.on("close",()=>ng());});
+  }catch(e){c._gone=true;try{c.close();}catch(_){}throw e;}
+}
+/* --- つなぎ直し（部屋を作った人の側）。対局中に来た人が、切れた人なら席にもどす --- */
+function nxAccept(c){
+  c.on("error",()=>{});c.on("close",()=>nxDrop(c));
+  const no=setTimeout(()=>{if(!c._ok)try{c.close();}catch(e){}},9000);
+  c.on("data",d=>{
+    if(c._ok){netMsg(d,c);return;}
+    let o;try{o=JSON.parse(d);}catch(e){return;}
+    if(!nxIn()||G.me!==0||!NX.sid||!o.x){c.close();return;}
+    let p=null;
+    if(o.t==="re"&&o.sid===NX.sid&&o.seat>0&&o.seat<G.np)p=o.seat;
+    else if(o.t==="join")p=[...NX.lost].sort()[0]??null;
+    if(p===null||NX.left.has(p)){c.close();return;}
+    clearTimeout(no);c._ok=true;c._x=true;c._seat=p;c._last=Date.now();
+    const was=NET.isHost?NET.conns[p-1]:NET.conn;if(was&&was!==c){was._gone=true;try{was.close();}catch(e){}}
+    if(NET.isHost)NET.conns[p-1]=c;else nxUse(c);
+    const st={g:NX.gno,again:NX.again,over:[...NX.over,...(G.netOver?[0]:[])],lost:[...NX.lost].filter(q=>q!==p),old:[...nxOld()]};
+    if(o.t==="re"){
+      const from=o.g===NX.gno?Math.min(o.have|0,NET.moves.length):0;
+      c.send(JSON.stringify({t:"ok",...st,cfg:NX.cfg,from,have:NET.moves.length,moves:NET.moves.slice(from)}));
+    }else{ /* ゲームを開き直した人：はじめの種と、これまでの手を全部送る */
+      const nick=(o.name||"").trim().slice(0,8);if(nick)G.names[p]=nick;
+      c.send(JSON.stringify({t:"h",x:1,sid:NX.sid,s:NX.cfg.s,r:NX.cfg.r,np:G.np,seat:p,names:G.np>2?G.names:undefined,moves:NET.moves,...st}));
+      if(G.np===2&&(store.get("hana-nick")||"").trim())c.send(JSON.stringify({t:"nick",name:store.get("hana-nick").trim()}));
+    }
+    nxSend({t:"back",p},c);
+    if(NX.lost.has(p)||NX.gone.has(p))nxBack(p);
+  });
+}
+function nxState(o){
+  NX.again={...NX.again,...(o.again||{})};(o.over||[]).forEach(p=>NX.over.add(p));(o.old||[]).forEach(p=>NX.oldSeats.add(p));
+  (o.lost||[]).forEach(p=>{if(p!==G.me)NX.lost.add(p);});if(NX.lost.size&&!NX.at)NX.at=Date.now();
+}
+/* 花55の知らせを受け取る。受け取ったら true */
+function nxMsg(o,c){
+  if(c)c._last=Date.now();
+  if(o.t==="p"){if(c)c._x=true;return true;}
+  if(!nxIn())return false;
+  const mineG=o.g==null||o.g===NX.gno;
+  if(o.t==="a"){if(mineG){NX.again[o.from]=1;NX.over.add(o.from);nxPaint();nxCheck();}nxRelay(o,c);return true;}
+  if(o.t==="e"){if(mineG){NX.over.add(o.from);(o.old||[]).forEach(p=>NX.oldSeats.add(p));nxPaint();}nxRelay(o,c);return true;}
+  if(o.t==="bye"){nxRelay(o,c);if(o.end)NX.over.add(o.from);NX.lost.delete(o.from);if(!NX.lost.size)NX.at=0;NX.left.add(o.from);nxPaint();return true;}
+  if(o.t==="cut"){if(o.p!==G.me){NX.lost.add(o.p);if(!NX.at){NX.at=Date.now();NX.hold=false;}nxPaint();}return true;}
+  if(o.t==="back"){nxBack(o.p);return true;}
+  if(o.t==="go"){if(o.g===NX.gno+1)nxGo(o,[]);return true;}
+  if(o.t==="ok"){
+    if(o.g!==NX.gno){NX.lost.delete(0);nxGo({...o.cfg,g:o.g},o.moves);}
+    else{
+      NET.moves.slice(o.have).forEach((m,k)=>{try{c.send(JSON.stringify({t:"m",m,i:o.have+k,g:NX.gno}));}catch(e){}});
+      o.moves.forEach((m,k)=>{if(o.from+k>=NET.moves.length)NET.moves.push(m);});
+      NET.waiters=NET.waiters.filter(f=>!f());
+      if(G.netOver)nxSend({t:"e",from:G.me,g:NX.gno});if(NX.again[G.me])nxSend({t:"a",from:G.me,g:NX.gno});
+    }
+    [...NX.lost].forEach(p=>{if(p!==0&&!(o.lost||[]).includes(p))NX.lost.delete(p);});
+    nxState(o);if(c._onOk)c._onOk();nxBack(0);nxPaint();return true;
+  }
+  return false;
+}
 const NET={pc:null,dc:null,conns:[],isHost:false,onWait:null,code:null,moves:[],waiters:[],state:null};
 function p2pEnc(obj){
   const bin=new TextEncoder().encode(JSON.stringify(obj));
@@ -4129,11 +4356,15 @@ function showNetStamp(i,from){
 function netMsg(raw,srcConn){
   try{
     const msgObj=typeof raw==="string"?JSON.parse(raw):raw;
-    if(msgObj.t==="join"){if(srcConn)srcConn._nick=(msgObj.name||"").trim().slice(0,8);if(NET.onJoin)NET.onJoin();return;}
+    if(nxMsg(msgObj,srcConn))return;
+    if(msgObj.t==="join"){if(srcConn)srcConn._x=!!msgObj.x;if(srcConn)srcConn._nick=(msgObj.name||"").trim().slice(0,8);if(NET.onJoin)NET.onJoin();return;}
     if(msgObj.t==="nick"){if(G&&G.mode==="net"&&(G.np||2)===2&&msgObj.name){G.names[1-G.me]=msgObj.name;render();}return;}
     if(msgObj.t==="wait"){if(!G&&NET.onWait)NET.onWait(msgObj);return;}
-    if(msgObj.t==="h"){if(!G&&NET.onHello)NET.onHello(msgObj);return;}
+    if(msgObj.t==="h"){if(srcConn)srcConn._x=!!msgObj.x;if(!G&&NET.onHello)NET.onHello(msgObj);return;}
     if(msgObj.t==="m"){
+      /* 花55：番号つきの手は、同じ手を2回入れない。間がぬけていたら、つなぎ直して そろえる */
+      if(msgObj.g!=null&&msgObj.g!==NX.gno)return;
+      if(msgObj.i!=null){if(msgObj.i<NET.moves.length)return;if(msgObj.i>NET.moves.length){if(srcConn){try{srcConn.close();}catch(e){}nxDrop(srcConn);}return;}}
       NET.moves.push(msgObj.m);NET.waiters=NET.waiters.filter(f=>!f());
       if(NET.isHost&&srcConn){const out=JSON.stringify(msgObj);NET.conns.forEach(c=>{if(c!==srcConn&&c.open)try{c.send(out);}catch(e){}});}
     }
@@ -4144,55 +4375,41 @@ function netMsg(raw,srcConn){
   }catch(e){}
 }
 /* PeerJS の接続を、これまでの DataChannel と同じ形で扱う */
+function nxUse(conn){NET.conn=conn;NET.dc={get readyState(){return conn.open?"open":"closed";},send:d=>conn.send(d),close:()=>{try{conn.close();}catch(e){}}};}
 function bindPeerConn(conn,onOpen){
-  NET.conn=conn;
-  NET.dc={get readyState(){return conn.open?"open":"closed";},send:d=>conn.send(d),close:()=>{try{conn.close();}catch(e){}}};
+  nxUse(conn);
   conn.on("open",()=>{onOpen&&onOpen();});
   conn.on("data",d=>netMsg(d,conn));
-  conn.on("close",()=>{if(G&&G.mode==="net"){$("#msg").classList.add("err");msg("相手との接続が切れました。");}});
+  conn.on("close",()=>nxDrop(conn));
   conn.on("error",()=>{});
 }
 function netBindDC(dc,onOpen){
   NET.dc=dc;
-  dc.onopen=()=>{onOpen&&onOpen();};
-  dc.onmessage=ev=>{
-    try{
-      const msgObj=JSON.parse(ev.data);
-      if(msgObj.t==="m"){
-        NET.moves.push(msgObj.m);
-        NET.waiters=NET.waiters.filter(f=>!f());
-      }else if(msgObj.t==="s"&&STAMPS[msgObj.i]){
-        stampShow($("#say"),STAMPS[msgObj.i]);SFX.select();
-      }
-    }catch(e){}
-  };
-  dc.onclose=()=>{if(G&&G.mode==="net"){$("#msg").classList.add("err");msg("相手との接続が切れました。");}};
+  /* 花55：コードで つないだ時も、同じ形で扱う（番号がないので、切れた時の つなぎ直しはできない） */
+  const link={get open(){return dc.readyState==="open";},send:d=>dc.send(d),close:()=>{try{dc.close();}catch(e){}}};NET.conn=link;NET.code=null;
+  dc.onopen=()=>{onOpen&&onOpen();try{dc.send(JSON.stringify({t:"join",x:1,name:(store.get("hana-nick")||"").trim()}));}catch(e){}};
+  dc.onmessage=ev=>netMsg(ev.data,link);
+  dc.onclose=()=>nxDrop(link);
 }
 function netStop(){
-  try{if(NET.dc)NET.dc.close();}catch(e){}
-  try{NET.conns.forEach(c=>{try{c.close();}catch(e){}});}catch(e){}
-  try{if(NET.pc)NET.pc.close();}catch(e){}
-  try{if(NET.peer)NET.peer.destroy();}catch(e){}
+  /* 花55：先に手元を空にしてから閉じる。対局中なら「部屋を出ました」を伝えてから、少し後に閉じる */
+  const links=[...new Set([...NET.conns,NET.conn].filter(Boolean))],pc=NET.pc,peer=NET.peer,dc=NET.dc,say=nxIn()&&links.some(c=>c.open);
+  if(say)links.forEach(c=>{c._gone=true;if(c.open)try{c.send(JSON.stringify({t:"bye",from:G.me,end:G.netOver?1:0}));}catch(e){}});
+  const shut=()=>{links.forEach(c=>{try{c.close();}catch(e){}});try{if(dc)dc.close();}catch(e){}try{if(pc)pc.close();}catch(e){}try{if(peer)peer.destroy();}catch(e){}};
   NET.dc=null;NET.conns=[];NET.isHost=false;NET.onWait=null;NET.onJoin=null;NET.pc=null;NET.peer=null;NET.conn=null;NET.onHello=null;NET.waiters=[];NET.moves=[];rngState=null;
+  nxReset();
+  if(say)setTimeout(shut,500);else shut();
 }
 function waitMove(i){
   const n=gameNo;
   return new Promise((res,rej)=>{const chk=()=>{if(n!==gameNo){rej(ABORT);return true;}if(NET.moves.length>i){res(NET.moves[i]);return true;}return false;};if(!chk())NET.waiters.push(chk);});
 }
 async function netPush(m){
-  NET.moves.push(m);
-  const payload=JSON.stringify({t:"m",m});
-  try{
-    if(NET.isHost&&NET.conns.length){
-      if(NET.conns.some(c=>!c.open))throw new Error("closed");
-      NET.conns.forEach(c=>c.send(payload));
-    }else{
-      if(!NET.dc||NET.dc.readyState!=="open")throw new Error("closed");
-      NET.dc.send(payload);
-    }
-  }catch(e){$("#msg").classList.add("err");msg("通信が切れました。タイトルから接続し直してください。");}
+  /* 花55：切れている人には、もどった時に まとめて送り直す（nxAccept・ok） */
+  NET.moves.push(m);nxSend({t:"m",m,i:NET.moves.length-1,g:NX.gno});
 }
-function netFast(){if(G.fastUntil&&G.mi>=G.fastUntil){G.fastUntil=0;setPace(pace);}}
+const netReplay=()=>!!(G&&G.mode==="net"&&G.fastUntil&&G.mi<G.fastUntil);
+function netFast(){if(G.fastUntil&&G.mi>=G.fastUntil){G.fastUntil=0;setPace(pace);if(NX.mute!==null){muted=NX.mute;NX.mute=null;}document.getElementById("nxReplay")?.remove();}}
 async function netInput(p,kind,localFn){
   const i=G.mi;
   if(i<NET.moves.length||p!==G.me){
@@ -4263,24 +4480,25 @@ function lobby(){
     const hostNick=getNick();
     busy(true);NET.code=null;NET.isHost=true;NET.conns=[];m.textContent="部屋を作っています…";
     let Peer;try{Peer=await loadPeerJS();}catch(e){fail("インターネットにつながっていないか、通信の準備ができませんでした。");return;}
-    const seed=(Math.random()*2**31)|0,rounds=+choice("rounds")||3;
+    const seed=(Math.random()*2**31)|0,rounds=+choice("rounds")||3,sid=String(Math.random()).slice(2)+Date.now();
     const slow=setTimeout(()=>{if(!NET.code&&!G)fail("つながりませんでした。この画面では通信が止められているかもしれません。ファイルをChromeで開いて試してください。");},10000);
     const tryMake=(left)=>{
       const code=String(1000+(Math.random()*9000|0));
       const peer=new Peer(ROOM_PREFIX+code,{debug:0});NET.peer=peer;
       peer.on("open",()=>{clearTimeout(slow);NET.code=code;m.innerHTML=`部屋の番号 <b class="code">${code}</b>（${np}人部屋）<br>参加中 1/${np}人・番号を伝えて待ってください`;});
       peer.on("connection",conn=>{
+        if(nxIn()&&NET.peer===peer){nxAccept(conn);return;} /* 花55：対局中に来たのは、もどってきた人かもしれない */
         if(np===2){
           if(NET.conn){try{conn.close();}catch(e){}return;}
           NET.isHost=false;
-          bindPeerConn(conn,()=>{conn.send(JSON.stringify({t:"h",s:seed,r:rounds,np:2,seat:1}));if(!G){close();startNet(0,{seed,rounds,np:2});}});
+          bindPeerConn(conn,()=>{conn.send(JSON.stringify({t:"h",x:1,sid,s:seed,r:rounds,np:2,seat:1}));if(!G){close();startNet(0,{seed,rounds,np:2,sid});}});
           conn.on("close",()=>{if(!G&&NET.conn===conn){NET.conn=null;NET.dc=null;}}); /* 花53：つながる前に切れたら、次の人が入れるように */
           return;
         }
         if(NET.conns.length>=np-1||G){try{conn.close();}catch(e){}return;}
         NET.conns.push(conn);
         conn.on("data",d=>netMsg(d,conn));
-        conn.on("close",()=>{if(G&&G.mode==="net"){$("#msg").classList.add("err");msg("相手との接続が切れました。");return;}
+        conn.on("close",()=>{if(nxIn()){nxDrop(conn);return;}
           /* 花53：始まる前に抜けた人の席を空けて、ほかの人が入れるようにする */
           if(G||!NET.conns.includes(conn))return;NET.conns=NET.conns.filter(c=>c!==conn);
           const left=NET.conns.filter(c=>c.open),wp=JSON.stringify({t:"wait",got:left.length+1,need:np});left.forEach(c=>{try{c.send(wp);}catch(e){}});
@@ -4297,8 +4515,9 @@ function lobby(){
               if(G||!openConns.every(c=>c.open))return;
               NET.onJoin=null;
               const names=[hostNick||"P1",...openConns.map((c,idx)=>c._nick||`P${idx+2}`)];
-              openConns.forEach((c,idx)=>c.send(JSON.stringify({t:"h",s:seed,r:rounds,np,seat:idx+1,names})));
-              close();startNet(0,{seed,rounds,np,names});
+              NET.conns=openConns;const old=openConns.map((c,idx)=>c._x?0:idx+1).filter(Boolean);
+              openConns.forEach((c,idx)=>c.send(JSON.stringify({t:"h",x:1,sid,old,s:seed,r:rounds,np,seat:idx+1,names})));
+              close();startNet(0,{seed,rounds,np,names,sid});
             };
             NET.onJoin=()=>{if(openConns.every(c=>c._nick!==undefined))launch();};
             if(openConns.every(c=>c._nick!==undefined))launch();
@@ -4307,6 +4526,7 @@ function lobby(){
         });
       });
       peer.on("error",e=>{
+        if(G)return;
         if(e&&e.type==="unavailable-id"&&left>0){try{peer.destroy();}catch(_){}tryMake(left-1);return;}
         if(!G)fail("部屋を作れませんでした。少し待ってから、もう一度お試しください。");
       });
@@ -4321,10 +4541,11 @@ function lobby(){
     let Peer;try{Peer=await loadPeerJS();}catch(e){fail("インターネットにつながっていないか、通信の準備ができませんでした。");return;}
     const peer=new Peer({debug:0});NET.peer=peer;NET.code=code;
     NET.onWait=w=>{m.textContent=`つながりました！他の人を待っています（${w.got}/${w.need}人）`;};
-    NET.onHello=h=>{NET.onHello=null;NET.onWait=null;close();startNet(h.seat??1,{seed:h.s,rounds:h.r||3,np:h.np||2,names:h.names});};
+    NET.onHello=h=>{NET.onHello=null;NET.onWait=null;close();NET.moves=Array.isArray(h.moves)?h.moves:[];
+      startNet(h.seat??1,{seed:h.s,rounds:h.r||3,np:h.np||2,names:h.names,sid:h.x?h.sid:"",old:h.x?h.old:[0],g:h.g});if(h.moves){nxState(h);nxPaint();}};
     const timer=setTimeout(()=>{if(!G)fail("つながりませんでした。番号を確かめるか、ファイルをChromeで開いて、Wi-Fiにつないでもう一度お試しください。");},15000);
-    peer.on("open",()=>{const conn=peer.connect(ROOM_PREFIX+code,{reliable:true});bindPeerConn(conn,()=>{clearTimeout(timer);/* 花53：つながった後は、ほかの人を待つ間に時間切れにしない */try{conn.send(JSON.stringify({t:"join",name:myNick}));}catch(e){}m.textContent="つながりました。始まります…";});
-      conn.on("close",()=>setTimeout(()=>{if(!G&&NET.peer===peer)fail("部屋に入れませんでした。満員か、部屋がなくなったかもしれません。番号を確かめてください。");},0));});
+    peer.on("open",()=>{const conn=peer.connect(ROOM_PREFIX+code,{reliable:true});bindPeerConn(conn,()=>{clearTimeout(timer);/* 花53：つながった後は、ほかの人を待つ間に時間切れにしない */try{conn.send(JSON.stringify({t:"join",x:1,name:myNick}));}catch(e){}m.textContent="つながりました。始まります…";});
+      conn.on("close",()=>setTimeout(()=>{if(!G&&NET.peer===peer)fail("部屋に入れませんでした。満員か、部屋がなくなったかもしれません。番号を確かめてください。対局にもどる時は、少し待ってからもう一度押してください。");},0));});
     peer.on("error",e=>{clearTimeout(timer);if(G)return;fail(e&&e.type==="peer-unavailable"?"部屋が見つかりません。番号を確かめてください。":"つながりませんでした。もう一度お試しください。");});
   };
 }
@@ -4423,10 +4644,12 @@ function startNet(seat,d){
   gameNo++;audio();redPending=false;document.body.classList.remove("rush");$("#msg").classList.remove("err");
   rngState=d.seed|0;
   const np=d.np||2, myNick=(store.get("hana-nick")||"").trim();
-  const names=np>2?Array.from({length:np},(_,i)=>i===seat?(myNick||"あなた"):(d.names&&d.names[i])||`P${i+1}`):(seat===0?[myNick||"あなた","相手"]:["相手",myNick||"あなた"]);
+  const names=np>2?Array.from({length:np},(_,i)=>i===seat?(myNick||"あなた"):(d.names&&d.names[i])||`P${i+1}`):(seat===0?[myNick||"あなた",(d.names&&d.names[1])||"相手"]:[(d.names&&d.names[0])||"相手",myNick||"あなた"]);
   G={mode:"net",np,level:"normal",rounds:d.rounds||3,names,total:Array(np).fill(0),me:seat,mi:0,code:NET.code,fastUntil:NET.moves.length};
   if(np===2&&myNick&&NET.dc&&NET.dc.readyState==="open"){try{NET.dc.send(JSON.stringify({t:"nick",name:myNick}));}catch(e){}}
-  if(G.fastUntil)SPEED=.03;
+  nxBegin(d);
+  if(G.fastUntil){SPEED=.03;if(NX.mute===null){NX.mute=muted;muted=true;}
+    const v=document.createElement("div");v.id="nxReplay";v.className="overlay";v.innerHTML='<div class="sheet"><h2>もどっています</h2><p>これまでの対局を早送りしています…</p></div>';document.getElementById("nxReplay")?.remove();document.body.append(v);}
   stampStart();
   $("#layer").replaceChildren();$("#cutLayer").replaceChildren();setFace();
   document.body.classList.add("playing");scrollTo(0,0);bgmStep=0;bgmStop();bgmSync();
@@ -4910,6 +5133,7 @@ const FX_HS=()=>(window.__hanaSpeed||1);
 const bannerK=()=>.9*FX_HS();
 function fxWait(ms){const n=gameNo;return new Promise(r=>setTimeout(r,ms*.8*FX_HS())).then(()=>{if(n!==gameNo)throw ABORT;});}
 function flowIn(name,sub,rainbow){
+  if(netReplay())return Promise.resolve();
   const n=gameNo;
   return new Promise(res=>{
     const b=document.createElement("button");b.id="flow";if(name==="？？？"||name==="？？？")b.className=rainbow?"plain rainbow":"plain";if(name==="こいこい")b.classList.add("bg-koi");else if(name==="ここでやめる")b.classList.add("bg-shobu");b.setAttribute("aria-label",`${name} ${sub}`);
@@ -5246,6 +5470,7 @@ function isHotDeckFlip(p,d){
   return false;
 }
 async function reveal(id,{flip=false,from=null,hot=false}={}){
+  if(netReplay())return;
   /* 相手の札で取れるときは、相手側から取る場札の上へ直接重ねる */
   if(!flip&&from&&matches(id).length){
     const goal=$(`#field [data-id="${matches(id)[0]}"]`);
@@ -5374,6 +5599,7 @@ function overlapAt(id,goalEl){
   $("#layer").appendChild(c);return c;
 }
 async function flyToPile(p,ids){
+  if(netReplay())return;
   const goal=p===G.view?$("#myTaken"):(isMulti()?($(`#mpBar .mp-pill[data-p="${p}"]`)||$("#mpBar")):$("#oppTaken"));if(!goal)return;
   const g=goal.getBoundingClientRect(),tw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw"))||24;
   const els=ids.map(i=>document.querySelector(`#layer .overlap[data-id="${i}"]`)||document.querySelector(`#field [data-id="${i}"], #reveal [data-id="${i}"], #hand [data-id="${i}"]`)).filter(Boolean);
@@ -5445,7 +5671,7 @@ async function resolveCard(p,card,target,isFlip=false){
     SFX.place();await wait(360);
   }
   markTargets(got);await wait(isCpu(p)||(G.mode==="net"&&p!==G.me)?420:650);
-  await flyToPile(p,[card,...got]);
+  {const n=gameNo;await flyToPile(p,[card,...got]);if(n!==gameNo)throw ABORT;} /* 花55：札が飛んでいる間に終わった時は、ここで止める */
   G.field=G.field.filter(x=>!got.includes(x));
   G.taken[p].push(card,...got);G.last[p].push(card,...got);G.fresh=null;SFX.take();render();
   const tookCards=[card,...got];
@@ -5479,7 +5705,7 @@ async function resolveCard(p,card,target,isFlip=false){
 async function announce(p){
   for(const y of findYaku(G.taken[p])){
     if(G.seen[p].has(y.key+y.pt))continue;
-    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(isCpu(p)&&G.mode!=="net")shout(G.names[p],"yaku");if((y.key==="goko"||y.key==="shiko")&&(G.mode==="cpu"||G.mode==="cpu3"||G.mode==="cpu4")){
+    G.seen[p].add(y.key+y.pt);G.newYaku=true;render();if(netReplay())continue;if(isCpu(p)&&G.mode!=="net")shout(G.names[p],"yaku");if((y.key==="goko"||y.key==="shiko")&&(G.mode==="cpu"||G.mode==="cpu3"||G.mode==="cpu4")){
       const gs=lightSayInfo(y.key,p);
       if(G.mode==="cpu"){
         $("#say").textContent=gs.text;$("#say").classList.add("on");
@@ -6314,7 +6540,8 @@ async function endRound(){
       tr("役",y.map(yl=>yl.map(v=>v.name).join("<br>")||"なし"))+
       tr("今回の文",s.map(v=>signed(v)+"文"))+tr("通算",G.total.map(v=>signed(v)+"文"))+`</table>`;
     const last=G.goal>0?Math.max(...G.total)>=G.goal:G.round>=G.rounds;
-    if(last){clearSave();resetRush();}else saveGame("between");
+    if(last&&G.mode==="net"){G.netOver=true;nxSend({t:"e",from:G.me,g:NX.gno,old:G.me===0?[...nxOld()]:[]});nxPaint();}
+    if(last){if(G.mode!=="net"){clearSave();resetRush();}}else saveGame("between");
     const big=`<div class="bigscore">${G.names.map((nm,i)=>`<div class="${winner===i?"win":""}"><b>${nm}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>通算 ${signed(G.total[i])}文</small></div>`).join("")}</div>`;
     let mq="";if(winner!==null){const who=winner>0?winner:1+Math.floor(Math.random()*(G.np-1));sayWho=who;let t="";try{t=lineOf(winner>0?"win":"lose",{gain:Math.abs(s[winner]||0)});}finally{sayWho=1;}
       if(t){mq=`<p class="quote">${faceSVG(G.names[who],winner>0?"happy":"mad")}<span><b>${G.names[who]}</b>「${t}」</span></p>`;setTimeout(()=>{if(!(winner>0&&shout(G.names[who],"win")))charVoice(G.names[who],t,true);},300);}}
@@ -6326,7 +6553,8 @@ async function endRound(){
       const topT=G.total[order[0]], topW=order.filter(i=>G.total[i]===topT);
       const rankHtml=order.map((i,r)=>`<p style="margin:2px 0;font-weight:${r===0?700:400}">${r+1}位：${G.names[i]}（${signed(G.total[i])}文）</p>`).join("");
       const goalSub=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
-      const again=await sheet(`<h2>${topW.length>1?"対局は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${goalSub}${rankHtml}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]],topW.length>1?"":(topW[0]===(G.me??0)?"res-win":"res-lose"));
+      const endH=`<h2>${topW.length>1?"対局は引き分け":`${G.names[topW[0]]}の勝利`}</h2>${goalSub}${rankHtml}`,endC=topW.length>1?"":(topW[0]===(G.me??0)?"res-win":"res-lose");
+      const again=G.mode==="net"?await nxEnd(endH,endC):await sheet(endH,[["同じ設定でもう一度",true],["最初に戻る",false]],endC);
       again?(G.mode==="cpu3"?startCpuMulti(3):G.mode==="cpu4"?startCpuMulti(4):start()):toMenu();
       throw ABORT;
     }
@@ -6361,13 +6589,14 @@ async function endRound(){
     const bestE=+store.get("hana-endless-best")||0;
     if(cleared>bestE)store.set("hana-endless-best",String(cleared));
   }
-  if(last)clearSave();else saveGame("between");
+  if(last&&G.mode==="net"){G.netOver=true;nxSend({t:"e",from:G.me,g:NX.gno});nxPaint();}
+  if(last){if(G.mode!=="net")clearSave();}else saveGame("between");
   const big=`<div class="bigscore">${[0,1].map(i=>`<div class="${winner===i?"win":""}"><b>${G.names[i]}</b><strong class="${s[i]>0?"pl":s[i]<0?"mi":""}">${signed(s[i])}文</strong><small>${G.endless&&i===0?`持ち文 ${G.bank}文`:`通算 ${signed(G.total[i])}文`}</small></div>`).join("")}</div>`;
   const ladderNext=G.endless&&!last&&G.endlessOpp==="ladder"?` ／ 次戦：${["なごみ","たくや","あつし","ようへい","彦アザ"][Math.min(G.round,4)]}`:"";
   const endlessLine=G.endless?`<p style="color:#ffe38a;font-weight:700">残り持ち文：${G.bank}文（${signed(s[0])}文）${ladderNext}</p>`:"";
   const roundTitle=G.goal>0?`${G.round}戦目の結果（目標 ${G.goal}文）`:G.endless?`勝ち抜き ${G.round}戦目の結果`:`${G.round}/${G.rounds}回戦の結果`;
   await sheet(`<h2>${winner===null?"引き分け":`${G.names[winner]}の勝ち`}</h2>${G.mode==="cpu"&&winner!==null?quoteHTML(winner,{gain:Math.abs(s[0])}):""}<p>${roundTitle}${double?"（こいこい返しで2倍）":""}</p>${endlessLine}${gaugeMsg?`<p style="color:#ffe38a;font-weight:700">${gaugeMsg}</p>`:""}${big}<details class="detail"><summary>くわしい文数</summary>${table}</details>`,[[last?"最終結果へ":(G.endless?"次の戦へ":"次の回へ"),true]],winner===null?"":(G.mode==="pvp"||winner===(G.me??0)?"res-win":"res-lose"));
-  if(last)resetRush();
+  if(last&&G.mode!=="net")resetRush();
   if(last){
     const [a,b]=G.total;
     SFX.clap();
@@ -6379,7 +6608,8 @@ async function endRound(){
     }
     const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 お祭りモード</p>`:"";
     const goalNote=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
-    const again=await sheet(`<h2>${a===b?"対局は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]],a===b?"":(G.mode==="pvp"||(a>b?0:1)===(G.me??0)?"res-win":"res-lose"));
+    const endH=`<h2>${a===b?"対局は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,endC=a===b?"":(G.mode==="pvp"||(a>b?0:1)===(G.me??0)?"res-win":"res-lose");
+    const again=G.mode==="net"?await nxEnd(endH,endC):await sheet(endH,[["同じ設定でもう一度",true],["最初に戻る",false]],endC);
     again?start():toMenu();
     throw ABORT;
   }
@@ -6624,6 +6854,11 @@ $("#cpu4Btn").onclick=()=>{goFull();startCpuMulti(4);};
 $("#stampBtn").onclick=()=>{$("#stampBar").hidden=!$("#stampBar").hidden;};
 
 $("#quitBtn").onclick=()=>{
+  if(nxIn()){ /* 花55 */
+    const q=document.createElement("div");q.className="overlay";q.setAttribute("role","dialog");q.setAttribute("aria-label","部屋を出る確認");
+    q.innerHTML='<div class="sheet"><h2>部屋を出ますか</h2><p>オンラインの対局は保存されません。部屋を出ると、ほかの人の対局も終わります。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">部屋を出る</button></div></div>';
+    const [no,yes]=q.querySelectorAll("button");no.onclick=()=>q.remove();yes.onclick=()=>{q.remove();toMenu();};document.body.append(q);no.focus();return;
+  }
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局をおわる確認");
   o.innerHTML='<div class="sheet"><h2>対局をおわりますか</h2><p>「中断する」「保存して終了」は、あとで続きから遊べます。</p><div class="row"><button class="btn primary">対局を続ける</button><button class="btn">中断する</button><button class="btn">保存して終了</button><button class="btn">終了する（保存を消す）</button></div></div>';
   const [no,keep,saveEnd,end]=o.querySelectorAll("button");
@@ -7600,7 +7835,7 @@ try{
   if(h54Just){if(history.state&&history.state.h45)history.replaceState(null,"");h54Note="新しい版に変わりました";h54Paint();setTimeout(()=>{h54Note="";h54Paint();},8000);}
   else h54Paint();
   ["pointerdown","keydown","scroll","touchmove"].forEach(t=>addEventListener(t,()=>{h54Touch=Date.now();},{capture:true,passive:true}));
-  addEventListener("offline",()=>h54Paint());
+  addEventListener("offline",()=>h54Paint());addEventListener("online",()=>{try{if(nxIn()&&NX.lost.size)nxKick();}catch(e){}});
   addEventListener("online",()=>{h54Paint();h54Check(true);if(real3dFail&&real3dOk.size<48){real3dStarted=false;real3dFail=0;real3dBad.clear();if(cardStyle==="real3d")real3dLoad();}h54Real3d();});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){h54Paint();h54Check();}});
   document.addEventListener("change",()=>setTimeout(h54Real3d,0));
