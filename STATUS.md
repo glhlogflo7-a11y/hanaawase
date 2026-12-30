@@ -23,7 +23,7 @@
 - 古い場所: https://glhlogflo7-a11y.github.io/hanaawase/hiragana-land/ （このリポジトリの hiragana-land/）。2026-12-29 07:09 JST に「おひっこし しました」の案内ページに変えた（自動では とばない・大きいボタンで新しい場所へ・記録は消さない）。変えたのは index.html と sw.js（古いしまい場所 hiragana-land-… だけを片づけて終わる）の2つ。1218-30 にもどす方法: `git checkout ec7b369 -- hiragana-land/index.html hiragana-land/sw.js` して公開。**次の版は ここではなく、新しいリポジトリ hiragana-land で作る**
 - 最新版: **1218-39**（2026-12-30 23:47 JST 公開・リポジトリ hiragana-land の commit f37b43f・index.html 305650 バイト＋img/ の絵105まい（1218-38 と同じ）＋sw.js（VERSION 1218-39）・manifest.webmanifest・アイコン3つ・fonts/（1218-38 と同じ）・ドライブ hiragana-land-1218-39-claude.html、絵は hiragana-land-1218-38-img.zip のまま）
 - 1218-38 にもどす方法（BGMが さいしょは オフ・声が へる。記録は そのまま）: リポジトリ hiragana-land で `git revert f37b43f` して公開。1218-38 は commit 2521a7f、1218-37 は 583a309。1218-33（a8b8138）には もどさない（入れかわる最初の1回だけ 前の版の絵がまざる）
-- いまの番: **Claude**（絵で分かる選ぶ画面と、わにさんの直しの 完成予定図を作り、オーナーに見せる番。Gemini の次の返事は hira52-diff-memo（基準 1218-39））
+- いまの番: **オーナー**（ひ48＝わにさんの直しと 絵で分かる えらぶ画面の 完成予定図を見て、「どんどん」の字の見せ方を えらぶ番。BGMと声の実機も聞いてもらう。Gemini の次の返事は hira52-diff-memo（基準 1218-39））
 - 次にやること:
   1. 終わったこと: ひ47（1218-39・BGMを最初からオン・字だけだった所に声）を公開
   2. 次にやること: 予定図（①選ぶ画面を絵で ②わにさんの字をへらす ③食べたあと ゆっくり戻る ④終わりの画面から「もどる」・左上のおうちボタン）→ オーナーのOK → 次の版
