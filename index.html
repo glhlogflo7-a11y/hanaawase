@@ -2133,7 +2133,7 @@ body.eco #menu .hana17-fav-load:active,body.eco #menu .hana17-fav-save:active{tr
 body.t3 #menu .hana17-fav-bar,body.t4 #menu .hana17-fav-bar{margin:0 auto}
 body.t4 #menu .hana17-fav-load,body.t4 #menu .hana17-fav-save{min-height:34px;padding:3px 6px}
 body.t4 #menu .hana17-fav-load-sub{margin-top:0}
-/* 画面に入りきらない時（t1〜）は見出しを隠して詰める（まさみさんの選択：あ①）。「はじめる」は指で押せる高さを残す */
+/* 画面に入りきらない時（t1〜）は見出しを隠して詰める（オーナーの選択：あ①）。「はじめる」は指で押せる高さを残す */
 body.t1 .hana17-fav-title{display:none}
 body.t1 #menu .hana17-fav-bar{padding:4px 6px}
 body.t1 #menu .hana17-fav-load,body.t1 #menu .hana17-fav-save{min-height:36px;padding:3px 6px}
@@ -2628,6 +2628,34 @@ body.h52-piles.playing header{visibility:hidden}
 body.multi.land #dockInfo{flex-direction:row;justify-content:center;gap:4px}
 body.multi #dockInfo #rushBadge{padding:1px 5px}
 body.playing.multi.land #dockInfo #roundInfo{white-space:nowrap}
+/* ===== 花53：字の切れ・はみ出し・重なりの直し（見た目だけ。遊び方・確率・札は変えない） ===== */
+/* 設定の下の赤いボタンの帯のさらに下から、中の字がのぞかないようにする */
+.overlay .sheet.setp .h50-foot{bottom:-16px}
+/* 「昇格チャンス」がボタンからはみ出さないよう、言葉の切れ目で2行にする */
+.setp .fb button{white-space:normal;word-break:keep-all;line-height:1.2}
+/* 説明の文は、言葉の途中で折り返さない（使えないブラウザでは今まで通り） */
+.overlay .sheet p,#spRules .h48-rules li,#spRules .h48-rules td{word-break:auto-phrase;text-wrap:pretty}
+#tapHint{word-break:auto-phrase;text-wrap:balance;width:max-content}
+.h53-nb{white-space:nowrap}
+#hana37Sheet .h37-t{font-size:min(.66rem,2.75vw)}
+#hana37Sheet .h37-t span{word-break:keep-all}
+#hana37Name{white-space:nowrap}
+#h45Ttl{white-space:nowrap}
+/* 2人戦の上の段：横向きでは卓の中に出す（「1/3回」が相手の顔に重ならないように） */
+body.playing:not(.multi) header{left:var(--hdrL,0px)}
+body.playing:not(.multi) header.h53-tight{padding:0 6px}
+body.playing:not(.multi) header.h53-tight #roundInfo{font-size:.64rem}
+/* 3〜4人の横向き：回数の字と、出した札のお知らせを、枠や札に重ねない */
+body.playing.multi.land #dockInfo #roundInfo{background:rgba(20,16,14,.88);border-radius:8px;padding:0 6px}
+body.playing.multi.land #myRow #hdrLog{top:-13px}
+@media (max-width:340px){
+body.h45-sub #h45Ttl{font-size:1.12rem}
+#menu .hana28-pane #styleSet .opt span{flex-direction:column;gap:2px}
+#menu .hana28-pane #roundSet .opt span{font-size:3.1vw;letter-spacing:0}
+#hana37Name{font-size:.72rem}
+.overlay.ask .row .btn small{word-break:auto-phrase}
+.overlay.ask .row .btn b{font-size:.92rem;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -2777,18 +2805,18 @@ body.playing.multi.land #dockInfo #roundInfo{white-space:nowrap}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-52 ・ 12月26日(土) 23:31 公開</p>
+    <p id="verStamp">版 1218-53 ・ 12月30日(水) 12:05 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
         <li>手札を1枚出し、同じ月の場札があれば取ります。続けて山札を1枚めくり、同じように合わせます。</li>
-        <li><strong class="hl">2人戦は手札6枚ずつ・場8枚・山28枚</strong>で開始し、手札を出し切ると1回の終わりです。</li>
+        <li><strong class="hl">2人戦は手札6枚ずつ・場8枚・<span class="h53-nb">山28枚</span></strong>で開始し、手札を出し切ると1回の終わりです。</li>
         <li><strong class="hl">3人戦は手札7枚・場6枚・山21枚、4人戦は手札5枚・場8枚・山20枚</strong>です。</li>
         <li>同じ月が場に2枚あれば1枚を選び、3枚あれば<strong class="hl">4枚すべて取れます</strong>。手札の丸印は「場に同じ月がある」目印です。</li>
       </ul>
       <h4 class="rule-h">■ 3つの対局スタイル</h4>
       <ul class="rule-list">
-        <li><strong class="hl">お祭り</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいにぎやかな遊び方。</li>
+        <li><strong class="hl">お祭り</strong>：配牌アシストあり（35%）。ボーナスや連チャンが出やすいにぎやかな遊び方。2人のCPU戦では、対局ごとに「お祭り」か「リアル寄り」のどちらかになります（割合は相手で変わります）。</li>
         <li><strong class="hl">リアル寄り</strong>：配牌アシストあり（25%）。確率を抑えた実戦寄りの仕様。</li>
         <li><strong class="hl">ガチリアル</strong>：配牌アシスト・ボーナス・連チャン・演出すべて無しの<strong class="hl">100%完全ランダム</strong>対局。</li>
         <li><strong class="hl">オンライン（2〜4人）</strong>：ボーナス・連チャンなし。配牌アシストあり（25%・全員に同じ割合）。スタイルの設定に関係なく同じです。</li>
@@ -2802,8 +2830,8 @@ body.playing.multi.land #dockInfo #roundInfo{white-space:nowrap}
       </ul>
       <h4 class="rule-h">■ こいこいと文数の計算</h4>
       <ul class="rule-list">
-        <li>役がそろったら<strong class="hl">「こいこい（続ける）」</strong>か<strong class="hl">「ここでやめる（点をもらう）」</strong>を選びます。相手がこいこいした後にやめると<strong class="hl">2倍</strong>です。</li>
-        <li>誰もやめずに手札がなくなると、札の文数（光20文・タネ10文・短冊5文・カス1文／計264文）から「（自分 − 相手）÷ 2 ＋ 自分の役 − 相手の役」で精算します。</li>
+        <li>役がそろったら<strong class="hl">「こいこい（続ける）」</strong>か<strong class="hl">「ここでやめる（点をもらう）」</strong>を選びます。相手がこいこいした後にやめると<strong class="hl">2倍</strong>です。3〜4人戦では、ほかの全員から1人ずつもらい、2倍になるのはこいこい中の相手だけです。</li>
+        <li>誰もやめずに手札がなくなると、札の文数（光20文・タネ10文・短冊5文・カス1文／計264文）から「（自分 − 相手）÷ 2 ＋ 自分の役 − 相手の役」で精算します。3〜4人戦は「（自分の札の文数 ＋ 自分の役）− 全員の平均」です。</li>
       </ul>
       <h4 class="rule-h">■ 役と文数一覧</h4>
       <table id="yakuTable"></table>
@@ -3474,6 +3502,7 @@ function render(){
   for(let p=0;p<np;p++){let el=$("#pile"+p);if(!el){el=document.createElement("div");el.className="pile";el.id="pile"+p;pilesEl.append(el);}renderPile(el,p);}
   for(let p=np;p<4;p++){$("#pile"+p)?.remove();}
   syncPileTabs();
+  h53Land=isLandView();
 }
 /* 花13: 自分が五光・四光・雨四光のあと1枚（まだ取れる光札が残っている）か。reachText と同じ数え方 */
 function hana13BigReach(view){
@@ -3497,7 +3526,7 @@ function isLightReachTarget(view,cardId){
 
 /* 画面の大きさに合わせて札の幅を決める。場札は何枚でも2段(多いときは3段)に収める */
 /* 3〜4人の縦：場の上下に余白があるときは、その余白を使って手札と自分の取札を自動で少し大きくする */
-let fitCpuCap={key:"",cap:1.35},fitOppBoost=1,oppGrowCap=1,fitMyBoost=1,fitHandUse=0,fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0,fitCpuBoost=1,fitCpuBase={w:0,rows:1};
+let h53Seen={key:"",list:[]},fitCpuCap={key:"",cap:1.35},fitOppBoost=1,oppGrowCap=1,fitMyBoost=1,fitHandUse=0,fitBoost=1,fitPass=0,fitBase={hw:0,tw:0},fitLastFw=0,fitCpuBoost=1,fitCpuBase={w:0,rows:1};
 function fit(){
   if($("#game")?.hidden!==false)return;
   const root=document.documentElement.style, w=$(".table").clientWidth, h=window.innerHeight;
@@ -3612,15 +3641,19 @@ function fit(){
       const oi=G&&G.taken?((G.view||0)+1)%(G.np||2):1,nImp=G&&G.taken&&G.taken[oi]?G.taken[oi].filter(i=>CARDS[i].type!=="K").length:0;
       if(false&&oBase>20&&Bt>=1.29&&nImp<=5&&oppGrowCap>1.03)Bo=Math.min(oppGrowCap,Math.max(1,1+.6*(S2-tBase*(Bt-1))/oBase));
     }
-    if(Math.abs(B-fitBoost)>.02||Math.abs(Bc-fitCpuBoost)>.02||Math.abs(Bt-fitMyBoost)>.02||Math.abs(Bo-fitOppBoost)>.02){
+    /* 花53：3〜4人戦で、同じ場面を描き直すたびに札の大きさが行ったり来たりしないようにする（一度使った大きさには戻らない） */
+    if(mp&&h53Seen.key!==capKey)h53Seen={key:capKey,list:[[fitBoost,fitCpuBoost,fitMyBoost]]};
+    const h53Hold=mp&&(h53Seen.list.length>4||h53Seen.list.some(v=>(Math.abs(v[0]-fitBoost)>.02||Math.abs(v[1]-fitCpuBoost)>.02||Math.abs(v[2]-fitMyBoost)>.02)&&Math.abs(v[0]-B)<=.03&&Math.abs(v[1]-Bc)<=.03&&Math.abs(v[2]-Bt)<=.03));
+    if(!h53Hold&&(Math.abs(B-fitBoost)>.02||Math.abs(Bc-fitCpuBoost)>.02||Math.abs(Bt-fitMyBoost)>.02||Math.abs(Bo-fitOppBoost)>.02)){
       if(!mp&&Math.abs(Bo-fitOppBoost)>.02&&G&&G.taken){fitOppBoost=Bo;renderStrip($("#oppTaken"),((G.view||0)+1)%(G.np||2));}
       const wq=q=>{const c=document.querySelector(q);return c?c.getBoundingClientRect().width:0;},pm=mp?wq("#myTaken .card"):0,pc=mp?wq("#mpBar .mp-cards .card"):0;
       fitBoost=B;fitCpuBoost=Bc;fitMyBoost=Bt;fitPass=1;try{fit();}finally{fitPass=0;}
       if(!mp&&G&&G.taken){renderStrip($("#myTaken"),G.view||0);} /* 自分の取札の大きさが変わったら、1段か2段かを選び直す */
       while(mp&&fitCpuBoost>1.151&&cpuRows()>rowsC){fitCpuBoost=Math.max(1.15,fitCpuBoost-.05);fitCpuCap.cap=fitCpuBoost;fitPass=1;try{fit();}finally{fitPass=0;}}
-      if(mp)takenGrowAnim(pm,pc);
+      if(mp){h53Seen.list.push([fitBoost,fitCpuBoost,fitMyBoost]);takenGrowAnim(pm,pc);}
     }
   }else if(land){fitBoost=1;fitCpuBoost=1;fitMyBoost=1;fitOppBoost=1;$("#myTaken").style.removeProperty("--tw");}
+  if(fitPass===0){placeHdr();h53Hdr();} /* 花53 */
 }
 /* 自分の取札（3〜4人）：入る時は重ねない→入らない時は最大1/4まで重ねる→それでも入らない時は2段にする（必要なら小さく） */
 /* 3〜4人：取札の大きさが変わったら、0.3秒でなめらかに変える */
@@ -3650,10 +3683,35 @@ function layoutMyTaken(){
   const w=L.w,step=L.step;
   set.style.setProperty("--mw",w.toFixed(1)+"px");set.style.setProperty("--mstep",step.toFixed(1)+"px");
 }
+/* 花53：2人戦の上の段が左にはみ出す時（勝ち抜き＋連チャンなど）は、連チャンの印を短くする */
+function h53Hdr(){
+  const hd=$("header"),rb=$("#rushBadge"),ri=$("#roundInfo");if(!hd||!rb||!ri||isMulti())return;
+  hd.classList.remove("h53-tight");if(!rb.hidden)rb.textContent=`🔥 連チャン ${rush.count}回目`;
+  const min=(parseFloat(getComputedStyle(hd).left)||0)+4;
+  const over=()=>[ri,rb].some(e=>!e.hidden&&e.offsetWidth>0&&e.getBoundingClientRect().left<min);
+  if(over()&&!rb.hidden)rb.textContent=`🔥${rush.count}連`;
+  if(over())hd.classList.add("h53-tight");
+}
 /* 上の行（回数・設定・おわる）は場札の画面の上のすみに置く */
-function placeHdr(){if(!document.body.classList.contains("playing")||isMulti())return;const f=document.querySelector(".felt");if(!f||f.offsetParent===null)return;const r=f.getBoundingClientRect();if(r.height<50)return;document.documentElement.style.setProperty("--hdrTop",Math.round(r.top+4)+"px");}
+function placeHdr(){if(!document.body.classList.contains("playing")||isMulti())return;const f=document.querySelector(".felt");if(!f||f.offsetParent===null)return;const r=f.getBoundingClientRect();if(r.height<50)return;
+  /* 花53：横向きは卓の左の端から出す。場所が変わった時は、狙える役の帯もすぐ下へ置き直す */
+  const st=document.documentElement.style,top=Math.round(r.top+4)+"px",lf=(document.body.classList.contains("land")?Math.round(Math.max(0,r.left-14)):0)+"px";
+  if(st.getPropertyValue("--hdrTop")===top&&st.getPropertyValue("--hdrL")===lf)return;
+  st.setProperty("--hdrTop",top);st.setProperty("--hdrL",lf);try{hana18Place();}catch(e){}
+}
 setInterval(placeHdr,400);window.addEventListener("resize",()=>setTimeout(placeHdr,60));
 window.addEventListener("resize",fit);
+/* 花53：対局中にスマホの向きを変えた時は、動きが止まっている時に1回だけ描き直す（前の向きの札の大きさ・段が残らないように） */
+let h53Land=null,h53T=0;
+function h53Turn(){clearTimeout(h53T);h53T=setTimeout(()=>{
+  if(!G||!G.hands||!document.body.classList.contains("playing")||h53Land===null||isLandView()===h53Land)return;
+  const idle=G.awaiting||G.choice||document.querySelector(".overlay")||(!$("#layer").childElementCount&&!$("#cutLayer").childElementCount);
+  if(!idle){h53Turn();return;}
+  fit();fitBoost=fitCpuBoost=fitMyBoost=fitOppBoost=oppGrowCap=1;fitCpuCap={key:"",cap:1.35};fitLastFw=0;h53Seen={key:"",list:[]};document.documentElement.style.removeProperty("--mptw");
+  ["#myTaken","#oppTaken"].forEach(q=>{const e=$(q);e.removeAttribute("style");["two","face","kn"].forEach(k=>e.dataset[k]="");});
+  render();requestAnimationFrame(()=>{if(G&&G.hands)fit();});
+},260);}
+window.addEventListener("resize",h53Turn);
 window.addEventListener("orientationchange",()=>setTimeout(fit,120));
 if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
 try{const ro=new ResizeObserver(()=>fit());ro.observe($(".table"));ro.observe($(".felt"));}catch(e){}
@@ -4197,12 +4255,17 @@ function lobby(){
           if(NET.conn){try{conn.close();}catch(e){}return;}
           NET.isHost=false;
           bindPeerConn(conn,()=>{conn.send(JSON.stringify({t:"h",s:seed,r:rounds,np:2,seat:1}));if(!G){close();startNet(0,{seed,rounds,np:2});}});
+          conn.on("close",()=>{if(!G&&NET.conn===conn){NET.conn=null;NET.dc=null;}}); /* 花53：つながる前に切れたら、次の人が入れるように */
           return;
         }
         if(NET.conns.length>=np-1||G){try{conn.close();}catch(e){}return;}
         NET.conns.push(conn);
         conn.on("data",d=>netMsg(d,conn));
-        conn.on("close",()=>{if(G&&G.mode==="net"){$("#msg").classList.add("err");msg("相手との接続が切れました。");}});
+        conn.on("close",()=>{if(G&&G.mode==="net"){$("#msg").classList.add("err");msg("相手との接続が切れました。");return;}
+          /* 花53：始まる前に抜けた人の席を空けて、ほかの人が入れるようにする */
+          if(G||!NET.conns.includes(conn))return;NET.conns=NET.conns.filter(c=>c!==conn);
+          const left=NET.conns.filter(c=>c.open),wp=JSON.stringify({t:"wait",got:left.length+1,need:np});left.forEach(c=>{try{c.send(wp);}catch(e){}});
+          m.innerHTML=`部屋の番号 <b class="code">${code}</b>（${np}人部屋）<br>参加中 ${left.length+1}/${np}人…`;});
         conn.on("error",()=>{});
         conn.on("open",()=>{
           const openConns=NET.conns.filter(c=>c.open);
@@ -4212,7 +4275,7 @@ function lobby(){
           openConns.forEach(c=>{try{c.send(wp);}catch(e){}});
           if(openConns.length===np-1&&!G){
             const launch=()=>{
-              if(G)return;
+              if(G||!openConns.every(c=>c.open))return;
               NET.onJoin=null;
               const names=[hostNick||"P1",...openConns.map((c,idx)=>c._nick||`P${idx+2}`)];
               openConns.forEach((c,idx)=>c.send(JSON.stringify({t:"h",s:seed,r:rounds,np,seat:idx+1,names})));
@@ -4241,7 +4304,8 @@ function lobby(){
     NET.onWait=w=>{m.textContent=`つながりました！他の人を待っています（${w.got}/${w.need}人）`;};
     NET.onHello=h=>{NET.onHello=null;NET.onWait=null;close();startNet(h.seat??1,{seed:h.s,rounds:h.r||3,np:h.np||2,names:h.names});};
     const timer=setTimeout(()=>{if(!G)fail("つながりませんでした。番号を確かめるか、ファイルをChromeで開いて、Wi-Fiにつないでもう一度お試しください。");},15000);
-    peer.on("open",()=>{const conn=peer.connect(ROOM_PREFIX+code,{reliable:true});bindPeerConn(conn,()=>{try{conn.send(JSON.stringify({t:"join",name:myNick}));}catch(e){}m.textContent="つながりました。始まります…";});});
+    peer.on("open",()=>{const conn=peer.connect(ROOM_PREFIX+code,{reliable:true});bindPeerConn(conn,()=>{clearTimeout(timer);/* 花53：つながった後は、ほかの人を待つ間に時間切れにしない */try{conn.send(JSON.stringify({t:"join",name:myNick}));}catch(e){}m.textContent="つながりました。始まります…";});
+      conn.on("close",()=>setTimeout(()=>{if(!G&&NET.peer===peer)fail("部屋に入れませんでした。満員か、部屋がなくなったかもしれません。番号を確かめてください。");},0));});
     peer.on("error",e=>{clearTimeout(timer);if(G)return;fail(e&&e.type==="peer-unavailable"?"部屋が見つかりません。番号を確かめてください。":"つながりませんでした。もう一度お試しください。");});
   };
 }
@@ -6149,7 +6213,7 @@ function oppReachWarn(p){
     const cnt=t=>opp.filter(i=>CARDS[i].type===t).length;
     const oppAkaAo=SETS.some(s=>(s.key==="akatan"||s.key==="aotan")&&s.ids.every(x=>opp.includes(x)));
     if(cnt("T")>=4)extra.push("タネ");
-    if(cnt("S")>=(oppAkaAo?5:4))extra.push("タン");
+    if(cnt("S")>=(oppAkaAo?5:4))extra.push("短札");
     if(cnt("K")>=9)extra.push("カス");
     const all=[...(rt?rt.split("・"):[]),...extra];
     if(all.length)warns.push((np>2?`${G.names[q]}:`:"")+all.slice(0,2).join("・"));
@@ -6160,7 +6224,7 @@ function askKoikoi(p){
   const list=findYaku(G.taken[p]).map(y=>`${y.name} ${y.pt}文`).join("　");
   const w=oppReachWarn(p);
   const kois=isMulti()?G.names.filter((_,q)=>q!==p&&G.koi[q]):[];
-  const kLine=kois.length?`<p style="color:#ffe38a;font-weight:700;margin:4px 0">⚡ ここでやめると2倍もらえる相手：${kois.join("・")}</p>`:"";
+  const kLine=kois.length?`<p style="color:#ffe38a;font-weight:700;margin:4px 0">⚡ ここでやめると2倍もらえる相手：${kois.map(n=>`<span class="h53-nb">${n}</span>`).join("・")}</p>`:"";
   /* ここでやめたら、もらえる文（相手がこいこい中なら2倍） */
   const base=yakuPoints(G.taken[p]), np=G.np||2;
   const gain=isMulti()?[...Array(np).keys()].filter(q=>q!==p).reduce((a,q)=>a+base*(G.koi[q]?2:1),0):base*(G.koi[1-p]?2:1);
@@ -6294,7 +6358,7 @@ async function endRound(){
       again?start():toMenu();
       throw ABORT;
     }
-    const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 たまにお祭りモード</p>`:"";
+    const modeNote=G.mode==="cpu"&&G.paceMode==="doki"?`<p style="color:#ffe38a;font-weight:700">今回の対局モード：🔥 お祭りモード</p>`:"";
     const goalNote=G.goal>0?`<p style="color:#ffe38a;font-weight:700">目標 ${G.goal}文 先取ルール（${G.round}戦で決着）</p>`:"";
     const again=await sheet(`<h2>${a===b?"対局は引き分け":`${G.names[a>b?0:1]}の勝利`}</h2>${G.mode==="cpu"&&a!==b?quoteHTML(a>b?0:1):""}${goalNote}<p>通算 ${G.names[0]} ${signed(a)}文 ／ ${G.names[1]} ${signed(b)}文</p>${modeNote}`,G.mode==="net"?[["最初に戻る",false]]:[["同じ設定でもう一度",true],["最初に戻る",false]],a===b?"":(G.mode==="pvp"||(a>b?0:1)===(G.me??0)?"res-win":"res-lose"));
     again?start():toMenu();
@@ -6680,7 +6744,7 @@ function openSettings(){
     <div class="row h50-g" id="spBtns"></div>
     <div class="setp-sws" id="spPlaySw"></div>
     <details class="bonusDet" id="bonusDet"><summary id="bonusSum">ボーナス・演出</summary>
-      <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n}</button>`).join("")}</div>
+      <div class="fb">${FORCE.map(([k,n])=>`<button class="btn" data-k="${k??""}">${n.replace("昇格","昇格<wbr>")}</button>`).join("")}</div>
       <div class="fbacts" id="fbActs"></div>
       <div class="fbnow" id="fbNow"></div>
     </details>
@@ -6928,7 +6992,7 @@ function showModeInfo(){
   const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","対局モード説明");
   const doki=G&&G.paceMode==="doki";
   const desc=noBonusMode?"配牌アシスト・ボーナス・連チャン・ボーナス演出がすべて無しの完全ランダム対局です。":(doki?"配牌アシストありで、ボーナス（花火・？？？・光札のチャンス）や連チャンが出やすい対局です。":"配牌アシストありで、ボーナスが出にくいじっくり勝負の対局です。");
-  o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${desc}</p>${noBonusMode?"":"<p>キャラと対戦するときは、対局ごとにどちらかが自動で決まります。</p>"}<div class="row"><button class="btn primary">OK</button></div></div>`;
+  o.innerHTML=`<div class="sheet"><h2>今回の対局：${modeName()}</h2><p>${desc}</p>${noBonusMode||choice("pstyle")!=="doki"?"":"<p>スタイルで「お祭り」を選ぶと、対局ごとに「お祭り」か「リアル寄り」のどちらかになります。</p>"}<div class="row"><button class="btn primary">OK</button></div></div>`;
   o.querySelector("button").onclick=()=>o.remove();document.body.append(o);
 }
 $("#modeBtn").onclick=()=>{SFX.select();showModeInfo();};
@@ -7154,7 +7218,7 @@ try{
   hana35Paint();setTimeout(hana35Paint,400);
 }catch(e){}
 /* 花36：起動画面。起動した時だけ約2.2秒（タップですぐ進む）。札の絵・確率・音声は変えない */
-/* 花42：起動画面の札は、リアル3Dを選んでいても前と同じ3D版の絵で出す（まさみさん あ1） */
+/* 花42：起動画面の札は、リアル3Dを選んでいても前と同じ3D版の絵で出す（オーナー あ1） */
 function h36Svg(c){if(cardStyle!=="real3d")return svgFor(c);const k=cardStyle;cardStyle="3d";try{return svgFor(c);}finally{cardStyle=k;}}
 function hana36Splash(){
   try{
@@ -7185,7 +7249,7 @@ function hana37Close(){const e=document.getElementById("hana37Sheet");if(e)e.hid
 function hana37Init(){
   const old=["tatami","urushi","sakura","momiji","ai"];
   const sh=document.createElement("div");sh.id="hana37Sheet";sh.hidden=true;sh.setAttribute("role","dialog");sh.setAttribute("aria-label","卓をえらぶ");
-  const grp=(t,ks)=>`<div class="h37-g">${t}</div><div class="h37-r">${ks.map(k=>`<button type="button" class="h37-t" data-k="${k}"><i class="chip chip-${k}"></i><span>${TABLE_THEMES[k]}</span></button>`).join("")}</div>`;
+  const grp=(t,ks)=>`<div class="h37-g">${t}</div><div class="h37-r">${ks.map(k=>`<button type="button" class="h37-t" data-k="${k}"><i class="chip chip-${k}"></i><span>${TABLE_THEMES[k].replace("（","<wbr>（")}</span></button>`).join("")}</div>`;
   sh.innerHTML=`<div class="h37-box"><div class="h37-h"><b>卓をえらぶ</b><button type="button" class="h37-x" aria-label="とじる">×</button></div>${grp("今の卓",old)}${grp("新しい卓",NX_KEYS)}</div>`;
   document.body.appendChild(sh);
   sh.addEventListener("click",e=>{
