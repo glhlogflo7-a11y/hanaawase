@@ -2656,6 +2656,18 @@ body.h45-sub #h45Ttl{font-size:1.12rem}
 .overlay.ask .row .btn small{word-break:auto-phrase}
 .overlay.ask .row .btn b{font-size:.92rem;white-space:nowrap}
 }
+/* ===== 花54：電波なしでも遊べる・新しい版へ自動で変わる ===== */
+#h54Off{display:block;width:max-content;max-width:100%;margin:6px auto 0;padding:3px 12px;border-radius:999px;border:1px solid #5fae86;background:#12261d;color:#c9f3da;font-size:.78rem;line-height:1.35;letter-spacing:.02em;opacity:1}
+#h54Off::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.45em;border-radius:50%;background:#c9f3da}
+#h54Off.new::before{display:none}
+#h54Off[hidden]{display:none}
+#hana28Tabs #h48Net small{display:none}
+body.h54-off:not(.h45-sub) #hana28Tabs #h48Net{flex-direction:column!important;gap:1px!important;padding:6px 14px!important;color:#b9ad92!important;border-color:rgba(230,190,92,.32)!important;box-shadow:none!important}
+body.h54-off:not(.h45-sub) #hana28Tabs #h48Net::after{display:none!important}
+body.h54-off:not(.h45-sub) #hana28Tabs #h48Net small{display:block;font-size:.74rem;font-weight:400;letter-spacing:.02em;line-height:1.3;color:#b9ad92}
+.h54-note{grid-column:1/-1;flex:1 1 100%;text-align:left;margin:6px 0 0;font-size:.76rem;line-height:1.5;color:#e9dcb8;word-break:auto-phrase}
+.h54-note[hidden]{display:none}
+#h54Veil{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,16,22,.94);color:#f0d98c;font-size:1.02rem;font-weight:700;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -2696,7 +2708,7 @@ body.h45-sub #h45Ttl{font-size:1.12rem}
       <button type="button" class="hana28-tab on" id="hana28T0" role="tab" aria-selected="true" aria-controls="hana28P0" tabindex="0">CPU対戦</button>
       <button type="button" class="hana28-tab" id="hana28T1" role="tab" aria-selected="false" aria-controls="hana28P1" tabindex="-1"><span class="hana31-tab-main">絵柄・卓設定</span><small class="hana31-tab-sub" id="hana31LookNow">元の絵柄・畳</small></button>
       <button type="button" class="hana28-tab" id="hana28T2" role="tab" aria-selected="false" aria-controls="hana28P2" tabindex="-1">音・演出設定</button>
-      <button type="button" class="hana28-tab h48-net" id="h48Net">オンライン対戦</button>
+      <button type="button" class="hana28-tab h48-net" id="h48Net">オンライン対戦<small>電波がある時に遊べます</small></button>
     </div>
     <section class="hana23-sec hana26-one" id="hana23Quick" aria-label="遊ぶ設定">
     <div class="hana28-pane" id="hana28P0" role="tabpanel" aria-labelledby="hana28T0">
@@ -2761,7 +2773,7 @@ body.h45-sub #h45Ttl{font-size:1.12rem}
       <label class="opt"><input type="radio" name="cardstyle" value="classic" checked><span><i class="hana33-th hana33-cl"></i><b>元の絵柄</b></span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="3d"><span><i class="hana33-th hana33-3d"></i><b>3D版</b></span></label>
       <label class="opt"><input type="radio" name="cardstyle" value="real3d"><span><i class="hana33-th hana33-r3"></i><b>リアル3D</b></span></label>
-    </div></fieldset>
+    </div><p class="h54-note" id="h54R3" hidden>電波がないので、リアル3Dの絵がまだ出せません。3D版の絵で遊べます。電波がある時に1回選ぶと、次からは電波なしでも出ます。</p></fieldset>
     <fieldset id="tableThemeSet" class="row"><legend>卓</legend><div class="opts">
       <label class="opt"><input type="radio" name="tabletheme" value="tatami" checked><span class="chip chip-tatami" title="畳（標準）" aria-label="畳（標準）"></span></label>
       <label class="opt"><input type="radio" name="tabletheme" value="urushi"><span class="chip chip-urushi" title="黒漆×金" aria-label="黒漆×金"></span></label>
@@ -2805,7 +2817,7 @@ body.h45-sub #h45Ttl{font-size:1.12rem}
     <div hidden><button class="btn" id="netBtn">オンライン対戦</button></div>
     <div hidden style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cpu3Btn">3人練習（CPU 2人）</button><button class="btn" id="cpu4Btn">4人練習（CPU 3人）</button></div>
     <div><button class="btn" id="setBtn2">設定</button></div>
-    <p id="verStamp">版 1218-53 ・ 12月30日(水) 12:05 公開</p>
+    <p id="verStamp">版 1218-54 ・ 12月30日(水) 12:40 公開</p>
     <details><summary>遊び方と文数</summary>
       <h4 class="rule-h">■ 基本の進め方</h4>
       <ul class="rule-list">
@@ -2837,6 +2849,10 @@ body.h45-sub #h45Ttl{font-size:1.12rem}
       <table id="yakuTable"></table>
       <h4 class="rule-h">■ 自動保存</h4>
       <p>対局は番の始まりごとにこの端末に自動保存されるため、閉じても「続きから遊ぶ」で再開できます。</p>
+      <h4 class="rule-h">■ 電波がない時・新しい版</h4>
+      <p>電波がある時に1回開いておくと、次からは電波なしでもCPU対戦で遊べます。オンライン対戦は、電波がある時だけです。リアル3Dは、電波がある時に1回選ぶと、次から電波なしでも出ます。</p>
+      <p>新しい版が出ると、電波がある時に自動で変わります。対局中や設定の途中では変わらず、タイトルにもどった時に変わります。文数や設定はそのまま残ります。</p>
+      <p id="h54Ready"></p>
     </details>
     </section>
   </main>
@@ -3092,23 +3108,24 @@ function typeBadge(c){
 }
 /* 花40：新作リアル3D（届いた48枚の絵。花41で同じ大きさのままWebP画質90に軽くした。元のPNGは real3d-png/）。選んだ時だけ読みこむ。届くまでは今の3D版を下に出しておく */
 const REAL3D_FILES=["m01-01-hikari", "m01-02-tanzaku", "m01-03-kasu", "m01-04-kasu", "m02-01-tane", "m02-02-tanzaku", "m02-03-kasu", "m02-04-kasu", "m03-01-hikari", "m03-02-tanzaku", "m03-03-kasu", "m03-04-kasu", "m04-01-tane", "m04-02-tanzaku", "m04-03-kasu", "m04-04-kasu", "m05-01-tane", "m05-02-tanzaku", "m05-03-kasu", "m05-04-kasu", "m06-01-tane", "m06-02-tanzaku", "m06-03-kasu", "m06-04-kasu", "m07-01-tane", "m07-02-tanzaku", "m07-03-kasu", "m07-04-kasu", "m08-01-hikari", "m08-02-tane", "m08-03-kasu", "m08-04-kasu", "m09-01-tane", "m09-02-tanzaku", "m09-03-kasu", "m09-04-kasu", "m10-01-tane", "m10-02-tanzaku", "m10-03-kasu", "m10-04-kasu", "m11-01-hikari", "m11-02-tane", "m11-03-tanzaku", "m11-04-kasu", "m12-01-hikari", "m12-02-kasu", "m12-03-kasu", "m12-04-kasu"];
-const REAL3D_V="2",real3dOk=new Set();let real3dStarted=false,real3dFail=0;
+const REAL3D_V="2",real3dOk=new Set(),real3dBad=new Set();let real3dStarted=false,real3dFail=0;
 const real3dUrl=id=>"real3d/"+REAL3D_FILES[id]+".webp?v="+REAL3D_V;
 function real3dLoad(){
   if(real3dStarted)return;real3dStarted=true;
-  const q=CARDS.map(c=>c.id);let run=0;
+  const q=CARDS.map(c=>c.id).filter(id=>!real3dOk.has(id));let run=0;
   const next=()=>{while(run<4&&q.length){const id=q.shift();run++;const im=new Image();
     im.onload=()=>{run--;real3dOk.add(id);next();};
-    im.onerror=()=>{run--;real3dFail++;next();};
-    im.src=real3dUrl(id);}};
+    im.onerror=()=>{run--;real3dFail++;real3dBad.add(id);next();};
+    im.src=real3dUrl(id);}
+    if(!run&&!q.length)try{h54Real3d();}catch(e){}};
   next();
 }
 function real3dSvg(c){
-  const ok=real3dOk.has(c.id),ck=(ok?"real3d:":"real3d0:")+c.id;
+  const ok=real3dOk.has(c.id),bad=!ok&&real3dBad.has(c.id),ck=(ok?"real3d:":bad?"real3dx:":"real3d0:")+c.id; /* 花54：読めなかった絵は出さず、下の3D版の絵だけにする */
   if(svgCache.has(ck))return svgCache.get(ck);
   real3dLoad();
   const base=ok?"":`<rect width="100" height="160" rx="8" fill="#14110f"/><image href="${CARDS_3D[c.id]}" x="2" y="2" width="96" height="156" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip${c.id})"/>${ribbonFix3d(c)}`;
-  const s=`<svg viewBox="0 0 100 160" aria-hidden="true">${base}<image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160" clip-path="url(#clip${c.id})"/><g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${typeBadge(c)}</g></svg>`;
+  const s=`<svg viewBox="0 0 100 160" aria-hidden="true">${base}${bad?"":`<image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160" clip-path="url(#clip${c.id})" onerror="this.remove()"/>`}<g class="lbl"><rect x="6" y="140" width="19" height="13" rx="2" fill="${C.paper}" stroke="${C.ink}"/><text x="15.5" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}">${c.m}</text>${typeBadge(c)}</g></svg>`;
   svgCache.set(ck,s);return s;
 }
 const CARD_STYLE_NAME={classic:"元の絵柄","3d":"3D版",real3d:"リアル3D"};
@@ -3388,7 +3405,8 @@ const clearSave=()=>store.set("hana-save","");
 let installEv=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;const b=$("#installBtn");if(b)b.hidden=false;});
 window.addEventListener("appinstalled",()=>{installEv=null;const b=$("#installBtn");if(b)b.hidden=true;});
-try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
+/* 花54：電波なしでも遊べるようにする sw.js の登録と、自動で新しい版に変えるしくみは、いちばん下の「花54」にある */
+let h54Just=false;try{h54Just=sessionStorage.getItem("hana54-just")==="1";sessionStorage.removeItem("hana54-just");}catch(e){}
 function showA2hs(){const el=$("#a2hs");if(!el)return;const ios=/iPhone|iPod/.test(navigator.userAgent);const sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);el.hidden=!(ios&&!sa);}
 function maybeTapHint(mp){
   try{if(localStorage.getItem("hana-taphint"))return;}catch(e){return;}
@@ -4231,6 +4249,7 @@ function lobby(){
   document.body.append(o);
   const m=o.querySelector("#netMsg"),close=()=>o.remove(),nickEl=o.querySelector("#pjName");
   nickEl.value=savedNick;
+  if(navigator.onLine===false)m.textContent="いまは電波がありません。電波がある所で、もう一度ためしてください。CPU対戦は電波なしでも遊べます。"; /* 花54 */
   const getNick=()=>{const v=(nickEl.value||"").trim().slice(0,8);store.set("hana-nick",v);return v;};
   const busy=b=>o.querySelectorAll("#pjMake,#pjJoin,#pjCode,#pjName,#pjNpRow button").forEach(x=>x.disabled=b);
   o.querySelectorAll("#pjNpRow button").forEach(b=>b.onclick=()=>{
@@ -6391,6 +6410,7 @@ function fitMenu(){
   for(const t of ["t1","t2","t3","t4","t5"]){if(tall()<=innerHeight+1)break;document.body.classList.add(t);}
   try{hana20Pad();}catch(e){}
   try{hana28Hold();}catch(e){}
+  try{h50FitSum();}catch(e){} /* 花54：詰め方が変わったら「今の設定」の1行も合わせ直す */
 }
 /* 花28：中身の高さを一番長いタブにそろえ、タブを切りかえても「はじめる」の場所が動かないようにする */
 function hana28Hold(){
@@ -7170,7 +7190,7 @@ function hana33Thumbs(){
   document.querySelectorAll(".hana33-cl").forEach(e=>{e.innerHTML=cl;});
   document.querySelectorAll(".hana33-3d").forEach(e=>{e.innerHTML=d3;});
   /* 花40：リアル3Dの見本は、見えた時だけ1枚読む（最初の起動を重くしない） */
-  const r3=()=>`<svg viewBox="0 0 100 160" aria-hidden="true"><image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160"/></svg>`;
+  const r3=()=>`<svg viewBox="0 0 100 160" aria-hidden="true"><image href="${CARDS_3D[c.id]}" x="2" y="2" width="96" height="156" preserveAspectRatio="xMidYMid slice"/><image href="${real3dUrl(c.id)}" x="0" y="0" width="100" height="160" onerror="this.remove()"/></svg>`; /* 花54：電波がなくて読めない時は、下の3D版の絵が見える */
   document.querySelectorAll(".hana33-r3").forEach(e=>{
     if(e.dataset.r3)return;
     if(!("IntersectionObserver" in window)){e.innerHTML=r3();e.dataset.r3="1";return;}
@@ -7225,6 +7245,7 @@ function hana36Splash(){
     if(navigator.webdriver||/[?&]nosplash/.test(location.search))return;
     if(window.__hana36Shown||document.getElementById("hana36"))return;
     window.__hana36Shown=true;
+    if(h54Just)return; /* 花54：新しい版に変わった時の読み直しでは、起動画面をくり返さない */
     const keys=["crane","phoenix","moon","curtain","rain"],cs=keys.map(k=>CARDS.find(c=>c.key===k)).filter(Boolean);
     if(cs.length<5)return;
     const el=document.createElement("div");el.id="hana36";el.setAttribute("role","button");el.tabIndex=0;el.setAttribute("aria-label","花合わせ2026。タップしてはじめる");
@@ -7510,6 +7531,86 @@ function hana25Close(){
   hana25Paint();
   requestAnimationFrame(fitMenu);
 }
+/* ===== 花54：電波なしでも遊べる（sw.js がスマホにしまう）・新しい版へ自動で変わる =====
+   画面の読み直しは、タイトルで何もしていない時だけ。対局中・オンラインの待合室と対戦中・設定や遊び方を開いている時は、しない。
+   同じ版へは1回しか読み直さない（くり返し読み直すのを防ぐ）。設定・続きから遊ぶ・文数の保存（localStorage）には、さわらない。 */
+const H54_VER=((document.getElementById("verStamp")||{}).textContent||"").replace(/^[^0-9]*/,"").split(" ")[0];
+let h54Reg=null,h54Next="",h54Touch=Date.now(),h54Checked=0,h54ReadyOk=false,h54Going=false;
+function h54Real3d(){ /* リアル3Dを選んでいて、絵が足りない時の知らせ */
+  const el=document.getElementById("h54R3");if(!el)return;
+  const h=!(cardStyle==="real3d"&&real3dStarted&&real3dFail>0&&real3dOk.size<48);
+  if(el.hidden!==h){el.hidden=h;try{requestAnimationFrame(fitMenu);}catch(e){}}
+  if(h54ReadyOk&&real3dOk.size===48)h54Send({t:"hana-keep",urls:CARDS.map(c=>new URL(real3dUrl(c.id),location.href).href)});
+}
+let h54Note="";
+function h54Paint(){
+  const off=navigator.onLine===false,vs=document.getElementById("verStamp"),nb=document.getElementById("h48Net");
+  const was=document.body.classList.contains("h54-off");
+  document.body.classList.toggle("h54-off",off);
+  if(nb)nb.disabled=off;
+  let p=document.getElementById("h54Off");
+  if(!p&&vs){p=document.createElement("span");p.id="h54Off";p.hidden=true;p.setAttribute("role","status");vs.append(p);}
+  if(p){
+    const t=off?"電波なしで遊んでいます":h54Note,h=!t;
+    p.classList.toggle("new",!off);
+    if(p.textContent!==t)p.textContent=t;
+    if(p.hidden!==h||was!==off){p.hidden=h;try{requestAnimationFrame(fitMenu);}catch(e){}}
+  }
+  const r=document.getElementById("h54Ready");
+  if(r)r.textContent=h54ReadyOk?"✓ このスマホは、電波なしで遊ぶ準備ができています。":"まだ準備ができていません。電波がある時に、タイトルを少しの間開いておいてください。";
+}
+function h54Send(msg){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage(msg);}
+function h54Ask(){ /* しまってある版の番号を聞く */
+  const c=navigator.serviceWorker.controller;if(!c)return;
+  const ch=new MessageChannel();
+  ch.port1.onmessage=e=>{
+    const d=e.data||{};if(!d.ver||!d.ready)return;
+    if(!h54ReadyOk){
+      h54ReadyOk=true;h54Paint();
+      /* はじめて開いた時は、しまう係がまだいない間に読んだ字の形と絵を、あとからしまう */
+      const f=()=>{try{h54Send({t:"hana-keep",urls:performance.getEntriesByType("resource").map(x=>x.name).filter(n=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(n))});}catch(e){}try{h54Real3d();}catch(e){}};
+      setTimeout(f,300);setTimeout(f,15000);
+    }
+    let done="";try{done=sessionStorage.getItem("hana54-done")||"";}catch(e){}
+    h54Next=d.ver!==H54_VER&&d.ver!==done&&!/[?&]fresh/.test(location.search)?d.ver:"";
+  };
+  c.postMessage({t:"hana-ver"},[ch.port2]);
+}
+function h54Check(force){ /* 新しい版があるか見る（5分に1回まで） */
+  if(!h54Reg||navigator.onLine===false)return;
+  const n=Date.now();if(!force&&n-h54Checked<300000)return;
+  h54Checked=n;h54Reg.update().catch(()=>{});
+}
+function h54Idle(){
+  const b=document.body.classList;
+  return !document.hidden&&!b.contains("playing")&&!b.contains("h45-sub")&&!b.contains("hana25-open")&&!$("#menu").hidden
+    &&!NET.pc&&!NET.peer&&!NET.dc&&!NET.conns.length
+    &&!document.querySelector(".overlay,#hana36,#hana37Sheet:not([hidden]),#menu details[open],#menu .hana25-pop:not([hidden])")
+    &&Date.now()-h54Touch>2500;
+}
+function h54Go(){
+  if(!h54Next||h54Going||!h54Idle())return;
+  h54Going=true;
+  try{sessionStorage.setItem("hana54-done",h54Next);sessionStorage.setItem("hana54-just","1");
+    if(sessionStorage.getItem("hana54-done")!==h54Next)throw 0;}catch(e){h54Next="";h54Going=false;return;} /* 印を残せない時は、読み直さない（次に開いた時に変わる） */
+  const v=document.createElement("div");v.id="h54Veil";v.setAttribute("role","status");v.textContent="新しい版に変えています…";document.body.append(v);
+  setTimeout(()=>location.reload(),700);
+}
+try{
+  if(h54Just){if(history.state&&history.state.h45)history.replaceState(null,"");h54Note="新しい版に変わりました";h54Paint();setTimeout(()=>{h54Note="";h54Paint();},8000);}
+  else h54Paint();
+  ["pointerdown","keydown","scroll","touchmove"].forEach(t=>addEventListener(t,()=>{h54Touch=Date.now();},{capture:true,passive:true}));
+  addEventListener("offline",()=>h54Paint());
+  addEventListener("online",()=>{h54Paint();h54Check(true);if(real3dFail&&real3dOk.size<48){real3dStarted=false;real3dFail=0;real3dBad.clear();if(cardStyle==="real3d")real3dLoad();}h54Real3d();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){h54Paint();h54Check();}});
+  document.addEventListener("change",()=>setTimeout(h54Real3d,0));
+  if("serviceWorker" in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.addEventListener("controllerchange",h54Ask);
+    navigator.serviceWorker.register("sw.js").then(r=>{h54Reg=r;h54Checked=Date.now();h54Ask();}).catch(()=>{h54Ask();});
+    let was=false;
+    setInterval(()=>{const on=!document.body.classList.contains("playing");if(on&&!was)h54Check();was=on;h54Go();},500);
+  }
+}catch(e){}
 </script>
 </body>
 </html>

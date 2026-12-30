@@ -114,6 +114,12 @@ def check_asset_names(names):
     add("不合格" if lost else "合格", "ひらがなランド: 使う絵が全部 sw.js にある", "、".join(lost) if lost else f"{len(used)}こ")
 
 
+def check_hana_sw():
+    """花合わせ: sw.js の版と印が index.html と合っているか（ずれたまま公開すると、遊ぶ人のスマホが古い版のままになる）"""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hana_sw.py"), "--check"], capture_output=True, text=True)
+    add("不合格" if r.returncode else "合格", "花合わせ: sw.js が今の index.html の版を指している", (r.stdout or r.stderr).strip().splitlines()[-1] + ("（python3 tools/hana_sw.py を動かす）" if r.returncode else ""))
+
+
 def check_leftovers():
     bad = []
     for d, dirs, files in os.walk(ROOT):
@@ -215,6 +221,7 @@ def main():
         return 1
     check_versions(names, status)
     check_status(status, datetime.now(JST))
+    check_hana_sw()
     check_asset_names(names)
     check_leftovers()
     if "--no-browser" in sys.argv:
