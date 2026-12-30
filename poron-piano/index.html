@@ -77,7 +77,8 @@ img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer
 
 /* 弾く画面（池と丘）。よこ向きは、印の場所が 鍵盤の上まで かさなる */
 .stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.bg{position:absolute;left:0;top:0;right:0}.bg img{position:absolute;display:block}.bg .wide,.bg .tall{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}.bg .tall{object-position:50% 100%}
+.bg{position:absolute;left:0;top:0;right:0;background:linear-gradient(#fdf0d0 45%,#b9d59a 70%,#a9d3d6)}
+img.ng{visibility:hidden}.bg img{position:absolute;display:block}.bg .wide,.bg .tall{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}.bg .tall{object-position:50% 100%}
 #pLane{background:none;z-index:3;pointer-events:none}
 #pLane::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#23314f22 0 1px,transparent 1px var(--kw,12.5%))}
 #pKb .bk{pointer-events:none}
@@ -220,7 +221,7 @@ img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer
 
 <script>
 "use strict";
-const VERSION = "1230-04", PUBLISHED = "2026-12-30（水）01:58 公開";
+const VERSION = "1230-05", PUBLISHED = "2026-12-30（水）09:09 公開";
 const $ = id => document.getElementById(id);
 
 /* ---------- 絵（Gemini の絵。直す時は 新しいファイル名にする） ---------- */
@@ -230,6 +231,11 @@ const pic = k => `<img src="${IMG(k)}" alt="" draggable="false">`;
 const mark = (c = "", st = "") => `<svg class="${c}" style="${st}" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 20l14-2z" fill="#e0a020"/></svg>`;
 document.querySelectorAll("[data-pics]").forEach(e => e.innerHTML = e.dataset.pics.split(" ").map(k => pic(k)).join(""));
 
+/* 絵が読めない時は われた印を出さず、少し待って 読みなおす（3回まで） */
+addEventListener("error", e => {
+  const i = e.target; if (!i || i.tagName !== "IMG") return; i.classList.add("ng"); const n = Number(i.dataset.n || 0); if (n >= 3) return;
+  i.dataset.n = n + 1; setTimeout(() => { const u = i.getAttribute("src"); i.onload = () => i.classList.remove("ng"); i.src = u; }, 2000 * (n + 1));
+}, true);
 /* 弾く画面の はすの葉・水の輪・花びら */
 const PAD = `<image href="${IMG("leaf")}" x="1" y="0" width="98" height="62" preserveAspectRatio="none"/><ellipse class="ring" cx="50" cy="31" rx="58" ry="38" fill="none" stroke="#d9482b" stroke-width="4" stroke-dasharray="13 8"/>`;
 const RINGS = '<ellipse rx="58" ry="36" fill="none" stroke="#1f8a86" stroke-width="5" opacity=".8"/><ellipse rx="80" ry="50" fill="none" stroke="#1f8a86" stroke-width="3" opacity=".4"/>';
@@ -422,6 +428,16 @@ function gauge(g) {
   const all = g.notes.length, r = 100 * g.perfect / all, q = 100 * (g.perfect + g.near) / all, w = r >= 85 ? q : Math.min(q, 83), n = r >= 85 ? 3 : q >= 60 ? 2 : q >= 30 ? 1 : 0, e = $("pGauge");
   e.firstElementChild.style.width = w + "%"; e.querySelectorAll("svg").forEach((s, i) => s.classList.toggle("got", i < n)); e.setAttribute("aria-label", "ほし " + n + "こ");
 }
+
+/* ---------- 弾く間・おてほん・録音の間は、スマホの画面が 自動で消えないようにする ---------- */
+let lock = null, lockAsk = false;
+function awake() {
+  const need = !document.hidden && !!(game && !game.paused || rec);
+  if (!need) { if (lock) { lock.release().catch(() => {}); lock = null; } return; }
+  if (lock || lockAsk || !navigator.wakeLock) return; lockAsk = true;
+  navigator.wakeLock.request("screen").then(l => { lock = l; l.addEventListener("release", () => { if (lock === l) lock = null; }); }).catch(() => {}).finally(() => { lockAsk = false; });
+}
+setInterval(awake, 1000);
 
 /* ---------- 遊び（曲・録音で共通） ---------- */
 let game = null, raf = 0;
