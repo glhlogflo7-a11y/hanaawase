@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """公開の前の自動チェック。使い方: python3 tools/check.py [ゲーム名 ...]
-ゲーム名: hana hiragana ocean piano offline（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
+ゲーム名: hana hiragana ocean piano offline crane（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
 終わりの番号: 0=不合格なし / 1=不合格あり（公開しない）。「未確認」は合格ではない。
 """
 import functools, http.server, os, re, shutil, subprocess, sys, threading, urllib.parse
@@ -15,11 +15,13 @@ GAMES = {
     "hiragana": ("ひらがなランド", "index.html", r'VERSION\s*=\s*["\']' + V),
     "ocean": ("OCEAN RUSH 3D", "ocean-rush/index.html", r'VERSION\s*=\s*["\']' + V),
     "piano": ("ぽろんピアノ", "index.html", r'VERSION\s*=\s*["\']' + V),
+    "crane": ("クレーンゲーム", "index.html", r'VERSION\s*=\s*["\']' + V),
     "offline": ("オフラインAI", "offline-ai/index.html", r'VER\s*=\s*["\']' + V),
 }
-# ひらがなランド（1218-31 から）は hiragana-land、ぽろんピアノ（1230-07 から）は poron-piano という別のリポジトリ。となりのフォルダにあるものを見る（ない時は「未確認」）
+# ひらがなランド（1218-31 から）は hiragana-land、ぽろんピアノ（1230-07 から）は poron-piano、クレーンゲームは crane-game という別のリポジトリ。となりのフォルダにあるものを見る（ない時は「未確認」）
 OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land")),
-         "piano": os.path.abspath(os.environ.get("PIANO_ROOT") or os.path.join(ROOT, "..", "poron-piano"))}
+         "piano": os.path.abspath(os.environ.get("PIANO_ROOT") or os.path.join(ROOT, "..", "poron-piano")),
+         "crane": os.path.abspath(os.environ.get("CRANE_ROOT") or os.path.join(ROOT, "..", "crane-game"))}
 WIDTHS = (300, 360, 412)
 KEEP = set()  # オーナーが「残す」と決めた確認用フォルダだけ書く 例: "ocean-rush/check"
 results = []
