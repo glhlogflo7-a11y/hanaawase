@@ -22,6 +22,8 @@ GAMES = {
 OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land")),
          "piano": os.path.abspath(os.environ.get("PIANO_ROOT") or os.path.join(ROOT, "..", "poron-piano")),
          "crane": os.path.abspath(os.environ.get("CRANE_ROOT") or os.path.join(ROOT, "..", "crane-game"))}
+# クレーンゲームの3D試作（crane-game の 3d/）。今の版とは別のページ。版の書き方は「3D試作-01」
+TRIAL3D = ("クレーンゲーム 3D試作", "3d/index.html")
 WIDTHS = (300, 360, 412)
 KEEP = set()  # オーナーが「残す」と決めた確認用フォルダだけ書く 例: "ocean-rush/check"
 results = []
@@ -64,6 +66,24 @@ def check_versions(names, status):
         if s.group(2):
             pages[title] = parse(s.group(2))
     return pages
+
+
+def check_trial3d(names, status):
+    title, path = TRIAL3D
+    full = os.path.join(root_of("crane"), path)
+    if "crane" not in names:
+        return
+    if not os.path.exists(full):
+        add("未確認", f"{title}: 手元にない", full)
+        return
+    page = open(full, encoding="utf-8").read()
+    m = re.search(r"VERSION\s*=\s*[\"'](3D試作-\d{2})[\"']", page)
+    s = re.search(r"^- 3D試作: \*\*(3D試作-\d{2})\*\*", status, re.M)
+    same = bool(m and s) and m.group(1) == s.group(1)
+    add("合格" if same else "不合格", f"{title}: 版番号", f"画面 {m.group(1) if m else 'なし'} / 進行表 {s.group(1) if s else 'なし'}")
+    used = set(re.findall(r"[\w-]+\.(?:webp|jpg|png|js)\b", page))
+    lost = sorted(u for u in used if re.search(r"-\d{2}\.", u) and not os.path.exists(os.path.join(os.path.dirname(full), u)))
+    add("不合格" if lost else "合格", f"{title}: 使う絵とファイルが全部ある", "、".join(lost) if lost else f"{len(used)}こ")
 
 
 def parse(t):
@@ -174,6 +194,12 @@ def check_browser(names):
                         one_page(b, bases[root_of(n)], path, title, w)
                     except Exception as e:  # 1つの失敗で全体を止めない
                         add("不合格", f"{title} 幅{w}: 開けない", str(e).splitlines()[0][:150])
+                if n == "crane" and os.path.exists(os.path.join(root_of(n), TRIAL3D[1])):
+                    for w in WIDTHS:
+                        try:
+                            one_page(b, bases[root_of(n)], TRIAL3D[1], TRIAL3D[0], w)
+                        except Exception as e:
+                            add("不合格", f"{TRIAL3D[0]} 幅{w}: 開けない", str(e).splitlines()[0][:150])
             b.close()
     except Exception as e:
         add("未確認", label, "ブラウザを動かせない: " + str(e).splitlines()[0][:150])
@@ -222,6 +248,7 @@ def main():
         print("[不合格] STATUS.md を読めない", e)
         return 1
     check_versions(names, status)
+    check_trial3d(names, status)
     check_status(status, datetime.now(JST))
     check_hana_sw()
     check_asset_names(names)
