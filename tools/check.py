@@ -3,7 +3,7 @@
 ゲーム名: hana hiragana ocean piano offline crane（なし＝全部）。  --no-browser で画面のチェックを飛ばす（未確認になる）。
 終わりの番号: 0=不合格なし / 1=不合格あり（公開しない）。「未確認」は合格ではない。
 """
-import functools, http.server, os, re, shutil, subprocess, sys, threading, urllib.parse
+import functools, http.server, json, os, re, shutil, subprocess, sys, threading, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.environ.get("CHECK_ROOT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -83,6 +83,27 @@ def check_trial(names, status, title, path, mark):
     used = set(re.findall(r"[\w-]+\.(?:webp|jpg|png|js)\b", page))
     lost = sorted(u for u in used if re.search(r"-\d{2}\.", u) and not os.path.exists(os.path.join(os.path.dirname(full), u)))
     add("不合格" if lost else "合格", f"{title}: 使う絵とファイルが全部ある", "、".join(lost) if lost else f"{len(used)}こ")
+    if "version.json" in page:
+        check_auto_update(title, os.path.dirname(full), m.group(1) if m else "なし")
+
+
+def check_auto_update(title, folder, shown):
+    """自動で新しい版に切りかえるページ: version.json が画面と同じ番号か、同じ名前のまま中身をかえたファイルがないか"""
+    try:
+        with open(os.path.join(folder, "version.json"), encoding="utf-8") as f:
+            num = json.load(f).get("version")
+    except (OSError, ValueError, AttributeError) as e:
+        num = f"読めない（{type(e).__name__}）"
+    add("合格" if num == shown else "不合格", f"{title}: version.json と画面の版番号が同じ", f"version.json {num} / 画面 {shown}")
+    skip = [":(exclude)index.html", ":(exclude)version.json"]
+    try:
+        old = subprocess.run(["git", "log", "--format=", "--name-only", "--diff-filter=M", "--", "."] + skip, cwd=folder, capture_output=True, text=True, check=True).stdout
+        now = subprocess.run(["git", "diff", "HEAD", "--name-only", "--diff-filter=M", "--", "."] + skip, cwd=folder, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        add("未確認", f"{title}: 同じ名前のまま中身をかえたファイル", str(e)[:120])
+        return
+    bad = sorted(set((old + now).split()))
+    add("不合格" if bad else "合格", f"{title}: 同じ名前のまま中身をかえたファイルがない（学27）", "、".join(bad))
 
 
 def parse(t):
