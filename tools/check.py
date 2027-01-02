@@ -15,14 +15,16 @@ GAMES = {
     "hiragana": ("ひらがなランド", "index.html", r'VERSION\s*=\s*["\']' + V),
     "ocean": ("OCEAN RUSH 3D", "ocean-rush/index.html", r'VERSION\s*=\s*["\']' + V),
     "piano": ("ぽろんピアノ", "index.html", r'VERSION\s*=\s*["\']' + V),
-    "crane": ("クレーンゲーム", "index.html", r'VERSION\s*=\s*["\']' + V),
+    "crane": ("クレーンゲーム", "1231/index.html", r'VERSION\s*=\s*["\']' + V),
     "offline": ("オフラインAI", "offline-ai/index.html", r'VER\s*=\s*["\']' + V),
 }
 # ひらがなランド（1218-31 から）は hiragana-land、ぽろんピアノ（1230-07 から）は poron-piano、クレーンゲームは crane-game という別のリポジトリ。となりのフォルダにあるものを見る（ない時は「未確認」）
 OTHER = {"hiragana": os.path.abspath(os.environ.get("HIRAGANA_ROOT") or os.path.join(ROOT, "..", "hiragana-land")),
          "piano": os.path.abspath(os.environ.get("PIANO_ROOT") or os.path.join(ROOT, "..", "poron-piano")),
          "crane": os.path.abspath(os.environ.get("CRANE_ROOT") or os.path.join(ROOT, "..", "crane-game"))}
-# クレーンゲームの試作（crane-game の 3d/ と 360/）。今の版とは別のページ。版の書き方は「3D試作-01」「360試作-01」
+# クレーンゲーム: 最初のページ（直下の index.html）は 360/ へ移るだけ。前の版 1231-01 は 1231/、進行表では「前の版」の行
+OLD_LINE = {"crane"}
+# クレーンゲームの試作（crane-game の 3d/ と 360/）。版の書き方は「3D試作-01」「360試作-01」
 TRIALS = (("クレーンゲーム 3D試作", "3d/index.html", "3D試作"), ("クレーンゲーム 360試作", "360/index.html", "360試作"))
 WIDTHS = (300, 360, 412)
 KEEP = set()  # オーナーが「残す」と決めた確認用フォルダだけ書く 例: "ocean-rush/check"
@@ -57,7 +59,7 @@ def check_versions(names, status):
                 add("不合格", f"{title}: ファイルを読めない", str(e))
             continue
         sec = re.search(r"^## " + re.escape(title) + r".*?(?=^## |\Z)", status, re.S | re.M)
-        s = re.search(r"^- 最新版:[^\n]*?\*\*" + V + r"\*\*(?:（(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}))?", sec.group(0), re.M) if sec else None
+        s = re.search("^- " + ("前の版" if n in OLD_LINE else "最新版") + r":[^\n]*?\*\*" + V + r"\*\*(?:（(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}))?", sec.group(0), re.M) if sec else None
         if not m or not s:
             add("不合格", f"{title}: 版番号を見つけられない", f"画面={'あり' if m else 'なし'} 進行表={'あり' if s else 'なし'}")
             continue
@@ -66,6 +68,25 @@ def check_versions(names, status):
         if s.group(2):
             pages[title] = parse(s.group(2))
     return pages
+
+
+def check_crane_top(names):
+    """クレーンゲーム: 最初のページが 360/ へ移るか、前の版（1231/）の中身が、はじめに公開した物と同じか"""
+    root = root_of("crane")
+    if "crane" not in names or not os.path.exists(os.path.join(root, "360", "index.html")):
+        return
+    with open(os.path.join(root, "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    ok = "location.replace('360/'" in page and 'href="360/"' in page
+    add("合格" if ok else "不合格", "クレーンゲーム: 最初のページから 360度の版へ移る")
+    git = lambda *a: subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+    first = git("ls-tree", "56482aa")
+    if first.returncode:
+        add("未確認", "クレーンゲーム: 前の版（1231/）の中身", "前の版の記録（git）が手元にない")
+        return
+    want = {l.split("\t")[1]: l.split()[2] for l in first.stdout.splitlines() if re.search(r"\.(html|webp|jpg)$", l)}
+    bad = [n for n, h in want.items() if git("hash-object", "--", os.path.join(root, "1231", n)).stdout.strip() != h]
+    add("不合格" if bad else "合格", "クレーンゲーム: 前の版（1231/）の中身が変わっていない", "、".join(bad) if bad else f"{len(want)}こ")
 
 
 def check_trial(names, status, title, path, mark):
@@ -270,6 +291,7 @@ def main():
         print("[不合格] STATUS.md を読めない", e)
         return 1
     check_versions(names, status)
+    check_crane_top(names)
     for t in TRIALS:
         check_trial(names, status, *t)
     check_status(status, datetime.now(JST))
